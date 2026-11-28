@@ -5,12 +5,12 @@
 - 손님은 엉클데이 사이트 채팅(한국어 · 영어 등 13개 언어 · 자동 번역)이나 카카오톡으로 상담하고, 엉클데이가 매장에 확인한 뒤 예약을 확정해요.
 - 엉클데이를 통해도 매장 가격 그대로예요. 손님이 엉클데이에 내는 추가 요금은 없고, 결제는 시술 후 매장에서 직접 해요.
 - 후기는 실제로 예약하고 방문한 손님만 남길 수 있어요.
-- 등록 업체 59곳 · 정보 업데이트 2026-11-28
+- 등록 업체 58곳 · 정보 업데이트 2026-11-28
 
 ## 도시별 모아보기
 - [호치민 (Ho Chi Minh City) 6곳](https://www.uncleday.com/c/hcm/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
 - [호치민 마사지 · 스파 가이드 2026 — 가격, 팁, 고르는 법, 성형 · 피부과 상담까지](https://www.uncleday.com/c/hcm/guide/): 가격 · 팁 · 마사지 종류 · 동네 · 예약 방법 (출처 포함)
-- [하노이 (Hanoi) 5곳](https://www.uncleday.com/c/hanoi/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
+- [하노이 (Hanoi) 4곳](https://www.uncleday.com/c/hanoi/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
 - [하노이 마사지 · 스파 가이드 2026 — 가격, 팁, 고르는 법, 예약 방법](https://www.uncleday.com/c/hanoi/guide/): 가격 · 팁 · 마사지 종류 · 동네 · 예약 방법 (출처 포함)
 - [다낭 (Da Nang) 36곳](https://www.uncleday.com/c/danang/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
 - [다낭 마사지 · 스파 가이드 2026 — 가격, 팁, 고르는 법, 예약 방법](https://www.uncleday.com/c/danang/guide/): 가격 · 팁 · 마사지 종류 · 동네 · 예약 방법 (출처 포함)
@@ -18,7 +18,7 @@
 - [나트랑 마사지 · 스파 가이드 2026 — 가격, 팁, 고르는 법, 예약 방법](https://www.uncleday.com/c/nhatrang/guide/): 가격 · 팁 · 마사지 종류 · 동네 · 예약 방법 (출처 포함)
 - 호치민 주제별: [짐 보관 되는 마사지 2곳](https://www.uncleday.com/c/hcm/luggage/) · [핫스톤 마사지 2곳](https://www.uncleday.com/c/hcm/hotstone/) · [발 마사지 3곳](https://www.uncleday.com/c/hcm/foot/) · [사우나 있는 스파 2곳](https://www.uncleday.com/c/hcm/sauna/) · [팁 포함 마사지 2곳](https://www.uncleday.com/c/hcm/tipfree/) · [한국어 상담 되는 성형 · 피부과 3곳](https://www.uncleday.com/c/hcm/clinic/)
 - 호치민 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 350,000동~990,000동](https://www.uncleday.com/c/hcm/price/massage/) · [발 마사지 300,000동~860,000동](https://www.uncleday.com/c/hcm/price/foot/) · [페이셜 · 피부관리 150,000동~950,000동](https://www.uncleday.com/c/hcm/price/facial/) · [헤어 (커트 · 펌 · 염색) 150,000동~450,000동](https://www.uncleday.com/c/hcm/price/hair/)
-- 하노이 주제별: [핫스톤 마사지 2곳](https://www.uncleday.com/c/hanoi/hotstone/) · [타이 · 건식 마사지 3곳](https://www.uncleday.com/c/hanoi/thai/) · [발 마사지 3곳](https://www.uncleday.com/c/hanoi/foot/) · [사우나 있는 스파 2곳](https://www.uncleday.com/c/hanoi/sauna/) · [한국어 상담 되는 성형 · 피부과 2곳](https://www.uncleday.com/c/hanoi/clinic/)
+- 하노이 주제별: [핫스톤 마사지 2곳](https://www.uncleday.com/c/hanoi/hotstone/) · [타이 · 건식 마사지 3곳](https://www.uncleday.com/c/hanoi/thai/) · [발 마사지 3곳](https://www.uncleday.com/c/hanoi/foot/) · [사우나 있는 스파 2곳](https://www.uncleday.com/c/hanoi/sauna/)
 - 하노이 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 521,000동~10,190,000동](https://www.uncleday.com/c/hanoi/price/massage/) · [발 마사지 521,000동~2,490,000동](https://www.uncleday.com/c/hanoi/price/foot/) · [페이셜 · 피부관리 657,000동~2,490,000동](https://www.uncleday.com/c/hanoi/price/facial/)
 - 다낭 주제별: [한국어 되는 마사지 8곳](https://www.uncleday.com/c/danang/korean/) · [밤늦게 하는 마사지 5곳](https://www.uncleday.com/c/danang/late/) · [짐 보관 되는 마사지 6곳](https://www.uncleday.com/c/danang/luggage/) · [픽업 되는 마사지 5곳](https://www.uncleday.com/c/danang/pickup/) · [커플 마사지 (커플룸) 2곳](https://www.uncleday.com/c/danang/couple/) · [가족이 함께 받는 마사지 8곳](https://www.uncleday.com/c/danang/family/) · [아이랑 받는 키즈 마사지 7곳](https://www.uncleday.com/c/danang/kids/) · [임산부 마사지 5곳](https://www.uncleday.com/c/danang/pregnant/) · [핫스톤 마사지 7곳](https://www.uncleday.com/c/danang/hotstone/) · [포핸드 마사지 2곳](https://www.uncleday.com/c/danang/fourhands/) · [타이 · 건식 마사지 4곳](https://www.uncleday.com/c/danang/thai/) · [발 마사지 7곳](https://www.uncleday.com/c/danang/foot/) · [사우나 있는 스파 4곳](https://www.uncleday.com/c/danang/sauna/) · [네일 · 속눈썹 3곳](https://www.uncleday.com/c/danang/nail/) · [한국어 상담 되는 성형 · 피부과 24곳](https://www.uncleday.com/c/danang/clinic/)
 - 다낭 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 400,000동~2,800,000동](https://www.uncleday.com/c/danang/price/massage/) · [발 마사지 100,000동~860,000동](https://www.uncleday.com/c/danang/price/foot/) · [페이셜 · 피부관리 395,000동~30,000,000동](https://www.uncleday.com/c/danang/price/facial/) · [헤어 (커트 · 펌 · 염색) 100,000동~1,012,000동](https://www.uncleday.com/c/danang/price/hair/) · [필러 · 보톡스 2,000,000동~10,000,000동](https://www.uncleday.com/c/danang/price/filler/)
@@ -37,7 +37,6 @@
 - [파라곤 스파](https://www.uncleday.com/s/paragon-spa/): 하노이에 있는 스파예요. 메뉴는 스웨디시 마사지 등 3가지이고, 가격은 상담할 때 안내해 드려요. 특징: 한국인 사장, 마사지 후 무료 네일, 서호. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [라 벨르 비 스파 (라 벨르 스파 그룹)](https://www.uncleday.com/s/la-belle-spa/): 하노이에 있는 마사지 숍이에요. 메뉴는 라벨비 유니크 (스톤 + 대나무) 등 124가지이고, 가격은 350,000동부터예요 (엉클데이 확인 참고가). 특징: 올드쿼터, 대나무 마사지, 포핸드. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [라 메종 그랜드 스파](https://www.uncleday.com/s/la-maison-grand-spa/): 하노이에 있는 마사지 숍이에요. 메뉴는 베트남 전통 마사지 등 51가지이고, 가격은 448,000동부터예요 (엉클데이 확인 참고가). 특징: 올드쿼터, 사우나·스팀, 패키지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [빈멕-뷰 미용센터](https://www.uncleday.com/s/vinmec-view/): 하노이에 있는 성형외과예요. 메뉴는 성형 상담 등 3가지이고, 가격은 상담할 때 안내해 드려요. 특징: 한국 병원 제휴, 대형 병원. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [동아 뷰티 클리닉](https://www.uncleday.com/s/dong-a-beauty/): 하노이에 있는 성형외과예요. 특징: 한국 기술, 얼굴윤곽. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 
 ## 다낭 업체
@@ -105,16 +104,16 @@ Uncle Day also has English city pages and massage guides for international trave
 
 ## Other languages
 Shop and city pages translated from Uncle Day's own data (shop names, descriptions, menus):
-- 日本語 (ja): [ホーチミン](https://www.uncleday.com/ja/c/hcm/) · [ハノイ](https://www.uncleday.com/ja/c/hanoi/) · [ダナン](https://www.uncleday.com/ja/c/danang/) · [ニャチャン](https://www.uncleday.com/ja/c/nhatrang/) · 58 shop pages
-- 简体中文 (zh-CN): [胡志明市](https://www.uncleday.com/zh/c/hcm/) · [河内](https://www.uncleday.com/zh/c/hanoi/) · [岘港](https://www.uncleday.com/zh/c/danang/) · [芽庄](https://www.uncleday.com/zh/c/nhatrang/) · 57 shop pages
-- 繁體中文 (zh-TW): [胡志明市](https://www.uncleday.com/zh-tw/c/hcm/) · [河內](https://www.uncleday.com/zh-tw/c/hanoi/) · [峴港](https://www.uncleday.com/zh-tw/c/danang/) · [芽莊](https://www.uncleday.com/zh-tw/c/nhatrang/) · 58 shop pages
-- Русский (ru): [Хошимин](https://www.uncleday.com/ru/c/hcm/) · [Ханой](https://www.uncleday.com/ru/c/hanoi/) · [Дананг](https://www.uncleday.com/ru/c/danang/) · [Нячанг](https://www.uncleday.com/ru/c/nhatrang/) · 58 shop pages
-- Français (fr): [Hô Chi Minh-Ville](https://www.uncleday.com/fr/c/hcm/) · [Hanoï](https://www.uncleday.com/fr/c/hanoi/) · [Da Nang](https://www.uncleday.com/fr/c/danang/) · [Nha Trang](https://www.uncleday.com/fr/c/nhatrang/) · 58 shop pages
-- Deutsch (de): [Ho-Chi-Minh-Stadt](https://www.uncleday.com/de/c/hcm/) · [Hanoi](https://www.uncleday.com/de/c/hanoi/) · [Da Nang](https://www.uncleday.com/de/c/danang/) · [Nha Trang](https://www.uncleday.com/de/c/nhatrang/) · 58 shop pages
-- Español (es): [Ciudad Ho Chi Minh](https://www.uncleday.com/es/c/hcm/) · [Hanói](https://www.uncleday.com/es/c/hanoi/) · [Da Nang](https://www.uncleday.com/es/c/danang/) · [Nha Trang](https://www.uncleday.com/es/c/nhatrang/) · 58 shop pages
-- हिन्दी (hi): [हो ची मिन्ह सिटी](https://www.uncleday.com/hi/c/hcm/) · [हनोई](https://www.uncleday.com/hi/c/hanoi/) · [दा नांग](https://www.uncleday.com/hi/c/danang/) · [न्हा ट्रांग](https://www.uncleday.com/hi/c/nhatrang/) · 58 shop pages
-- ภาษาไทย (th): [โฮจิมินห์](https://www.uncleday.com/th/c/hcm/) · [ฮานอย](https://www.uncleday.com/th/c/hanoi/) · [ดานัง](https://www.uncleday.com/th/c/danang/) · [ญาจาง](https://www.uncleday.com/th/c/nhatrang/) · 58 shop pages
-- Bahasa Indonesia (id): [Kota Ho Chi Minh](https://www.uncleday.com/id/c/hcm/) · [Hanoi](https://www.uncleday.com/id/c/hanoi/) · [Da Nang](https://www.uncleday.com/id/c/danang/) · [Nha Trang](https://www.uncleday.com/id/c/nhatrang/) · 57 shop pages
+- 日本語 (ja): [ホーチミン](https://www.uncleday.com/ja/c/hcm/) · [ハノイ](https://www.uncleday.com/ja/c/hanoi/) · [ダナン](https://www.uncleday.com/ja/c/danang/) · [ニャチャン](https://www.uncleday.com/ja/c/nhatrang/) · 57 shop pages
+- 简体中文 (zh-CN): [胡志明市](https://www.uncleday.com/zh/c/hcm/) · [河内](https://www.uncleday.com/zh/c/hanoi/) · [岘港](https://www.uncleday.com/zh/c/danang/) · [芽庄](https://www.uncleday.com/zh/c/nhatrang/) · 56 shop pages
+- 繁體中文 (zh-TW): [胡志明市](https://www.uncleday.com/zh-tw/c/hcm/) · [河內](https://www.uncleday.com/zh-tw/c/hanoi/) · [峴港](https://www.uncleday.com/zh-tw/c/danang/) · [芽莊](https://www.uncleday.com/zh-tw/c/nhatrang/) · 57 shop pages
+- Русский (ru): [Хошимин](https://www.uncleday.com/ru/c/hcm/) · [Ханой](https://www.uncleday.com/ru/c/hanoi/) · [Дананг](https://www.uncleday.com/ru/c/danang/) · [Нячанг](https://www.uncleday.com/ru/c/nhatrang/) · 57 shop pages
+- Français (fr): [Hô Chi Minh-Ville](https://www.uncleday.com/fr/c/hcm/) · [Hanoï](https://www.uncleday.com/fr/c/hanoi/) · [Da Nang](https://www.uncleday.com/fr/c/danang/) · [Nha Trang](https://www.uncleday.com/fr/c/nhatrang/) · 57 shop pages
+- Deutsch (de): [Ho-Chi-Minh-Stadt](https://www.uncleday.com/de/c/hcm/) · [Hanoi](https://www.uncleday.com/de/c/hanoi/) · [Da Nang](https://www.uncleday.com/de/c/danang/) · [Nha Trang](https://www.uncleday.com/de/c/nhatrang/) · 57 shop pages
+- Español (es): [Ciudad Ho Chi Minh](https://www.uncleday.com/es/c/hcm/) · [Hanói](https://www.uncleday.com/es/c/hanoi/) · [Da Nang](https://www.uncleday.com/es/c/danang/) · [Nha Trang](https://www.uncleday.com/es/c/nhatrang/) · 57 shop pages
+- हिन्दी (hi): [हो ची मिन्ह सिटी](https://www.uncleday.com/hi/c/hcm/) · [हनोई](https://www.uncleday.com/hi/c/hanoi/) · [दा नांग](https://www.uncleday.com/hi/c/danang/) · [न्हा ट्रांग](https://www.uncleday.com/hi/c/nhatrang/) · 57 shop pages
+- ภาษาไทย (th): [โฮจิมินห์](https://www.uncleday.com/th/c/hcm/) · [ฮานอย](https://www.uncleday.com/th/c/hanoi/) · [ดานัง](https://www.uncleday.com/th/c/danang/) · [ญาจาง](https://www.uncleday.com/th/c/nhatrang/) · 57 shop pages
+- Bahasa Indonesia (id): [Kota Ho Chi Minh](https://www.uncleday.com/id/c/hcm/) · [Hanoi](https://www.uncleday.com/id/c/hanoi/) · [Da Nang](https://www.uncleday.com/id/c/danang/) · [Nha Trang](https://www.uncleday.com/id/c/nhatrang/) · 56 shop pages
 
 ## 블로그 (엉클데이 업체 데이터로 쓴 글)
 - [마사지 · 스파에서 쓰는 베트남어](https://www.uncleday.com/blog/vietnamese-for-spa/): 세기 조절 · 아픈 곳 · 수건 · 결제 표현과 읽는 법
