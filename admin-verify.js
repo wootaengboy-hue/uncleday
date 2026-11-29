@@ -568,7 +568,9 @@ function mqDraw() {
     return { n: ms.length, pass: c("pass"), todo: c("none"), issue: c("issue"), hold: c("hold"), live }; };
   const opt = x => { const t = st(x), bits = [t.pass ? `✅ 통과 ${t.pass}` : "", t.live ? "★ 대표 공개" : "", t.todo ? `⏳ 검사 전 ${t.todo}` : "", t.issue ? `⚠️ 문제 ${t.issue}` : "", t.hold ? `⏸ 보류 ${t.hold}` : ""].filter(Boolean);
     return `<option value="${esc(x.id)}" ${MQ.shop === x.id ? "selected" : ""}>${t.pass ? "✅ " : ""}${esc(vfName(x))} · ${esc(cityName(x.city))}${bits.length ? " — " + bits.join(" · ") : ""}</option>`; };
-  const G = [["✅ 통과한 사진이 있는 업체", S.filter(x => st(x).pass)], ["⏳ 검사 중 (통과 전)", S.filter(x => { const t = st(x); return !t.pass && t.n; })], ["📷 아직 사진 없음", S.filter(x => !st(x).n)]];
+  // 🙈 숨긴(공개 전) 업체도 사진을 먼저 올리고 검수할 수 있게 맨 아래 따로 묶어요
+  const HID = (typeof shops !== "undefined" ? shops : []).filter(x => !isPub(x));
+  const G = [["✅ 통과한 사진이 있는 업체", S.filter(x => st(x).pass)], ["⏳ 검사 중 (통과 전)", S.filter(x => { const t = st(x); return !t.pass && t.n; })], ["📷 아직 사진 없음", S.filter(x => !st(x).n)], ["🙈 숨긴 업체 (공개 전)", HID]];
   const shopOpts = G.filter(g => g[1].length).map(([lb, xs]) => `<optgroup label="${lb} · ${xs.length}곳">${xs.map(opt).join("")}</optgroup>`).join("");
   el.innerHTML = `<div class="mq">
     <div class="vf-tiles"><div><small>전체 사진</small><b>${cnt.all}</b></div><div><small>판정 대기</small><b class="w">${cnt.todo}</b></div><div><small>통과</small><b class="g">${cnt.pass}</b></div><div><small>문제 표시</small><b class="r">⚠ ${cnt.issue}</b></div><div><small>사진 공개 중인 업체</small><b>${live} / ${S.length}</b></div></div>
