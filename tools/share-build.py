@@ -75,7 +75,7 @@ def card(shop, bgsrc):
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sa = lg.getchannel("A").point(lambda v: v * 0.55)
     sh.paste(Image.new("RGBA", lg.size, (0, 0, 0, 255)), (bx + 2, by + 3), sa); sh = sh.filter(ImageFilter.GaussianBlur(5))
     im = Image.alpha_composite(im.convert("RGBA"), sh); im.alpha_composite(lg, (bx, by)); im = im.convert("RGB"); dr = ImageDraw.Draw(im)
-    dr.text((bx + lg.width + 36, by + lg.height / 2), "한국어 상담 · 추가 요금 없이 예약", font=font("Bold", 30), fill="white", anchor="lm")
+    dr.text((bx + lg.width + 36, by + lg.height / 2), "13개 언어 자동 번역 상담 · 추가 요금 없이 예약", font=font("Bold", 30), fill="white", anchor="lm")
     return im
 
 def esc(s): return html.escape(s or "", quote=True)
@@ -249,8 +249,8 @@ for shop in d["shops"]:
     cat = cats.get(shop.get("cat"), {}); city = cities.get(shop.get("city"), {})
     name = tx(shop.get("name")); desc = re.sub(r"\s+", " ", tx(shop.get("desc"))).strip()
     pre = " · ".join(x for x in [tx(city.get("name")), tx(cat.get("name"))] if x)
-    desc = (f"{pre} | " if pre else "") + (desc[:90] + ("…" if len(desc) > 90 else "") if desc else "한국어로 상담하고 추가 요금 없이 예약하세요.")
-    if len(desc) < 80: desc += " 가격 · 영업시간 · 위치를 확인하고, 한국어로 상담한 뒤 추가 요금 없이 예약하세요."   # 빙: 설명이 너무 짧으면 안 좋아요
+    desc = (f"{pre} | " if pre else "") + (desc[:90] + ("…" if len(desc) > 90 else "") if desc else "내 언어로 채팅 상담하고 (자동 번역) 추가 요금 없이 예약하세요.")
+    if len(desc) < 80: desc += " 가격 · 영업시간 · 위치를 확인하고, 내 언어로 채팅 상담한 뒤 (자동 번역) 추가 요금 없이 예약하세요."   # 빙: 설명이 너무 짧으면 안 좋아요
     os.makedirs(f"s/{sid}", exist_ok=True)
     en_n = lang(shop.get("name"), "en"); kind_ko = SUB_KO.get(shop.get("cat")) or tx(cat.get("name"))
     # 제목에 한국어 이름 + 원래(영어) 이름을 같이 — '클로버 스파'로 찾든 'Clover Spa'로 찾든 걸리게
