@@ -1266,6 +1266,14 @@
       "title": "뷰스파 가격을 가게 메뉴판(구글 리뷰 7월 사진) 기준으로 다시 맞추기",
       "note": "아로마 60분 40만 · 타이/건식 60분 50만 · 발 30분 18만 등 메뉴 23개 · 이발관 90분 코스 · 세트 콤보 · 팁은 손님 마음 · 가격 확인 메모 지움 (이전 주소 메모는 남김)",
       "memo": "supabase/universe75.sql (universe74 다음에 실행)"
+    },
+    {
+      "group": "업체 정보",
+      "priority": "normal",
+      "status": "done",
+      "title": "뷰스파 가격표 이미지 새로 그려 넣기",
+      "note": "구글 리뷰 사진 대신 메뉴판 숫자로 엉클데이 디자인 가격표를 새로 그림 (images/boards/view-spa-2607.webp) · 업체 페이지 '가격표'에 나와요 · 다른 업체도 tools/price-card.py 로 만들 수 있어요",
+      "memo": "supabase/universe76.sql · tools/price-card.py"
     }
   ]
 }
