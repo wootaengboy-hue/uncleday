@@ -522,7 +522,11 @@ ${f.text}
     p.innerHTML = `<div class="mp-head"><b>${ui("fMenu")}</b><button type="button" class="mp-x" aria-label="close">✕</button></div>` + h + `</div>`;
     p.hidden = false; b.setAttribute("aria-expanded", "true"); if (matchMedia("(max-width: 640px)").matches) document.body.classList.add("mp-lock");
     p.querySelector(".mp-x").onclick = () => mpOpen(false);
-    p.querySelectorAll("[data-mpj]").forEach(t => t.onclick = () => { const el = p.querySelector(`.mp-sec[data-mpt="${t.dataset.mpj}"]`), L = p.querySelector(".mp-list"); if (el && L) L.scrollTo({ top: el.offsetTop - L.offsetTop, behavior: "smooth" }); });
+    // 분류 제목은 위에 붙어 있는(sticky) 제목이라 위치가 스크롤 따라 바뀌어요 → 바로 다음 메뉴 칸 위치로 계산 (아래 → 위로 돌아갈 때도 정확히)
+    p.querySelectorAll("[data-mpj]").forEach(t => t.onclick = () => { const el = p.querySelector(`.mp-sec[data-mpt="${t.dataset.mpj}"]`), L = p.querySelector(".mp-list"); if (!el || !L) return;
+      let nx = el.nextElementSibling; while (nx && !nx.classList.contains("mp-g") && !nx.classList.contains("mp-sub")) nx = nx.nextElementSibling;
+      const top = nx ? nx.getBoundingClientRect().top - L.getBoundingClientRect().top + L.scrollTop - el.offsetHeight - 14 : 0;
+      L.scrollTo({ top: Math.max(0, top), behavior: "smooth" }); p.querySelectorAll("[data-mpj]").forEach(x => x.classList.toggle("on", x === t)); });
     p.querySelectorAll(".mp-o").forEach(o => o.onclick = () => { fMenu.value = o.dataset.i; fMenu.onchange(); mpOpen(false); $("mpBtn").focus(); });
     const cur = p.querySelector(".mp-o.on"), L = p.querySelector(".mp-list"); if (cur && L) L.scrollTop = Math.max(0, cur.closest(".mp-g").offsetTop - L.offsetTop - 40);
   }

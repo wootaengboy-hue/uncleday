@@ -1064,6 +1064,7 @@ body.udl-on .m-tabs { top: 96px; }
 @media (min-width: 641px) { .mp-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; align-content: start; } .mp-sec, .mp-sub { grid-column: 1 / -1; } }
 .mp-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid #f0ebe0; background: #fffaf0; }
 .mp-tabs button { border: 1.5px solid var(--mc); color: var(--mc); background: #fff; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.mp-tabs button.on { background: var(--mc); color: #fff; }
 .mp-list { overflow: auto; padding: 4px 12px 14px; }
 .mp-sec { margin: 14px 0 6px; padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--mc) 12%, #fff); color: var(--mc); font-weight: 800; font-size: 14.5px; border-left: 4px solid var(--mc); position: sticky; top: 0; z-index: 1; }
 .mp-sub { margin: 8px 2px 2px; color: var(--mc); font-weight: 800; font-size: 12.5px; letter-spacing: .02em; }
