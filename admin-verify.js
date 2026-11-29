@@ -95,7 +95,11 @@ function vfDetail(s, x) { VF_SECPAL._m = new Map();   // 업체마다 분류 색
   const D = VF._D = vfDraftOf(s, c), tg = vfTargets(D, menu), ch = vfChanges(s, D), on = ch.filter(k => vfOn(D, k.key)).length;
   const addr = vfAddr(D.address), liveAddr = vfAddr(s.address), hc = ch.find(k => k.key === "hours"), ac = ch.find(k => k.key === "addr");
   const usd = menu.some(m => /usd|\$/i.test(m.price || ""));
+  // ⚠️ 다른 업체(지점)와 홈페이지 링크가 같으면 가져올 때 그 지점 정보가 섞일 수 있어요 (참 스파 1 · 2호점에서 생긴 일)
+  const nw = u => String(u || "").trim().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "").toLowerCase();
+  const twin = x.web ? (VF.src || []).filter(o => o.shop_id !== s.id && nw(o.web) === nw(x.web)).map(o => vfShop(o.shop_id)).filter(Boolean) : [];
   return `<div class="vf-d">
+    ${twin.length ? `<div class="uni-err" style="margin-bottom:10px">⚠️ 이 홈페이지 링크가 <b>${twin.map(t => esc(vfName(t))).join(" · ")}</b> 업체의 링크와 같아요. 체인 공식 홈페이지라면 다른 지점 정보(주소 · 영업시간 · 가격)가 섞여 들어올 수 있어요. 📥 가져올 주소에 <b>이 지점 전용 페이지</b>(지점 페이스북 · 예약 사이트 · 가격표 사진)를 넣어 주세요.</div>` : ""}
     <div class="vf-get">
       <div class="vf-get-r"><label>🌐 홈페이지</label><input id="vfWeb" value="${esc(x.web || "")}" placeholder="https://…"><label>📘 페이스북</label><input id="vfFb" value="${esc(x.fb || "")}" placeholder="https://facebook.com/…"><button class="btn sm" id="vfLinkSave">링크 저장</button></div>
       <div class="vf-get-r"><label>📥 가져올 주소</label><input id="vfUrl" value="${esc(VF.url && VF.url[s.id] || x.web || "")}" placeholder="홈페이지 · 메뉴(가격) 페이지 · 가격표 사진 주소"><button class="btn main sm" id="vfGet" ${VF.busy ? "disabled" : ""}>${VF.busy ? "가져오는 중… (30초쯤)" : "가져오기"}</button></div>
