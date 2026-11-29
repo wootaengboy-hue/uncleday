@@ -1282,6 +1282,14 @@
       "title": "뷰스파(부산이발관 본점) 메뉴 이름 · 분류를 가게 메뉴판 그대로",
       "note": "원칙: 메뉴 이름은 가게가 쓰는 이름 그대로 (태교 마사지 ≠ 임산부 마사지) · 분류 이발관(+SET COMBO) / 마사지 / 네일 · 메뉴 32개 · 가격표 이미지도 다시 그림 (2026년 10월 메뉴판)",
       "memo": "supabase/universe77.sql (75 · 76 대신) · tools/price-card.py 하위 분류 · 가격 대신 짧은 안내"
+    },
+    {
+      "group": "업체 정보",
+      "priority": "high",
+      "status": "done",
+      "title": "메뉴 이름은 업체가 쓰는 용어 그대로 — 참 스파 그랜드 이름 고치기 · 자동 가져오기 규칙 고치기",
+      "note": "참 스파 그랜드 메뉴 26개를 가게 한국어 메뉴판 이름으로 (전통 마사지 · 스웨덴 치료 · 임산부를 위한 마사지 · 영양 샴푸 …) · 가격 · 분류는 그대로 · shop-extract: 업체 한국어 이름이 있으면 글자 · 띄어쓰기까지 그대로",
+      "memo": "supabase/universe78.sql · supabase/functions/shop-extract/index.ts (다시 배포 필요)"
     }
   ]
 }
