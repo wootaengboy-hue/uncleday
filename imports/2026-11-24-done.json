@@ -1330,6 +1330,14 @@
       "title": "머리글 버튼 높이 · 글자 크기 통일",
       "note": "언어 · 예약 조회 · 내 시술 기록 · 내 예약 · 상담하기 · 카톡 상담 — PC 44px · 휴대폰 36px 동그란 버튼 · 글자 14.5px 굵게 · 모든 페이지 공통",
       "memo": "style.css .top-in 버튼"
+    },
+    {
+      "group": "공통 화면",
+      "priority": "normal",
+      "status": "done",
+      "title": "예약 조회: 이 기기에서 한 예약을 색 카드로",
+      "note": "다 같은 주황 버튼 → 업체 이름 · 날짜 · 예약번호가 보이는 카드 · 카드마다 다른 색 줄 · '다가오는 예약' / '지난 예약' 표시 · 다가오는 예약은 색 바탕",
+      "memo": "booking.js · style.css .v-mc · i18n vMineH/vUp/vPast"
     }
   ]
 }

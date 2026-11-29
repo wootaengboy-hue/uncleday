@@ -398,7 +398,19 @@ html[lang="vi"] .btn, html[lang="vi"] .price, html[lang="vi"] .best-badge, html[
 .v-ok { margin: 0; color: #1f7a6e; font-weight: 700; width: 100%; }
 .v-cancel { background: #fff !important; color: #c0392b !important; border: 1px solid #f1c4c4 !important; }
 .v-save { font-size: 12.5px; color: #6b7280; margin: 0; }
-.v-mine { display: flex; flex-wrap: wrap; gap: 6px; }
+.v-mine { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.v-mine-h { font-size: 15px; margin: 22px 0 10px; color: #2b2b2b; }
+.v-mc { position: relative; display: grid; gap: 3px; padding: 12px 34px 12px 14px; background: #fff; border: 1.5px solid #ece5d8; border-left: 5px solid var(--vc); border-radius: 12px; text-decoration: none; color: #222; transition: transform .15s, box-shadow .15s; }
+.v-mc:hover { transform: translateY(-2px); box-shadow: 0 6px 16px #0001; }
+.v-mc-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.v-mc-top b { font-size: 15px; }
+.v-mc em { font-style: normal; font-size: 11.5px; font-weight: 800; color: #fff; background: var(--vc); border-radius: 999px; padding: 2px 8px; }
+.v-mc em.p { background: #ece8df; color: #776b5b; }
+.v-mc-n { font-weight: 700; font-size: 14px; color: #333; }
+.v-mc-c { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: #8a7a66; letter-spacing: .02em; }
+.v-mc i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 22px; color: var(--vc); }
+.v-mc.past { background: color-mix(in srgb, var(--vc) 4%, #fff); }
+.v-mc.up { background: color-mix(in srgb, var(--vc) 9%, #fff); border-color: color-mix(in srgb, var(--vc) 35%, #fff); border-left-color: var(--vc); }
 @media (max-width: 520px) { .v-info { grid-template-columns: 80px 1fr; } .v-code { font-size: 26px; } }
 
 

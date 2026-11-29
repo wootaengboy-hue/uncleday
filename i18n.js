@@ -311,3 +311,8 @@ Object.assign(UI["es"] || (UI["es"] = {}), { visitNote: "Antes de tu visita" });
 Object.assign(UI["hi"] || (UI["hi"] = {}), { visitNote: "आने से पहले" });
 Object.assign(UI["th"] || (UI["th"] = {}), { visitNote: "ก่อนเข้ารับบริการ" });
 Object.assign(UI["id"] || (UI["id"] = {}), { visitNote: "Sebelum berkunjung" });
+
+// 📱 예약 조회: 이 기기에서 한 예약 카드
+Object.assign(UI.ko, { vMineH: "📱 이 기기에서 한 예약", vUp: "다가오는 예약", vPast: "지난 예약" });
+Object.assign(UI.en, { vMineH: "📱 Bookings on this device", vUp: "Upcoming", vPast: "Past" });
+Object.assign(UI.vi, { vMineH: "📱 Lịch đã đặt trên máy này", vUp: "Sắp tới", vPast: "Đã qua" });

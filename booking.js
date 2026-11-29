@@ -22,7 +22,11 @@ function findForm(msg) {
       <label>${ui("vFindContact")}<input name="ct" required></label>
       <button class="btn big-btn" type="submit">${ui("vFindBtn")}</button>
     </form>
-    ${mine.length ? `<div class="v-mine">${mine.map(m => `<a class="btn" href="#${esc(m.token)}">${esc(m.code)} · ${esc(m.date || "")}</a>`).join("")}</div>` : ""}
+    ${mine.length ? (() => { const today = new Date().toISOString().slice(0, 10), pal = ["#116241", "#2f5fb3", "#8a4fb5", "#c27a00", "#0f7c86", "#B23A1E"];
+      const nm = id => { const s = (typeof SHOPS !== "undefined" ? SHOPS : []).find(x => x.id === id); return s ? tx(s.name) : ""; };
+      // 📱 이 기기에서 한 예약: 다가오는 예약은 색 카드로, 지난 예약은 흐리게 (예전엔 모두 같은 주황 버튼이라 구별이 안 됐어요)
+      return `<h3 class="v-mine-h">${ui("vMineH")}</h3><div class="v-mine">${mine.map((m, i) => { const up = (m.date || "") >= today, c = pal[i % pal.length], n = nm(m.shop);
+        return `<a class="v-mc ${up ? "up" : "past"}" style="--vc:${c}" href="#${esc(m.token)}"><span class="v-mc-top">${up ? `<em>${ui("vUp")}</em>` : `<em class="p">${ui("vPast")}</em>`}<b>📅 ${esc(m.date || "-")}</b></span>${n ? `<span class="v-mc-n">${esc(n)}</span>` : ""}<span class="v-mc-c" translate="no">${esc(m.code)}</span><i aria-hidden="true">›</i></a>`; }).join("")}</div>`; })() : ""}
     <p><a href="./">${ui("vHome")}</a></p></div>`;
   $("findF").onsubmit = async e => {
     e.preventDefault();
