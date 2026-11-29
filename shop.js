@@ -282,12 +282,13 @@ if (!shop) {
     <h2 id="bookTitle" ${pending ? "hidden" : ""}>${ui("book")}</h2>
     <p class="find-hint" ${pending ? "hidden" : ""}>${ui("vAlready")} <a href="booking.html">🔎 ${ui("vFind")}</a></p>
     <form id="form" class="form" ${pending ? "hidden" : ""}>
-      <label>${ui("fMenu")}<select name="menu" id="fMenu">${(() => { const op = (i, lb) => { const m = shop.menu[i]; return `<option value="${i}">${lb} – ${(pf => pf && pf.cut ? money(pf.price) + " 🎁" : money(m.price))(promoFor(shop, i))}</option>`; };
+      <label class="mp-l">${ui("fMenu")}<button type="button" class="mp-btn" id="mpBtn" aria-haspopup="listbox" aria-expanded="false"></button><select name="menu" id="fMenu" class="mp-native" tabindex="-1" aria-hidden="true">${(() => { const op = (i, lb) => { const m = shop.menu[i]; return `<option value="${i}">${lb} – ${(pf => pf && pf.cut ? money(pf.price) + " 🎁" : money(m.price))(promoFor(shop, i))}</option>`; };
         const ops = g => g.items.map(i => op(i, g.items.length > 1 || shop.menu[i].min ? `${esc(g.n)} · ${shop.menu[i].min || "-"} ${ui("min")}` : esc(g.n))).join("");
         // 분류가 있으면 분류(스파 · 네일 · 여성 …)로 묶고, 없으면 시간만 다른 메뉴끼리 묶어요
         if (mHasSec) { const secs = []; mGroups.forEach(g => { const k = g.top + (g.sub ? " · " + g.sub : ""); let x = secs.find(y => y.k === k); if (!x) secs.push(x = { k, gs: [] }); x.gs.push(g); });
           return secs.map(x => `<optgroup label="${esc(x.k)}">${x.gs.map(ops).join("")}</optgroup>`).join(""); }
         return mGroups.map(g => g.items.length > 1 ? `<optgroup label="${esc(g.n)}">${ops(g)}</optgroup>` : op(g.items[0], tx(shop.menu[g.items[0]].name))).join(""); })()}</select></label>
+      <div class="mp" id="mpPanel" hidden></div>
       <p class="pm-est" id="pmEst" hidden></p>
       <div class="bk-pick">
         <button type="button" class="bk-sum" id="bkSum"><span class="bk-ic">📅</span><span id="bkSumT">${ui("pickDT")}</span><span class="bk-car">▾</span></button>
@@ -500,7 +501,35 @@ ${f.text}
     if (AV && fDate.value) { if (fTime.value && !slotsFor().includes(fTime.value)) { fTime.value = ""; drawSum(); } if (!$("bkPanel").hidden) drawSlots(); } };
   $("pplM").onclick = () => { setPpl(+$("fPeople").value - 1); drawSum(); }; $("pplP").onclick = () => { setPpl(+$("fPeople").value + 1); drawSum(); }; setPpl(1);
   fMenu.onchange = () => { if (fTime.value && !slotsFor().includes(fTime.value)) fTime.value = ""; drawSlots(); drawSum();
-    document.querySelectorAll(".mg-opt").forEach(b => b.classList.toggle("on", b.dataset.i === fMenu.value)); };
+    document.querySelectorAll(".mg-opt").forEach(b => b.classList.toggle("on", b.dataset.i === fMenu.value)); mpLabel(); };
+  // 📋 메뉴 고르기: 휴대폰 기본 목록 대신 분류별 색 · 시간 버튼으로 보기 좋게 (값은 숨긴 select 에 그대로 넣어요)
+  const MP_PAL = ["#B23A1E", "#116241", "#2f5fb3", "#8a4fb5", "#c27a00", "#0f7c86"];
+  const mpCol = g => mHasSec ? MP_PAL[Math.max(0, mTops.indexOf(g.top)) % MP_PAL.length] : MP_PAL[0];
+  const mpPrice = i => (pf => pf && pf.cut ? money(pf.price) + " 🎁" : money(shop.menu[i].price))(promoFor(shop, i));
+  const mpG = i => mGroups.find(g => g.items.includes(i));
+  function mpLabel() { const i = +fMenu.value, g = mpG(i), m = shop.menu[i] || {}; if (!g) return;
+    $("mpBtn").innerHTML = `<i style="background:${mpCol(g)}"></i><span><b>${esc(g.n)}</b>${m.min ? ` · ${m.min}${ui("min")}` : ""}<small>${mpPrice(i)}</small></span><em aria-hidden="true">▾</em>`; }
+  function mpOpen(on) { const p = $("mpPanel"), b = $("mpBtn"); if (!on) { p.hidden = true; b.setAttribute("aria-expanded", "false"); document.body.classList.remove("mp-lock"); return; }
+    let h = "", lastT = null, lastS = null;
+    if (mTops.length > 1) h += `<div class="mp-tabs">${mTops.map((t, k) => `<button type="button" data-mpj="${k}" style="--mc:${MP_PAL[k % MP_PAL.length]}">${esc(t)}</button>`).join("")}</div>`;
+    h += `<div class="mp-list">`;
+    mGroups.forEach(g => { const c = mpCol(g);
+      if (mHasSec && g.top !== lastT) { h += `<div class="mp-sec" data-mpt="${mTops.indexOf(g.top)}" style="--mc:${c}">${esc(g.top)}</div>`; lastT = g.top; lastS = null; }
+      if (g.sub && g.sub !== lastS) { h += `<div class="mp-sub" style="--mc:${c}">${esc(g.sub)}</div>`; lastS = g.sub; }
+      h += `<div class="mp-g" style="--mc:${c}"><div class="mp-n">${esc(g.n)}${g.o ? `<small translate="no">${esc(g.o)}</small>` : ""}</div><div class="mp-os">${g.items.map(i => { const m = shop.menu[i];
+        const pr = String(mpPrice(i)), k = pr.indexOf(" (");   // "₫400,000 (약 ₩22,000)" → 두 줄로
+        return `<button type="button" class="mp-o ${String(i) === fMenu.value ? "on" : ""}" data-i="${i}" role="option" aria-selected="${String(i) === fMenu.value}">${m.min ? `<b>${m.min}${ui("min")}</b>` : ""}<span>${k > 0 ? `${pr.slice(0, k)}<small>${pr.slice(k + 1)}</small>` : pr}</span></button>`; }).join("")}</div></div>`; });
+    p.innerHTML = `<div class="mp-head"><b>${ui("fMenu")}</b><button type="button" class="mp-x" aria-label="close">✕</button></div>` + h + `</div>`;
+    p.hidden = false; b.setAttribute("aria-expanded", "true"); if (matchMedia("(max-width: 640px)").matches) document.body.classList.add("mp-lock");
+    p.querySelector(".mp-x").onclick = () => mpOpen(false);
+    p.querySelectorAll("[data-mpj]").forEach(t => t.onclick = () => { const el = p.querySelector(`.mp-sec[data-mpt="${t.dataset.mpj}"]`), L = p.querySelector(".mp-list"); if (el && L) L.scrollTo({ top: el.offsetTop - L.offsetTop, behavior: "smooth" }); });
+    p.querySelectorAll(".mp-o").forEach(o => o.onclick = () => { fMenu.value = o.dataset.i; fMenu.onchange(); mpOpen(false); $("mpBtn").focus(); });
+    const cur = p.querySelector(".mp-o.on"), L = p.querySelector(".mp-list"); if (cur && L) L.scrollTop = Math.max(0, cur.closest(".mp-g").offsetTop - L.offsetTop - 40);
+  }
+  $("mpBtn").onclick = e => { e.preventDefault(); mpOpen($("mpPanel").hidden); };
+  document.addEventListener("click", e => { const p = $("mpPanel"); if (p && !p.hidden && !e.target.closest("#mpPanel, #mpBtn")) mpOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("mpPanel") && !$("mpPanel").hidden) mpOpen(false); });
+  mpLabel();
   drawSum();
 
   document.querySelectorAll(".pick").forEach(btn => btn.onclick = () => {
