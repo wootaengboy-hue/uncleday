@@ -16,6 +16,7 @@ for m in d["menu"]:
     if not g: g = {"key": key, "sec": key[0], "name": key[1], "orig": m.get("orig", ""), "desc": (m.get("desc") or {}).get("ko", ""), "rows": []}; groups.append(g)
     elif not g["desc"]: g["desc"] = (m.get("desc") or {}).get("ko", "")
     g["rows"].append((m.get("min") or 0, m["price"]))
+    if not m["price"] and g["desc"] and len(g["desc"]) <= 14: g["rdesc"], g["desc"] = g["desc"], ""   # 가격 대신 '개당 1,000원' 같은 짧은 안내는 오른쪽에
 won = lambda p: f"{p:,}₫".replace(",", ".")
 
 def layout(draw=None, y0=0):
@@ -30,9 +31,13 @@ def layout(draw=None, y0=0):
     y = 340; last = None
     for g in groups:
         if g["sec"] and g["sec"] != last:
-            last = g["sec"]; y += 18
-            if draw: draw.rounded_rectangle((PAD, y, PAD + 14, y + 44), 4, fill=ORANGE)
-            T((PAD + 32, y + 22), g["sec"], F("ExtraBold", 40), DEEP, "lm"); y += 72
+            last = g["sec"]; sub = ">" in g["sec"]; nm = g["sec"].split(">")[-1].strip()
+            if sub:   # 하위 분류 (예: 이발관 > SET COMBO) 는 작은 제목
+                y += 6; T((PAD, y + 18), nm, F("ExtraBold", 32), ORANGE, "lm"); y += 52
+            else:
+                y += 18
+                if draw: draw.rounded_rectangle((PAD, y, PAD + 14, y + 44), 4, fill=ORANGE)
+                T((PAD + 32, y + 22), nm, F("ExtraBold", 40), DEEP, "lm"); y += 72
         top = y
         T((PAD, y), g["name"], F("Bold", 38), INK); ny = y + 50
         if g["orig"] and g["orig"] != g["name"]: T((PAD, ny), g["orig"], F("Regular", 26), MUTE); ny += 36
@@ -48,7 +53,7 @@ def layout(draw=None, y0=0):
         ry = top + 4
         for mins, price in g["rows"]:
             if mins: T((W - PAD - 300, ry + 22), f"{mins}분", F("SemiBold", 32), GREEN, "lm")
-            T((W - PAD, ry + 22), won(price), F("Bold", 36), INK, "rm"); ry += 54
+            T((W - PAD, ry + 22), won(price) if price else (g.get("rdesc") or "상담 후 안내"), F("Bold", 36) if price else F("SemiBold", 30), INK if price else MUTE, "rm"); ry += 54
         y = max(ny, ry) + 18
         if draw: draw.line((PAD, y, W - PAD, y), fill=LINE, width=2)
         y += 26

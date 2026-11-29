@@ -1274,6 +1274,14 @@
       "title": "뷰스파 가격표 이미지 새로 그려 넣기",
       "note": "구글 리뷰 사진 대신 메뉴판 숫자로 엉클데이 디자인 가격표를 새로 그림 (images/boards/view-spa-2607.webp) · 업체 페이지 '가격표'에 나와요 · 다른 업체도 tools/price-card.py 로 만들 수 있어요",
       "memo": "supabase/universe76.sql · tools/price-card.py"
+    },
+    {
+      "group": "업체 정보",
+      "priority": "high",
+      "status": "done",
+      "title": "뷰스파(부산이발관 본점) 메뉴 이름 · 분류를 가게 메뉴판 그대로",
+      "note": "원칙: 메뉴 이름은 가게가 쓰는 이름 그대로 (태교 마사지 ≠ 임산부 마사지) · 분류 이발관(+SET COMBO) / 마사지 / 네일 · 메뉴 32개 · 가격표 이미지도 다시 그림 (2026년 10월 메뉴판)",
+      "memo": "supabase/universe77.sql (75 · 76 대신) · tools/price-card.py 하위 분류 · 가격 대신 짧은 안내"
     }
   ]
 }
