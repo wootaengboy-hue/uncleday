@@ -66,7 +66,7 @@ function vfDraw() {
   // 검색: 베트남어 성조 · 띄어쓰기 · 하이픈 무시 (예: 'tam an' → Tâm An · tam-an-medical)
   const fold = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[\s\-_.·]+/g, "");
   const q = fold(VF.q);
-  const list = rows.filter(F[VF.f] || F.all).filter(r => !q || fold([vfName(r.s), r.s.name.en, r.s.name.vi, r.s.id, vfSrc(r.s.id).web].join(" ")).includes(q));
+  const list = rows.filter(r => (F[VF.f] || F.all)(r) || r.s.id === VF.keep).filter(r => !q || fold([vfName(r.s), r.s.name.en, r.s.name.vi, r.s.id, vfSrc(r.s.id).web].join(" ")).includes(q));
   el.innerHTML = `<div class="vf">
     <div class="vf-tiles"><div><small>전체 업체</small><b>${cnt.all}</b></div><div><small>검수 대기</small><b class="w">${cnt.todo}</b></div><div><small>검수 완료</small><b class="g">${cnt.done}</b></div><div><small>링크 없음 · 현장 확인</small><b>${cnt.none}</b></div><div><small>사진 사용 허락</small><b>${cnt.photo}</b></div></div>
     <div class="vf-auto">
@@ -306,9 +306,10 @@ function vfBind(el) {
   const bx = el.querySelector("#vfBulkX"); if (bx) bx.onclick = () => { if (VF.bulk) VF.bulk.stop = 1; };
   const nw = el.querySelector("#vfNew"); if (nw) nw.onclick = () => vfNewShop(el.querySelector("#vfNewUrl").value.trim(), el.querySelector("#vfNewCity").value, el.querySelector("#vfNewCat").value);
 
-  el.querySelectorAll("[data-vff]").forEach(b => b.onclick = () => { VF.f = b.dataset.vff; vfDraw(); });
+  el.querySelectorAll("[data-vff]").forEach(b => b.onclick = () => { VF.f = b.dataset.vff; VF.keep = null; vfDraw(); });
   const q = el.querySelector("#vfQ"); if (q) q.oninput = () => { VF.q = q.value; const p = q.selectionStart; vfDraw(); const n = document.getElementById("vfQ"); n.focus(); n.setSelectionRange(p, p); };
-  el.querySelectorAll("[data-vfo]").forEach(h => h.onclick = e => { if (e.target.closest("a")) return; VF.open = VF.open === h.dataset.vfo ? null : h.dataset.vfo; vfDraw(); });
+  // 열려 '보이는' 업체를 누르면 닫고, 아니면 열어요 (검수 완료 뒤 목록에서 빠졌다가 '완료' 탭에서 다시 누르면 한 번에 열리게 · 예전엔 닫힘으로 처리돼 두 번 눌러야 했어요)
+  el.querySelectorAll("[data-vfo]").forEach(h => h.onclick = e => { if (e.target.closest("a")) return; const shown = !!(h.closest(".vf-row") || h).classList.contains("open") && VF.open === h.dataset.vfo; VF.open = shown ? null : h.dataset.vfo; VF._scroll = null; vfDraw(); });
   const row = el.querySelector(".vf-row.open"); if (!row) return;
   const id = row.dataset.vfid, s = vfShop(id), x = vfSrc(id), c = x.crawled || {};
   const ph = row.querySelector("#vfPh"), pn = row.querySelector("#vfPhN");
@@ -421,6 +422,7 @@ function vfBind(el) {
           const dl = (F.deals || []).filter(t => vfOn(D, "deal:" + t)); if (dl.length) s.promos = (s.promos || []).concat(dl.map(t => ({ id: "p" + Math.random().toString(36).slice(2, 9), on: true, kind: "text", menus: [], t: { ko: t } }))).slice(0, 10); }
         if (goPub) META[id] = { ...(META[id] || {}), published: true };
         if (n || goPub) await dbSaveShop(s);
+        VF.keep = id;   // 완료해도 목록에서 바로 사라지지 않게 (다시 고치기 · 다시 검수 대기로)
         await vfSave(id, { crawled: { ...c, draft: null }, review: "done", reviewed_at: new Date().toISOString(), reviewed_by: ME.email },
           `${vfName(s)} 검수 완료${n ? ` · ${n}개를 손님 화면과 업체 정보에 반영했어요` : ""}${goPub ? " · 손님 화면에 공개했어요" : ""}`);
         if (typeof drawList === "function") try { drawList(); } catch (e) {}
