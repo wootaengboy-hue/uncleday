@@ -1186,6 +1186,14 @@
       "title": "업체 사진 모음에서 '📸 가게 사진' 제목 빼기",
       "note": "사진만 바로 나와요 · 휴대폰에서 사진이 3장일 때 아래에 생기던 빈 칸도 없앰",
       "memo": "shop-rich.js · style.css (.rg.big 모바일 grid-auto-rows)"
+    },
+    {
+      "group": "관리자",
+      "priority": "normal",
+      "status": "done",
+      "title": "대시보드 언어 통계: ru · th · nl 같은 코드 대신 국기 + 한국어 이름",
+      "note": "러시아어 · 태국어 · 네덜란드어 등 30여 개 언어 이름 추가 · 목록에 없는 언어도 '🌐 ○○어 (코드)'로 자동 표시",
+      "memo": "admin.js DIM_NAMES.lang · langKo"
     }
   ]
 }

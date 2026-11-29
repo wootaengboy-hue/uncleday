@@ -77,10 +77,12 @@ async function loadDims(m, force) {
 const DIM_NAMES = {
   src: { kakao: "💬 카카오톡", naver: "🟢 네이버", google: "🔍 구글", instagram: "📸 인스타그램", facebook: "📘 페이스북", youtube: "▶️ 유튜브", tiktok: "🎵 틱톡", threads: "🧵 스레드", x: "✖️ X(트위터)", bing: "🔎 빙", line: "💚 라인", zalo: "🔵 잘로", ai: "🤖 AI 검색(챗GPT 등)", share: "🔗 공유 링크", direct: "⌨️ 직접 방문", etc: "🌐 기타 사이트", unknown: "❔ 알 수 없음" },
   dev: { mobile: "📱 휴대폰", pc: "💻 PC", tablet: "📲 태블릿", unknown: "❔ 알 수 없음" },
-  lang: { ko: "🇰🇷 한국어", vi: "🇻🇳 베트남어", en: "🇺🇸 영어", ja: "🇯🇵 일본어", zh: "🇨🇳 중국어", unknown: "❔ 알 수 없음" },
+  lang: { ko: "🇰🇷 한국어", vi: "🇻🇳 베트남어", en: "🇺🇸 영어", ja: "🇯🇵 일본어", zh: "🇨🇳 중국어", "zh-TW": "🇹🇼 중국어(번체)", ru: "🇷🇺 러시아어", th: "🇹🇭 태국어", nl: "🇳🇱 네덜란드어", fr: "🇫🇷 프랑스어", de: "🇩🇪 독일어", es: "🇪🇸 스페인어", it: "🇮🇹 이탈리아어", pt: "🇵🇹 포르투갈어", id: "🇮🇩 인도네시아어", ms: "🇲🇾 말레이어", hi: "🇮🇳 힌디어", tl: "🇵🇭 필리핀어", km: "🇰🇭 크메르어", lo: "🇱🇦 라오스어", mn: "🇲🇳 몽골어", uz: "🇺🇿 우즈베크어", kk: "🇰🇿 카자흐어", uk: "🇺🇦 우크라이나어", pl: "🇵🇱 폴란드어", tr: "🇹🇷 튀르키예어", ar: "🇸🇦 아랍어", he: "🇮🇱 히브리어", sv: "🇸🇪 스웨덴어", da: "🇩🇰 덴마크어", no: "🇳🇴 노르웨이어", nb: "🇳🇴 노르웨이어", fi: "🇫🇮 핀란드어", cs: "🇨🇿 체코어", hu: "🇭🇺 헝가리어", ro: "🇷🇴 루마니아어", el: "🇬🇷 그리스어", unknown: "❔ 알 수 없음" },
   tz: { kr: "🇰🇷 한국", vn: "🇻🇳 베트남·동남아", etc: "🌏 그 밖의 나라", unknown: "❔ 알 수 없음" }
 };
-const dimName = (d, v) => (DIM_NAMES[d] || {})[v] || (v.startsWith("utm:") ? "🏷️ 광고 링크: " + v.slice(4) : v);
+// 목록에 없는 언어 코드도 브라우저가 아는 한국어 이름으로 (예: "sw" → "스와힐리어 (sw)")
+const langKo = v => { try { const n = new Intl.DisplayNames(["ko"], { type: "language" }).of(v); return n && n !== v ? "🌐 " + n + " (" + v + ")" : v; } catch (e) { return v; } };
+const dimName = (d, v) => (DIM_NAMES[d] || {})[v] || (v.startsWith("utm:") ? "🏷️ 광고 링크: " + v.slice(4) : d === "lang" ? langKo(v) : v);
 // 시간대 이름 → 나라 (휴대폰·PC 시계 기준, IP 아님)
 const ZONE_CC = { "Asia/Seoul": "🇰🇷 한국", "Asia/Ho_Chi_Minh": "🇻🇳 베트남", "Asia/Saigon": "🇻🇳 베트남", "Asia/Bangkok": "🇹🇭 태국·베트남 북부·라오스·캄보디아(같은 시간대)",
   "Asia/Tokyo": "🇯🇵 일본", "Asia/Shanghai": "🇨🇳 중국", "Asia/Hong_Kong": "🇭🇰 홍콩", "Asia/Taipei": "🇹🇼 대만", "Asia/Singapore": "🇸🇬 싱가포르", "Asia/Kuala_Lumpur": "🇲🇾 말레이시아",
