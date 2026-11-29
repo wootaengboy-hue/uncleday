@@ -37,6 +37,9 @@ function shopRich(shop) {
     const more = urls.length > 5 ? urls.length - 5 : 0;
     ga.innerHTML = `<div aria-label="${esc(ui("richGal"))}" class="rg ${urls.length >= 3 ? "big" : ""}">${urls.slice(0, 5).map((u, i) => `<button type="button" class="rg-i" data-gi="${i}" aria-label="photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'">${i === 4 && more ? `<span class="rg-more">+${more}</span>` : ""}</button>`).join("")}</div>`;
     ga.querySelectorAll("[data-gi]").forEach(b => b.onclick = () => richLightbox(urls, +b.dataset.gi));
+    // 📱 세로 사진은 칸에 맞춰 자르지 않고 전체가 보이게 (뒤는 같은 사진을 흐리게 깔아요)
+    ga.querySelectorAll(".rg-i img").forEach(im => { const f = () => { if (im.naturalHeight > im.naturalWidth * 1.1) { const t = im.parentNode; t.classList.add("tall"); t.style.setProperty("--bg", `url("${im.currentSrc || im.src}")`); } };
+      if (im.complete && im.naturalWidth) f(); else im.addEventListener("load", f, { once: true }); });
   }).catch(() => {});
 }
 function richLightbox(urls, i) {

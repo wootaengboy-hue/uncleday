@@ -639,7 +639,7 @@ function mqCard(m) {
       <div class="mq-iss">${Object.entries(MQ_ISS).map(([k, t]) => `<label class="${(m.issues || []).includes(k) ? "on" : ""}"><input type="checkbox" data-mqis="${k}" ${(m.issues || []).includes(k) ? "checked" : ""}>${t}</label>`).join("")}</div>
       ${m.note ? `<p class="mq-note">${/^원래 주소:/.test(m.note) ? "🔗" : "🤖"} ${mqNoteHtml(m.note)}</p>` : ""}
       <div class="mq-an" data-mqan><small>🔍 사진 살펴보는 중…</small></div>
-      ${m.orig_url ? `<div class="mq-frame"><b>작업본 틀</b><button class="btn sm" data-mqstamp="fit">🖼️ 전체 보이기 (안 잘림)</button>
+      ${m.orig_url ? `<div class="mq-frame"><b>작업본 틀</b><button class="btn sm" data-mqstamp="orig" title="자르지 않고 원래 모양(세로면 세로)으로 · 업체 페이지 사진 모음에 그대로 나가요">📱 원래 비율 그대로</button><button class="btn sm" data-mqstamp="fit">🖼️ 16:9 안에 전체 보이기</button>
         ${[["crop:0", "▲ 위쪽", "◀ 왼쪽"], ["crop:.5", "● 가운데", "● 가운데"], ["crop:1", "▼ 아래쪽", "▶ 오른쪽"]].map(([k, v, h]) => `<button class="btn sm" data-mqstamp="${k}" data-v="${v} 남기기" data-h="${h} 남기기">${v} 남기기</button>`).join("")}
         <div class="mq-slide"><span data-mqsl0>▲ 위</span><input type="range" min="0" max="100" value="50" data-mqpos aria-label="자를 위치"><span data-mqsl1>아래 ▼</span><button class="btn sm main" data-mqstamp="crop:pos">✂️ 이 위치로 자르기</button></div>
         <small>원본 위 <b style="color:#f97316">주황 네모</b>가 손님 화면에 보일 부분이에요 · 막대를 밀어 위치를 고른 뒤 [이 위치로 자르기]</small></div>` : ""}
@@ -672,7 +672,9 @@ async function mqUpd(m, patch, msg) {
 }
 async function mqMain(m, on) {
   const s = vfShop(m.shop_id); if (!s) return;
-  if (on) { s.img = m.work_url; s.imgPos = "50% 50%"; } else if (s.img === m.work_url) delete s.img;
+  if (on) { s.img = m.work_url; s.imgPos = "50% 50%";
+    mqLoadImg(m.work_url).then(i => { if (i.naturalHeight > i.naturalWidth * 1.1) toast("세로 사진이라 맨 위 대표 자리(가로)에서는 위아래가 잘려 보여요 · 대표로 쓰려면 '▲ 위쪽 남기기' 같은 16:9 작업본을 권해요", 7000); }).catch(() => {}); }
+  else if (s.img === m.work_url) delete s.img;
   try { await dbSaveShop(s); toast(on ? "대표 사진으로 노출해요 (손님 화면 바로 · 검색엔진 페이지는 1시간 안)" : "대표 사진에서 내렸어요 · 예시 이미지가 나가요"); mqDraw(); } catch (e) { dbErr(e, "업체 저장"); }
 }
 
@@ -718,7 +720,14 @@ async function mqStamp(blob, shopName, stamp = true, mode = "auto", ay = null) {
   try {
     const [img, logo] = await Promise.all([mqLoadImg(u), stamp ? mqLogo() : null]);
     const R = 16 / 9, an = mqAnalyze(img), fit = mode === "fit" || (mode === "auto" && an.logo && an.loss > 0.1);   // 사진은 꽉 채우고(자르기), 로고 · 그래픽만 전체 보이기
+    // 📱 세로 그대로: 세로 사진(간판 · 건물 전체 등)은 자르지 않고 원래 비율로 — 업체 페이지 사진 모음에 세로로 들어가요
+    const orig = mode === "orig" || (mode === "auto" && !an.logo && img.height > img.width * 1.1);
     let w, h, cv, x;
+    if (orig) {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)); w = Math.round(img.width * k); h = Math.round(img.height * k);
+      cv = document.createElement("canvas"); cv.width = w; cv.height = h; x = cv.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, w, h);
+      return await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("작업본을 만들지 못했어요")), "image/jpeg", 0.86));
+    }
     if (fit) {   // 자르지 않고 전체 넣기 — 로고는 바탕색으로, 사진은 흐린 같은 사진으로 여백을 채워요
       w = 1600; h = Math.round(w / R); cv = document.createElement("canvas"); cv.width = w; cv.height = h; x = cv.getContext("2d"); x.imageSmoothingQuality = "high";
       if (an.logo) { x.fillStyle = an.edge; x.fillRect(0, 0, w, h); }
@@ -869,7 +878,7 @@ function mqBind(el) {
     card.querySelectorAll("[data-mqstamp]").forEach(rs => rs.onclick = async () => {
       let [mode, ay] = rs.dataset.mqstamp.split(":"); if (ay === "pos") ay = String((+card.querySelector("[data-mqpos]").value) / 100);
       card.querySelectorAll("[data-mqstamp]").forEach(b => b.disabled = true); rs.textContent = "만드는 중…";
-      try { await mqRemake(m, mode, ay != null ? +ay : null); toast(mode === "fit" ? "작업본을 다시 만들었어요 · 자르지 않고 전체가 보여요" : "작업본을 다시 만들었어요 · 고른 쪽을 남기고 16:9로 잘랐어요"); mqDraw();
+      try { await mqRemake(m, mode, ay != null ? +ay : null); toast(mode === "orig" ? "작업본을 원래 비율 그대로 만들었어요 · 업체 페이지 사진 모음에 세로 사진으로 나가요" : mode === "fit" ? "작업본을 다시 만들었어요 · 자르지 않고 전체가 보여요" : "작업본을 다시 만들었어요 · 고른 쪽을 남기고 16:9로 잘랐어요"); mqDraw();
       } catch (e) { dbErr(e, "작업본 다시 만들기"); mqDraw(); }
     });
     // 📷 다른 사진으로 바꾸기 — 같은 업체 · 같은 출처 그대로, 원본 · 작업본만 새 사진으로 (판정 · 문제 표시는 처음부터)
