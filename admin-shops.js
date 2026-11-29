@@ -173,9 +173,7 @@ function openEditor(id, preset, opts = {}) {
     <div class="panel-head"><h2 id="pTitle"></h2>
       <button class="btn" id="pCancel">닫기</button><button class="btn main" id="pOk">저장</button></div>
     <div class="panel-body">
-      ${needsReview(s) ? `<div class="review" id="revBox"><h3>⚠ 확인이 필요해요</h3>
-        <ul>${s.review.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-        <div><button class="btn sm" id="revDone" type="button">확인 끝 · 배너 지우기</button> <span class="hint">누른 뒤 '저장'을 눌러야 저장돼요.</span></div></div>` : ""}
+      <div id="revBox"></div>
       <div class="box">
         <label class="switch best-sw ${s.best ? "on" : ""}" id="bSw"><input type="checkbox" id="bChk" ${s.best ? "checked" : ""}>
           <div><b>✦ 엉클 인증업체 배지 달기</b><div class="hint">켜면 손님 화면의 업체 사진과 이름 옆에 반짝이는 '엉클 인증업체' 배지가 붙고, 목록에서 맨 앞에 보여요.</div></div></label>
@@ -369,7 +367,18 @@ function openEditor(id, preset, opts = {}) {
     $("geoApx").hidden = !(s.geo && s.geoApprox);
     $("geoView").hidden = !s.geo; if (s.geo) $("geoView").href = `https://www.google.com/maps?q=${s.geo.join(",")}`;
   };
-  if ($("revDone")) $("revDone").onclick = () => { delete s.review; $("revBox").remove(); toast("배너를 지웠어요. '저장'을 눌러 주세요."); };
+  // ⚠ 확인 필요: 메모가 있으면 노란 상자 (한 줄씩 지우기 · 모두 지우기) · 없으면 '다시 확인 필요로 표시' 한 줄 — 둘 다 '저장'을 눌러야 저장돼요
+  const revDraw = () => { const box = $("revBox"); if (!box) return; const R = Array.isArray(s.review) ? s.review : [];
+    box.className = R.length ? "review" : "rev-add";
+    box.innerHTML = (R.length ? `<h3>⚠ 확인이 필요해요</h3><ul>${R.map((r, i) => `<li>${esc(r)} <button type="button" class="btn sm" data-revx="${i}" title="이 줄만 지우기" aria-label="이 줄 지우기">✕</button></li>`).join("")}</ul>` : "")
+      + `<div class="rev-row"><input id="revIn" placeholder="${R.length ? "확인할 것 더 적기" : "⚠ 다시 확인이 필요하면 적어 두세요 (예: 2호점 영업 중인지 · 가격표 받기)"}"><button class="btn sm ${R.length ? "" : "main"}" id="revAdd" type="button">${R.length ? "＋ 추가" : "⚠ 확인 필요로 표시"}</button>${R.length ? `<button class="btn sm" id="revDone" type="button">확인 끝 · 모두 지우기</button>` : ""}</div>
+      <span class="hint">누른 뒤 '저장'을 눌러야 저장돼요 · 업체 목록의 '⚠ 확인 필요' 숫자에 들어가요 (손님에게는 안 보여요)</span>`;
+    const add = () => { const v = $("revIn").value.trim(); if (!v) { $("revIn").focus(); return toast("무엇을 확인해야 하는지 적어 주세요"); }
+      s.review = [...R, v]; revDraw(); toast("⚠ 확인 필요로 표시했어요 · '저장'을 눌러 주세요"); };
+    $("revAdd").onclick = add; $("revIn").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); add(); } };
+    box.querySelectorAll("[data-revx]").forEach(b => b.onclick = () => { const n = R.filter((_, i) => i !== +b.dataset.revx); if (n.length) s.review = n; else delete s.review; revDraw(); toast("지웠어요 · '저장'을 눌러 주세요"); });
+    if ($("revDone")) $("revDone").onclick = () => { delete s.review; revDraw(); toast("확인 메모를 모두 지웠어요 · '저장'을 눌러 주세요"); }; };
+  revDraw();
   const drawChk = () => { const [n, t] = chkCount(s); $("chkSum").textContent = `확인 ${n} / ${t}` + (n === t ? " · 모두 확인됐어요" : ""); };
   $("bChk").onchange = () => { if ($("bChk").checked) s.best = true; else delete s.best; $("bSw").classList.toggle("on", !!s.best); };
   shopSvDraw(s); shopPmDraw(s); shopExDraw(s);
