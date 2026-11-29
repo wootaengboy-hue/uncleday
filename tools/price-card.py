@@ -31,7 +31,11 @@ def layout(draw=None, y0=0):
     y = 340; last = None
     for g in groups:
         if g["sec"] and g["sec"] != last:
-            last = g["sec"]; sub = ">" in g["sec"]; nm = g["sec"].split(">")[-1].strip()
+            prev = (last or "").split(">")[0].strip(); last = g["sec"]; sub = ">" in g["sec"]; nm = g["sec"].split(">")[-1].strip(); top_ = g["sec"].split(">")[0].strip()
+            if sub and top_ != prev:   # 하위 분류로 바로 시작하면 상위 분류 제목부터
+                y += 18
+                if draw: draw.rounded_rectangle((PAD, y, PAD + 14, y + 44), 4, fill=ORANGE)
+                T((PAD + 32, y + 22), top_, F("ExtraBold", 40), DEEP, "lm"); y += 72
             if sub:   # 하위 분류 (예: 이발관 > SET COMBO) 는 작은 제목
                 y += 6; T((PAD, y + 18), nm, F("ExtraBold", 32), ORANGE, "lm"); y += 52
             else:
@@ -39,7 +43,15 @@ def layout(draw=None, y0=0):
                 if draw: draw.rounded_rectangle((PAD, y, PAD + 14, y + 44), 4, fill=ORANGE)
                 T((PAD + 32, y + 22), nm, F("ExtraBold", 40), DEEP, "lm"); y += 72
         top = y
-        T((PAD, y), g["name"], F("Bold", 38), INK); ny = y + 50
+        # 이름이 길면 왼쪽 칸(가격 앞)까지만 쓰고 줄바꿈
+        fN = F("Bold", 38); MW = W - PAD * 2 - 330; meas = ImageDraw.Draw(Image.new("RGB", (1, 1))); nl, cur = [], ""
+        for w_ in g["name"].split(" "):
+            t = (cur + " " + w_).strip()
+            if meas.textlength(t, font=fN) > MW and cur: nl.append(cur); cur = w_
+            else: cur = t
+        if cur: nl.append(cur)
+        ny = y
+        for ln in nl: T((PAD, ny), ln, fN, INK); ny += 50
         if g["orig"] and g["orig"] != g["name"]: T((PAD, ny), g["orig"], F("Regular", 26), MUTE); ny += 36
         if g["desc"]:
             # 설명은 왼쪽 칸 폭에 맞춰 줄바꿈
@@ -63,7 +75,7 @@ def layout(draw=None, y0=0):
         T((PAD, y), ln, F("Medium", 27), MUTE); y += 40
     y += 24
     if draw: draw.rectangle((0, y, W, y + 110), fill=CREAM)
-    T((PAD, y + 55), "Uncle Day  ·  엉클데이가 가게 메뉴판을 옮겨 정리했어요", F("Bold", 30), GREEN, "lm")
+    T((PAD, y + 55), "Uncle Day  ·  " + d.get("foot", "엉클데이가 가게 메뉴판을 옮겨 정리했어요"), F("Bold", 30), GREEN, "lm")
     return y + 110
 
 H = layout()
