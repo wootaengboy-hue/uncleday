@@ -1322,6 +1322,14 @@
       "title": "메뉴 고르기 창: 아래로 내려간 뒤 위 분류 버튼을 눌러도 안 가던 문제",
       "note": "위에 붙는 분류 제목 위치 대신 바로 다음 메뉴 칸 위치로 계산 · 누른 분류 버튼은 색으로 표시",
       "memo": "shop.js data-mpj · style.css .mp-tabs button.on"
+    },
+    {
+      "group": "공통 화면",
+      "priority": "normal",
+      "status": "done",
+      "title": "머리글 버튼 높이 · 글자 크기 통일",
+      "note": "언어 · 예약 조회 · 내 시술 기록 · 내 예약 · 상담하기 · 카톡 상담 — PC 44px · 휴대폰 36px 동그란 버튼 · 글자 14.5px 굵게 · 모든 페이지 공통",
+      "memo": "style.css .top-in 버튼"
     }
   ]
 }

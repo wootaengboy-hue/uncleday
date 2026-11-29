@@ -1090,3 +1090,14 @@ body.udl-on .m-tabs { top: 96px; }
   .mp-o { padding: 8px 10px; font-size: 14px; min-width: 0; }
   body.mp-lock { overflow: hidden; }
 }
+
+/* 📏 머리글 버튼 높이 통일 (언어 · 예약 조회 · 내 시술 기록 · 내 예약 · 상담하기 · 카톡 상담) — PC 44px · 휴대폰 36px */
+.top-in { align-items: center; }
+.top-in .lang-btn, .top-in .find-bk, .top-in .hist-btn, .top-in .acct-btn, .top-in > .btn.kakao-link, .top-in .kk-btn {
+  box-sizing: border-box; height: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1; vertical-align: middle; margin-top: 0; margin-bottom: 0;
+  font-size: 14.5px !important; font-weight: 700 !important; }
+@media (max-width: 640px) {
+  .top-in .lang-btn, .top-in .find-bk, .top-in .hist-btn, .top-in .acct-btn, .top-in > .btn.kakao-link, .top-in .kk-btn { height: 36px; min-height: 36px; }
+  .top-in .find-bk, .top-in .hist-btn, .top-in .acct-btn, .top-in .kk-btn { min-width: 36px; }
+}
