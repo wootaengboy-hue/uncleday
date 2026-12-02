@@ -151,6 +151,47 @@ function edDecorate() {
   const fit = t => { t.style.height = "auto"; t.style.height = Math.min(Math.max(t.scrollHeight + 2, 64), 520) + "px"; };
   body.querySelectorAll("textarea").forEach(t => { t.classList.add("ed-ta"); fit(t); t.addEventListener("input", () => fit(t)); t.addEventListener("focus", () => fit(t)); });
 }
+const MDE_TOOLS = [["h2", "제목", "큰 제목 (## )"], ["h3", "소제목", "작은 제목 (### )"], ["b", "<b>B</b>", "굵게 (**글자**)"], ["i", "<i>I</i>", "기울임 (*글자*)"], ["s", "<s>S</s>", "취소선 (~~글자~~)"], ["q", "❝", "인용 (> )"], ["ul", "• 목록", "점 목록 (- )"], ["ol", "1. 목록", "번호 목록 (1. )"], ["a", "🔗 링크", "링크 ([글자](주소))"], ["hr", "―", "구분선 (---)"]];
+// 방문 전 참고사항 마크다운 편집기 — 도구 버튼 · 미리보기 · 업체 연락처 경고
+function mdeWire(root) {
+  const draw = box => {
+    const ta = box.querySelector("textarea"), v = ta.value;
+    box.querySelector(".md").innerHTML = v.trim() ? (window.mdLooks && mdLooks(v) ? mdLite(v) : `<ul>${v.split("\n").map(x => x.trim()).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`) : `<span class="hint">비어 있으면 손님 화면에 안 나와요</span>`;
+    const w = box.querySelector(".mde-warn"), bad = [];
+    if (/pf\.kakao\.com|open\.kakao|kakao\s*(talk|id)|카카오\s*(채널|톡|아이디)|카톡/i.test(v)) bad.push("업체 카카오 채널 · 카톡");
+    if (/(\+?84|0)[\s.-]?\d{2,3}[\s.-]?\d{3}[\s.-]?\d{3,4}/.test(v)) bad.push("업체 전화번호");
+    if (/zalo|whatsapp|wa\.me/i.test(v)) bad.push("잘로 · 왓츠앱");
+    if (/직접\s*(예약|문의|연락)/.test(v)) bad.push("'직접 예약 · 문의' 안내");
+    w.hidden = !bad.length;
+    w.innerHTML = bad.length ? `⚠️ <b>${bad.join(" · ")}</b>이(가) 들어 있어요 — 손님이 업체로 바로 연락하면 엉클데이 예약 · 수수료가 빠져요. 문의는 <b>엉클데이 채팅</b>으로 안내해 주세요` : "";
+  };
+  const wrapSel = (ta, a) => {
+    const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, sel = v.slice(s, e);
+    const ls = v.lastIndexOf("\n", s - 1) + 1;
+    const pre = { h2: "## ", h3: "### ", q: "> ", ul: "- ", ol: "1. " }[a];
+    let ins, cs, ce;
+    if (pre) {
+      const le = v.indexOf("\n", e); const end = le < 0 ? v.length : le;
+      const block = v.slice(ls, end).split("\n").map((x, i) => (a === "ol" ? `${i + 1}. ` : pre) + x.replace(/^(#{1,4}\s|>\s?|[-*]\s|\d+[.)]\s)/, "")).join("\n");
+      ta.setRangeText(block, ls, end, "end"); ta.focus(); return;
+    }
+    if (a === "hr") { ins = (s && v[s - 1] !== "\n" ? "\n" : "") + "---\n"; ta.setRangeText(ins, s, e, "end"); ta.focus(); return; }
+    if (a === "a") { const txt = sel || "링크 글자"; ins = `[${txt}](https://)`; ta.setRangeText(ins, s, e, "start"); cs = s + txt.length + 3; ce = cs + 8; ta.setSelectionRange(cs, ce); ta.focus(); return; }
+    const m = { b: "**", i: "*", s: "~~" }[a]; const txt = sel || "글자";
+    ta.setRangeText(m + txt + m, s, e, "start"); ta.setSelectionRange(s + m.length, s + m.length + txt.length); ta.focus();
+  };
+  root.querySelectorAll(".mde").forEach(box => {
+    const ta = box.querySelector("textarea");
+    ta.addEventListener("input", () => draw(box));
+    box.querySelectorAll("[data-md]").forEach(b => b.onclick = () => { wrapSel(ta, b.dataset.md); draw(box); });
+    ta.addEventListener("keydown", ev => { if ((ev.ctrlKey || ev.metaKey) && /^[bi]$/i.test(ev.key)) { ev.preventDefault(); wrapSel(ta, ev.key.toLowerCase()); draw(box); } });
+    draw(box);
+  });
+  root.querySelectorAll(".mde-tab").forEach(b => b.onclick = () => {
+    root.querySelectorAll(".mde-tab").forEach(x => x.classList.toggle("on", x === b));
+    root.querySelectorAll(".mde").forEach(x => x.hidden = x.dataset.mde !== b.dataset.mdl);
+  });
+}
 function openEditor(id, preset, opts = {}) {
   const isNew = !id;
   const orig = isNew ? null : shops.find(s => s.id === id);
@@ -254,8 +295,15 @@ function openEditor(id, preset, opts = {}) {
       <div class="box"><h3>소개</h3>
         ${pair("desc", "소개글", true)}
         ${pair("recommend", "이런 분께 추천", false)}
-        ${pair("notice", "📌 방문 전 참고사항", true)}
-        <small class="hint" style="margin-top:-6px">📌 손님 화면 영업시간 · 지도 바로 아래 파란 칸으로 나와요 · 한 문장씩 줄을 바꿔 써 주세요 · 비우면 안 나와요</small>
+        <div class="mde-wrap"><span class="f"><span>📌 방문 전 참고사항 <small class="hint">마크다운으로 꾸밀 수 있어요 · 오른쪽(모바일은 아래)에 손님 화면 미리보기</small></span></span>
+          <div class="mde-tabs">${LN.map(([l, n], j) => `<button type="button" class="mde-tab ${j ? "" : "on"}" data-mdl="${l}">${n}${(s.notice[l] || "").trim() ? " ✓" : ""}</button>`).join("")}</div>
+          ${LN.map(([l], j) => `<div class="mde" data-mde="${l}" ${j ? "hidden" : ""}>
+            <div class="mde-bar">${MDE_TOOLS.map(([a, lab, tip]) => `<button type="button" data-md="${a}" title="${tip}">${lab}</button>`).join("")}</div>
+            <div class="mde-body"><textarea data-k="notice.${l}" spellcheck="false" placeholder="예)&#10;## 🧳 짐 보관&#10;캐리어는 무료로 맡아 드려요&#10;&#10;## 🔥 당일 예약&#10;**엉클데이 채팅**으로 문의해 주세요">${esc(s.notice[l] || "")}</textarea>
+            <div class="mde-prev vn-box"><b>📌 방문 전 참고사항</b><div class="md"></div></div></div>
+            <div class="mde-warn" hidden></div></div>`).join("")}
+        </div>
+        <small class="hint">📌 손님 화면 영업시간 · 지도 바로 아래 파란 칸으로 나와요 · 비우면 안 나와요 · 마크다운 없이 한 줄씩 쓰면 예전처럼 줄마다 점(•)으로 보여요</small>
         <div><span class="f"><span>태그</span></span><div id="tagList" style="display:grid;gap:8px;margin-top:4px"></div>
           <button class="btn sm" id="tagAdd" type="button" style="margin-top:8px">＋ 태그 추가</button></div>
       </div>
@@ -316,6 +364,7 @@ function openEditor(id, preset, opts = {}) {
           <button class="btn sm" id="dupBtn" type="button">이 업체 복제</button>
           <button class="btn sm danger" id="delBtn" type="button">업체 삭제</button></div></div>`}
     </div></div></div>`;
+  mdeWire($("layer"));
 
   const title = () => $("pTitle").textContent = (isNew ? "새 업체 · " : "") + (s.name.ko || s.name.en || "이름 없음");
   title();

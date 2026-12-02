@@ -220,9 +220,25 @@ function route() {
 addEventListener("hashchange", route);
 route();
 
+/* 🤝 엉클데이와 함께하는 곳 — 제휴 업체 사진이 옆으로 천천히 흘러가요 (labsby 로고 띠처럼)
+ *  예약 받는(검수 끝난) 업체 중 사진 있는 곳만 · 인증업체(✦) 먼저 · 마우스를 올리거나 손가락을 대면 멈춰요 · '움직임 줄이기' 설정이면 손으로 넘기는 줄로 */
+function drawWithUs() {
+  const box = $("withUs"); if (!box) return;
+  const list = SHOPS.filter(s => s.img && s.verified && !s.hidden).sort((a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0) || (b.rating || 0) - (a.rating || 0)).slice(0, 18);
+  if (list.length < 4) { box.hidden = true; return; }
+  const item = (s, dup) => `<a class="wu-i" href="${shopLink(s.id)}"${dup ? ' tabindex="-1" aria-hidden="true"' : ""}><span class="wu-img"><img src="${s.img}" alt="" loading="lazy" decoding="async" onerror="this.closest('.wu-i').remove()" style="object-position:${s.imgPos || "50% 50%"}"></span><b>${esc(tx(s.name).replace(/\s*\(.*\)\s*$/, ""))}</b></a>`;
+  // 넓은 화면에서도 띠가 끊기지 않게 최소 14칸이 되도록 반복한 뒤 한 번 더 이어 붙여요 (앞 절반만 키보드로 고를 수 있게)
+  const base = Array.from({ length: Math.max(1, Math.ceil(14 / list.length)) }, () => list).flat();
+  const row = base.map((s, i) => item(s, i >= list.length)).join("") + base.map(s => item(s, true)).join("");
+  box.innerHTML = `<h2>${ui("withUs")}</h2><p class="wu-sub">${ui("withUsSub")}</p>
+    <div class="wu-mask"><div class="wu-track" style="--wu-dur:${base.length * 3.2}s">${row}</div></div>`;
+  box.hidden = false;
+}
+drawWithUs();
+
 // 데이터베이스에서 새 정보가 오면 화면을 다시 그려요
 window.onLiveUpdate = () => {
-  drawNear(); drawCats(); drawShops(); drawReviews();
+  drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs();
   const m = location.hash.match(/^#\/shop\/(.+)$/);
   if (m && !document.querySelector("#detail form:not([hidden]) input:focus, #detail textarea:focus")) renderShop(decodeURIComponent(m[1]));
 };

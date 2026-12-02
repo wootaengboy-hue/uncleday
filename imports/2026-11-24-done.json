@@ -1362,6 +1362,38 @@
       "title": "아지트 M 스파 네일 가격 채우기",
       "note": "손 or 발 매니큐어 40분 24만동 · 남성 발 관리 40분 37만동 (새로) · 젤 디자인 네일아트는 판매 목록에 없어 뺌 · 가격표 다시 그림",
       "memo": "supabase/universe83.sql"
+    },
+    {
+      "group": "업체 정보",
+      "priority": "normal",
+      "status": "done",
+      "title": "아지트 M 스파 메뉴 = 가게 가격표 그대로",
+      "note": "대표님이 올린 가격표 사진 4장 기준 · 이발관(귀청소 서비스 3 · 스킨케어 서비스 3) · 네일(베이직케어 2 · 스페셜케어 5 · 젤네일&디자인 8 · 옵션 5) · 마사지 15개 유지 · 마이리얼트립 환산 문구 · krw 모두 삭제 (뷰스파 안내문 포함)",
+      "memo": "supabase/universe84.sql"
+    },
+    {
+      "group": "관리자",
+      "priority": "normal",
+      "status": "done",
+      "title": "방문 전 참고사항 마크다운 편집기",
+      "note": "업체 수정 > 소개 · 도구 버튼(제목 · 굵게 · 기울임 · 취소선 · 인용 · 목록 · 링크 · 구분선) · 실시간 미리보기 · 업체 카톡 · 전화번호 · 직접 예약 문구 경고 · 손님 화면도 마크다운으로 (예전 글은 그대로)",
+      "memo": "md-lite.js · admin-shops.js mdeWire · shop.js"
+    },
+    {
+      "group": "사이트",
+      "priority": "normal",
+      "status": "done",
+      "title": "엉클데이와 함께하는 곳 (흘러가는 업체 띠)",
+      "note": "홈 이야기 사진 아래 · 예약 받는(검수 끝난) 업체 중 사진 있는 곳 · 인증업체 먼저 · 마우스 올리면 멈춤 · 움직임 줄이기 설정이면 손으로 넘김",
+      "memo": "app.js drawWithUs · style.css .with-us · i18n withUs"
+    },
+    {
+      "group": "관리자",
+      "priority": "normal",
+      "status": "done",
+      "title": "관리자 · 파트너 화면 글씨체 Pretendard",
+      "note": "손님 화면은 이미 Pretendard · 관리자(Poppins · Noto Sans KR) → Pretendard (캐시바이 · 랩스바이와 같은 서체)",
+      "memo": "admin.html · partner.html"
     }
   ]
 }
