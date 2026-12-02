@@ -252,7 +252,7 @@ if (!shop) {
 
     ${(shop.menuImgs || []).length ? `<h2>${ui("menuBoard")}</h2>
     <div class="boards">${shop.menuImgs.map((m, i) => `
-      <button class="board" data-b="${i}" type="button"><img src="${m.src}" alt="" loading="lazy">${m.cap ? `<span>${m.cap}</span>` : ""}</button>`).join("")}
+      <button class="board" data-b="${i}" type="button"><img src="${m.src}" alt="" loading="lazy" onload="if(this.naturalWidth>this.naturalHeight*1.15)this.parentNode.classList.add('wide')">${m.cap ? `<span>${m.cap}</span>` : ""}</button>`).join("")}
     </div><p class="board-hint">${ui("tapZoom")}</p>` : ""}
 
     <h2 id="rvTitle">${ui("rvTitle")}${revs.length ? ` <small class="rv-sum">★ ${avg} · ${ui("rvCount", { n: revs.length })}</small>` : ""}</h2>

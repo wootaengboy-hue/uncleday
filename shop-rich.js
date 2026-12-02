@@ -37,10 +37,33 @@ function shopRich(shop) {
     const more = urls.length > 5 ? urls.length - 5 : 0;
     ga.innerHTML = `<div aria-label="${esc(ui("richGal"))}" class="rg ${urls.length >= 3 ? "big" : ""}">${urls.slice(0, 5).map((u, i) => `<button type="button" class="rg-i" data-gi="${i}" aria-label="photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'">${i === 4 && more ? `<span class="rg-more">+${more}</span>` : ""}</button>`).join("")}</div>`;
     ga.querySelectorAll("[data-gi]").forEach(b => b.onclick = () => richLightbox(urls, +b.dataset.gi));
-    // 📱 세로 사진은 칸에 맞춰 자르지 않고 전체가 보이게 (뒤는 같은 사진을 흐리게 깔아요)
-    ga.querySelectorAll(".rg-i img").forEach(im => { const f = () => { if (im.naturalHeight > im.naturalWidth * 1.1) { const t = im.parentNode; t.classList.add("tall"); t.style.setProperty("--bg", `url("${im.currentSrc || im.src}")`); } };
-      if (im.complete && im.naturalWidth) f(); else im.addEventListener("load", f, { once: true }); });
+    // 📐 사진마다 원래 비율(세로 · 가로) 그대로 — 자르지 않고 줄마다 높이를 맞춰 빈틈없이 채워요 (justified)
+    //  사진 크기를 알기 전에는 위의 기본 칸으로 보여 주고, 다 알면 비율대로 다시 놓아요 · 화면 폭이 바뀌면 다시 계산
+    const shown = urls.slice(0, 5);
+    Promise.all(shown.map(u => new Promise(ok => { const im = new Image(); im.onload = () => ok(im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0); im.onerror = () => ok(0); im.src = u; })))
+      .then(rs => { const items = shown.map((u, i) => ({ u, i, r: rs[i] })).filter(x => x.r); if (items.length < 2) return; rgJustify(ga, items, urls, more); });
   }).catch(() => {});
+}
+function rgJustify(ga, items, urls, more) {
+  const draw = () => {
+    const W = ga.clientWidth; if (!W) return;
+    const mob = W < 600, G = 6, T = mob ? 190 : 250, MAX = mob ? 460 : 520;
+    const hOf = row => (W - G * (row.length - 1)) / row.reduce((a, y) => a + y.r, 0);
+    const rows = []; let cur = [];
+    items.forEach(x => {
+      if (cur.length && hOf(cur.concat(x)) < T && Math.abs(hOf(cur) - T) < Math.abs(hOf(cur.concat(x)) - T)) { rows.push(cur); cur = []; }   // 넣으면 너무 낮아지면 앞에서 줄 끊기
+      cur.push(x); if (hOf(cur) <= T) { rows.push(cur); cur = []; } });
+    if (cur.length) rows.push(cur);
+    // 마지막 한 장만 남으면 앞줄에 붙여요 (너무 낮아지지 않을 때만)
+    if (rows.length > 1 && rows[rows.length - 1].length === 1 && hOf(rows[rows.length - 2].concat(rows[rows.length - 1])) >= T * 0.75) rows[rows.length - 2].push(rows.pop()[0]);
+    ga.innerHTML = `<div aria-label="${esc(ui("richGal"))}" class="rg jg">${rows.map(row => { const sum = row.reduce((a, y) => a + y.r, 0), h = (W - G * (row.length - 1)) / sum;
+      const lim = row === rows[rows.length - 1] && rows.length > 1 ? T * 1.15 : MAX;   // 마지막 줄이 혼자 너무 커지지 않게
+      const cap = h > lim ? ` style="max-width:${Math.round(lim * sum + G * (row.length - 1))}px"` : "";
+      return `<div class="jg-row"${cap}>${row.map(x => `<button type="button" class="rg-i" data-gi="${x.i}" aria-label="photo ${x.i + 1}" style="flex:${x.r.toFixed(4)} 1 0;aspect-ratio:${x.r.toFixed(4)}"><img src="${esc(x.u)}" alt="" decoding="async">${x.i === 4 && more ? `<span class="rg-more">+${more}</span>` : ""}</button>`).join("")}</div>`; }).join("")}</div>`;
+    ga.querySelectorAll("[data-gi]").forEach(b => b.onclick = () => richLightbox(urls, +b.dataset.gi));
+  };
+  draw();
+  let lastW = ga.clientWidth, tm; if (window.ResizeObserver) new ResizeObserver(() => { if (Math.abs(ga.clientWidth - lastW) < 8) return; lastW = ga.clientWidth; clearTimeout(tm); tm = setTimeout(draw, 120); }).observe(ga);
 }
 function richLightbox(urls, i) {
   const lb = document.createElement("div"); lb.className = "lightbox";

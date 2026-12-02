@@ -1394,6 +1394,14 @@
       "title": "관리자 · 파트너 화면 글씨체 Pretendard",
       "note": "손님 화면은 이미 Pretendard · 관리자(Poppins · Noto Sans KR) → Pretendard (캐시바이 · 랩스바이와 같은 서체)",
       "memo": "admin.html · partner.html"
+    },
+    {
+      "group": "사이트",
+      "priority": "normal",
+      "status": "done",
+      "title": "세로 사진 · 두 쪽짜리 가격표가 잘리지 않게",
+      "note": "업체 사진: 사진마다 원래 비율 그대로 줄 맞춤(세로도 잘리지 않음 · 흐린 배경 없이) · 가격표: 자르지 않고 전체 보이기 · 가로로 긴(1·2쪽 한 장) 가격표는 두 칸 차지",
+      "memo": "shop-rich.js rgJustify · shop.js board wide · style.css .rg.jg / .board.wide"
     }
   ]
 }

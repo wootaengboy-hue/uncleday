@@ -1131,3 +1131,15 @@ body.udl-on .m-tabs { top: 96px; }
 .wu-i b { font-size: 13px; font-weight: 600; line-height: 1.3; max-width: 112px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: keep-all; }
 @media (max-width: 600px) { .wu-track { gap: 12px; } .wu-i { width: 88px; } .wu-img { width: 76px; height: 76px; border-radius: 20px; } .wu-i b { font-size: 12px; max-width: 88px; } @keyframes wuMove { to { transform: translateX(calc(-50% - 6px)); } } }
 @media (prefers-reduced-motion: reduce) { .wu-mask { overflow-x: auto; -webkit-mask-image: none; mask-image: none; } .wu-track { animation: none; } .wu-track > [aria-hidden] { display: none; } }
+
+/* 📐 업체 사진: 원래 비율 그대로 줄 맞춤 (세로 사진도 잘리지 않게 · 2026-12-02) */
+.rg.jg { display: grid; grid-template-columns: none; grid-template-rows: none; gap: 6px; border-radius: 16px; overflow: hidden; }
+.jg-row { display: flex; gap: 6px; width: 100%; margin: 0 auto; }
+.rg.jg .rg-i { aspect-ratio: auto; min-width: 0; border-radius: 0; }
+.rg.jg .rg-i img { object-fit: cover; }
+.rg.jg .jg-row[style] .rg-i { border-radius: 12px; }
+
+/* 🧾 가격표: 자르지 않고 전체가 보이게 · 두 쪽이 한 장인 가로 메뉴판은 두 칸 차지 */
+.board img { object-fit: contain; object-position: center; background: #f4efe6; }
+.board.wide { grid-column: span 2; }
+.board.wide img { aspect-ratio: 3 / 2; }
