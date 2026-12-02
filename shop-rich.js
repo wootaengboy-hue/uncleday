@@ -31,8 +31,8 @@ function shopRich(shop) {
   if (!ga || typeof LIVE === "undefined" || !LIVE.on) return;
   LIVE.rpc("shop_photos", { p_shop: shop.id }).then(rows => { rows = Array.isArray(rows) ? rows : [];
     const seen = new Set(), urls = [];
-    (rows || []).forEach(r => { const k = String(r.url || "").replace(/-w\.(jpg|webp)$/, ""); if (r.url && !seen.has(k)) { seen.add(k); urls.push(r.url); } });
-    if (shop.img && !urls.some(u => u === shop.img)) urls.unshift(shop.img);
+    (rows || []).forEach(r => { const k = String(r.url || "").replace(/-[ow]\.(jpg|webp)$/, ""); if (r.url && !seen.has(k)) { seen.add(k); urls.push(r.url); } });
+    { const mk = String(shop.img || "").replace(/-[ow]\.(jpg|webp)$/, ""); if (shop.img && !seen.has(mk)) urls.unshift(shop.img); }
     if (urls.length < 2) return;
     const more = urls.length > 5 ? urls.length - 5 : 0;
     ga.innerHTML = `<div aria-label="${esc(ui("richGal"))}" class="rg ${urls.length >= 3 ? "big" : ""}">${urls.slice(0, 5).map((u, i) => `<button type="button" class="rg-i" data-gi="${i}" aria-label="photo ${i + 1}"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'">${i === 4 && more ? `<span class="rg-more">+${more}</span>` : ""}</button>`).join("")}</div>`;

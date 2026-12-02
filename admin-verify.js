@@ -565,12 +565,12 @@ function mqDraw() {
   // 지금 노출 중인데 기록이 없는 사진 (출처 확인 필요)
   const known = new Set(L.map(m => m.work_url).concat(L.map(m => m.orig_url)));
   const orphan = S.filter(s => s.img && !known.has(s.img));
-  const live = S.filter(s => s.img && L.some(m => m.work_url === s.img && mqCan(m))).length;
+  const live = S.filter(s => s.img && L.some(m => mqIsMain(s, m) && mqCan(m))).length;
   const cnt = { all: L.length, todo: L.filter(m => m.verdict === "none").length, pass: L.filter(m => m.verdict === "pass").length, issue: L.filter(m => m.verdict === "issue").length, hold: L.filter(m => m.verdict === "hold").length };
   const F = { todo: m => m.verdict === "none", pass: m => m.verdict === "pass", issue: m => m.verdict === "issue", hold: m => m.verdict === "hold", all: () => true };
   const list = L.filter(m => (F[MQ.f] || F.all)(m) || MQ.keep.has(m.id)).filter(m => !MQ.shop || m.shop_id === MQ.shop);
   // 업체 고르기: 통과한 사진이 있는 업체는 ✅ 묶음 맨 위에 (대표 사진 공개 중이면 ★)
-  const st = x => { const ms = L.filter(m => m.shop_id === x.id), c = k => ms.filter(m => m.verdict === k).length, live = !!x.img && ms.some(m => m.work_url === x.img && mqCan(m));
+  const st = x => { const ms = L.filter(m => m.shop_id === x.id), c = k => ms.filter(m => m.verdict === k).length, live = !!x.img && ms.some(m => mqIsMain(x, m) && mqCan(m));
     return { n: ms.length, pass: c("pass"), todo: c("none"), issue: c("issue"), hold: c("hold"), live }; };
   const opt = x => { const t = st(x), bits = [t.pass ? `✅ 통과 ${t.pass}` : "", t.live ? "★ 대표 공개" : "", t.todo ? `⏳ 검사 전 ${t.todo}` : "", t.issue ? `⚠️ 문제 ${t.issue}` : "", t.hold ? `⏸ 보류 ${t.hold}` : ""].filter(Boolean);
     return `<option value="${esc(x.id)}" ${MQ.shop === x.id ? "selected" : ""}>${t.pass ? "✅ " : ""}${esc(vfName(x))} · ${esc(cityName(x.city))}${bits.length ? " — " + bits.join(" · ") : ""}</option>`; };
@@ -586,6 +586,9 @@ function mqDraw() {
     ${(() => { const C = MQ.cut || {}, n = (C.list || []).length;
       return `<div class="mq-ext mq-cut"><b>✂️ 예전에 올린 사진 중 잘린 작업본</b> <small>${C.done == null ? "예전엔 작업본을 무조건 16:9 가운데로 잘랐어요. 로고 · 그래픽이 잘렸는지 모두 살펴봐요 (사진은 꽉 채우는 게 좋아서 그대로 둬요 · 원본은 그대로 남아 있어요)" : n ? `${C.done}장 중 <b>${n}장</b>이 잘린 로고 · 그래픽이에요 — 원본에서 '전체 보이기'로 다시 만들어요` : `${C.done}장 모두 괜찮아요${C.fixed ? ` · 방금 ${C.fixed}장 고쳤어요` : ""}`}</small>
         ${n ? `<button class="btn sm main" id="mqCutFix" ${C.busy ? "disabled" : ""}>${C.busy ? esc(C.busy) : `🖼️ ${n}장 모두 전체 보이기로 다시 만들기`}</button>` : `<button class="btn sm" id="mqCutGo" ${C.busy ? "disabled" : ""}>${C.busy ? esc(C.busy) : C.done == null ? "🔍 잘린 사진 찾기" : "🔍 다시 찾기"}</button>`}</div>`; })()}
+    ${(() => { const T = MQ.tall || {}, n = (T.list || []).length;
+      return `<div class="mq-ext mq-cut"><b>📱 세로 대표 사진 꽉 채우기</b> <small>${T.done == null ? "예전에 대표로 고른 세로 사진은 목록 카드에서 양옆이 흐리게 나와요. 원본으로 바꿔 가로 칸에 꽉 채워요 (위쪽 40% 기준 · 사진 모음은 그대로)" : n ? `${n}곳이 세로 사진이에요` : T.fixed != null ? `${T.fixed}곳 바꿨어요` : "바꿀 곳이 없어요 ✅"}</small>
+        ${n ? `<button class="btn sm main" id="mqTallFix" ${T.busy ? "disabled" : ""}>${T.busy ? esc(T.busy) : `📱 ${n}곳 꽉 채우기로 바꾸기`}</button>` : `<button class="btn sm" id="mqTallGo" ${T.busy ? "disabled" : ""}>${T.busy ? esc(T.busy) : "🔍 찾아보기"}</button>`}</div>`; })()}
     ${orphan.length ? `<div class="mq-orph"><b>🔎 출처 확인 필요 ${orphan.length}곳</b> <small>지금 손님 화면에 나오는데 어디서 온 사진인지 기록이 없어요. 우리가 찍었거나 허락받은 사진이면 출처를 고르고, 아니면 내려 주세요.</small>
       <div class="mq-orl">${orphan.map(s => `<div class="mq-oi"><img src="${esc(s.img)}" alt="" loading="lazy"><b>${esc(vfName(s))}</b><div><select data-mqos="${esc(s.id)}"><option value="">출처 고르기…</option><option value="field">📷 현장 사진 (우리가 찍음)</option><option value="owner">🤝 업체 제공 · 허락</option></select><button class="btn sm" data-mqdown="${esc(s.id)}">내리기</button></div></div>`).join("")}</div></div>` : ""}
     <div class="mq-up">
@@ -626,7 +629,7 @@ function mqCropUI(card, a) {
 }
 function mqCard(m) {
   const s = vfShop(m.shop_id) || { id: m.shop_id, name: { ko: m.shop_id }, cat: "" }, x = vfSrc(m.shop_id), [ic, sn, sd] = MQ_SRC[m.source] || ["", m.source, ""];
-  const can = mqCan(m), why = mqWhy(m), main = s.img && s.img === m.work_url;
+  const can = mqCan(m), why = mqWhy(m), main = mqIsMain(s, m);
   return `<div class="mq-card" data-mqid="${m.id}">
     <div class="mq-h"><b>${esc(vfName(s))}</b><a href="${vfPage(s)}" target="_blank" rel="noopener" title="엉클데이 페이지">🔗</a>${x.web ? `<a class="vf-lk" href="${esc(x.web)}" target="_blank" rel="noopener">🌐 홈페이지</a>` : ""}${x.fb ? `<a class="vf-lk fb" href="${esc(x.fb)}" target="_blank" rel="noopener">📘 페이스북</a>` : ""}
       <select class="mq-src" data-mqsrc title="${esc(sd)}">${Object.entries(MQ_SRC).map(([k, [i2, n2]]) => `<option value="${k}" ${m.source === k ? "selected" : ""}>${i2} ${n2}</option>`).join("")}</select><span class="vf-st ${MQ_V[m.verdict][1]}">${MQ_V[m.verdict][0]}</span>${main ? `<span class="vf-st g">★ 대표 사진 노출 중</span>` : ""}</div>
@@ -670,12 +673,32 @@ async function mqUpd(m, patch, msg) {
   if (r.error) return dbErr(r.error, "판정 저장");
   Object.assign(m, r.data); if (msg) toast(msg); mqDraw();
 }
+const mqIsMain = (s, m) => !!(s && s.img && m && (s.img === m.work_url || s.img === m.orig_url));
+// 📱 예전에 대표로 고른 세로 사진: 작업본이 16:9 에 흐린 여백을 붙인 모양이라 목록 카드가 어색해요 → 원본으로 바꿔 꽉 채우기
+async function mqScanTall() {
+  const S = (typeof shops !== "undefined" ? shops : []), L = (MQ.list || []);
+  const cand = S.map(s => [s, L.find(m => m.shop_id === s.id && m.orig_url && s.img === m.work_url)]).filter(x => x[1]);
+  MQ.tall = { busy: `살펴보는 중… 0/${cand.length}`, list: [] }; mqDraw(); let i = 0;
+  for (const [s, m] of cand) { i++;
+    try { const o = await mqLoadImg(m.orig_url); if (o.naturalHeight > o.naturalWidth * 1.1 && !mqAnalyze(o).logo) MQ.tall.list.push({ id: s.id, mid: m.id }); } catch (e) {}
+    MQ.tall.busy = `살펴보는 중… ${i}/${cand.length}`; const b = document.getElementById("mqTallGo"); if (b) b.textContent = MQ.tall.busy; }
+  MQ.tall.busy = ""; MQ.tall.done = true; mqDraw();
+}
+async function mqFixTall() {
+  const T = MQ.tall || {}, S = (typeof shops !== "undefined" ? shops : []); let n = 0, k = 0;
+  for (const x of T.list || []) { const s = S.find(z => z.id === x.id), m = (MQ.list || []).find(z => z.id === x.mid); if (!s || !m) continue;
+    T.busy = `바꾸는 중… ${++k}/${T.list.length}`; const b = document.getElementById("mqTallFix"); if (b) b.textContent = T.busy;
+    s.img = m.orig_url; s.imgPos = "50% 40%"; try { await dbSaveShop(s); n++; } catch (e) { dbErr(e, vfName(s)); } }
+  MQ.tall = { done: true, list: [], fixed: n }; toast(`${n}곳 대표 사진을 꽉 채우기로 바꿨어요 · 위치가 어색한 곳은 업체 수정 > 사진에서 점을 옮겨 주세요`, 7000); mqDraw();
+}
 async function mqMain(m, on) {
   const s = vfShop(m.shop_id); if (!s) return;
   if (on) { s.img = m.work_url; s.imgPos = "50% 50%";
-    mqLoadImg(m.work_url).then(i => { if (i.naturalHeight > i.naturalWidth * 1.1) toast("세로 사진이라 맨 위 대표 자리(가로)에서는 위아래가 잘려 보여요 · 대표로 쓰려면 '▲ 위쪽 남기기' 같은 16:9 작업본을 권해요", 7000); }).catch(() => {}); }
-  else if (s.img === m.work_url) delete s.img;
-  try { await dbSaveShop(s); toast(on ? "대표 사진으로 노출해요 (손님 화면 바로 · 검색엔진 페이지는 1시간 안)" : "대표 사진에서 내렸어요 · 예시 이미지가 나가요"); mqDraw(); } catch (e) { dbErr(e, "업체 저장"); }
+    // 📱 세로 사진: 대표 자리(목록 카드 · 상세 맨 위)는 가로라서, 흐린 여백 없이 '원본'을 가로 칸에 꽉 채우고 위쪽 40% 지점을 기준으로 보여 줘요
+    //  (사진 모음에는 작업본이 세로 그대로 나가요) · 기준점은 업체 수정 > 사진에서 점을 끌어 옮겨요
+    try { const o = m.orig_url ? await mqLoadImg(m.orig_url) : null; if (o && o.naturalHeight > o.naturalWidth * 1.1 && !mqAnalyze(o).logo) { s.img = m.orig_url; s.imgPos = "50% 40%"; } } catch (e) {} }
+  else if (mqIsMain(s, m)) { delete s.img; delete s.imgPos; }
+  try { await dbSaveShop(s); toast(on ? (s.img === m.orig_url ? "세로 사진이라 대표 칸(가로)에 꽉 차게 위쪽 기준으로 보여 줘요 · 위치는 업체 수정 > 사진에서 점을 옮겨요" : "대표 사진으로 노출해요 (손님 화면 바로 · 검색엔진 페이지는 1시간 안)") : "대표 사진에서 내렸어요 · 예시 이미지가 나가요"); mqDraw(); } catch (e) { dbErr(e, "업체 저장"); }
 }
 
 // 사진 한 장 → 원본(긴 쪽 2400) · 작업본(1600) 저장 → 검수 목록에
@@ -785,6 +808,8 @@ async function mqFetch(u) {
 }
 function mqBind(el) {
   const cg = el.querySelector("#mqCutGo"); if (cg) cg.onclick = () => mqScanCut();
+  const tg = el.querySelector("#mqTallGo"); if (tg) tg.onclick = () => mqScanTall();
+  const tf = el.querySelector("#mqTallFix"); if (tf) tf.onclick = () => confirmBox(`${MQ.tall.list.length}곳 대표 사진을 원본으로 바꿔 가로 칸에 꽉 채울까요?`, () => mqFixTall(), "흐린 여백 대신 사진 위쪽 40% 지점을 기준으로 위아래를 조금 잘라요. 업체 페이지 사진 모음은 그대로예요. 위치는 업체 수정 > 사진에서 점을 끌어 옮길 수 있어요.", "바꾸기", false);
   const cf = el.querySelector("#mqCutFix"); if (cf) cf.onclick = () => confirmBox(`${MQ.cut.list.length}장을 원본에서 '전체 보이기'로 다시 만들까요?`, () => mqFixCut(), "자르지 않고 전체가 보이게 · 대표 사진이면 손님 화면도 바뀌어요 · 원본은 그대로", "다시 만들기", false);
   const eg = el.querySelector("#mqExtGo"); if (eg) eg.onclick = async () => {
     const ex = shops.filter(x => isExtImg(x.img) || (x.menuImgs || []).some(m => isExtImg(m.src))); let ok = 0, bad = [];
@@ -861,13 +886,13 @@ function mqBind(el) {
       if (v === "pass" && hard.length) return confirmBox(`‘${hard.map(k => MQ_ISS[k]).join(" · ")}’ 표시가 있어요. 표시를 지우고 통과할까요?`, () => {
         MQ.keep.add(m.id); mqUpd(m, { verdict: "pass", issues: (m.issues || []).filter(k => !hard.includes(k)) }, "표시를 지우고 ✓ 통과로 판정했어요"); }, "AI 표시는 참고예요. 직접 보고 문제없으면 통과해도 돼요");
       MQ.keep.add(m.id); mqUpd(m, { verdict: v }, `${MQ_V[v][0]} 으로 판정했어요 · 다른 탭을 누르면 '${{ pass: "통과", issue: "문제", hold: "보류" }[v]}' 탭에서 볼 수 있어요`);
-      if (v !== "pass") { const s = vfShop(m.shop_id); if (s && s.img === m.work_url) mqMain(m, false); }
+      if (v !== "pass") { const s = vfShop(m.shop_id); if (mqIsMain(s, m)) mqMain(m, false); }
     });
     card.querySelectorAll("[data-mqis]").forEach(c => c.onchange = () => { const k = c.dataset.mqis; const is = new Set(m.issues || []); c.checked ? is.add(k) : is.delete(k); mqUpd(m, { issues: [...is] }); });
     const sc = card.querySelector("[data-mqsrc]"); if (sc) sc.onchange = () => {
       if (sc.value === "owner" && !vfSrc(m.shop_id).photo_ok) toast("업체 제공으로 바꿨어요 · 허락을 받았으면 [🤝 허락 받았어요]를 눌러 주세요", 4500);
       mqUpd(m, { source: sc.value }, `출처를 ${MQ_SRC[sc.value][1]} 로 바꿨어요`);
-      if (sc.value === "site") { const s2 = vfShop(m.shop_id); if (s2 && s2.img === m.work_url) mqMain(m, false); } };
+      if (sc.value === "site") { const s2 = vfShop(m.shop_id); if (mqIsMain(s2, m)) mqMain(m, false); } };
     // 🔍 원본 살펴보기 → 몇 % 잘리는지 · 로고 같은지 알려 주고, 작업본이 잘렸으면 '전체 보이기'를 권해요
     const an = card.querySelector("[data-mqan]"); if (an && m.orig_url) Promise.all([mqLoadImg(m.orig_url), m.work_url ? mqLoadImg(m.work_url).catch(() => null) : null]).then(([img, wk]) => { const a = mqAnalyze(img), pct = Math.round(a.loss * 100);
       const need = a.logo && a.loss > 0.1, done = need && wk && mqIsFit(wk, a, img), warn = need && !done;
@@ -885,7 +910,7 @@ function mqBind(el) {
     const rp = card.querySelector("[data-mqrep]"); if (rp) rp.onchange = async () => {
       const f = rp.files && rp.files[0]; if (!f) return; const lb = rp.closest("label"); lb.classList.add("busy"); lb.firstChild.textContent = "바꾸는 중… ";
       try {
-        const s2 = vfShop(m.shop_id), wasMain = s2 && s2.img === m.work_url, tag = `media/${m.shop_id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+        const s2 = vfShop(m.shop_id), wasMain = mqIsMain(s2, m), tag = `media/${m.shop_id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
         let [o2, w2] = await Promise.all([mqShrink(f, 2400), mqShrink(f, 1600)]);
         try { w2 = await mqStamp(w2, s2 ? vfName(s2) : m.shop_id, mqStampOn()); } catch (e) {}
         const [ou, wu] = await Promise.all([mqPut(o2, tag + "-o.jpg"), mqPut(w2, tag + "-w.jpg")]);
@@ -901,7 +926,7 @@ function mqBind(el) {
     const mm = card.querySelector("[data-mqmain]"); if (mm) mm.onclick = () => mqMain(m, true);
     const um = card.querySelector("[data-mqunmain]"); if (um) um.onclick = () => mqMain(m, false);
     const dl = card.querySelector("[data-mqdel]"); if (dl) dl.onclick = () => confirmBox("이 사진 기록을 지울까요?", async () => {
-      const s = vfShop(m.shop_id); if (s && s.img === m.work_url) await mqMain(m, false);
+      const s = vfShop(m.shop_id); if (mqIsMain(s, m)) await mqMain(m, false);
       const r = await sb.from("shop_media").delete().eq("id", m.id); if (r.error) return dbErr(r.error, "지우기");
       const paths = [m.orig_url, m.work_url].filter(u => u && u.includes("/object/public/images/media/")).map(u => u.split("/object/public/images/")[1]);
       if (paths.length) await sb.storage.from("images").remove(paths);
