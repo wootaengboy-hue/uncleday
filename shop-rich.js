@@ -47,19 +47,21 @@ function shopRich(shop) {
 function rgJustify(ga, items, urls, more) {
   const draw = () => {
     const W = ga.clientWidth; if (!W) return;
-    const mob = W < 600, G = 6, T = mob ? 190 : 250, MAX = mob ? 460 : 520;
+    const mob = W < 600, G = 6, T = mob ? 190 : 300, MAX = mob ? 460 : 520;
     const hOf = row => (W - G * (row.length - 1)) / row.reduce((a, y) => a + y.r, 0);
-    const rows = []; let cur = [];
-    items.forEach(x => {
-      if (cur.length && hOf(cur.concat(x)) < T && Math.abs(hOf(cur) - T) < Math.abs(hOf(cur.concat(x)) - T)) { rows.push(cur); cur = []; }   // 넣으면 너무 낮아지면 앞에서 줄 끊기
-      cur.push(x); if (hOf(cur) <= T) { rows.push(cur); cur = []; } });
-    if (cur.length) rows.push(cur);
-    // 마지막 한 장만 남으면 앞줄에 붙여요 (너무 낮아지지 않을 때만)
-    if (rows.length > 1 && rows[rows.length - 1].length === 1 && hOf(rows[rows.length - 2].concat(rows[rows.length - 1])) >= T * 0.75) rows[rows.length - 2].push(rows.pop()[0]);
+    // 🧩 줄마다 꽉 차게 자동 배열: 첫 사진(대표)은 그대로 두고 나머지 순서 · 줄 나눔을 모두 따져
+    //  모든 줄 높이가 목표(T)에 가장 가까운 배열을 골라요 → 마지막 줄만 덩그러니 남는 일이 없어요
+    const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map(p => [x].concat(p)));
+    const splits = a => { const out = []; const go = (i, acc) => { if (i === a.length) { out.push(acc); return; } for (let j = i + 1; j <= a.length; j++) go(j, acc.concat([a.slice(i, j)])); }; go(0, []); return out; };
+    let rows = [items], best = Infinity;
+    for (const p of perms(items.slice(1))) for (const rs of splits([items[0]].concat(p))) {
+      let sc = 0; for (const r of rs) { const h = hOf(r); if (h > MAX || h < T * 0.65 || (mob && r.length > 3)) { sc = Infinity; break; } sc += (h - T) ** 2 * r.length; }
+      sc += rs.length * T * T * 0.02;
+      if (sc < best) { best = sc; rows = rs; } }
+    const lastTile = rows[rows.length - 1][rows[rows.length - 1].length - 1];
     ga.innerHTML = `<div aria-label="${esc(ui("richGal"))}" class="rg jg">${rows.map(row => { const sum = row.reduce((a, y) => a + y.r, 0), h = (W - G * (row.length - 1)) / sum;
-      const lim = row === rows[rows.length - 1] && rows.length > 1 ? T * 1.15 : MAX;   // 마지막 줄이 혼자 너무 커지지 않게
-      const cap = h > lim ? ` style="max-width:${Math.round(lim * sum + G * (row.length - 1))}px"` : "";
-      return `<div class="jg-row"${cap}>${row.map(x => `<button type="button" class="rg-i" data-gi="${x.i}" aria-label="photo ${x.i + 1}" style="flex:${x.r.toFixed(4)} 1 0;aspect-ratio:${x.r.toFixed(4)}"><img src="${esc(x.u)}" alt="" decoding="async">${x.i === 4 && more ? `<span class="rg-more">+${more}</span>` : ""}</button>`).join("")}</div>`; }).join("")}</div>`;
+      const cap = h > MAX ? ` style="max-width:${Math.round(MAX * sum + G * (row.length - 1))}px"` : "";
+      return `<div class="jg-row"${cap}>${row.map(x => `<button type="button" class="rg-i" data-gi="${x.i}" aria-label="photo ${x.i + 1}" style="flex:${x.r.toFixed(4)} 1 0;aspect-ratio:${x.r.toFixed(4)}"><img src="${esc(x.u)}" alt="" decoding="async">${x === lastTile && more ? `<span class="rg-more">+${more}</span>` : ""}</button>`).join("")}</div>`; }).join("")}</div>`;
     ga.querySelectorAll("[data-gi]").forEach(b => b.onclick = () => richLightbox(urls, +b.dataset.gi));
   };
   draw();

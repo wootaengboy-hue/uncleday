@@ -1402,6 +1402,14 @@
       "title": "세로 사진 · 두 쪽짜리 가격표가 잘리지 않게",
       "note": "업체 사진: 사진마다 원래 비율 그대로 줄 맞춤(세로도 잘리지 않음 · 흐린 배경 없이) · 가격표: 자르지 않고 전체 보이기 · 가로로 긴(1·2쪽 한 장) 가격표는 두 칸 차지",
       "memo": "shop-rich.js rgJustify · shop.js board wide · style.css .rg.jg / .board.wide"
+    },
+    {
+      "group": "사이트",
+      "priority": "normal",
+      "status": "done",
+      "title": "업체 사진 자동 배열 (줄마다 꽉 차게)",
+      "note": "대표 사진은 맨 앞 고정 · 나머지 순서와 줄 나눔을 모두 따져 줄 높이가 가장 고른 배열을 자동 선택 · 마지막 줄만 혼자 남지 않음 · 세로 사진도 잘리지 않음",
+      "memo": "shop-rich.js rgJustify"
     }
   ]
 }
