@@ -292,7 +292,7 @@ def hub_page(cid, shops_c):
     lead_en = f"Uncle Day lists {len(shops_c)} shops in {cen}, Vietnam — massage, spa, skin care and clinics — bookable with Korean-language support at the shop's own price, no extra fee."
     faq = [(f"{cko}에서 한국어로 마사지 예약할 수 있는 곳은?", f"엉클데이에 등록된 {cko} 마사지 · 스파 {len(by['spabody'])}곳은 모두 한국어 상담으로 예약할 수 있어요. 엉클데이가 매장에 확인한 뒤 예약을 확정해 드려요."),
            ("엉클데이로 예약하면 더 비싼가요?", "아니요. 엉클데이를 통해도 매장 가격 그대로이고, 손님이 엉클데이에 따로 내는 돈은 없어요. 결제는 시술 후 매장에서 직접 해요."),
-           ("후기는 믿을 수 있나요?", "엉클데이 후기는 실제로 예약하고 방문한 손님만 남길 수 있어요.")]
+           ("후기는 누가 남길 수 있어요?", "후기는 누구나 남길 수 있어요. 엉클데이가 확인한 뒤에 공개해요.")]
     if allp: faq.insert(1, (f"{cko} 마사지 가격은 얼마쯤이에요?", f"엉클데이가 확인한 {cko} 마사지 · 스파 참고가는 {won(min(allp))}부터 {won(max(allp))}까지예요. 정확한 가격은 메뉴와 시간에 따라 달라요."))
     sec = ""
     items = []
@@ -501,11 +501,11 @@ def en_hub_page(cid, shops_c):
     by = {g: [x for x in shops_c if grp(x) == g] for g, _, _ in GROUPS}
     allp = [p for x in shops_c for p in mprices(x) if grp(x) == "spabody"]
     upd = max([checked(x) for x in shops_c] or [BUILT])
-    lead = f"Uncle Day lists {len(shops_c)} shops in {cen}, Vietnam ({', '.join(f'{len(by[g])} {le.lower()}' for g, _, le in GROUPS if by[g])}). Every shop is bookable online at the shop’s own price — no extra fee, and only real visitors can leave reviews."
+    lead = f"Uncle Day lists {len(shops_c)} shops in {cen}, Vietnam ({', '.join(f'{len(by[g])} {le.lower()}' for g, _, le in GROUPS if by[g])}). Every shop is bookable online at the shop’s own price — no extra fee. Anyone can leave a review, and Uncle Day checks it before it is published."
     if allp: lead += f" Massage and spa reference prices start from {vnd(min(allp))}."
     faq = [(f"Where can I book a massage in {cen}?", f"Uncle Day lists {len(by['spabody'])} massage and spa shops in {cen}. Send a booking request on the shop page; Uncle Day confirms with the shop and sends you the details."),
            ("Is it more expensive to book through Uncle Day?", "No. You pay the shop’s own price directly at the shop after your treatment. Uncle Day charges guests nothing."),
-           ("Are the reviews real?", "Only guests who actually booked and visited can leave a review on Uncle Day.")]
+           ("Who can leave a review?", "Anyone can leave a review on Uncle Day. We check it before it is published.")]
     if allp: faq.insert(1, (f"How much is a massage in {cen}?", f"Reference prices checked by Uncle Day for {cen} massage and spa shops range from {vnd(min(allp))} to {vnd(max(allp))}, depending on the menu and duration."))
     sec, items = "", []
     for g, _, le in GROUPS:
@@ -1442,6 +1442,9 @@ def about_page():
 <h2>엉클데이가 하는 일</h2>
 <p>엉클데이가 직접 확인한 업체를 소개하고, 예약 시간 · 가격 · 위치를 한국어로 안내해 드려요.</p>
 <p>지금 엉클데이에 등록된 업체는 {len(live)}곳이에요.</p>
+<h2>후기</h2>
+<p>후기는 누구나 남길 수 있어요.</p>
+<p>엉클데이가 확인한 뒤에 공개해요.</p>
 <h2>예약은 이렇게 해요</h2>
 <p>업체 페이지에서 예약을 요청하거나, 사이트 채팅 · 카카오톡으로 상담해요.</p>
 <p>사이트 채팅은 한국어 · 영어 등 13개 언어를 자동으로 번역해요.</p>
@@ -1468,7 +1471,7 @@ L = ["# 엉클데이 Uncle Day", "",
      "Uncle Day lets travelers book trusted massage, spa and beauty shops in Vietnam with Korean-language support.", "",
      "- 손님은 엉클데이 사이트 채팅(한국어 · 영어 등 13개 언어 · 자동 번역)이나 카카오톡으로 상담하고, 엉클데이가 매장에 확인한 뒤 예약을 확정해요.",
      "- 엉클데이를 통해도 매장 가격 그대로예요. 손님이 엉클데이에 내는 추가 요금은 없고, 결제는 시술 후 매장에서 직접 해요.",
-     "- 후기는 실제로 예약하고 방문한 손님만 남길 수 있어요.",
+     "- 후기는 누구나 남길 수 있어요. 엉클데이가 확인한 뒤에 공개해요.",
      f"- 등록 업체 {len(live)}곳 · 정보 업데이트 {BUILT}", "",
      "## 도시별 모아보기"]
 for cid in hubs:
