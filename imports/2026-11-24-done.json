@@ -1466,6 +1466,14 @@
       "title": "업체 저장해도 편집 화면이 닫히지 않게",
       "note": "저장하면 화면은 그대로 · 버튼이 잠깐 '저장됐어요 ✓' + 알림 · 보던 위치 유지 · 새 업체는 저장 후 바로 '수정' 모드라 다시 저장해도 중복 안 생김 · 닫으려면 [닫기]",
       "memo": "admin-shops.js openEditor 저장 후 close() 대신 openEditor(s.id) · admin.html .btn.main.saved · admin-shops.js?v=20261203b"
+    },
+    {
+      "group": "홈페이지",
+      "priority": "high",
+      "status": "done",
+      "title": "SEO 감사 후속: 화면 밀림 · 가격 표시 · 사이트맵 · 사진 용량",
+      "note": "첫 화면 밀림 줄임 · 가격에 '마사지' 기준 표시 · 구조화 데이터에서 검색어 뺌 · 모르는 수정일은 사이트맵에서 뺌 · 위치 선택 이름 붙임 · 저장소 사진 6장 압축",
+      "memo": "index.html · style.css?v=20261203a · common.js?v=20261203a · app.js?v=20261203a · tools/share-build.py"
     }
   ]
 }

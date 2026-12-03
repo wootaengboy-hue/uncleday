@@ -142,7 +142,8 @@ def facts(shop):
     noun = NOUN_KO.get(sub, "뷰티 업체")
     ko = f"{cko}에 있는 {noun}{iye(noun)}."
     if menu: ko += f" 메뉴는 {tx(menu[0]['name'])}{' 등 ' + str(len(menu)) + '가지' if len(menu) > 1 else ''}이고"
-    if pr: ko += (", " if menu else " ") + f"가격은 {won(pr[0])}부터예요 (엉클데이 확인 참고가)."
+    mp = mprices(shop)
+    if pr: ko += (", " if menu else " ") + (f"가격은 마사지 {won(mp[0])}부터, 전체 메뉴는 {won(pr[0])}부터예요" if mp and mp[0] != pr[0] else f"가격은 {won(pr[0])}부터예요") + " (엉클데이 확인 참고가)."
     elif menu: ko += ", 가격은 상담할 때 안내해 드려요."
     if tags: ko += f" 특징: {', '.join(tags[:3])}."
     ko += " 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요."
@@ -174,7 +175,7 @@ def build_page(shop, sid, title, desc, url, img):
     ld = {"@context": "https://schema.org", "@type": SCHEMA_TYPE.get(shop.get("cat"), "HealthAndBeautyBusiness"),
           "name": name, "url": url, "image": img, "description": re.sub(r"\s+", " ", tx(shop.get("desc"))).strip() or desc}
     hashes = [h for h in (shop.get("_hash") or []) if h and h.strip()][:12]   # 🔎 검색 동의어 중 '보이기'를 켠 말
-    alts = ([en] if en and en != name else []) + [h for h in hashes if norm_n(h) != norm_n(name)]
+    alts = [en] if en and en != name else []   # 검색 동의어는 구조화 데이터에 넣지 않아요
     if alts: ld["alternateName"] = alts[0] if len(alts) == 1 else alts
     if addr_ok: ld["address"] = {"@type": "PostalAddress", "streetAddress": addr_vi or addr_ko, "addressLocality": CITY_EN.get(shop.get("city"), ""), "addressCountry": "VN"}
     if shop.get("geo"): ld["geo"] = {"@type": "GeoCoordinates", "latitude": shop["geo"][0], "longitude": shop["geo"][1]}
@@ -1015,10 +1016,10 @@ def blog_page(b):
     intro = (b.get("intro") or "").strip() or (f"{lm['ko']} 근처에서 " if lm else f"{cko}에서 ") + (t["why"] if t else tr["why"] if tr else "어디로 갈지 고민된다면, 엉클데이가 직접 확인한 업체 정보(위치 · 가격 · 영업시간 · 한국어 응대)로 비교해 보세요.") + " 모든 업체는 엉클데이에서 한국어로 상담하고 매장 가격 그대로 예약할 수 있어요."
     def card(i, x):
         pr = mprices(x) or prices(x); f0 = facts(x)[0]; hrs = f"{x['open']}~{x.get('close', '')}" if x.get("open") else ""
-        meta = " · ".join(v for v in [SUB_KO.get(x.get("cat"), ""), (f"{lm['ko']}에서 약 {dist(x):.1f}km" if lm else ""), (won(pr[0]) + "부터" if pr else ""), (hrs and "영업 " + hrs), ("한국어 응대" if "ko" in (x.get("staffLangs") or []) else "")] if v)
+        meta = " · ".join(v for v in [SUB_KO.get(x.get("cat"), ""), (f"{lm['ko']}에서 약 {dist(x):.1f}km" if lm else ""), ((("마사지 " if mprices(x) else "") + won(pr[0]) + "부터") if pr else ""), (hrs and "영업 " + hrs), ("한국어 응대" if "ko" in (x.get("staffLangs") or []) else "")] if v)
         tags = " ".join(f"<span class=chip>#{esc(tx(tg))}</span>" for tg in (x.get("tags") or [])[:4] if tx(tg))
         return f'<section class="bp"><h2>{i}. {esc(tx(x.get("name")))}</h2><p class="date">{esc(meta)}</p><p>{esc(f0)}</p>{f"<p>{tags}</p>" if tags else ""}<p><a class="cta" data-cta="shop" href="/s/{x["id"]}/">{esc(tx(x.get("name")))} 자세히 · 예약</a></p></section>'
-    table = "".join(f'<tr><td><a data-cta="shop" href="/s/{x["id"]}/">{esc(tx(x.get("name")))}</a></td>{f"<td class=n>{dist(x):.1f}km</td>" if lm else ""}<td class="n">{won((mprices(x) or prices(x))[0]) if (mprices(x) or prices(x)) else "상담"}</td><td style="white-space:nowrap;font-size:13px">{esc((x.get("open") or "") + ("~" + x["close"] if x.get("close") else ""))}</td><td>{"✅" if "ko" in (x.get("staffLangs") or []) else "-"}</td></tr>' for x in xs)
+    table = "".join(f'<tr><td><a data-cta="shop" href="/s/{x["id"]}/">{esc(tx(x.get("name")))}</a></td>{f"<td class=n>{dist(x):.1f}km</td>" if lm else ""}<td class="n">{("<small>마사지</small> " if mprices(x) else "") + won((mprices(x) or prices(x))[0]) if (mprices(x) or prices(x)) else "상담"}</td><td style="white-space:nowrap;font-size:13px">{esc((x.get("open") or "") + ("~" + x["close"] if x.get("close") else ""))}</td><td>{"✅" if "ko" in (x.get("staffLangs") or []) else "-"}</td></tr>' for x in xs)
     g = GUIDES.get(cid) or {}; tips = (g.get("tip") or [])[:3]; srcs = []
     for _, _, ks in tips:
         for k in ks:
@@ -1488,5 +1489,5 @@ for K in ML_LANGS:
         mod[u] = mod.get(f"{SITE}/s/{m_.group(1)}/", BUILT) if m_ else mod.get(f"{SITE}/c/{c_.group(1)}/", BUILT)
         urls.append(u)
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"  <url><loc>{u}</loc><lastmod>{mod.get(u, BUILT)}</lastmod>{'<priority>1.0</priority>' if u == SITE + '/' else '<priority>0.8</priority>' if '/c/' in u else ''}</url>\n" for u in urls) + "</urlset>\n")
+    + "".join(f"  <url><loc>{u}</loc>{f'<lastmod>{mod[u]}</lastmod>' if u in mod else ''}{'<priority>1.0</priority>' if u == SITE + '/' else '<priority>0.8</priority>' if '/c/' in u else ''}</url>\n" for u in urls) + "</urlset>\n")
 print(len(keep_s), "곳 업체 페이지 ·", len(hubs), "개 도시 페이지 · llms.txt · 사이트맵 완료")

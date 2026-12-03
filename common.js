@@ -170,7 +170,7 @@ function pwaBtn() {
 function drawCommon() {
   document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = ui(e.dataset.i18n));
   document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = ui(e.dataset.i18nPh));
-  $("siteName").innerHTML = `<img class="logo-full" src="images/logo-full.webp" alt="Uncle Day - Today is your special day">`;
+  $("siteName").innerHTML = `<img class="logo-full" src="images/logo-full.webp" width="710" height="300" alt="Uncle Day - Today is your special day">`;
   if (window.SPA) $("siteName").setAttribute("href", "#");
   $("footName").textContent = tx(SITE.name);
   $("footInfo").textContent = `${tx(SITE.slogan)} · ${SITE.email} · ${tx(SITE.hours)}`;

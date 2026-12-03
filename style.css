@@ -1143,3 +1143,10 @@ body.udl-on .m-tabs { top: 96px; }
 .board img { object-fit: contain; object-position: center; background: #f4efe6; }
 .board.wide { grid-column: span 2; }
 .board.wide img { aspect-ratio: 3 / 2; }
+
+/* 첫 화면 밀림 방지: 스크립트가 채우기 전에 자리를 잡아 둬요 */
+#home #banner { min-height: 165px; }
+header.top #cities { min-height: 40px; }
+header.top #langs { display: inline-block; min-height: 44px; min-width: 104px; }
+@media (max-width: 700px) { header.top #langs { min-height: 36px; min-width: 36px; } }
+#home #catGrid:empty { display: block; min-height: 100vh; }

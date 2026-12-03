@@ -23,7 +23,7 @@ function drawNear() {
   const sel = state.fromName && state.fromName !== "me" ? state.fromName : "";
   $("near").innerHTML = `
     <button class="chip near-me ${state.fromName === "me" ? "on" : ""}" id="nearMe" type="button">${ui("nearBtn")}</button>
-    <select id="nearPlace" class="near-sel">
+    <select id="nearPlace" class="near-sel" aria-label="${lang === "ko" ? "내 위치 선택" : "Choose a place"}">
       <option value="">${ui("nearPick")}</option>
       ${groups.map(c => `<optgroup label="${tx(c.name)}">${places.filter(p => p.city === c.id).map(p =>
         `<option value="${PLACES.indexOf(p)}" ${String(PLACES.indexOf(p)) === sel ? "selected" : ""}>${tx(p.name)}</option>`).join("")}</optgroup>`).join("")}
