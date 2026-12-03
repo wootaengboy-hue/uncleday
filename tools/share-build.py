@@ -439,6 +439,9 @@ h3{font-size:16px;margin:16px 0 4px}.muted{color:var(--sub);font-size:13px}.kind
 """
 DAYS_EN_S = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 LANG_EN = {"ko": "Korean", "en": "English", "vi": "Vietnamese", "zh": "Chinese", "ja": "Japanese", "ru": "Russian"}
+def city_in_name(nm, cid):   # 가게 이름에 도시가 이미 있으면 제목에 한 번 더 붙이지 않아요 (Da Nang Da Nang 방지)
+    c = norm(ecity(cid)); return bool(c) and c in norm(nm)
+
 def en_shop_page(x):
     """업체 영어 페이지 en/s/<id>/ — 영어로 가게 이름을 검색하는 외국인 · AI 용 (업체 데이터의 영어 값만 사용)"""
     sid = x["id"]; cid = x.get("city"); cen = ecity(cid); nm = ename(x); kind = SUB_EN.get(x.get("cat"), "beauty business"); kind2 = SUB_EN2.get(x.get("cat"), "Beauty")
@@ -454,7 +457,8 @@ def en_shop_page(x):
     rv = [r for r in (x.get("userReviews") or []) if (r.get("text") or "").strip()]
     avg = round(sum(r.get("stars", 0) for r in rv) / len(rv), 1) if rv else 0
     summary = en_facts(x)
-    title = f"{nm} {cen} — {kind2} prices, reviews & booking | Uncle Day"
+    what = ("prices, reviews" if pr and rv else "prices" if pr else "reviews" if rv else "info")   # 페이지에 있는 것만 제목에
+    title = f"{nm}{'' if city_in_name(nm, cid) else ' ' + cen} — {kind2} {what} & booking | Uncle Day"
     meta = f"{nm} in {cen}, Vietnam: " + (f"prices from {vnd(pr[0])}, " if pr else "") + (f"{len(rv)} guest review{'s' if len(rv) > 1 else ''}, " if rv else "") + "opening hours, location and booking with no extra fee."
     ld = {"@context": "https://schema.org", "@type": SCHEMA_TYPE.get(x.get("cat"), "HealthAndBeautyBusiness"), "@id": url + "#shop", "name": nm, "url": url, "description": desc_en or summary}
     if img: ld["image"] = img
@@ -1309,7 +1313,10 @@ def ml_shop_page(L, x0):
     rv = [r for r in (x.get("userReviews") or []) if (r.get("text") or "").strip()]
     avg = round(sum(r.get("stars", 0) for r in rv) / len(rv), 1) if rv else 0
     summary = m_facts(L, x)
-    title = mf(S_["title"], nm=nm, city=cn, kind=kind)
+    has_p = bool(prices(x0))
+    tkey = "title" if has_p and rv else "title_p" if has_p else "title_r" if rv else "title_n"   # 페이지에 있는 것만 제목에
+    title = mf(S_[tkey], nm=nm, city="" if city_in_name(nm, cid) else cn, kind=kind)
+    title = re.sub(r" {2,}", " ", title.replace("（）", "").replace(", —", " —").replace(",  —", " —")).replace("  ", " ")
     bits = (mf(S_["m_price"], p=vnd(pr[0])) if pr else "") + (mf(S_["m_rv"], n=len(rv)) if rv else "")
     meta = mf(S_["meta"], nm=nm, city=cn, bits=bits)
     if len(meta) < 110: meta = (meta + " " + (desc_l or summary))[:150].rstrip() + ("…" if len(meta + " " + (desc_l or summary)) > 150 else "")

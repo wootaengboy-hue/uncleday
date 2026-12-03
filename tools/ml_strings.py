@@ -388,3 +388,15 @@ for _l, _t in T.items():
     _miss = _KEYS - set(_t)
     assert not _miss, f"{_l} 문구 빠짐: {_miss}"
 assert set(T) == set(ML_LANGS)
+
+# 업체 페이지 제목: 가격 · 후기가 없으면 제목에 넣지 않아요
+T['ja'].update(title_p='{nm}（{city}）{kind}｜料金・予約｜Uncle Day', title_r='{nm}（{city}）{kind}｜口コミ・予約｜Uncle Day', title_n='{nm}（{city}）{kind}｜店舗情報・予約｜Uncle Day')
+T['zh'].update(title_p='{nm}（{city}{kind}）价格・预约 | Uncle Day', title_r='{nm}（{city}{kind}）评价・预约 | Uncle Day', title_n='{nm}（{city}{kind}）店铺信息・预约 | Uncle Day')
+T['zh-TW'].update(title_p='{nm}（{city}{kind}）價格・預約 | Uncle Day', title_r='{nm}（{city}{kind}）評價・預約 | Uncle Day', title_n='{nm}（{city}{kind}）店家資訊・預約 | Uncle Day')
+T['ru'].update(title_p='{nm}, {city} — {kind}: цены и бронирование | Uncle Day', title_r='{nm}, {city} — {kind}: отзывы и бронирование | Uncle Day', title_n='{nm}, {city} — {kind}: информация и бронирование | Uncle Day')
+T['fr'].update(title_p='{nm} {city} — {kind} : prix et réservation | Uncle Day', title_r='{nm} {city} — {kind} : avis et réservation | Uncle Day', title_n='{nm} {city} — {kind} : infos et réservation | Uncle Day')
+T['de'].update(title_p='{nm} {city} — {kind}: Preise & Buchung | Uncle Day', title_r='{nm} {city} — {kind}: Bewertungen & Buchung | Uncle Day', title_n='{nm} {city} — {kind}: Infos & Buchung | Uncle Day')
+T['es'].update(title_p='{nm} {city} — {kind}: precios y reservas | Uncle Day', title_r='{nm} {city} — {kind}: reseñas y reservas | Uncle Day', title_n='{nm} {city} — {kind}: información y reservas | Uncle Day')
+T['hi'].update(title_p='{nm} {city} — {kind}: कीमतें और बुकिंग | Uncle Day', title_r='{nm} {city} — {kind}: रिव्यू और बुकिंग | Uncle Day', title_n='{nm} {city} — {kind}: जानकारी और बुकिंग | Uncle Day')
+T['th'].update(title_p='{nm} {city} — {kind}: ราคาและการจอง | Uncle Day', title_r='{nm} {city} — {kind}: รีวิวและการจอง | Uncle Day', title_n='{nm} {city} — {kind}: ข้อมูลและการจอง | Uncle Day')
+T['id'].update(title_p='{nm} {city} — {kind}: harga & pemesanan | Uncle Day', title_r='{nm} {city} — {kind}: ulasan & pemesanan | Uncle Day', title_n='{nm} {city} — {kind}: info & pemesanan | Uncle Day')

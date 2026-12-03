@@ -1554,6 +1554,14 @@
       "title": "구글 검색(서치 콘솔) 검색어 · 페이지 표에 페이지 넘기기",
       "note": "100개 제한을 5,000개로 · 페이지당 20 · 50 · 100개 · 전체 N개 중 표시 · gsc 기능을 Supabase 에 다시 올려야 100개 넘게 보임 · 가짜 데이터 547개로 확인",
       "memo": "admin-seo.js?v=20261204a · supabase/functions/gsc/index.ts"
+    },
+    {
+      "group": "홈페이지",
+      "priority": "high",
+      "status": "done",
+      "title": "업체 페이지 검색 제목을 실제 내용에 맞게 (영어 · 10개 언어)",
+      "note": "가격 · 후기가 있을 때만 제목에 '가격 · 후기' · 이름에 도시가 있으면 한 번 더 안 붙임 (Da Nang Da Nang 고침) · CLAUDE.md 인계 메모 갱신",
+      "memo": "tools/share-build.py · tools/ml_strings.py"
     }
   ]
 }
