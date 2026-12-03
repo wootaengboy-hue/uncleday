@@ -1506,6 +1506,14 @@
       "title": "CLAUDE.md에 배경 지식 추가 (네이버 로그인 · AI 사용량 · 사진 규격 · 대량 등록 · SEO)",
       "note": "프로젝트 대화가 예전 대화 내용을 몰라 답하지 못하던 것: 네이버 로그인 검수 경과 · AI 크레딧은 자동 충전 아님 · 사진 규격 · 링크 초안 규칙 · SEO 점검 결정",
       "memo": "CLAUDE.md 5장"
+    },
+    {
+      "group": "업체",
+      "priority": "high",
+      "status": "done",
+      "title": "NQ 스파 가격표 · 방문 전 참고 SQL (universe88)",
+      "note": "업체 안내 이미지의 인기 시술 7개 가격 · 나노 테라피/산소 관리 순서 · 무료 피부 분석 · 성분 주의 · 대표님 SQL 실행 필요 · 영업시간(이미지 09:00 / 현재 08:30)은 확인 필요",
+      "memo": "supabase/universe88.sql · schema.sql 끝에도 추가 · 백업 settings.backup_u88"
     }
   ]
 }

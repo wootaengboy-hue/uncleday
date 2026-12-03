@@ -22,11 +22,11 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe87** (다음은 universe88)
+- 마지막 번호: **universe88** (다음은 universe89)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **188**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **189**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -103,6 +103,8 @@
 ---
 
 ## 3. 남은 일
+
+0. **universe88 (NQ 스파 가격표) 대표님 실행 대기** · 영업시간 09:00/08:30 확인 · 참고 이미지는 `참고사진/` (PC에만 있고 올리지 않음)
 
 1. 이미지 검수 '📱 세로 대표 사진 꽉 채우기' 버튼 실행 (대표님)
    - 이미지 검수 '🗜️ 큰 사진 다시 줄이기' 버튼도 실행 (대표님 · `admin-imgshrink.js` · 실제 로그인으로는 아직 안 돌려 봄)
