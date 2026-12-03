@@ -1514,6 +1514,14 @@
       "title": "NQ 스파 가격표 · 방문 전 참고 SQL (universe88)",
       "note": "업체 안내 이미지의 인기 시술 7개 가격 · 나노 테라피/산소 관리 순서 · 무료 피부 분석 · 성분 주의 · 대표님 SQL 실행 필요 · 영업시간(이미지 09:00 / 현재 08:30)은 확인 필요",
       "memo": "supabase/universe88.sql · schema.sql 끝에도 추가 · 백업 settings.backup_u88"
+    },
+    {
+      "group": "홈페이지",
+      "priority": "high",
+      "status": "done",
+      "title": "📌 방문 전 참고사항 글자 크기 키우기",
+      "note": "제목은 '메뉴' 같은 중제목과 같은 22px · 안쪽 # · ## 제목 20px · ### 17px · 본문 15px · 모든 업체에 적용",
+      "memo": "style.css?v=20261203e (.vn-box)"
     }
   ]
 }
