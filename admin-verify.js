@@ -487,7 +487,7 @@ async function vfNewShop(url, city, cat) {
     let id = base, k = 2; while (shops.some(x => x.id === id)) id = `${base}-${k++}`;
     const ad = j.address || "", hr = vfHours(j.hours) || {};
     const s = { id, cat, city, verified: false, name: { ko: j.name_ko || en, en, vi: en }, tags: [], desc: { ko: "", en: "", vi: "" }, address: { ko: ad, en: ad, vi: ad },
-      open: hr.open || "", close: hr.close || "", menu: (j.menu || []).map(m => ({ name: { ko: m.name_ko || m.name, en: m.name, vi: m.name }, min: +m.minutes || 0, price: vfVnd(m.price) })) };
+      map: "", open: hr.open || "", close: hr.close || "", closed: [], staffLangs: [], menu: (j.menu || []).map(m => ({ name: { ko: m.name_ko || m.name, en: m.name, vi: m.name }, min: +m.minutes || 0, price: vfVnd(m.price) })) };
     META[id] = { published: false, sort: 999 };
     await dbSaveShop(s); shops.push(s);
     await vfSave(id, { web: url, crawled: vfCrawled(j, url), crawled_at: new Date().toISOString(), review: "todo" });

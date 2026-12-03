@@ -1,12 +1,29 @@
 /* 데이터베이스에서 최신 업체 정보를 받아와요.
    먼저 이 기기에 저장해 둔 최근 정보로 바로 그리고, 새 정보가 오면 화면을 다시 그려요. */
+/* 🛡️ 업체 한 곳의 정보에 빈 칸이 있어도(예: 링크로 새로 만든 업체에 '휴무요일' · '응대 언어' 칸이 없음)
+   업체 페이지 · 목록이 통째로 안 나오지 않게, 빠진 칸을 빈 값으로 채워요 (화면에서만 · 저장된 정보는 그대로) */
+function fixShop(s) {
+  if (!s || typeof s !== "object" || !s.id) return null;
+  const L = v => v && typeof v === "object" && !Array.isArray(v) ? v : { ko: typeof v === "string" ? v : "", en: typeof v === "string" ? v : "", vi: typeof v === "string" ? v : "" };
+  ["name", "desc", "address", "recommend"].forEach(k => { s[k] = L(s[k]); });
+  ["tags", "menu", "closed", "staffLangs"].forEach(k => { if (!Array.isArray(s[k])) s[k] = []; });
+  s.menu = s.menu.filter(m => m && typeof m === "object").map(m => (m.name = L(m.name), m));
+  s.tags = s.tags.filter(t => t != null);
+  ["open", "close", "map", "cat", "city"].forEach(k => { if (typeof s[k] !== "string") s[k] = s[k] == null ? "" : String(s[k]); });
+  if (typeof s.rating !== "number") s.rating = +s.rating || 0;
+  if (typeof s.reviews !== "number") s.reviews = +s.reviews || 0;
+  return s;
+}
+function fixShops(list) { return (list || []).map(s => { try { return fixShop(s); } catch (e) { return null; } }).filter(Boolean); }
+if (typeof SHOPS !== "undefined") { const ok = fixShops(SHOPS); SHOPS.length = 0; SHOPS.push(...ok); }
+
 const LIVE = (() => {
   const on = typeof SUPA !== "undefined" && SUPA.url && SUPA.key;
   const KEY = "uncleday-live-v1";
   const headers = on ? { apikey: SUPA.key, ...(SUPA.key.startsWith("eyJ") ? { Authorization: "Bearer " + SUPA.key } : {}) } : {};
   function apply(d) {
     if (!d || !Array.isArray(d.shops) || !d.shops.length) return false;
-    SHOPS.length = 0; SHOPS.push(...d.shops);
+    SHOPS.length = 0; SHOPS.push(...fixShops(d.shops));
     if (typeof window.I18N_APPLY === "function") window.I18N_APPLY();   // 🌐 일본어 · 중국어 등 번역 다시 입히기
     window.SEARCH_SYN = Array.isArray(d.syn) ? d.syn : [];   // 🔎 검색 동의어 (universe44)
     if (d.cat && typeof CAT_IMGS !== "undefined") { Object.keys(CAT_IMGS).forEach(k => delete CAT_IMGS[k]); Object.assign(CAT_IMGS, d.cat); }
