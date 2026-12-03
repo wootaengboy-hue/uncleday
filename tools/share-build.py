@@ -466,7 +466,7 @@ def en_shop_page(x):
     if pr: ld["priceRange"] = f"{pr[0]:,}–{pr[-1]:,} VND" if len(pr) > 1 else f"from {pr[0]:,} VND"
     offers = [{"@type": "Offer", "name": lang(m["name"], "en") or tx(m["name"]), "price": int(m["price"]), "priceCurrency": "VND"} for m in menu if isinstance(m.get("price"), (int, float)) and m["price"] > 0]
     if offers: ld["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": "Menu", "itemListElement": offers}
-    if rv:   # 엉클데이에서 실제 방문 손님이 남긴 후기만 (구글 후기 아님)
+    if rv:   # 엉클데이에 등록해 승인한 후기만 (구글 후기 아님)
         ld["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": avg, "reviewCount": len(rv), "bestRating": 5, "worstRating": 1}
         ld["review"] = [{"@type": "Review", "reviewRating": {"@type": "Rating", "ratingValue": r.get("stars", 5), "bestRating": 5}, "author": {"@type": "Person", "name": r.get("name") or "Guest"}, "reviewBody": r["text"][:500], "inLanguage": "ko"} for r in rv[:5]]
     faq = [(f"Can I book {nm} in English?", f"Yes. Send a message through Uncle Day (site chat or KakaoTalk) and we confirm the booking with the shop for you." + (f" Staff at the shop speak {', '.join(langs)}." if langs else "")),
@@ -490,7 +490,7 @@ def en_shop_page(x):
 <div class="box"><ul>{f'<li>📍 <b>Address:</b> {esc(addr)}</li>' if addr_ok else ''}{f'<li>🕒 <b>Hours:</b> {esc(hours)}</li>' if hours else ''}{f'<li>🗣️ <b>Staff languages:</b> {esc(", ".join(langs))}</li>' if langs else ''}<li>💳 <b>Payment:</b> pay the shop directly after your treatment — no booking fee</li>{f'<li>🗺️ <a data-cta="map" href="{esc(gmap)}" target="_blank" rel="noopener">Open in Google Maps</a></li>' if gmap else ''}</ul></div>
 <p><a class="cta" data-cta="book" href="/s/{sid}/?lang=en">Check availability &amp; book</a> <a class="cta" style="background:var(--green)" data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">💬 Ask us</a></p>
 {('<h2>Menu &amp; prices</h2><table class="tb"><tr><th>Treatment</th><th>Price</th></tr>' + ''.join(f'<tr><td>{esc(lang(m["name"], "en") or tx(m["name"]))}</td><td>{vnd(int(m["price"])) if isinstance(m.get("price"), (int, float)) and m["price"] > 0 else "Ask us"}</td></tr>' for m in menu) + '</table><p class="muted">Reference prices checked by Uncle Day. Booking through Uncle Day costs the same as the shop price.</p>') if menu else ''}
-{(f'<h2>Guest reviews ({len(rv)}) · ★ {avg}</h2><p class="muted">Written on Uncle Day by guests who booked and visited (original language, mostly Korean).</p>' + ''.join(f'<div class="box" style="margin:8px 0"><b>{"★" * int(r.get("stars", 5))}</b> <small class="muted">{esc(r.get("name") or "Guest")}</small><p style="margin:4px 0 0" lang="ko">{esc(r["text"][:400])}</p></div>' for r in rv[:5])) if rv else ''}
+{(f'<h2>Guest reviews ({len(rv)}) · ★ {avg}</h2><p class="muted">Posted on Uncle Day and published after a check (original language, mostly Korean).</p>' + ''.join(f'<div class="box" style="margin:8px 0"><b>{"★" * int(r.get("stars", 5))}</b> <small class="muted">{esc(r.get("name") or "Guest")}</small><p style="margin:4px 0 0" lang="ko">{esc(r["text"][:400])}</p></div>' for r in rv[:5])) if rv else ''}
 <h2>FAQ</h2><dl>{''.join(f'<dt>{esc(q)}</dt><dd>{esc(a)}</dd>' for q, a in faq)}</dl>
 {(f'<h2>Similar shops in {esc(cen)}</h2><div class="grid">' + ''.join(f'<a class="card" data-cta="shop" href="/en/s/{y["id"]}/"><b>{esc(ename(y))}</b><small>{esc(SUB_EN2.get(y.get("cat"), ""))}</small><p>{esc(en_facts(y)[:120])}…</p></a>' for y in near) + '</div>') if near else ''}
 <p class="date">Last checked: {checked(x)} · <a href="/s/{sid}/" lang="ko" hreflang="ko">한국어</a></p>"""
@@ -1324,7 +1324,7 @@ def ml_shop_page(L, x0):
     if pr: ld["priceRange"] = f"{pr[0]:,}–{pr[-1]:,} VND" if len(pr) > 1 else f"{pr[0]:,} VND"
     offers = [{"@type": "Offer", "name": lt(m["name"], L), "price": int(m["price"]), "priceCurrency": "VND"} for m in menu if isinstance(m.get("price"), (int, float)) and m["price"] > 0]
     if offers: ld["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": S_["menu"], "itemListElement": offers}
-    if rv:   # 엉클데이에서 실제 방문 손님이 남긴 후기만 (구글 후기 아님)
+    if rv:   # 엉클데이에 등록해 승인한 후기만 (구글 후기 아님)
         ld["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": avg, "reviewCount": len(rv), "bestRating": 5, "worstRating": 1}
         ld["review"] = [{"@type": "Review", "reviewRating": {"@type": "Rating", "ratingValue": r.get("stars", 5), "bestRating": 5}, "author": {"@type": "Person", "name": r.get("name") or "Guest"}, "reviewBody": r["text"][:500], "inLanguage": "ko"} for r in rv[:5]]
     faq = [(mf(S_["q_book"], nm=nm), S_["a_book"] + (mf(S_["a_staff"], langs=S_["sep"].join(langs)) if langs else "")),
