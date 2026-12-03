@@ -1146,7 +1146,11 @@ body.udl-on .m-tabs { top: 96px; }
 
 /* 첫 화면 밀림 방지: 스크립트가 채우기 전에 자리를 잡아 둬요 */
 #home #banner { min-height: 165px; }
-header.top #cities { min-height: 40px; }
-header.top #langs { display: inline-block; min-height: 44px; min-width: 104px; }
-@media (max-width: 700px) { header.top #langs { min-height: 36px; min-width: 36px; } }
+header.top:has(+ main#home) #cities { min-height: 40px; }
+header.top:has(+ main#home) #langs { display: inline-block; min-height: 44px; min-width: 104px; }
+@media (max-width: 700px) { header.top:has(+ main#home) #langs { min-height: 36px; min-width: 36px; } }
 #home #catGrid:empty { display: block; min-height: 100vh; }
+.with-us.wu-wait[hidden] { display: block !important; visibility: hidden; height: 207px; }
+@media (max-width: 700px) { #home #banner:not(.img-banner) { min-height: 210px; display: flex; flex-direction: column; justify-content: center; } }
+header.top:has(+ main#home) #cities { box-sizing: border-box; height: 44px; align-items: flex-start; }
+@media (max-width: 700px) { header.top:has(+ main#home) #search { box-sizing: border-box; height: 38px; } header.top:has(+ main#home) #langs { height: 36px; } header.top:has(+ main#home) .top-in { box-sizing: border-box; height: 108px; align-content: center; } }

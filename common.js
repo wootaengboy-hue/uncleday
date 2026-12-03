@@ -1,12 +1,14 @@
 /* 모든 페이지가 같이 쓰는 도구(언어 전환, 가격 표시). 보통 수정할 일 없어요. */
 const $ = id => document.getElementById(id);
 
-// 현재 언어 결정: 주소의 ?lang= → 저장된 값 → 브라우저 언어
+// 현재 언어 결정: 주소의 ?lang= → 직접 고른(저장된) 값 → 언어가 정해진 주소(/s/ 업체 페이지) → 브라우저 언어
 let lang = (() => {
   const ids = LANGS.map(l => l.id);
   let v = null;
   try { v = v || localStorage.getItem("lang"); } catch (e) {}
   try { const q = new URLSearchParams(location.search).get("lang"); if (q && ids.includes(q)) { v = q; localStorage.setItem("lang", q); } } catch (e) {}
+  // 처음 온 손님은 주소의 언어로 보여 줘요 (검색엔진도 같은 언어를 봐요)
+  if (!v && /^\/s\/[^/]+\//.test(location.pathname)) v = document.documentElement.lang;
   if (!v) { const n = navigator.language || ""; v = /^zh-(TW|HK|MO|Hant)/i.test(n) ? "zh-TW" : n.slice(0, 2); }
   return ids.includes(v) ? v : ids.includes("en") && v !== "ko" ? "en" : "ko";
 })();

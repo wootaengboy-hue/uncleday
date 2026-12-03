@@ -589,6 +589,7 @@ function mqDraw() {
     ${(() => { const T = MQ.tall || {}, n = (T.list || []).length;
       return `<div class="mq-ext mq-cut"><b>📱 세로 대표 사진 꽉 채우기</b> <small>${T.done == null ? "예전에 대표로 고른 세로 사진은 목록 카드에서 양옆이 흐리게 나와요. 원본으로 바꿔 가로 칸에 꽉 채워요 (위쪽 40% 기준 · 사진 모음은 그대로)" : n ? `${n}곳이 세로 사진이에요` : T.fixed != null ? `${T.fixed}곳 바꿨어요` : "바꿀 곳이 없어요 ✅"}</small>
         ${n ? `<button class="btn sm main" id="mqTallFix" ${T.busy ? "disabled" : ""}>${T.busy ? esc(T.busy) : `📱 ${n}곳 꽉 채우기로 바꾸기`}</button>` : `<button class="btn sm" id="mqTallGo" ${T.busy ? "disabled" : ""}>${T.busy ? esc(T.busy) : "🔍 찾아보기"}</button>`}</div>`; })()}
+    ${typeof bigImgBox === "function" ? bigImgBox() : ""}
     ${orphan.length ? `<div class="mq-orph"><b>🔎 출처 확인 필요 ${orphan.length}곳</b> <small>지금 손님 화면에 나오는데 어디서 온 사진인지 기록이 없어요. 우리가 찍었거나 허락받은 사진이면 출처를 고르고, 아니면 내려 주세요.</small>
       <div class="mq-orl">${orphan.map(s => `<div class="mq-oi"><img src="${esc(s.img)}" alt="" loading="lazy"><b>${esc(vfName(s))}</b><div><select data-mqos="${esc(s.id)}"><option value="">출처 고르기…</option><option value="field">📷 현장 사진 (우리가 찍음)</option><option value="owner">🤝 업체 제공 · 허락</option></select><button class="btn sm" data-mqdown="${esc(s.id)}">내리기</button></div></div>`).join("")}</div></div>` : ""}
     <div class="mq-up">
@@ -807,6 +808,7 @@ async function mqFetch(u) {
   const b = await r.blob(); if (!/^image\//.test(b.type)) throw new Error("사진 파일이 아니에요"); return b;
 }
 function mqBind(el) {
+  if (typeof bigImgBind === "function") bigImgBind(el);
   const cg = el.querySelector("#mqCutGo"); if (cg) cg.onclick = () => mqScanCut();
   const tg = el.querySelector("#mqTallGo"); if (tg) tg.onclick = () => mqScanTall();
   const tf = el.querySelector("#mqTallFix"); if (tf) tf.onclick = () => confirmBox(`${MQ.tall.list.length}곳 대표 사진을 원본으로 바꿔 가로 칸에 꽉 채울까요?`, () => mqFixTall(), "흐린 여백 대신 사진 위쪽 40% 지점을 기준으로 위아래를 조금 잘라요. 업체 페이지 사진 모음은 그대로예요. 위치는 업체 수정 > 사진에서 점을 끌어 옮길 수 있어요.", "바꾸기", false);

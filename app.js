@@ -232,13 +232,14 @@ function drawWithUs() {
   const row = base.map((s, i) => item(s, i >= list.length)).join("") + base.map(s => item(s, true)).join("");
   box.innerHTML = `<h2>${ui("withUs")}</h2><p class="wu-sub">${ui("withUsSub")}</p>
     <div class="wu-mask"><div class="wu-track" style="--wu-dur:${base.length * 3.2}s">${row}</div></div>`;
-  box.hidden = false;
+  box.hidden = false; box.classList.remove("wu-wait");
 }
 drawWithUs();
+setTimeout(() => $("withUs")?.classList.remove("wu-wait"), 6000);
 
 // 데이터베이스에서 새 정보가 오면 화면을 다시 그려요
 window.onLiveUpdate = () => {
-  drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs();
+  drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs(); $("withUs")?.classList.remove("wu-wait");
   const m = location.hash.match(/^#\/shop\/(.+)$/);
   if (m && !document.querySelector("#detail form:not([hidden]) input:focus, #detail textarea:focus")) renderShop(decodeURIComponent(m[1]));
 };
