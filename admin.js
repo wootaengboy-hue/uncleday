@@ -107,8 +107,22 @@ function dailyChart(m) {
   const days = new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate(); const v = [], h = [];
   for (let i = 1; i <= days; i++) { const d = `${m}-${String(i).padStart(2, "0")}`; v.push(statSum(m, "visit", undefined, d)); h.push(statSum(m, "view", undefined, d)); }
   const max = Math.max(1, ...v);
-  return `<div class="dim-card wide"><h3>날짜별 방문자 <small>막대 위에 마우스를 올리면 숫자가 보여요</small></h3><div class="day-chart">${v.map((n, i) => `<div class="day-col" title="${+m.slice(5)}월 ${i + 1}일 · 방문자 ${n}명 · 업체 조회 ${h[i]}회"><i style="height:${n ? Math.max(3, n / max * 100) : 0}%"></i><small>${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ""}</small></div>`).join("")}</div></div>`;
+  return `<div class="dim-card wide"><h3>날짜별 방문자 <small>막대에 마우스를 올리거나 손가락으로 누르면 숫자가 보여요</small></h3><div class="day-chart"><div class="day-tip" hidden></div>${v.map((n, i) => `<div class="day-col" data-tip="${+m.slice(5)}월 ${i + 1}일|방문자 ${n.toLocaleString()}명|업체 조회 ${h[i].toLocaleString()}회" aria-label="${+m.slice(5)}월 ${i + 1}일 방문자 ${n}명 업체 조회 ${h[i]}회" tabindex="0"><i style="height:calc((100% - 16px) * ${n ? Math.max(3, n / max * 100) / 100 : 0})"></i><small>${(i + 1) % 5 === 0 || i === 0 ? i + 1 : ""}</small></div>`).join("")}</div></div>`;
 }
+// 날짜별 방문자 막대: 마우스 올리기 · 손가락 탭 · 키보드 포커스로 숫자 말풍선 표시
+// (브라우저 기본 title 말풍선은 늦게 뜨고, 대시보드가 다시 그려지면 사라지고, 휴대폰에선 안 떠서 직접 그려요)
+function dayTipShow(col) {
+  const chart = col.closest(".day-chart"), tip = chart && chart.querySelector(".day-tip"); if (!tip) return;
+  chart.querySelectorAll(".day-col.on").forEach(c => c !== col && c.classList.remove("on")); col.classList.add("on");
+  const [d, a, b] = col.dataset.tip.split("|"); tip.innerHTML = `<b>${esc(d)}</b><span>${esc(a)}</span><span>${esc(b)}</span>`; tip.hidden = false;
+  const cw = chart.clientWidth, tw = tip.offsetWidth, x = col.offsetLeft + col.offsetWidth / 2;
+  tip.style.left = Math.max(0, Math.min(cw - tw, x - tw / 2)) + "px";
+}
+function dayTipHide(chart) { const tip = chart && chart.querySelector(".day-tip"); if (tip) tip.hidden = true; chart && chart.querySelectorAll(".day-col.on").forEach(c => c.classList.remove("on")); }
+document.addEventListener("mouseover", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); });
+document.addEventListener("pointerout", e => { if (e.pointerType !== "mouse") return; const ch = e.target.closest && e.target.closest(".day-chart"); if (ch && !(e.relatedTarget && ch.contains(e.relatedTarget))) dayTipHide(ch); });
+document.addEventListener("focusin", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); });
+document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); else document.querySelectorAll(".day-chart").forEach(dayTipHide); });
 const statSum = (m, kind, shop, day) => (STATS[m] || []).filter(r => r.kind === kind && (shop === undefined || r.shop_id === shop) && (!day || r.day === day)).reduce((t, r) => t + r.n, 0);
 async function loadAll() { await Promise.all([loadShops(), loadBookings(), loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {})]); }
 

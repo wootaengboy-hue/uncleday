@@ -216,9 +216,10 @@ h2.sec small{font-size:13px;color:var(--sub);font-weight:500}
 .dim-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dim-bar{height:10px;background:#f1ece0;border-radius:6px;overflow:hidden}.dim-bar i{display:block;height:100%;background:#116241;border-radius:6px}
 .dim-n{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.dim-n small{color:var(--sub);font-weight:500;margin-left:5px;font-size:11.5px}
-.day-chart{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:8px}
+.day-chart{position:relative;display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:8px}
 .day-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;cursor:default}
-.day-col i{display:block;width:100%;background:#116241;border-radius:4px 4px 0 0;opacity:.85}.day-col:hover i{opacity:1;background:#F07A1A}
+.day-col i{display:block;width:100%;background:#116241;border-radius:4px 4px 0 0;opacity:.85}.day-col:hover i,.day-col.on i{opacity:1;background:#F07A1A}.day-col:focus{outline:none}
+.day-tip{position:absolute;top:-6px;z-index:5;background:#1F2A24;color:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;line-height:1.45;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.18)}.day-tip b{display:block;font-size:13px}.day-tip span{display:block}
 .day-col small{font-size:10.5px;color:var(--sub);height:16px;line-height:16px}
 .kpi{background:#fff;border-radius:14px;padding:14px 16px;cursor:default}
 .kpi.click{cursor:pointer}.kpi.click:hover{outline:2px solid #11624133}
@@ -1074,7 +1075,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-i18n.js?v=20261202a"></script>
 <script src="admin-brand.js?v=20261112a"></script>
 <script src="admin-udlib.js?v=20261128s"></script>
-<script src="admin.js?v=20261129a"></script>
+<script src="admin.js?v=20261203a"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>
