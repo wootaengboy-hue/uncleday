@@ -1005,8 +1005,11 @@ async function drawSlack() {
       <div class="sl-ch">${own ? `<span class="sl-pill ok">📢 따로 채널</span><button type="button" class="linkish" data-hk-clear="${k}">기본 채널로</button>` : `<span class="sl-pill">기본 채널</span>`}
       <input type="password" autocomplete="off" data-hook="${k}" placeholder="${own ? "바꾸려면 새 주소 붙여넣기" : "다른 채널 웹후크 (선택)"}"></div></div>`; }).join("")}</div>
     <div class="sl-ev" style="margin-top:6px"><label class="sl-ck"><input type="checkbox" id="slOn" ${c.enabled ? "checked" : ""}><span><b>알림 켜기</b><small>잠깐 끄고 싶을 때 체크를 풀어요</small></span></label></div>
+    ${"ping_events" in c ? `<div class="sl-ev"><label class="sl-ck"><input type="checkbox" id="slPing" ${(c.ping_events || []).includes("chat") ? "checked" : ""}><span><b>📣 손님 문의는 휴대폰까지 울리기</b><small>사이트 채팅 · 검색 문의 알림 앞에 @channel 을 붙여요. 슬랙 채널 알림이 '멘션만'이어도 휴대폰이 울려요</small></span></label></div>` : ""}
     <div class="btn-row"><button class="btn main" id="slSave">저장</button><button class="btn" id="slTest" ${on ? "" : "disabled"}>테스트 메시지 보내기</button>${on ? `<button class="btn" id="slDel">연결 끊기</button>` : ""}</div>
-    ${c.updated_by ? `<div class="hint">마지막 변경: ${esc(c.updated_by)} · ${dt(c.updated_at)}</div>` : ""}`;
+    ${c.updated_by ? `<div class="hint">마지막 변경: ${esc(c.updated_by)} · ${dt(c.updated_at)}</div>` : ""}
+    <div id="slLog" class="sl-log"></div>`;
+  drawSlackLog();
   $("slSave").onclick = async () => {
     const hook = $("slHook").value.trim();
     if (hook && !/^https:\/\/hooks\.slack\.com\/services\//.test(hook)) { toast("슬랙 웹후크 주소가 아니에요. https://hooks.slack.com/services/ 로 시작해야 해요"); return; }
@@ -1014,13 +1017,40 @@ async function drawSlack() {
     box.querySelectorAll("[data-hook]").forEach(i => { const v = i.value.trim(); if (!v) return; if (!/^https:\/\/hooks\.slack\.com\/services\//.test(v)) bad = true; else hooks[i.dataset.hook] = v; });
     if (bad) { toast("종류별 칸에 슬랙 웹후크 주소가 아닌 게 있어요. https://hooks.slack.com/services/ 로 시작해야 해요"); return; }
     const upd = { id: 1, enabled: $("slOn").checked, events: [...box.querySelectorAll(".sl-evs input[type=checkbox]:checked")].map(x => x.value), hooks, updated_at: new Date().toISOString(), updated_by: ME.email };
+    if ($("slPing")) upd.ping_events = $("slPing").checked ? ["chat", "seo"] : [];
     if (hook) upd.webhook = hook;
     const w = await sb.from("slack_cfg").upsert(upd); if (w.error) return dbErr(w.error);
     toast(hook ? "저장했어요. '테스트 메시지 보내기'로 확인해 보세요" : "저장했어요"); drawSlack();
   };
   box.querySelectorAll("[data-hk-clear]").forEach(x => x.onclick = async () => { const h = { ...(c.hooks || {}) }; delete h[x.dataset.hkClear]; const w = await sb.from("slack_cfg").update({ hooks: h, updated_at: new Date().toISOString(), updated_by: ME.email }).eq("id", 1); if (w.error) return dbErr(w.error); toast("기본 채널로 돌렸어요"); drawSlack(); });
-  if ($("slTest")) $("slTest").onclick = async () => { const t = await sb.rpc("slack_test"); if (t.error) return dbErr(t.error); toast("연결된 채널마다 테스트 메시지를 보냈어요 (몇 초 걸려요)"); };
+  if ($("slTest")) $("slTest").onclick = async () => { const t = await sb.rpc("slack_test"); if (t.error) return dbErr(t.error); toast("연결된 채널마다 테스트 메시지를 보냈어요 (몇 초 걸려요)"); setTimeout(drawSlackLog, 4000); };
   if ($("slDel")) $("slDel").onclick = async () => { if (!confirm("슬랙 연결을 끊을까요?")) return; const w = await sb.from("slack_cfg").update({ webhook: null, updated_at: new Date().toISOString(), updated_by: ME.email }).eq("id", 1); if (w.error) return dbErr(w.error); drawSlack(); };
+}
+/* 슬랙에 실제로 갔는지: 최근 보낸 기록 + 슬랙의 대답 (universe86) */
+function slackWhy(l) {
+  if (l.err) return ["❌", /net/.test(l.err) ? "보내는 기능(pg_net)이 꺼져 있어요 · universe86 을 다시 실행해 주세요" : esc(l.err)];
+  if (l.no_reply) return ["⏳", "대답 기록 없음 (아직 보내는 중이거나 6시간 지나 지워졌어요)"];
+  if (l.timed_out || l.net_err) return ["❌", "슬랙에 닿지 못했어요 (시간 초과 · 네트워크) " + esc(l.net_err || "")];
+  if (l.code === 200) return ["✅", "슬랙이 받았어요"];
+  const b = String(l.body || "");
+  const why = /no_service|no_team|team_disabled/.test(b) ? "웹후크 주소가 끊겼어요 → 슬랙에서 새 웹후크를 만들어 위 칸에 다시 붙여 넣어 주세요"
+    : /channel_not_found|channel_is_archived/.test(b) ? "채널이 지워졌거나 보관됐어요 → 새 채널로 웹후크를 다시 만들어 주세요"
+    : /invalid_token|action_prohibited|posting_to_general_channel_denied/.test(b) ? "슬랙이 막았어요 (권한) → 웹후크를 다시 만들어 주세요"
+    : "슬랙이 거절했어요";
+  return ["❌", why + ` (${l.code || "?"} ${esc(b.slice(0, 40))})`];
+}
+async function drawSlackLog() {
+  const el = $("slLog"); if (!el) return;
+  const r = await sb.rpc("slack_status");
+  if (r.error) { el.innerHTML = `<div class="hint">📋 <b>보낸 기록 보기</b>는 Supabase 에서 <b>universe86</b> 을 한 번 실행하면 나와요.</div>`; return; }
+  const s = r.data || {}, log = s.log || [];
+  const warn = [!s.pg_net && "보내는 기능(pg_net)이 꺼져 있어요", !s.webhook && "기본 채널 웹후크가 없어요", !s.enabled && "알림이 꺼져 있어요", !s.chat_on && "💬 사이트 채팅 알림 체크가 꺼져 있어요"].filter(Boolean);
+  el.innerHTML = `<h4 style="margin:14px 0 6px">📋 최근 보낸 알림 (슬랙의 대답)</h4>
+    ${warn.length ? `<div class="hint" style="color:#c0392b">⚠ ${warn.join(" · ")}</div>` : ""}
+    ${log.length ? `<div class="sl-logs">${log.map(l => { const [ic, why] = slackWhy(l); return `<div class="sl-lg"><span>${ic}</span><span><b>${esc(l.note || l.ev || "")}</b><small>${dt(l.at)} · ${why}</small></span></div>`; }).join("")}</div>`
+      : `<div class="hint">아직 기록이 없어요. '테스트 메시지 보내기'를 눌러 보세요.</div>`}
+    <div class="btn-row"><button class="btn" id="slLogRe">기록 새로고침</button></div>`;
+  $("slLogRe").onclick = drawSlackLog;
 }
 /* ===== 자동 백업: 열쇠 만들기 · 백업에서 되돌리기 ===== */
 const REPO_URL = "https://github.com/wootaengboy-hue/uncleday";

@@ -1442,6 +1442,14 @@
       "title": "대시보드 날짜별 방문자 그래프: 마우스 올리기 · 손가락 탭으로 숫자 말풍선",
       "note": "브라우저 기본 말풍선(title)은 늦게 뜨고 대시보드가 다시 그려지면 사라지고 휴대폰에선 안 떠서 직접 만든 말풍선으로 바꿈 · 날짜 · 방문자 · 업체 조회 표시 · 바깥을 누르면 닫힘 · 가장 높은 막대가 아래 날짜 숫자를 덮던 것도 고침",
       "memo": "admin.js dailyChart · dayTipShow · admin.html .day-tip · admin.js?v=20261203a"
+    },
+    {
+      "group": "관리자",
+      "priority": "high",
+      "status": "done",
+      "title": "슬랙 알림이 실제로 갔는지 기록 · 손님 채팅 문의는 @channel 로 휴대폰까지 울리기",
+      "note": "예전엔 슬랙 전송이 실패해도 흔적이 없었음(웹후크 끊김 · pg_net 꺼짐 모두 조용히 넘어감) → 보낼 때마다 slack_log 기록 + 슬랙 대답(ok / no_service 등)을 관리자 → 계정 → 슬랙 알림 아래 '최근 보낸 알림'에 표시 · 사이트 채팅 · 검색 문의는 @channel 붙여 휴대폰 알림 (끌 수 있음)",
+      "memo": "supabase/universe86.sql (slack_log · slack_post · slack_status · slack_cfg.ping_events) · admin.js drawSlackLog · admin.js?v=20261203b"
     }
   ]
 }
