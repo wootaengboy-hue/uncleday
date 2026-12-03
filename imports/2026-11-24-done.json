@@ -1530,6 +1530,14 @@
       "title": "첫 화면 업체 순서: 피부관리 먼저, 성형외과는 중간",
       "note": "Skin & Beauty 목록: 피부관리 → 피부과 → 성형외과 → 치과 · 네일 · 헤어 · 바디 · 같은 업종 안에서는 인증업체 먼저 · 검색과 가까운 순은 그대로",
       "memo": "app.js drawShops CAT_ORDER · app.js?v=20261204a"
+    },
+    {
+      "group": "홈페이지",
+      "priority": "high",
+      "status": "done",
+      "title": "한글 '엉클데이' 검색용: 소개 페이지 · 첫 화면 업체 링크",
+      "note": "/about/ 소개 페이지 (업체 목록 자동 갱신) · 첫 화면에 입점 업체 링크를 자바스크립트 없이 보이게 · 업체 · 도시 · 블로그 아래쪽에 '엉클데이 소개' 링크 · SNS 주소 연결은 채널이 생기면",
+      "memo": "tools/share-build.py about_page · shop_links · style.css?v=20261204b"
     }
   ]
 }

@@ -327,7 +327,7 @@ def hub_page(cid, shops_c):
 <style>{TOPIC_CSS}</style>{topic_chips(cid, shops_c)}
 {sec}{(f'<h2>📝 {esc(tx(cities[cid]["name"]))} 관련 글</h2><div class="grid">' + "".join(f'<a class="card" href="/blog/{r[0]}/"><b>{esc(r[1])}</b><small>업체 {r[2]}곳 · 정보 확인 {r[3]}</small></a>' for r in sorted([r for r in BLOG_OUT if r[4] == cid], key=lambda r: r[3], reverse=True)[:6]) + f'</div><p><a href="/blog/">블로그 글 모두 보기 →</a></p>') if any(r[4] == cid for r in BLOG_OUT) else ''}{f'<p><a class="cta" style="background:var(--green)" href="/c/{cid}/price/">💰 {esc(tx(cities[cid]["name"]))} 시술별 가격 비교</a></p>' if TREATS.get(cid) else ''}{f'<p><a class="cta" style="background:#fff;color:var(--navy);border:1px solid var(--line)" href="/c/{cid}/more/">🗺️ 미입점 가게도 보기 ({len(UNC.get(cid, []))}곳) — 예약 문의 가능</a></p>' if UNC.get(cid) else ''}
 <h2>자주 묻는 질문</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl></main>
-<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a></footer>{TRACK()}</body></html>
+<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a></footer>{TRACK()}</body></html>
 """
 # ---- 도시별 안내 글 c/<도시>/guide/ : 사람이 쓴 설명(tools/guides.py) + 업체 데이터에서 자동으로 뽑은 숫자 · 목록 ----
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -403,7 +403,7 @@ h3{font-size:16px;margin:16px 0 4px}.muted{color:var(--sub);font-size:13px}.kind
 {"".join(f'<script type="application/ld+json">{js(o)}</script>' for o in lds)}
 </head><body><header class="hd"><div class="in"><a class="logo" href="/"><img src="/images/logo-full.webp" alt="엉클데이 Uncle Day" width="167" height="72"></a><nav>{nav}<a href="/en/c/{cid}/guide/" lang="en">EN</a></nav>{HCTA}</div></header>
 <main class="wrap"><h1>{esc(title)}</h1><p class="date">업데이트: {upd} · 엉클데이(uncleday.com)</p><p class="toc">{toc}</p>
-{body}</main><footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/c/{cid}/">{esc(cko)} 업체</a></footer>{TRACK()}</body></html>
+{body}</main><footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a> · <a href="/c/{cid}/">{esc(cko)} 업체</a></footer>{TRACK()}</body></html>
 """
 
 # ---- 영어판: en/c/<도시>/ · en/c/<도시>/guide/ (외국인 여행객용) ----
@@ -631,7 +631,7 @@ def topic_page(cid, t, xs, shops_c):
 <p><a class="cta" href="/c/{cid}/">{esc(cko)} 업체 모두 보기</a>{f' <a class="cta" data-cta="guide" style="background:var(--green)" href="/c/{cid}/guide/">📘 {esc(cko)} 마사지 가이드</a>' if cid in GUIDES else ''}</p>
 {topic_chips(cid, shops_c, cur=t['id'])}
 <h2>자주 묻는 질문</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl></main>
-<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/c/{cid}/">{esc(cko)} 업체</a></footer>{TRACK()}</body></html>
+<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a> · <a href="/c/{cid}/">{esc(cko)} 업체</a></footer>{TRACK()}</body></html>
 """
 def en_topic_page(cid, t, xs, shops_c):
     cen = ecity(cid); url = f"{SITE}/en/c/{cid}/{t['id']}/"; name, why = TOPICS_EN[t["id"]]
@@ -719,7 +719,7 @@ def price_page(cid, t, rows, all_t):
 <p><a class="cta" data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">💬 가능 여부 · 가격 한국어로 문의하기</a> <a class="cta" style="background:var(--green)" data-cta="book" href="/c/{cid}/">{esc(cko)} 업체 모두 보기</a></p>
 <h2>다른 시술 가격</h2><p class="chips">{others}</p>
 <h2>자주 묻는 질문</h2><dl>{"".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in faq)}</dl></main>
-<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/c/{cid}/">{esc(cko)} 업체</a></footer>{TRACK()}</body></html>
+<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a> · <a href="/c/{cid}/">{esc(cko)} 업체</a></footer>{TRACK()}</body></html>
 """
 def price_index_page(cid, all_t):
     city = cities.get(cid, {}); cko = tx(city.get("name")); url = f"{SITE}/c/{cid}/price/"
@@ -742,7 +742,7 @@ def price_index_page(cid, all_t):
 <main class="wrap"><h1>{esc(cko)} 시술별 가격</h1><p class="lead">{esc(lead)}</p>
 <table class="tb"><tr><th>시술</th><th>가격대</th></tr>{rows_h}</table><p class="date">참고가 · 정보 확인 {upd} · 엉클데이로 예약해도 매장 가격 그대로예요</p>
 <p><a class="cta" href="/c/{cid}/">{esc(cko)} 업체 모두 보기</a></p></main>
-<footer class="wrap">엉클데이 Uncle Day · <a href="/">홈</a></footer>{TRACK()}</body></html>
+<footer class="wrap">엉클데이 Uncle Day · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a></footer>{TRACK()}</body></html>
 """
 def en_price_page(cid, t, rows, all_t):
     cen = ecity(cid); url = f"{SITE}/en/c/{cid}/price/{t['id']}/"; upd = max(checked(x) for x, _ in rows); ns = len({x["id"] for x, _ in rows})
@@ -898,7 +898,7 @@ def unclaimed_page(cid, u):
 <textarea name="msg" rows="2" placeholder="Lời nhắn (không bắt buộc) · 남길 말 (선택)" maxlength="1000"></textarea><button type="submit">Đăng ký miễn phí · 무료 입점 신청</button></form>
 <p class="muted"><a href="vi/">Xem trang này bằng tiếng Việt · 베트남어로 보기 →</a> · <a href="/demo.html?role=owner&lang=vi" target="_blank" rel="noopener">Xem thử trang quản lý cửa hàng · 사장님 페이지 체험해 보기 ↗</a></p></div>
 <p class="osm">가게 정보: {f'가게가 공개한 페이지 <a href="{esc(u["srcurl"])}" target="_blank" rel="noopener nofollow">{esc(src_host(u))}</a> ({u.get("checked")} 확인)' if crawl else '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)'}. 정보가 틀렸거나 내리고 싶다면 <a href="{KAKAO}" target="_blank" rel="noopener">엉클데이에 알려 주세요</a>.</p>
-</main><footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a></footer>{TRACK()}{lead_js(cid, ("crawl:" if crawl else "osm:") + u["id"], u["name"])}</body></html>
+</main><footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a></footer>{TRACK()}{lead_js(cid, ("crawl:" if crawl else "osm:") + u["id"], u["name"])}</body></html>
 """
 DAY_VI = {"Mo": "T2", "Tu": "T3", "We": "T4", "Th": "T5", "Fr": "T6", "Sa": "T7", "Su": "CN", "PH": "Ngày lễ", "off": "nghỉ"}
 def hours_vi(h): return re.sub(r"\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\b", lambda m: DAY_VI[m.group(1)], h or "")
@@ -1058,7 +1058,7 @@ def blog_page(b):
 <p><a class="cta" data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">💬 한국어로 바로 상담하기</a></p>
 <h2>자주 묻는 질문</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl>
 <h2>함께 보면 좋은 페이지</h2><p class="chips">{"".join(f'<a class="chip" href="{u}">{esc(l)}</a>' for u, l in rel)}</p></main>
-<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/blog/">블로그</a></footer>{TRACK()}</body></html>
+<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a> · <a href="/blog/">블로그</a></footer>{TRACK()}</body></html>
 """, n, title, upd
 def blog_naver(b, sl):
     """네이버 블로그용 재료 (blog/<주소>/naver.json) — 포털 📝 블로그의 [네이버 요약본]이 이걸로 글을 만들어요. 검색엔진에는 안 보여요 (robots.txt)."""
@@ -1086,7 +1086,7 @@ def blog_index(items):
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>{HUB_CSS}</style>
 </head><body><header class="hd"><div class="in"><a class="logo" href="/"><img src="/images/logo-full.webp" alt="엉클데이 Uncle Day" width="167" height="72"></a><nav>{nav}</nav>{HCTA}</div></header>
 <main class="wrap"><h1>엉클데이 블로그</h1><p class="lead">엉클데이가 직접 확인한 업체 정보로 정리한 글이에요. 가격 · 영업시간은 매시간 최신 정보로 다시 확인돼요.</p>{f'<div class="grid">{cards}</div>' if cards else '<p>첫 글을 준비하고 있어요. 그동안 도시별 업체 목록을 둘러보세요.</p><p class="chips">' + "".join(f'<a class="cta" href="/c/{k}/">{esc(tx(cities[k]["name"]))}</a>' for k in hubs) + '</p>'}</main>
-<footer class="wrap">엉클데이 Uncle Day · <a href="/">홈</a></footer>{TRACK()}</body></html>
+<footer class="wrap">엉클데이 Uncle Day · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a></footer>{TRACK()}</body></html>
 """
 def more_page(cid, us):
     city = cities.get(cid, {}); cko = tx(city.get("name")); url = f"{SITE}/c/{cid}/more/"
@@ -1100,7 +1100,7 @@ def more_page(cid, us):
 <main class="wrap"><h1>{esc(cko)} 가게 {len(us)}곳 더 보기</h1><p class="lead">엉클데이 인증 업체 말고도 {esc(cko)}에 있는 마사지 · 스파 · 네일 가게를 공개 지도 정보로 모았어요. 가격 · 한국어 응대는 아직 확인 전이에요. 가게 페이지에서 예약 문의를 남기면 엉클데이가 확인해 드려요.</p>
 <p><a class="cta" data-cta="book" href="/c/{cid}/">✅ 엉클데이 인증 업체 먼저 보기</a></p><div class="grid">{rows}</div>
 <p class="osm">가게 정보: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)</p></main>
-<footer class="wrap">엉클데이 Uncle Day · <a href="/">홈</a></footer>{TRACK()}</body></html>
+<footer class="wrap">엉클데이 Uncle Day · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a></footer>{TRACK()}</body></html>
 """
 
 # 📘 마사지 · 스파에서 쓰는 베트남어 — '○○ 베트남어' 검색어 글을 하나로 모은 가이드 (tools/phrases.py)
@@ -1145,7 +1145,7 @@ def phrase_page(asked):
 <h2>자주 묻는 질문</h2>{"".join(f'<div class="qa"><div class="who">{esc(q)}</div>{esc(a)}</div>' for q, a in faq)}
 </main><div id="big" role="dialog" aria-modal="true"><small id="bigKo"></small><span id="bigVi" lang="vi"></span><button id="bigX">닫기 · Đóng</button></div>
 <script>document.querySelectorAll(".pc").forEach(function(b){{b.onclick=function(){{document.getElementById("bigVi").textContent=b.dataset.vi;document.getElementById("bigKo").textContent=b.dataset.ko;document.getElementById("big").classList.add("on")}}}});document.getElementById("bigX").onclick=function(){{document.getElementById("big").classList.remove("on")}};</script>
-<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/blog/">블로그</a></footer>{TRACK()}</body></html>
+<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a> · <a href="/blog/">블로그</a></footer>{TRACK()}</body></html>
 """
 
 hubs = [c["id"] for c in d["cities"] if any(x.get("city") == c["id"] for x in live)]
@@ -1413,6 +1413,55 @@ open("blog/index.html", "w").write(blog_index(sorted(BLOG_OUT, key=lambda r: r[3
 for f in os.listdir("blog"):
     if f not in keep_b and f != "index.html": shutil.rmtree(f"blog/{f}", ignore_errors=True) if os.path.isdir(f"blog/{f}") else os.remove(f"blog/{f}")
 
+# ---- 엉클데이 소개 about/ + 첫 화면(index.html)의 입점 업체 링크 : 검색 로봇이 자바스크립트 없이 읽는 글 ----
+def shop_links():
+    out = ""
+    for cid in hubs:
+        xs = sorted([x for x in live if x.get("city") == cid], key=lambda x: x["id"])
+        if xs: out += f'<dt><a href="/c/{cid}/">{esc(tx(cities[cid]["name"]))}</a> ({len(xs)}곳)</dt><dd>' + " · ".join(f'<a href="/s/{x["id"]}/">{esc(tx(x.get("name")))}</a>' for x in xs) + "</dd>"
+    return out
+
+def about_page():
+    url = f"{SITE}/about/"; names = " · ".join(tx(cities[c]["name"]) for c in hubs)
+    title = "엉클데이(Uncle Day) 소개 — 베트남 마사지 · 스파 · 뷰티 한국어 예약"
+    desc = f"엉클데이(Uncle Day)는 베트남 {names}의 마사지, 스파, 피부관리, 성형 · 피부과, 네일 업체를 한국어로 상담하고 예약하는 서비스예요."
+    ld = {"@context": "https://schema.org", "@type": "AboutPage", "name": title, "url": url, "inLanguage": "ko", "description": desc,
+          "about": {"@type": "Organization", "name": "엉클데이", "alternateName": ["Uncle Day", "엉클데이 Uncle Day", "엉클 데이"], "url": SITE + "/", "sameAs": [KAKAO]}}
+    nav = "".join(f'<a href="/c/{k}/">{esc(tx(cities[k]["name"]))}</a>' for k in hubs)
+    j = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    return f"""<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="엉클데이 Uncle Day"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/images/og-image.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>{HUB_CSS}</style>
+<script type="application/ld+json">{j}</script>
+</head><body><header class="hd"><div class="in"><a class="logo" href="/"><img src="/images/logo-full.webp" alt="엉클데이 Uncle Day" width="167" height="72"></a><nav>{nav}</nav>{HCTA}</div></header>
+<main class="wrap"><h1>엉클데이(Uncle Day) 소개</h1>
+<p class="lead"><b>{esc(desc)}</b></p>
+<h2>엉클데이가 하는 일</h2>
+<p>엉클데이가 직접 확인한 업체를 소개하고, 예약 시간 · 가격 · 위치를 한국어로 안내해 드려요.</p>
+<p>지금 엉클데이에 등록된 업체는 {len(live)}곳이에요.</p>
+<h2>예약은 이렇게 해요</h2>
+<p>업체 페이지에서 예약을 요청하거나, 사이트 채팅 · 카카오톡으로 상담해요.</p>
+<p>사이트 채팅은 한국어 · 영어 등 13개 언어를 자동으로 번역해요.</p>
+<p>엉클데이가 매장에 확인한 뒤 예약을 확정해 드려요.</p>
+<p>예약은 로그인 없이 <a href="/booking.html">예약번호로 확인</a>할 수 있어요.</p>
+<h2>가격</h2>
+<p>엉클데이를 통해도 매장 가격 그대로예요.</p>
+<p>손님이 엉클데이에 내는 추가 요금은 없고, 결제는 시술 후 매장에서 직접 해요.</p>
+<h2>엉클데이 입점 업체</h2>
+<dl>{shop_links()}</dl>
+<p><a class="cta" data-cta="book" href="/">엉클데이에서 업체 보기 · 예약하기</a></p>
+<p><a href="/blog/">📝 엉클데이 블로그</a></p></main>
+<footer class="wrap">엉클데이 Uncle Day — 베트남 마사지 · 스파 · 뷰티 한국어 예약 · <a href="/">홈</a></footer>{TRACK()}</body></html>
+"""
+os.makedirs("about", exist_ok=True); open("about/index.html", "w", encoding="utf-8", newline="\n").write(about_page())
+_home = open("index.html", encoding="utf-8", newline="").read()
+_block = f'<!--ud-shops--><details class="about-faq"><summary>엉클데이 입점 업체 {len(live)}곳</summary><dl>{shop_links()}</dl></details><!--/ud-shops-->'
+_new = re.sub(r"<!--ud-shops-->.*?<!--/ud-shops-->", lambda m: _block, _home, count=1, flags=re.S)
+if live and _new != _home: open("index.html", "w", encoding="utf-8", newline="").write(_new)
+
 # ---- llms.txt : AI에게 "엉클데이는 이런 곳이고 정보는 여기 있어요" 알려 주는 안내문 (llmstxt.org 형식) ----
 L = ["# 엉클데이 Uncle Day", "",
      "> 베트남 다낭 · 나트랑 · 호치민 · 하노이의 마사지, 스파, 피부관리, 성형 · 피부과, 네일 업체를 한국어로 상담하고 예약하는 서비스예요. "
@@ -1434,7 +1483,7 @@ for cid in hubs:
     L += ["", f"## {tx(cities[cid]['name'])} 업체"]
     for x in [y for y in live if y.get("city") == cid]:
         sk, _, _ = facts(x); L.append(f"- [{tx(x.get('name'))}]({SITE}/s/{x['id']}/): {sk}")
-L += ["", "## 안내", f"- [엉클데이 홈]({SITE}/): 업체 검색 · 예약", f"- [예약 확인]({SITE}/booking.html): 로그인 없이 예약번호로 확인"]
+L += ["", "## 안내", f"- [엉클데이 홈]({SITE}/): 업체 검색 · 예약", f"- [엉클데이 소개]({SITE}/about/): 서비스 · 예약 방법 · 가격 안내", f"- [예약 확인]({SITE}/booking.html): 로그인 없이 예약번호로 확인"]
 L += ["", "## English", "Uncle Day also has English city pages and massage guides for international travelers:"]
 for cid in hubs:
     L.append(f"- [{ecity(cid)}: shops]({SITE}/en/c/{cid}/)" + (f" · [{GUIDES_EN[cid]['title']}]({SITE}/en/c/{cid}/guide/)" if cid in GUIDES_EN else ""))
@@ -1481,7 +1530,7 @@ for cid in hubs:
         topic_urls += [f"{SITE}/p/{cid}/{u['slug']}/{v}" for u in UNC[cid] if u["rich"] for v in ("", "vi/")]
 if BLOG_OUT or PH_SL in keep_b: topic_urls += [f"{SITE}/blog/"] + ([f"{SITE}/blog/{PH_SL}/"] if PH_SL in keep_b else []) + [f"{SITE}/blog/{r[0]}/" for r in BLOG_OUT]
 for r in BLOG_OUT: mod[f"{SITE}/blog/{r[0]}/"] = r[3]
-urls = [f"{SITE}/"] + [f"{SITE}/c/{c}/" for c in hubs] + topic_urls + [f"{SITE}/c/{c}/guide/" for c in hubs if c in GUIDES] \
+urls = [f"{SITE}/", f"{SITE}/about/"] + [f"{SITE}/c/{c}/" for c in hubs] + topic_urls + [f"{SITE}/c/{c}/guide/" for c in hubs if c in GUIDES] \
      + [f"{SITE}/en/c/{c}/" for c in hubs] + [f"{SITE}/en/c/{c}/guide/" for c in hubs if c in GUIDES_EN] + [f"{SITE}/s/{x}/" for x in sorted(keep_s)] + [f"{SITE}/en/s/{x}/" for x in sorted(keep_en)]
 for K in ML_LANGS:
     for u in ML_OUT[K]:
