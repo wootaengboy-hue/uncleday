@@ -835,8 +835,12 @@ const COLS = [
   ["notice.ko", "방문전참고(한국어)"], ["notice.en", "방문전참고(영어)"], ["notice.vi", "방문전참고(베트남어)"],
   ["address.ko", "주소(한국어)"], ["address.en", "주소(영어)"], ["address.vi", "주소(베트남어)"], ["map", "지도링크"], ["geo", "좌표(위도,경도)"],
   ["open", "여는시간"], ["close", "닫는시간"], ["closed", "휴무요일"], ["staffLangs", "응대언어"],
-  ["rating", "평점"], ["reviews", "후기수"], ["menu", "메뉴"], ["review", "확인필요(;로 구분)"]
+  ["rating", "평점"], ["reviews", "후기수"], ["menu", "메뉴"], ["review", "확인필요(;로 구분)"],
+  // 🔒 업체 연락처 — 계약 정보(shop_private)에만 저장돼요. 손님 화면 · 업체 공개 정보에는 절대 안 들어가요
+  ["ct.person", "담당자(관리자만)"], ["ct.phone", "전화·왓츠앱(관리자만)"], ["ct.zalo", "잘로(관리자만)"], ["ct.kakao", "카톡·기타메신저(관리자만)"], ["ct.email", "이메일(관리자만)"]
 ];
+const isCt = k => /^ct\./.test(k);
+const ctOK = () => !(typeof IS_FIELD === "function" && IS_FIELD());   // 현장 영업 직원은 연락처 칸을 못 보고 못 바꿔요
 const COL_ALIAS = { "사진주소": "img", "thumbnail": "img", "썸네일": "img", "action": "action", "productUrl": "web", "홈페이지": "web", "참고링크": "web" };
 // 한 칸이 바뀌면 업체 정보의 어느 부분을 바꾸나요 (U 고치기)
 const COL_FIELD = k => ({ verified: "verified", geo: "geo", open: "open", close: "close", closed: "closed", staffLangs: "staffLangs", rating: "rating", reviews: "reviews", menu: "menu", img: "img", review: "review", map: "map", cat: "cat", city: "city" }[k] || k.split(".")[0]);
@@ -862,6 +866,8 @@ function rowVals(s) {
     case "staffLangs": return (s.staffLangs || []).map(l => langName[l] || l).join(",");
     case "review": return (s.review || []).join(" ; ");
     case "menu": return (s.menu || []).map(menuCell).join(" ; ");
+    case "ct.person": case "ct.phone": case "ct.zalo": case "ct.kakao": case "ct.email":
+      return ctOK() ? String((((PRIV[s.id] || {}).contract) || {})[k.slice(3)] || "") : "";
     default: { const [a, b] = k.split("."); const v = b ? (s[a] || {})[b] : s[a]; return v == null ? "" : String(v); }
   } })()]));
 }
@@ -955,7 +961,8 @@ async function importCSV(file) {
   const errs = [], jobs = { C: [], U: [], D: [] }; let skip = 0;
   const seen = new Set();
   rows.slice(1).forEach((r, i) => {
-    const line = i + 2, obj = {}; keys.forEach((k, j) => { if (k) obj[k] = (r[j] ?? "").replace(/\r/g, ""); });
+    const line = i + 2, obj = {}; keys.forEach((k, j) => { if (k && (!isCt(k) || ctOK())) obj[k] = (r[j] ?? "").replace(/\r/g, ""); });
+    const ctOf = o => Object.fromEntries(Object.keys(o).filter(isCt).map(k => [k.slice(3), String(o[k]).trim() === "-" ? "" : String(o[k]).trim()]));
     let act = String(obj.action || "").trim().toUpperCase().slice(0, 1);
     const id = slug(obj.id || ""), orig = id && shops.find(x => x.id === id);
     if (!hasAction) act = orig ? "U" : "C";   // 예전 양식
@@ -968,7 +975,8 @@ async function importCSV(file) {
       const s = rowToShop(obj, line, errs); if (!s) return;
       if (shops.some(x => x.id === s.id) || seen.has(s.id)) { errs.push(`${line}번째 줄 (${s.name.ko}): 자동으로 만든 아이디 "${s.id}"가 이미 있어요 — 아이디 칸에 다른 이름을 적어 주세요.`); return; }
       seen.add(s.id);
-      jobs.C.push({ s, pub: !/^(n|no|x|0|false|비공개)$/i.test((obj.published || "").trim()), web: (obj.web || "").trim(), fb: (obj.fb || "").trim(), line });
+      const ct = Object.fromEntries(Object.entries(ctOf(obj)).filter(([, v]) => v));
+      jobs.C.push({ s, pub: !/^(n|no|x|0|false|비공개)$/i.test((obj.published || "").trim()), web: (obj.web || "").trim(), fb: (obj.fb || "").trim(), ct, line });
       return;
     }
     if (!orig) { errs.push(`${line}번째 줄: 아이디 "${obj.id || ""}" 업체를 찾지 못했어요 (${act === "U" ? "고치기" : "숨기기"}는 아이디가 꼭 있어야 해요).`); return; }
@@ -982,11 +990,12 @@ async function importCSV(file) {
     if (!changed.length) { skip++; return; }
     const tmp = rowToShop(merged, line, errs); if (!tmp) return;
     const n = clone(orig), fields = new Set();
-    changed.forEach(k => { if (["published", "web", "fb"].includes(k)) return; const f = COL_FIELD(k); fields.add(f); });
+    changed.forEach(k => { if (["published", "web", "fb"].includes(k) || isCt(k)) return; const f = COL_FIELD(k); fields.add(f); });
     fields.forEach(f => { if (f === "menu") n.menu = bulkMenuMerge(orig.menu, tmp.menu); else if (tmp[f] === undefined || tmp[f] === "" && f !== "img" && f !== "map") delete n[f]; else n[f] = clone(tmp[f]); });
     if (fields.has("name")) n.name = { ...orig.name, ...tmp.name };
     jobs.U.push({ s: n, orig, changed, pub: changed.includes("published") ? !/^(n|no|x|0|false|비공개)?$/i.test(String(merged.published).trim()) : null,
-      web: changed.includes("web") ? String(merged.web).trim() : null, fb: changed.includes("fb") ? String(merged.fb).trim() : null, line });
+      web: changed.includes("web") ? String(merged.web).trim() : null, fb: changed.includes("fb") ? String(merged.fb).trim() : null,
+      ct: Object.fromEntries(changed.filter(isCt).map(k => [k.slice(3), String(merged[k]).trim()])), line });
   });
   const lab = k => ((COLS.find(c => c[0] === k) || [])[1] || k).replace(/\(.*\)$/, "");
   const ext = [...jobs.C, ...jobs.U].filter(j => j.s.img && isExtImg(j.s.img) && (!j.orig || j.orig.img !== j.s.img)).length;
@@ -996,7 +1005,7 @@ async function importCSV(file) {
   d.innerHTML = `<div class="modal bulk-modal"><h2>업로드 미리보기 <small class="hint">${esc(file.name)}</small></h2>
     <div class="bulk-sum"><span class="c">생성 <b>${jobs.C.length}</b></span><span class="u">수정 <b>${jobs.U.length}</b></span><span class="d">숨김 <b>${jobs.D.length}</b></span><span>건너뜀 <b>${skip}</b></span><span class="e">오류 <b>${errs.length}</b></span></div>
     ${jobs.C.length ? `<b>C · 새로 만들기</b>${li(jobs.C, j => `<li>${esc(j.s.name.ko)} <small>(${esc(j.s.id)} · ${esc(cityName(j.s.city))} · ${esc(catName(j.s.cat))}${j.pub ? "" : " · 비공개"})</small></li>`)}` : ""}
-    ${jobs.U.length ? `<b>U · 고치기</b> <span class="hint">바뀐 칸만 바꿔요 · 사진 · 가격표 · 후기 · 계약은 그대로</span>${li(jobs.U, j => `<li>${esc(j.orig.name.ko)} <small>— ${esc(j.changed.map(lab).join(", "))}</small></li>`)}` : ""}
+    ${jobs.U.length ? `<b>U · 고치기</b> <span class="hint">바뀐 칸만 바꿔요 · 사진 · 가격표 · 후기 · 수수료는 그대로 · 🔒 연락처 칸은 관리자용 계약 정보에만</span>${li(jobs.U, j => `<li>${esc(j.orig.name.ko)} <small>— ${esc(j.changed.map(lab).join(", "))}</small></li>`)}` : ""}
     ${jobs.D.length ? `<b>D · 숨기기</b> <span class="hint">손님 화면에서만 안 보여요 (지우지 않아요 · 다시 보이게 하려면 U + 공개 Y)</span>${li(jobs.D, j => `<li>${esc(j.s.name.ko)} <small>(${esc(j.s.id)})</small></li>`)}` : ""}
     ${utf8 ? "" : `<p class="err-text">⚠️ 이 파일은 'CSV UTF-8'로 저장되지 않아 베트남어 글자가 깨졌을 수 있어요 → 베트남어 칸은 바꾸지 않았어요. 엑셀에서 <b>다른 이름으로 저장 → CSV UTF-8(쉼표로 분리)</b>로 저장해 주세요.</p>`}
     ${ext ? `<p class="hint">🖼 바깥 사이트 썸네일 <b>${ext}</b>장은 엉클데이 저장소로 옮겨 담아요 — <b>업체가 사진 사용을 허락한 것만</b> 올려 주세요.</p>` : ""}
@@ -1010,14 +1019,18 @@ async function importCSV(file) {
     const srcSave = async (id, web, fb) => { if (web == null && fb == null) return; const row = { shop_id: id, updated_at: new Date().toISOString() };
       if (web != null) row.web = web || null; if (fb != null) row.fb = fb || null; if (web) row.review = "todo";
       const r = await sb.from("shop_sources").upsert(row); if (r.error) throw r.error; };
+    // 연락처는 계약 정보에만 (dbSaveShop 이 shop_private 로 저장해요)
+    const ctSet = (id, ct) => { if (!ct || !Object.keys(ct).length) return; const pv = PRIV[id] || { commission_rate: 0, contract: {} };
+      PRIV[id] = { ...pv, contract: { ...(pv.contract || {}), ...ct } }; };
     const img = async s => { if (s.img && isExtImg(s.img)) { try { s.img = await toOurImg(s.img, `shops/${s.id}`); } catch (e) { s.review = [...(s.review || []), "썸네일 주소에서 사진을 못 받아 비웠어요 — 업체 수정에서 다시 올려 주세요"]; s.img = ""; } } };
     let sort = Math.max(0, ...Object.values(META).map(m => m.sort || 0));
     for (const j of jobs.C) { btn.textContent = `저장 중… ${++k}/${total}`;
-      try { await img(j.s); META[j.s.id] = { published: j.pub, sort: ++sort }; await dbSaveShop(j.s); shops.push(j.s); await srcSave(j.s.id, j.web || null, j.fb || null); res.C++; }
-      catch (e) { delete META[j.s.id]; res.fail.push(`${j.line}번째 줄 ${j.s.name.ko}: ${e.message || e}`); } }
+      try { await img(j.s); META[j.s.id] = { published: j.pub, sort: ++sort }; ctSet(j.s.id, j.ct); await dbSaveShop(j.s); shops.push(j.s); await srcSave(j.s.id, j.web || null, j.fb || null); res.C++; }
+      catch (e) { delete META[j.s.id]; if (j.ct && Object.keys(j.ct).length) delete PRIV[j.s.id]; res.fail.push(`${j.line}번째 줄 ${j.s.name.ko}: ${e.message || e}`); } }
     for (const j of jobs.U) { btn.textContent = `저장 중… ${++k}/${total}`;
       try { if (j.s.img !== j.orig.img) await img(j.s); if (j.pub != null) META[j.s.id] = { ...(META[j.s.id] || {}), published: j.pub };
-        await dbSaveShop(j.s); shops[shops.findIndex(x => x.id === j.s.id)] = j.s; await srcSave(j.s.id, j.web, j.fb); res.U++; }
+        const before = clone(PRIV[j.s.id] || null); ctSet(j.s.id, j.ct);
+        try { await dbSaveShop(j.s); } catch (e) { if (before) PRIV[j.s.id] = before; else delete PRIV[j.s.id]; throw e; } shops[shops.findIndex(x => x.id === j.s.id)] = j.s; await srcSave(j.s.id, j.web, j.fb); res.U++; }
       catch (e) { res.fail.push(`${j.line}번째 줄 ${j.orig.name.ko}: ${e.message || e}`); } }
     for (const j of jobs.D) { btn.textContent = `저장 중… ${++k}/${total}`;
       try { META[j.s.id] = { ...(META[j.s.id] || {}), published: false }; await dbSaveShop(j.s); res.D++; }
@@ -1081,6 +1094,7 @@ function initShops() {
     <li><b>썸네일</b>은 바깥 사진 주소를 적으면 엉클데이 저장소로 옮겨 담아요 — 업체가 허락한 사진만 · 구글 지도 사진은 못 써요</li>
     <li>메뉴: <code>마사지 | 전신 마사지 | Full body | Massage toàn thân | 60 | 450000 | 설명</code> (카테고리 | 한국어 | 영어 | 베트남어 | 분 | 가격 | 설명, 메뉴끼리는 <code>;</code>) · 카테고리는 <code>이발관 > 귀청소 서비스</code>처럼 상위 > 하위</li>
     <li>카테고리·지역은 한국어 이름 그대로 (예: <code>마사지</code>, <code>다낭</code>) · 태그는 쉼표 · 휴무요일 <code>일,토</code> · 응대언어 <code>한국어,영어</code></li>
+    <li>🔒 <b>(관리자만) 연락처 칸</b>(담당자 · 전화·왓츠앱 · 잘로 · 카톡·기타메신저 · 이메일)은 계약 정보에만 저장돼요 — 손님 화면과 업체 공개 정보에는 안 나가요 · 현장 영업 계정에서는 비어 보이고 바뀌지 않아요</li>
     <li>가격표 사진 · 상세 사진 · 수수료율은 업로드 후 각 업체 '수정'에서 넣어요 · 결과는 🗂 업로드 기록에 남아요</li></ul></details>`, "nHelp", "shopNotices");
 }
 

@@ -1426,6 +1426,14 @@
       "title": "세로 대표 사진: 흐린 여백 대신 가로 칸에 꽉 채우기",
       "note": "대표로 고른 세로 사진은 원본을 대표 자리(목록 카드 · 상세 맨 위)에 꽉 채우고 위쪽 40% 기준으로 보여 줌 · 사진 모음은 세로 그대로 · 이미지 검수에 '📱 세로 대표 사진 꽉 채우기' 일괄 버튼 · 위치는 업체 수정 > 사진에서 점 옮기기 · 사진 모음 중복 방지",
       "memo": "admin-verify.js mqMain · mqScanTall · mqFixTall · mqIsMain · shop-rich.js"
+    },
+    {
+      "group": "관리자",
+      "priority": "normal",
+      "status": "done",
+      "title": "업체 연락처 시트 41곳 → 관리자 계약 정보에 일괄 반영 (universe85)",
+      "note": "이메일 · 왓츠앱(전화 칸) · 잘로 · 카톡·기타 메신저를 빈칸만 채움 · 시트 메모와 연락 상태는 계약 메모에 한 줄 · 관리자만 읽는 shop_private 에만 저장 (손님 화면 노출 없음) · CSV 일괄 등록에 '(관리자만)' 연락처 칸 5개 추가 (현장 영업 계정은 비어 보이고 못 바꿈)",
+      "memo": "supabase/universe85.sql · admin-shops.js COLS ct.* · 백업 settings.backup_u85"
     }
   ]
 }
