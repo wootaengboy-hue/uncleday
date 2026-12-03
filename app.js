@@ -134,7 +134,10 @@ function drawShops() {
   const whole = full && SHOPS.some(s => textOf(s)[lvl].includes(full));
   const hit = (t, k) => full && (k === lvl && whole ? t[k].includes(full) : any(t, k));
   const rank = s => !full ? 0 : hit(textOf(s), "name") ? 0 : 1;   // 이름에 들어간 업체가 맨 앞
-  const list = SHOPS.slice().sort((a, b) => rank(a) - rank(b) || (b.best ? 1 : 0) - (a.best ? 1 : 0)).filter(s => {
+  // 첫 화면이 병원 위주로 무겁게 보이지 않게: 피부관리 → 피부과 → 성형외과(중간) → 네일 · 헤어 · 바디 순서 (같은 업종 안에서는 인증업체 먼저)
+  const CAT_ORDER = { skin: 0, derma: 1, surgery: 2, dental: 3, nail: 4, hair: 5, body: 6, package: 7 };
+  const weight = s => CAT_ORDER[s.cat] ?? 0;
+  const list = SHOPS.slice().sort((a, b) => rank(a) - rank(b) || weight(a) - weight(b) || (b.best ? 1 : 0) - (a.best ? 1 : 0)).filter(s => {
     return (!state.cat || catGroup(s.cat).id === state.cat) &&
            (state.city === "all" || s.city === state.city) &&
            (!state.openNow || isOpenNow(s)) && (!state.outcall || s.outcall) &&
