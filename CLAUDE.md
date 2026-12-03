@@ -19,11 +19,11 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe86** (다음은 universe87)
+- 마지막 번호: **universe87** (다음은 universe88)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **181**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **182**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -88,7 +88,7 @@
 ## 3. 남은 일
 
 1. 이미지 검수 '📱 세로 대표 사진 꽉 채우기' 버튼 실행 (대표님)
-2. 업체초안 엑셀 반영 (노란 칸 채워지면 CSV 일괄 등록 양식 또는 universe87으로)
+2. 업체초안 엑셀 반영 (노란 칸 채워지면 CSV 일괄 등록 양식 또는 universe88으로)
 3. 사진 규격 경고 · 현장 촬영 가이드 결정
 4. 나중에 (우선순위 낮음): 업체 페이지 오른쪽 세로 연락 버튼 묶음 — 버튼은 **엉클데이 채널**(사이트 채팅 · 카톡 · 잘로 · 왓츠앱)로만 연결, 업체 연락처 노출 금지 (`imports/2026-11-28-later.json`)
 
@@ -99,4 +99,5 @@
 - 손님 채팅 → `chat_send` / `chat_send_att` → `slack_send('chat', …)` → pg_net 으로 슬랙 웹후크 (관리자 → 계정 → 슬랙 알림에서 주소 저장)
 - **universe86**: 보낼 때마다 `slack_log` 기록 + 슬랙 대답을 관리자 슬랙 알림 아래 '최근 보낸 알림'에 표시 (`slack_status()`) · 채팅 · 검색 문의는 `@channel` (`slack_cfg.ping_events`)
 - 관리자 화면에는 채팅 소리 · 브라우저 알림이 없음 (슬랙이 유일한 알림)
-- tawk.to 로 바꿀지는 대표님 결정 대기
+- **universe87**: 채팅 알림을 Block Kit 카드로 (`slack_chat_card`: 큰 제목 · 빨간 색 줄 · 지금 답하기 버튼 · 연락처 제외)
+- 12/3 대표님이 슬랙 테스트 성공 확인 → tawk.to 대신 지금 채팅 + 슬랙 유지 방향

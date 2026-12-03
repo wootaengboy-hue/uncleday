@@ -1450,6 +1450,14 @@
       "title": "슬랙 알림이 실제로 갔는지 기록 · 손님 채팅 문의는 @channel 로 휴대폰까지 울리기",
       "note": "예전엔 슬랙 전송이 실패해도 흔적이 없었음(웹후크 끊김 · pg_net 꺼짐 모두 조용히 넘어감) → 보낼 때마다 slack_log 기록 + 슬랙 대답(ok / no_service 등)을 관리자 → 계정 → 슬랙 알림 아래 '최근 보낸 알림'에 표시 · 사이트 채팅 · 검색 문의는 @channel 붙여 휴대폰 알림 (끌 수 있음)",
       "memo": "supabase/universe86.sql (slack_log · slack_post · slack_status · slack_cfg.ping_events) · admin.js drawSlackLog · admin.js?v=20261203b"
+    },
+    {
+      "group": "관리자",
+      "priority": "high",
+      "status": "done",
+      "title": "슬랙 채팅 알림을 눈에 띄게: 큰 제목 · 빨간 색 줄 · '지금 답하기' 버튼",
+      "note": "@channel 🔔 새 채팅 문의 · 이름 — 미리보기 (휴대폰 · PC 알림 첫 줄) + 큰 제목 + 손님 메시지 + 언어 · 첫 문의/이어서 · 보던 업체 · 들어온 곳 + 버튼 · 손님 연락처는 넣지 않음 · 테스트 버튼을 누르면 채팅 알림 예시도 옴",
+      "memo": "supabase/universe87.sql (slack_chat_card · slack_send_json · slack_post_json · chat_send · chat_send_att · slack_test) · universe86 먼저"
     }
   ]
 }
