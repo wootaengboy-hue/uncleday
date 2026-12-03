@@ -1546,6 +1546,14 @@
       "title": "후기 안내 문구를 실제 동작에 맞게 고치기",
       "note": "'방문한 손님만' → '누구나 남길 수 있고, 엉클데이가 확인한 뒤 공개' · 첫 화면 · 도시 페이지 · 소개 · 다국어 페이지 · 파트너 계약서 문구와 테라피스트 후기(예약 확인증) 안내는 그대로",
       "memo": "index.html · tools/share-build.py · tools/ml_strings.py"
+    },
+    {
+      "group": "관리자",
+      "priority": "high",
+      "status": "done",
+      "title": "구글 검색(서치 콘솔) 검색어 · 페이지 표에 페이지 넘기기",
+      "note": "100개 제한을 5,000개로 · 페이지당 20 · 50 · 100개 · 전체 N개 중 표시 · gsc 기능을 Supabase 에 다시 올려야 100개 넘게 보임 · 가짜 데이터 547개로 확인",
+      "memo": "admin-seo.js?v=20261204a · supabase/functions/gsc/index.ts"
     }
   ]
 }

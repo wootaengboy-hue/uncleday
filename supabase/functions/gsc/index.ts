@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
     const q = (dimensions: string[], rowLimit = 50, extra: Record<string, unknown> = {}) =>
       g(`sites/${encodeURIComponent(site)}/searchAnalytics/query`, { startDate: ymd(start), endDate: ymd(end), dimensions, rowLimit, dataState: "all", ...extra }).then((j) => j.rows || []);
     const [byDate, queries, pages, countries, devices] = await Promise.all([
-      q(["date"], 100), q(["query"], 100), q(["page"], 100), q(["country"], 10), q(["device"], 5),
+      q(["date"], 100), q(["query"], 5000), q(["page"], 5000), q(["country"], 10), q(["device"], 5),
     ]);
     return out({ site, start: ymd(start), end: ymd(end), byDate, queries, pages, countries, devices });
   } catch (e) {

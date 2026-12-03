@@ -5,7 +5,7 @@
  * 서버 함수는 supabase/universe18.sql
  */
 /* 🔍 구글 서치 콘솔 (Edge Function "gsc") — 구글 검색 결과 화면에서 보인 수 · 눌린 수 · 순위 · 검색어 */
-const GSC = { data: null, days: 0, loading: false, qn: 15, pn: 15, ko: false };
+const GSC = { data: null, days: 0, loading: false, qp: 1, pp: 1, size: 20, ko: false };
 const SEO_KO = /[가-힣ㄱ-ㅎ]/;   // 한국어 검색어
 const GSC_CC = { kor: "한국", vnm: "베트남", usa: "미국", jpn: "일본", chn: "중국", twn: "대만", aus: "호주", sgp: "싱가포르", can: "캐나다", rus: "러시아", tha: "태국", hkg: "홍콩", deu: "독일", gbr: "영국", fra: "프랑스", bel: "벨기에", bra: "브라질", che: "스위스", esp: "스페인", ita: "이탈리아", nld: "네덜란드", ind: "인도", idn: "인도네시아", mys: "말레이시아", phl: "필리핀", nzl: "뉴질랜드", khm: "캄보디아", lao: "라오스", mng: "몽골", kaz: "카자흐스탄", uzb: "우즈베키스탄", are: "아랍에미리트" };
 async function gscLoad() {
@@ -17,7 +17,17 @@ async function gscLoad() {
       d = /Failed to send|not found|404|FunctionsFetchError|FunctionsRelayError/i.test(m + (r.error.name || "")) ? { error: "setup", step: "fn" } : { error: m }; }
     else d = r.data || { error: "빈 응답" };
   } catch (e) { d = { error: e.message }; }
-  GSC.data = d; GSC.loading = false; seoDraw();
+  GSC.data = d; GSC.loading = false; GSC.qp = GSC.pp = 1; seoDraw();
+}
+// 표 아래 페이지 넘기기 (페이지당 개수 · 전체 N개 중 몇 번째 · 번호)
+function gscPager(total, page, key) {
+  if (total <= 20) return "";
+  const size = GSC.size, last = Math.ceil(total / size), from = Math.max(1, Math.min(page - 2, last - 4)), to = Math.min(last, from + 4);
+  const b = (n, t, off, on) => `<button type="button" class="${on ? "on" : ""}" data-gpg="${key}:${n}"${off ? " disabled" : ""}>${t}</button>`;
+  let nums = from > 1 ? b(1, 1) + (from > 2 ? "<i>…</i>" : "") : "";
+  for (let n = from; n <= to; n++) nums += b(n, n, false, n === page);
+  if (to < last) nums += (to < last - 1 ? "<i>…</i>" : "") + b(last, last);
+  return `<div class="gsc-pg"><label>페이지당 <select data-gsize>${[20, 50, 100].map(n => `<option value="${n}"${n === size ? " selected" : ""}>${n}개</option>`).join("")}</select></label><span>전체 ${total.toLocaleString()}개 중 ${((page - 1) * size + 1).toLocaleString()}-${Math.min(total, page * size).toLocaleString()}</span><nav>${b(page - 1, "‹", page <= 1)}${nums}${b(page + 1, "›", page >= last)}</nav></div>`;
 }
 function gscHtml() {
   const d = GSC.data;
@@ -36,7 +46,7 @@ function gscHtml() {
   const mx = Math.max(1, ...d.byDate.map(r => r.impressions));
   const pct = x => (x * 100).toFixed(x < 0.1 ? 1 : 0) + "%", p1 = x => (+x || 0).toFixed(1);
   const path = u => u.replace(/^https?:\/\/[^/]+/, "") || "/";
-  const tbl = (rows, n, lab, key) => `<div class="gsc-t"><div class="th"><span>${lab}</span><span>클릭</span><span>노출</span><span>CTR</span><span>순위</span></div>${rows.slice(0, n).map(r => `<div><span title="${esc(r.keys[0])}">${key === "page" ? `<a href="${esc(r.keys[0])}" target="_blank" rel="noopener">${esc(seoName(path(r.keys[0])))}</a><small>${esc(path(r.keys[0]))}</small>` : esc(r.keys[0])}</span><span><b>${r.clicks}</b></span><span>${r.impressions}</span><span>${pct(r.ctr)}</span><span>${p1(r.position)}</span></div>`).join("")}</div>${rows.length > n ? `<button class="btn sm" data-gmore="${key}">더 보기 (${rows.length})</button>` : ""}`;
+  const tbl = (rows, page, lab, key) => `<div class="gsc-t"><div class="th"><span>${lab}</span><span>클릭</span><span>노출</span><span>CTR</span><span>순위</span></div>${rows.slice((page - 1) * GSC.size, page * GSC.size).map(r => `<div><span title="${esc(r.keys[0])}">${key === "page" ? `<a href="${esc(r.keys[0])}" target="_blank" rel="noopener">${esc(seoName(path(r.keys[0])))}</a><small>${esc(path(r.keys[0]))}</small>` : esc(r.keys[0])}</span><span><b>${r.clicks}</b></span><span>${r.impressions}</span><span>${pct(r.ctr)}</span><span>${p1(r.position)}</span></div>`).join("")}</div>${gscPager(rows.length, page, key)}`;
   return `<p class="hint" style="margin-top:0">${esc(d.start)} ~ ${esc(d.end)} · 구글은 2~3일 늦게 알려 줘요 · ${esc(d.site)}</p>
     <div class="seo-kpi"><div><small>👁️ 구글 검색에 보인 수 (노출)</small><b>${imp.toLocaleString()}</b></div><div><small>👆 눌린 수 (클릭)</small><b>${clk.toLocaleString()}</b></div><div><small>클릭률 (CTR)</small><b>${imp ? pct(clk / imp) : "-"}</b></div><div><small>평균 순위</small><b>${imp ? p1(pos) + "위" : "-"}</b></div></div>
     ${d.byDate.length ? `<div class="seo-days gsc-days">${d.byDate.map(r => `<i title="${r.keys[0]} · 노출 ${r.impressions} · 클릭 ${r.clicks}" style="height:${Math.max(4, r.impressions / mx * 100)}%">${r.clicks ? `<em style="height:${Math.max(8, r.clicks / Math.max(1, r.impressions) * 100)}%"></em>` : ""}</i>`).join("")}</div><div class="seo-dl"><span>${d.byDate[0].keys[0].slice(5)}</span><span>막대: 노출 · 진한 부분: 클릭</span><span>${d.byDate[d.byDate.length - 1].keys[0].slice(5)}</span></div>` : `<p class="hint">아직 구글 검색에 보인 기록이 없어요. 색인이 되면 며칠 안에 숫자가 생겨요.</p>`}
@@ -46,9 +56,9 @@ function gscHtml() {
       return `<h5>사람들이 검색한 말</h5>
       <div class="gsc-ko"><div class="br-cats"><button class="${GSC.ko ? "" : "on"}" data-gko="0">전체 <span>${d.queries.length}</span></button><button class="${GSC.ko ? "on" : ""}" data-gko="1">🇰🇷 한국어만 <span>${ko.length}</span></button></div>
         <span>🇰🇷 한국어 검색어 노출 <b>${ki.toLocaleString()}</b> / 검색어 전체 ${ai.toLocaleString()} (${ai ? pct(ki / ai) : "-"}) · 클릭 <b>${kc}</b></span></div>
-      ${GSC.ko && !ko.length ? `<p class="hint">이 기간에 한국어로 검색해서 보인 적이 아직 없어요.</p>` : tbl(GSC.ko ? ko : d.queries, GSC.qn, "검색어", "query")}
-      <p class="hint" style="margin-top:4px">구글은 검색어를 많이 나온 순서로 최대 100개까지만 알려 주고, 아주 드문 검색어는 숨겨요.</p>`; })() : ""}
-    ${d.pages.length ? `<h5>구글에 보인 페이지</h5>${tbl(d.pages, GSC.pn, "페이지", "page")}` : ""}`;
+      ${GSC.ko && !ko.length ? `<p class="hint">이 기간에 한국어로 검색해서 보인 적이 아직 없어요.</p>` : tbl(GSC.ko ? ko : d.queries, GSC.qp, "검색어", "query")}
+      <p class="hint" style="margin-top:4px">눌린 수가 많은 순서예요. 아주 드문 검색어는 구글이 숨겨요.${d.queries.length === 100 ? " <b>지금 100개에서 잘려 있어요 → Supabase 의 gsc 기능을 새 코드로 다시 올려 주세요.</b>" : ""}</p>`; })() : ""}
+    ${d.pages.length ? `<h5>구글에 보인 페이지</h5>${tbl(d.pages, GSC.pp, "페이지", "page")}` : ""}`;
 }
 const SEO = { day: null, dayList: null, gday: false, days: 30, rep: null, leads: null, err: "", loading: false, lf: "open", pf: "p" };
 const SEO_SRC = { naverblog: "📗 네이버 블로그", gbp: "📍 구글 지도 예약 링크", fb: "가게 페이스북", zalo: "가게 잘로", ig: "가게 인스타", qr: "매장 QR", google: "구글", naver: "네이버", bing: "빙", daum: "다음", chatgpt: "ChatGPT", perplexity: "Perplexity", claude: "Claude", gemini: "Gemini", kakao: "카카오톡", facebook: "페이스북", instagram: "인스타그램", internal: "사이트 안에서", direct: "직접 · 앱", other: "기타" };
@@ -156,12 +166,13 @@ function seoDraw() {
     </div>`;
   el.querySelectorAll("[data-sdays]").forEach(b => b.onclick = () => { SEO.days = +b.dataset.sdays; SEO.day = null; SEO.rep = null; GSC.data = null; seoDraw(); });
   el.querySelectorAll("[data-sday]").forEach(b => b.onclick = () => { SEO.day = SEO.day === b.dataset.sday ? null : b.dataset.sday; SEO.rep = null; seoDraw(); });
-  el.querySelectorAll("[data-gko]").forEach(b => b.onclick = () => { GSC.ko = b.dataset.gko === "1"; seoDraw(); });
+  el.querySelectorAll("[data-gko]").forEach(b => b.onclick = () => { GSC.ko = b.dataset.gko === "1"; GSC.qp = 1; seoDraw(); });
   el.querySelectorAll("[data-skwmore]").forEach(b => b.onclick = () => { SEO.kwn = 500; seoDraw(); });
   el.querySelectorAll("[data-gday]").forEach(b => b.onclick = () => { SEO.gday = !SEO.gday; seoDraw(); });
   if (!GSC.data && !GSC.loading) gscLoad();
   el.querySelectorAll("[data-sact=gsc]").forEach(b => b.onclick = () => { GSC.data = null; seoDraw(); });
-  el.querySelectorAll("[data-gmore]").forEach(b => b.onclick = () => { if (b.dataset.gmore === "query") GSC.qn = 100; else GSC.pn = 100; seoDraw(); });
+  el.querySelectorAll("[data-gpg]").forEach(b => b.onclick = () => { const [k, n] = b.dataset.gpg.split(":"); if (k === "query") GSC.qp = +n; else GSC.pp = +n; seoDraw(); });
+  el.querySelectorAll("[data-gsize]").forEach(x => x.onchange = () => { GSC.size = +x.value; GSC.qp = GSC.pp = 1; seoDraw(); });
   el.querySelectorAll("[data-sact=reload]").forEach(b => b.onclick = () => { SEO.rep = null; GSC.data = null; seoDraw(); });
   el.querySelectorAll("[data-slf]").forEach(b => b.onclick = () => { SEO.lf = b.dataset.slf; seoDraw(); });
   el.querySelectorAll("[data-spf]").forEach(b => b.onclick = () => { SEO.pf = b.dataset.spf; seoDraw(); });
