@@ -1458,6 +1458,14 @@
       "title": "슬랙 채팅 알림을 눈에 띄게: 큰 제목 · 빨간 색 줄 · '지금 답하기' 버튼",
       "note": "@channel 🔔 새 채팅 문의 · 이름 — 미리보기 (휴대폰 · PC 알림 첫 줄) + 큰 제목 + 손님 메시지 + 언어 · 첫 문의/이어서 · 보던 업체 · 들어온 곳 + 버튼 · 손님 연락처는 넣지 않음 · 테스트 버튼을 누르면 채팅 알림 예시도 옴",
       "memo": "supabase/universe87.sql (slack_chat_card · slack_send_json · slack_post_json · chat_send · chat_send_att · slack_test) · universe86 먼저"
+    },
+    {
+      "group": "관리자",
+      "priority": "high",
+      "status": "done",
+      "title": "업체 저장해도 편집 화면이 닫히지 않게",
+      "note": "저장하면 화면은 그대로 · 버튼이 잠깐 '저장됐어요 ✓' + 알림 · 보던 위치 유지 · 새 업체는 저장 후 바로 '수정' 모드라 다시 저장해도 중복 안 생김 · 닫으려면 [닫기]",
+      "memo": "admin-shops.js openEditor 저장 후 close() 대신 openEditor(s.id) · admin.html .btn.main.saved · admin-shops.js?v=20261203b"
     }
   ]
 }

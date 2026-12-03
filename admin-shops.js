@@ -727,19 +727,21 @@ function openEditor(id, preset, opts = {}) {
     try { await dbSaveShop(s, oldId); }
     catch (e) { btn.disabled = false; btn.textContent = "저장"; if (isNew) delete META[s.id]; dbErr(e); return; }
     if (isNew) shops.unshift(s); else shops[shops.indexOf(orig)] = s;
-    close(); drawList(); if (window.onShopsChanged) onShopsChanged(); if (opts.onSaved) opts.onSaved(s);
-    if (!opts.onSaved) toast(!pub ? "저장했어요 ✅ (사이트에는 아직 숨김 — '사이트에 보이기'를 켜면 나와요)" : isNew ? "새 업체를 저장했어요 ✅ 사이트에 바로 반영돼요." : "저장했어요 ✅ 사이트에 바로 반영돼요.");
+    // 저장해도 편집 화면은 닫지 않아요 — 이어서 다른 칸도 고칠 수 있게. 닫으려면 [닫기]
+    const pn = $("ov") && $("ov").querySelector(".panel"), sc = pn ? pn.scrollTop : 0;
+    drawList(); if (window.onShopsChanged) onShopsChanged(); if (opts.onSaved) opts.onSaved(s);
+    openEditor(s.id);   // 방금 저장한 업체로 다시 열어요 → 새 업체도 이제 '수정'이라 한 번 더 저장해도 중복으로 안 생겨요
+    const pn2 = $("ov") && $("ov").querySelector(".panel"); if (pn2) pn2.scrollTop = sc;
+    const ok = $("pOk"); if (ok) { ok.textContent = "저장됐어요 ✓"; ok.classList.add("saved"); setTimeout(() => { if (ok.isConnected) { ok.textContent = "저장"; ok.classList.remove("saved"); } }, 2500); }
+    if (!opts.onSaved) toast(!pub ? "저장됐어요 ✅ 계속 고칠 수 있어요 (사이트에는 아직 숨김 — '사이트에 보이기'를 켜면 나와요)" : isNew ? "새 업체를 저장했어요 ✅ 사이트에 바로 반영돼요 · 계속 고칠 수 있어요" : "저장됐어요 ✅ 사이트에 바로 반영돼요 · 계속 고칠 수 있어요", 3500);
 
-    // 새 업체는 저장하자마자 다시 열어서 바로 '👤 사장님 페이지 계정'을 만들게 해요 (현장 입점 때 한 번에)
+    // 새 업체는 이어서 바로 '👤 사장님 페이지 계정'을 만들 수 있게 그 칸으로 내려가요 (현장 입점 때 한 번에)
     if (isNew) setTimeout(() => {
-      openEditor(s.id);
-      setTimeout(() => {
-        const o = $("ownBox"); if (o) o.scrollIntoView({ behavior: "smooth", block: "center" });
-        const ph = $("ownPhone"), c = (PRIV[s.id] || {}).contract || {};
-        if (ph && !ph.value && c.phone) ph.value = c.phone; if ($("ownName") && !$("ownName").value && c.person) $("ownName").value = c.person;
-      }, 700);
-      toast("저장했어요 ✅ 이어서 👤 사장님 페이지 계정을 만들어 주세요", 4500);
-    }, 400);
+      const o = $("ownBox"); if (o) o.scrollIntoView({ behavior: "smooth", block: "center" });
+      const ph = $("ownPhone"), c = (PRIV[s.id] || {}).contract || {};
+      if (ph && !ph.value && c.phone) ph.value = c.phone; if ($("ownName") && !$("ownName").value && c.person) $("ownName").value = c.person;
+      toast("이어서 👤 사장님 페이지 계정을 만들어 주세요", 4500);
+    }, 700);
   };
   if (!isNew) {
     $("delBtn").onclick = () => {
