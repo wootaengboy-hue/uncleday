@@ -26,14 +26,16 @@ async function drawChat() {
   const el = $("tab-chat");
   if (!CHAT_READY) { el.innerHTML = `<div class="box"><h3>💬 사이트 채팅</h3><p class="hint">채팅을 쓰려면 Supabase에서 <b>supabase/chat.sql</b>을 한 번 실행해 주세요. (📘 사용 안내 → 채팅)</p></div>`; return; }
   const f = el.dataset.f || "open";
-  const list = THREADS.filter(th => f === "all" ? true : f === "unread" ? chatUnread(th) : th.status === "open");
+  // 진행 중 = 열린 대화 · 종료 = '✓ 대화 끝내기' 한 대화 (손님이 다시 보내면 DB에서 자동으로 진행 중으로 돌아와요)
+  const list = THREADS.filter(th => f === "all" ? true : f === "unread" ? chatUnread(th) : f === "closed" ? th.status === "closed" : th.status === "open");
+  const cnt = { unread: THREADS.filter(chatUnread).length, open: THREADS.filter(th => th.status === "open").length, closed: THREADS.filter(th => th.status === "closed").length };
   el.innerHTML = `<div class="chat-wrap ${CHAT_CUR ? "has-cur" : ""}">
-    <div class="chat-side"><div class="chat-flt">${[["unread", "안 읽음"], ["open", "진행 중"], ["all", "전체"]].map(([k, n]) => `<button class="pill ${f === k ? "on" : ""}" data-cf="${k}">${n}${k === "unread" && THREADS.filter(chatUnread).length ? ` ${THREADS.filter(chatUnread).length}` : ""}</button>`).join("")}</div>
+    <div class="chat-side"><div class="chat-flt">${[["unread", "안 읽음"], ["open", "진행 중"], ["all", "전체"], ["closed", "종료"]].map(([k, n]) => `<button class="pill ${f === k ? "on" : ""}" data-cf="${k}">${n}${cnt[k] ? ` ${cnt[k]}` : ""}</button>`).join("")}</div>
       <button class="btn sm chat-greet-btn" id="chatGreetBtn" type="button">🤖 자동 인사 설정</button><div class="chat-threads">${list.map(th => { const b = th.booking_id && BOOKINGS.find(x => x.id === th.booking_id);
         return `<button class="ct-row ${CHAT_CUR === th.id ? "on" : ""} ${chatUnread(th) ? "new" : ""}" data-th="${th.id}">
-          <span class="ct-n">${esc(th.name || "손님")}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
+          <span class="ct-n">${th.status === "closed" && f !== "closed" ? `<small class="badge hid" style="margin:0 4px 0 0">종료</small>` : ""}${esc(th.name || "손님")}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
           <span class="ct-t">${esc(rel(th.last_at))}</span>
-          <span class="ct-b">${th.last_from === "admin" ? "↪ " : ""}${esc(th.last_body || "")}</span></button>`; }).join("") || `<p class="hint" style="padding:14px">대화가 없어요.</p>`}</div></div>
+          <span class="ct-b">${th.last_from === "admin" ? "↪ " : ""}${esc(th.last_body || "")}</span></button>`; }).join("") || `<p class="hint" style="padding:14px">${f === "closed" ? "끝낸 대화가 없어요." : "대화가 없어요."}</p>`}</div></div>
     <div class="chat-main" id="chatMain">${CHAT_CUR ? "" : `<div class="hint chat-empty">왼쪽에서 대화를 고르세요.<br>손님이 사이트나 예약확인증에서 💬로 보낸 메시지가 여기 모여요.</div>`}</div></div>`;
   el.querySelectorAll("[data-cf]").forEach(b => b.onclick = () => { el.dataset.f = b.dataset.cf; drawChat(); });
   el.querySelectorAll("[data-th]").forEach(b => b.onclick = () => openThread(b.dataset.th));
@@ -201,7 +203,7 @@ function drawThread() {
   const bk = box.querySelector("[data-bk]"); if (bk) bk.onclick = () => openBooking(bk.dataset.bk);
   const setSt = async st => { const r = await sb.from("chat_threads").update({ status: st }).eq("id", th.id); if (r.error) { dbErr(r.error, "상태 변경"); return false; } th.status = st; return true; };
   box.querySelector("[data-st]").onclick = async () => {
-    if (th.status !== "open") { if (await setSt("open")) drawChat(); return; }
+    if (th.status !== "open") { if (await setSt("open")) { toast("대화를 다시 열었어요 · 진행 중으로 옮겼어요"); drawChat(); } return; }
     // ✓ 대화 끝내기 → 손님 언어로 된 마무리 인사를 보여 주고, 고쳐서 보내고 끝내거나 그냥 끝내요
     if (box.querySelector(".cm-bye")) return;
     const L = ["ko", "en", "vi"].includes(th.lang) ? th.lang : "ko";
@@ -215,14 +217,14 @@ function drawThread() {
     const ta2 = bye.querySelector("textarea"); let cur = L; ta2.focus();
     bye.querySelectorAll("[data-bl]").forEach(x => x.onclick = () => { cur = x.dataset.bl; ta2.value = chatByeText(cur); bye.querySelectorAll("[data-bl]").forEach(y => y.classList.toggle("on", y === x)); });
     bye.querySelector("[data-bye=cancel]").onclick = () => bye.remove();
-    bye.querySelector("[data-bye=close]").onclick = async () => { if (await setSt("closed")) { toast("대화를 끝냈어요"); drawChat(); } };
+    bye.querySelector("[data-bye=close]").onclick = async () => { if (await setSt("closed")) { toast("대화를 끝냈어요 · 종료로 옮겼어요"); drawChat(); } };
     bye.querySelector("[data-bye=send]").onclick = async e => {
       const v = ta2.value.trim(); if (!v) { toast("인사 문구를 적어 주세요"); return; }
       e.target.disabled = true;
       if (bye.querySelector(".cm-bye-k input").checked) { try { localStorage.setItem("ud-chat-bye-" + cur, v); } catch (er) {} }
       const r = await sb.rpc("chat_reply", { thread: th.id, body: v });   // 답장을 보내면 대화가 열린 상태가 되니, 보낸 뒤에 끝내요
       if (r.error) { e.target.disabled = false; dbErr(r.error, "마무리 인사"); return; }
-      await setSt("closed"); toast("👋 인사를 보내고 대화를 끝냈어요"); await loadMsgs(); drawChat();
+      await setSt("closed"); toast("👋 인사를 보내고 대화를 끝냈어요 · 종료로 옮겼어요"); await loadMsgs(); drawChat();
     };
   };
   const f = box.querySelector(".cm-form"), ta = f.querySelector("textarea");

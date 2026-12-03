@@ -1482,6 +1482,14 @@
       "title": "처음 온 손님은 주소의 언어로 · 휴대폰 화면 밀림 더 줄임 · 큰 사진 다시 줄이기 버튼",
       "note": "/s/ 업체 페이지는 처음 온 손님에게 한국어 (직접 고른 언어는 유지) · 첫 화면 밀림 0.1 아래 · 관리자 사진 검수에 '큰 사진 다시 줄이기' (되돌리기 가능 · 실제 로그인 실행은 아직)",
       "memo": "common.js · app.js · style.css?v=20261203c · admin-imgshrink.js · admin-verify.js?v=20261203c · settings.img_shrink_log"
+    },
+    {
+      "group": "관리자",
+      "priority": "normal",
+      "status": "done",
+      "title": "채팅 '종료' 탭 — 끝낸 대화는 따로 모아 보기",
+      "note": "채팅 탭: 안 읽음 · 진행 중 · 전체 · 종료 (숫자 표시) · '✓ 대화 끝내기' 하면 종료로 옮겨지고 진행 중에는 열린 대화만 · 손님이 다시 보내면 자동으로 진행 중 (기존 DB 그대로) · 종료 탭에서 대화를 열어 '다시 열기' · 전체 탭에서는 끝낸 대화에 '종료' 표시",
+      "memo": "admin-chat.js?v=20261203a · admin-vi.js · admin-guide.js · admin.html .chat-flt · DB 변경 없음"
     }
   ]
 }

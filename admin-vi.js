@@ -66,7 +66,7 @@ Object.assign(ADMIN_VI, {
   // 가격 채우기
   "업체 메뉴 가격 — 채울수록 검색 · AI 에 강해져요 · 영업 현장에서 휴대폰으로": "Giá menu — càng đầy đủ càng hiện tốt trên Google · AI · nhập ngay tại cửa hàng", "가격을 채우면 1시간 안에": "Nhập giá xong, trong 1 giờ sẽ tự cập nhật vào",
   "시술별 가격 페이지 · 미입점 가게 '이 근처 가격' · 영어 페이지": "trang giá theo dịch vụ · “giá gần đây” · trang tiếng Anh", "에 자동으로 들어가요. 숫자는": ". Số", "모두 450,000₫로 읽어요.": "đều được hiểu là 450,000₫.",
-  "전체": "Tất cả", "가격 빈 곳만": "Chỉ chỗ thiếu giá", "가격 빈 메뉴": "menu thiếu giá", "업체 창에서 자세히": "Chi tiết trong cửa hàng", "가격을 비우면 '상담 시 안내'로 보여요": "Để trống giá thì hiện “báo giá khi tư vấn”",
+  "전체": "Tất cả", "종료": "Đã kết thúc", "끝낸 대화가 없어요.": "Chưa có cuộc trò chuyện đã kết thúc.", "가격 빈 곳만": "Chỉ chỗ thiếu giá", "가격 빈 메뉴": "menu thiếu giá", "업체 창에서 자세히": "Chi tiết trong cửa hàng", "가격을 비우면 '상담 시 안내'로 보여요": "Để trống giá thì hiện “báo giá khi tư vấn”",
   "가격 (예: 450)": "Giá (vd: 450)", "+ 새 메뉴 이름 (예: 아로마 마사지 60분)": "+ Tên menu mới (vd: Massage tinh dầu 60 phút)", "분": "phút", "가격": "Giá",
   // 링크 달기
   "🔗 가게에 엉클데이 링크 달기": "🔗 Gắn link Uncle Day cho cửa hàng", "구글 지도 예약 링크 · 페이스북 · 잘로 · 인스타 · 매장 QR — 검색 노출 1순위": "Link đặt lịch trên Google Maps · Facebook · Zalo · Instagram · QR — ưu tiên số 1",
