@@ -79,7 +79,10 @@ td:first-child{font-weight:800;width:40%;padding-right:10px}
   .sl{padding:36px 40px}
   h1{font-size:44px}h2{font-size:32px}p{font-size:18px}.lead{font-size:21px}.big{font-size:80px}
   .cards.c3{grid-template-columns:repeat(3,1fr)}.cards.c4{grid-template-columns:repeat(2,1fr)}
-  .sl{justify-content:center}
+  /* 가운데 정렬은 위아래 여백(auto)으로: 화면보다 긴 장은 위부터 보이고 끝까지 내려가요 · 사진이 눌리지 않게 */
+  .sl>*{flex-shrink:0}
+  .sl>:first-child{margin-top:auto}
+  .sl>:last-child{margin-bottom:auto}
   .cards.c3 .card{grid-template-columns:1fr;gap:8px}.cards.c3 .card .n,.cards.c3 .card .ic{grid-row:auto}
   .phs.c3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;overflow:visible}.phs.c3 .ph{width:200px}
   .split{display:grid;grid-template-columns:1fr 260px;gap:32px;align-items:center}
