@@ -29,7 +29,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **210**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **211**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -45,7 +45,7 @@
 
 ### ■ 지킬 것
 - **GitHub 저장소는 공개예요**: 코드 · 문서 · 작업 기록 · 커밋 글에 업체나 손님의 연락처 · 개인정보를 적지 않기 (12/4 에 지움 · 과거 기록에는 남아 있음)
-- 내부 폴더(`supabase/` · `imports/` · `tools/` · `data/osm.json` · `CLAUDE.md` · `README.md`)는 `_config.yml` 로 www.uncleday.com 에서 빼요 · `.nojekyll` 파일을 다시 만들지 않기 · 새 내부 폴더는 `_config.yml` 에 추가 (이름 앞부분만 같은 파일도 함께 빠지니 추가한 뒤 사이트 확인)
+- 내부 폴더(`supabase/` · `imports/` · `tools/` · `data/osm.json` · `CLAUDE.md` · `README.md` · `PRODUCT.md` · `DESIGN.md`)는 `_config.yml` 로 www.uncleday.com 에서 빼요 · `.nojekyll` 파일을 다시 만들지 않기 · 새 내부 폴더는 `_config.yml` 에 추가 (이름 앞부분만 같은 파일도 함께 빠지니 추가한 뒤 사이트 확인)
 - 메뉴 이름 · 카테고리는 업체 메뉴판 말 그대로, 오타만 고침
 - 업체 전화 · 카톡 · 잘로는 손님에게 보여 주지 않기 (직접 예약 방지) · 손님 연락처도 업체에 안 보여 줌
   - 업체 연락처는 `shop_private.contract` (관리자만 읽는 표)에만 저장. `shops.data` 에 넣지 않기
@@ -135,6 +135,7 @@
 22. **PC 머리글 상담하기 버튼**만 진한 주황 `#C45100` (흰 글씨 4.6) · **맨 아래 소개 · 블로그 줄** 13개 언어 (`i18n.js` footAbout · footBlog · footBlogSub · `?v=20261204l`) · 소개 · 블로그 글 자체는 한국어
 23. **손님 화면 맨 아래 '관리자' 링크 제거** (대표님 요청) · 관리자 주소는 그대로 `https://www.uncleday.com/admin.html`
 24. **Impeccable 디자인 도구 설치** (대표님 요청 · 4.13.2 · 이 프로젝트만): `.claude/skills/impeccable` · `.claude/agents/impeccable-*` · 자동 점검 hook 은 대표님 PC 의 `.claude/settings.local.json` (저장소에 안 올라감 · 다른 PC 에서는 `npx impeccable install --providers=claude --scope=project` 다시) · 사용 통계 끔 (`.impeccable/config.json` 과 PC 사용자 설정) · 실행 엔진은 `~/.impeccable/bin/` · `.impeccable` 임시 파일은 `.gitignore`
+25. **/impeccable init** : `PRODUCT.md` 만듦 (대표님 답: 주 손님 = 모든 외국인 여행객 · 가장 큰 성공 = 상담 시작 · 내세울 것 = 직접 확인한 업체 · 가격/정보 정리 · 한국어 상담/확정 · 매장 가격 그대로) · `index.html` 의 크림 배경 · 흐르는 띠 · 배지 반짝임 지적은 무시 등록 (`.impeccable/config.json`) · `PRODUCT.md` · `DESIGN.md` 는 `_config.yml` 로 사이트에서 제외
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

@@ -1,3 +1,36 @@
 {
-  "telemetry": false
+  "telemetry": false,
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-04T10:04:00.069Z",
+        "reason": "User confirmed: cream background is the Uncle Day brand color (style.css --cream)"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-04T10:04:00.287Z",
+        "reason": "User confirmed: the rolling 'with us' strip (.wu-track) is intentional design"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-04T10:04:00.510Z",
+        "reason": "User confirmed: orange shine on the certified-shop badge (.best-badge) is intentional design"
+      }
+    ]
+  }
 }
