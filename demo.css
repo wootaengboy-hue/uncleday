@@ -1,6 +1,6 @@
 /* 엉클데이 사장님 페이지 체험판 */
 :root { --bg: #F5F2EA; --card: #FFFFFF; --line: #E8E1D3; --line2: #F0EADF; --ink: #0E2843; --sub: #586474; --green: #116241; --green-t: #E5F0EA;
-  --orange: #E8590C; --orange-t: #FFE7D3; --orange-ink: #A63D00; --red: #B42318; --red-t: #FDECEC; --navy-t: #EAF0F7; --ud: #6B2FA0; }
+  --orange: #E8590C; --orange-t: #FFE7D3; --orange-ink: #A63D00; --orange-btn: #F06000; --orange-s: #C45100; --red: #B42318; --red-t: #FDECEC; --navy-t: #EAF0F7; --ud: #6B2FA0; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); }
 body { font-family: "Be Vietnam Pro", "Noto Sans KR", -apple-system, "Segoe UI", sans-serif; color: var(--ink); font-size: 15px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
@@ -13,7 +13,7 @@ button { cursor: pointer; }
 .dm-t { flex: 1; min-width: 0; }
 .dm-t b { display: block; font-size: 16px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dm-t small { font-size: 12px; color: var(--sub); }
-.dm-demo { display: inline-block; background: var(--orange); color: #fff; font-weight: 700; font-size: 10.5px; border-radius: 999px; padding: 0 7px; letter-spacing: .03em; }
+.dm-demo { display: inline-block; background: var(--orange-s); color: #fff; font-weight: 700; font-size: 10.5px; border-radius: 999px; padding: 0 7px; letter-spacing: .03em; }
 .dm-langs { display: flex; background: #F1ECE1; border-radius: 999px; padding: 3px; flex: none; }
 .dm-langs button { border: 0; background: transparent; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 999px; min-height: 32px; }
 .dm-langs button.on { background: var(--ink); color: #fff; }
@@ -49,8 +49,11 @@ button { cursor: pointer; }
 .dm-nav { display: flex; gap: 8px; }
 .dm-nav .dm-btn { flex: 1; }
 
-.dm-btn { border: 0; background: var(--orange); color: #fff; font-weight: 700; border-radius: 12px; min-height: 44px; padding: 0 16px; font-size: 15px; }
+.dm-btn { border: 0; background: var(--orange-s); color: #fff; font-weight: 700; border-radius: 12px; min-height: 44px; padding: 0 16px; font-size: 15px; }
+/* 큰 버튼(안내 이전 · 다음, 예약 수락 · 거절): 버튼 주황 + 19px 800 · 그 밖의 작은 버튼은 위의 진한 주황 */
+.dm-nav .dm-btn, .dm-bk-b .dm-btn { background: var(--orange-btn); font-size: 19px; font-weight: 800; line-height: 1.3; padding: 8px 12px; }
 .dm-btn.l { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+.dm-nav .dm-btn.l, .dm-bk-b .dm-btn.l { background: #fff; }
 .dm-guide .dm-btn.l { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
 .dm-btn:disabled { opacity: .35; cursor: default; }
 .dm-btn.pulse { animation: dm-pulse 1.6s ease-in-out infinite; }
@@ -100,7 +103,7 @@ button { cursor: pointer; }
 .dm-tbl .r { text-align: right; }
 .dm-tbl tr.new td { background: #FFF7EF; font-weight: 600; }
 .dm-tbl tr:last-child td { border-bottom: 0; }
-.dm-tagn { background: var(--orange); color: #fff; font-size: 10px; border-radius: 999px; padding: 0 6px; }
+.dm-tagn { background: var(--orange-s); color: #fff; font-size: 10px; border-radius: 999px; padding: 0 6px; }
 
 .dm-toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(20px, env(safe-area-inset-bottom)); width: min(460px, calc(100% - 32px)); background: var(--ink); color: #fff; border-radius: 14px; padding: 12px 14px; font-size: 14px; z-index: 6000; box-shadow: 0 6px 20px rgba(14,40,67,.3); }
 
@@ -197,8 +200,8 @@ button { cursor: pointer; }
 .dm-roles button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 @media (max-width: 760px) { .dm-hdr { flex-wrap: wrap; } .dm-roles { order: 3; width: 100%; flex-basis: 100%; } }
 .dm-who { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 9px; margin-top: 8px; background: rgba(255,255,255,.14); }
-.dm-who.w-guest { background: #6B2FA0; } .dm-who.w-ud { background: #E8590C; } .dm-who.w-owner { background: #116241; } .dm-who.w-staff { background: #0E7490; }
-.dm-tabs button.w-guest.on { background: #6B2FA0; border-color: #6B2FA0; } .dm-tabs button.w-ud.on { background: #E8590C; border-color: #E8590C; } .dm-tabs button.w-staff.on { background: #0E7490; border-color: #0E7490; }
+.dm-who.w-guest { background: #6B2FA0; } .dm-who.w-ud { background: var(--orange-s); } .dm-who.w-owner { background: #116241; } .dm-who.w-staff { background: #0E7490; }
+.dm-tabs button.w-guest.on { background: #6B2FA0; border-color: #6B2FA0; } .dm-tabs button.w-ud.on { background: var(--orange-s); border-color: var(--orange-s); } .dm-tabs button.w-staff.on { background: #0E7490; border-color: #0E7490; }
 .dm-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px; }
 .dm-4c { text-align: left; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; border-radius: 12px; padding: 10px; min-width: 0; }
 .dm-4c:hover { background: rgba(255,255,255,.14); }
@@ -255,7 +258,7 @@ button { cursor: pointer; }
 .ud-bk > div { flex: 1 1 220px; min-width: 0; } .ud-bk small { color: #667; }
 .ud-st { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 2px 9px; background: #EAF0F7; color: #0E2843; white-space: nowrap; }
 .ud-st.s-requested { background: #FFE7D3; color: #A63D00; } .ud-st.s-shop_ok { background: #FFF4D6; color: #8A5A00; } .ud-st.s-confirmed { background: #E5F0EA; color: #116241; } .ud-st.s-visited { background: #E8E4F7; color: #4B2F99; }
-.ud-btn { border: 0; background: #E8590C; color: #fff; font-weight: 700; border-radius: 10px; min-height: 38px; padding: 0 14px; font-size: 13.5px; }
+.ud-btn { border: 0; background: var(--orange-s); color: #fff; font-weight: 700; border-radius: 10px; min-height: 38px; padding: 0 14px; font-size: 13.5px; }
 .ud-btn.pulse { animation: dm-pulse 1.6s ease-in-out infinite; }
 .ud-hint, .ud-muted { color: #778; font-size: 12px; } .ud-hint { flex-basis: 100%; }
 .ud-chat { background: #F7F8FA; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; } .ud-chat p { margin: 4px 0 0; line-height: 1.6; } .ud-chat i { color: #A63D00; font-style: normal; }

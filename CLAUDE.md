@@ -29,7 +29,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **214**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **215**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -139,6 +139,7 @@
 26. **'직접 확인' 문구 정리** (대표님 결정): '직접 확인'은 **엉클 인증업체 배지가 붙은 업체 설명에만** 써요 · 나머지는 '직접 모아 정리' (첫 화면 · 소개 · 블로그 · 업체/도시 페이지 · 13개 언어 · `i18n.js` richInfo · `shop-rich.js` · `tools/share-build.py` · `tools/ml_strings.py` · `?v=20261204m`) · 새 문구도 같은 기준 · '믿을 수 있는/trusted' 표현은 아직 그대로
 27. **/impeccable document** : `DESIGN.md` · `.impeccable/design.json` (한 줄 비유 '믿음직한 동네 아저씨' · 따뜻하고 또렷하게 · 평평한 기본 · 크고 둥근 버튼) · 새 화면은 이 기준을 따라요
 28. **자동 생성 페이지 주황 버튼** (`tools/share-build.py` HUB_CSS): 큰 버튼 `#F06000` + 흰 글씨 19px 800 · 머리글 상담 버튼 `#C45100` · 밝은 주황 `#FD6A00` 은 로고 · 장식에만 · 같은 `.cta` 를 쓰는 초록 · 남색 큰 버튼도 19px · 새 큰 버튼은 13개 언어 390px 두 줄 이하 확인
+29. **데모 · 사장님 소개 주황 맞춤** (`demo.css?v=20261204n` · `gioi-thieu.html`): 데모의 큰 버튼(안내 이전 · 다음, 예약 수락 · 거절) 19px 800 `#F06000` · 작은 버튼 · 표시와 소개의 주황 알약은 `#C45100` + 흰 글씨 · `partner.html` 은 주황 버튼 없음 · 영어 도시 페이지 가이드 버튼 문구 `(prices, tipping)` (360px 두 줄) · 디자인 점검 무시 등록(대표님 확인): 사장님 · 직원 화면의 Be Vietnam Pro · 크림 배경 · 현황판 `ob-bob` 움직임 · 남색 그림자
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

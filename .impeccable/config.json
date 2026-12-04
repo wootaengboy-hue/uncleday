@@ -48,6 +48,141 @@
         "value": "ud sans k",
         "createdAt": "2026-12-04T10:37:05.999Z",
         "reason": "Agent: Pretendard subset font built by tools/font-subset.py (same typeface as DESIGN.md body)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "menlo",
+        "files": [
+          "demo.css"
+        ],
+        "createdAt": "2026-12-04T13:07:37.617Z",
+        "reason": "Menlo is only a fallback in the system monospace stack (ui-monospace, Menlo, monospace) for the booking code"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "files": [
+          "demo.html"
+        ],
+        "createdAt": "2026-12-04T13:21:48.788Z",
+        "reason": "User confirmed: owner and staff screens default to Vietnamese, so Be Vietnam Pro is intentional"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "files": [
+          "demo.css"
+        ],
+        "createdAt": "2026-12-04T13:21:48.971Z",
+        "reason": "User confirmed: owner and staff screens default to Vietnamese, so Be Vietnam Pro is intentional"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "files": [
+          "owner.html"
+        ],
+        "createdAt": "2026-12-04T13:21:49.168Z",
+        "reason": "User confirmed: owner and staff screens default to Vietnamese, so Be Vietnam Pro is intentional"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "files": [
+          "owner.css"
+        ],
+        "createdAt": "2026-12-04T13:21:49.394Z",
+        "reason": "User confirmed: owner and staff screens default to Vietnamese, so Be Vietnam Pro is intentional"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "files": [
+          "staff.html"
+        ],
+        "createdAt": "2026-12-04T13:21:49.605Z",
+        "reason": "User confirmed: owner and staff screens default to Vietnamese, so Be Vietnam Pro is intentional"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "files": [
+          "staff.css"
+        ],
+        "createdAt": "2026-12-04T13:21:49.954Z",
+        "reason": "User confirmed: owner and staff screens default to Vietnamese, so Be Vietnam Pro is intentional"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "files": [
+          "gioi-thieu.html"
+        ],
+        "createdAt": "2026-12-04T13:21:50.175Z",
+        "reason": "User confirmed: owner and staff screens default to Vietnamese, so Be Vietnam Pro is intentional"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "demo.html"
+        ],
+        "createdAt": "2026-12-04T13:21:50.419Z",
+        "reason": "User confirmed: cream background is the Uncle Day brand color"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "owner.html"
+        ],
+        "createdAt": "2026-12-04T13:21:50.659Z",
+        "reason": "User confirmed: cream background is the Uncle Day brand color"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "gioi-thieu.html"
+        ],
+        "createdAt": "2026-12-04T13:21:50.895Z",
+        "reason": "User confirmed: cream background is the Uncle Day brand color"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "demo.html"
+        ],
+        "createdAt": "2026-12-04T13:21:51.177Z",
+        "reason": "User confirmed: ob-bob loop on the status board shows a waiting therapist (intentional playful element)"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "owner.html"
+        ],
+        "createdAt": "2026-12-04T13:21:51.446Z",
+        "reason": "User confirmed: ob-bob loop on the status board shows a waiting therapist (intentional playful element)"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "demo.html"
+        ],
+        "createdAt": "2026-12-04T13:21:51.733Z",
+        "reason": "User confirmed: navy shadow is status board card decoration"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "owner.html"
+        ],
+        "createdAt": "2026-12-04T13:21:52.016Z",
+        "reason": "User confirmed: navy shadow is status board card decoration"
       }
     ]
   }

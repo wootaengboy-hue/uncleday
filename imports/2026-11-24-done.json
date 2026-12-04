@@ -1658,6 +1658,14 @@
       "title": "자동 생성 페이지 주황 버튼 색 맞추기",
       "note": "13개 언어 업체 · 지역 · 블로그 페이지의 버튼을 한국어 화면과 같은 규칙으로 바꿨어요.",
       "memo": "tools/share-build.py"
+    },
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "데모 · 사장님 소개 화면 주황 버튼 맞추기",
+      "note": "데모 버튼과 소개 화면의 주황 알약을 같은 색 규칙으로 바꾸고, 영어 가이드 버튼 문구를 줄였어요.",
+      "memo": "demo.css · demo.html · gioi-thieu.html · tools/share-build.py · .impeccable/config.json"
     }
   ]
 }
