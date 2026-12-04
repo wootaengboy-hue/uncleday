@@ -1,5 +1,5 @@
 {
-"fetched": "2026-11-26T16:35:34",
+"fetched": "2026-12-04T00:47:49",
 "license": "© OpenStreetMap contributors, ODbL 1.0",
 "cities": {
 "danang": [
@@ -1437,7 +1437,8 @@
 "lon": 106.658668,
 "tags": {
 "name": "Hawaii Luxury Massage HCM",
-"shop": "massage"
+"shop": "massage",
+"opening_hours": "Mo-Su 10:00-03:00"
 }
 },
 {
@@ -1494,7 +1495,8 @@
 "tags": {
 "name": "Foot Masage Hạnh Long",
 "shop": "massage"
-}
+},
+"gone": "2026-12-04"
 },
 {
 "id": "n11533096023",
@@ -1609,9 +1611,8 @@
 "lat": 10.732574,
 "lon": 106.705834,
 "tags": {
-"name": "Шикарный и недорогой массаж",
+"name": "SPA Cozy",
 "name:en": "Cozy massage Spa",
-"name:vi": "SPA Cozy",
 "shop": "massage",
 "addr:street": "SC35 -2 Sky3 Phu My Hung, phuong Tan Phong, quan 7"
 }
@@ -2141,8 +2142,7 @@
 "shop": "beauty",
 "addr:housenumber": "150",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14023990382",
@@ -2152,8 +2152,7 @@
 "name": "Sen Beauty",
 "shop": "beauty",
 "beauty": "nails"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14053984083",
@@ -2168,8 +2167,7 @@
 "addr:district": "Quận 1",
 "addr:city": "Ho Chi Minh City",
 "opening_hours": "24/7"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14056035934",
@@ -2178,8 +2176,7 @@
 "tags": {
 "name": "Gội đầu dưỡng sinh Cát Hỷ",
 "shop": "beauty"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14063322181",
@@ -2195,8 +2192,7 @@
 "addr:district": "Quận Bình Thạnh",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "9:30-19:30"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14106746792",
@@ -2209,8 +2205,7 @@
 "addr:street": "Đường số 6",
 "addr:subdistrict": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14106746824",
@@ -2226,8 +2221,7 @@
 "addr:district": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "Mo-Su 10:00-22:00"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14140442225",
@@ -2237,8 +2231,7 @@
 "name": "Tiệm nail Na Na",
 "shop": "beauty",
 "beauty": "nails"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14141713835",
@@ -2247,8 +2240,7 @@
 "tags": {
 "name": "Kim Spa",
 "shop": "beauty"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14142694536",
@@ -2258,8 +2250,7 @@
 "name": "New You - NUU Beauty",
 "shop": "beauty",
 "beauty": "eyelash;eyebrow"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14161776758",
@@ -2272,8 +2263,7 @@
 "addr:street": "Lũy Bán Bích",
 "addr:subdistrict": "Phường Tân Phú",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14166136979",
@@ -2288,8 +2278,7 @@
 "addr:district": "Quận 10",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "Mo-Su 10:00-22:00"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14241582395",
@@ -2302,8 +2291,7 @@
 "addr:street": "Đường số 1",
 "addr:district": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14241623810",
@@ -2315,8 +2303,7 @@
 "addr:housenumber": "22",
 "addr:street": "Đường số 1A",
 "opening_hours": "09:00-21:00"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14241623820",
@@ -2330,8 +2317,7 @@
 "addr:district": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "Mo-Su 09:00-10:00"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14241623849",
@@ -2344,8 +2330,7 @@
 "addr:street": "Đường số 1",
 "addr:district": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14241623856",
@@ -2359,8 +2344,7 @@
 "addr:street": "Đường số 1",
 "addr:district": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14241623857",
@@ -2374,8 +2358,7 @@
 "addr:street": "Đường số 1",
 "addr:district": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14241623865",
@@ -2389,8 +2372,7 @@
 "addr:street": "Đường số 1",
 "addr:district": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14286545830",
@@ -2405,8 +2387,7 @@
 "addr:subdistrict": "Phường Tân Định",
 "addr:district": "Quận 1",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14286666523",
@@ -2417,8 +2398,7 @@
 "shop": "beauty",
 "addr:housenumber": "122",
 "addr:street": "Trần Khắc Chân"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14288765994",
@@ -2428,8 +2408,7 @@
 "name": "Cuong Hair Studio",
 "shop": "beauty",
 "amenity": "fast_food"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14300146161",
@@ -2444,8 +2423,7 @@
 "addr:subdistrict": "Phường Tân Định",
 "addr:district": "Quận 1",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14300206336",
@@ -2460,8 +2438,7 @@
 "addr:subdistrict": "Phường Tân Định",
 "addr:district": "Quận 1",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14303715276",
@@ -2472,8 +2449,7 @@
 "shop": "beauty",
 "beauty": "nails;spa;hair",
 "opening_hours": "09:00-20:30"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14303715286",
@@ -2483,8 +2459,7 @@
 "name": "Ngân",
 "shop": "beauty",
 "beauty": "nails;hair"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14317505301",
@@ -2499,8 +2474,7 @@
 "addr:district": "Quận 1",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "Mo-Su 09:00-20:30"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14318580543",
@@ -2515,8 +2489,7 @@
 "addr:subdistrict": "Phường Bình Đông",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "Mo-Su 09:00-21:00"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14318580551",
@@ -2530,8 +2503,7 @@
 "addr:street": "Bùi Minh Trực",
 "addr:subdistrict": "Phường Bình Đông",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14329463101",
@@ -2545,8 +2517,7 @@
 "addr:street": "Đường số 6",
 "addr:subdistrict": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14329463106",
@@ -2555,8 +2526,7 @@
 "tags": {
 "name": "Spa Quyền Trang",
 "shop": "beauty"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14329463109",
@@ -2569,8 +2539,7 @@
 "addr:street": "Đường số 6",
 "addr:subdistrict": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14329463110",
@@ -2584,8 +2553,7 @@
 "addr:street": "Đường số 6",
 "addr:subdistrict": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14330710466",
@@ -2600,8 +2568,7 @@
 "addr:district": "Quận 7",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "Tu-Su 10:00-20:00"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14340524435",
@@ -2613,8 +2580,7 @@
 "beauty": "nails",
 "addr:housenumber": "36",
 "addr:street": "Hẻm 102 Cống Quỳnh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14342002870",
@@ -2625,8 +2591,7 @@
 "shop": "beauty",
 "addr:housenumber": "1155",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14342002873",
@@ -2637,8 +2602,7 @@
 "shop": "beauty",
 "addr:housenumber": "1159B",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14342002874",
@@ -2649,8 +2613,7 @@
 "shop": "massage",
 "addr:housenumber": "1161",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14363984536",
@@ -2663,8 +2626,7 @@
 "addr:street": "Đường số 1",
 "addr:subdistrict": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14363984544",
@@ -2677,8 +2639,7 @@
 "addr:street": "Đường số 1",
 "addr:subdistrict": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14363984559",
@@ -2691,8 +2652,7 @@
 "addr:street": "Đường số 1",
 "addr:subdistrict": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "n14395664060",
@@ -2702,8 +2662,47 @@
 "name": "Tít",
 "shop": "beauty",
 "beauty": "nails"
+}
 },
-"gone": "2026-11-26"
+{
+"id": "n14404837853",
+"lat": 10.748561,
+"lon": 106.615805,
+"tags": {
+"name": "Tâm Nails",
+"shop": "beauty",
+"beauty": "nails",
+"addr:housenumber": "194",
+"addr:street": "Đường số 1",
+"addr:subdistrict": "Phường An Lạc",
+"addr:city": "Thành phố Hồ Chí Minh"
+}
+},
+{
+"id": "n14404837889",
+"lat": 10.75143,
+"lon": 106.61579,
+"tags": {
+"name": "Diệp Anh",
+"shop": "massage",
+"addr:housenumber": "189",
+"addr:street": "Đường số 7",
+"addr:subdistrict": "Phường An Lạc",
+"addr:city": "Thành phố Hồ Chí Minh"
+}
+},
+{
+"id": "n14441494119",
+"lat": 10.787575,
+"lon": 106.702772,
+"tags": {
+"name": "Glow Nails",
+"shop": "beauty",
+"beauty": "nails",
+"addr:housenumber": "7F",
+"addr:street": "Nguyễn Thị Minh Khai",
+"opening_hours": "Mo-Su 09:00-20:00"
+}
 },
 {
 "id": "n2158751788",
@@ -3414,8 +3413,7 @@
 "addr:subdistrict": "Phường 2",
 "addr:district": "Tân Bình",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1042877528",
@@ -3548,7 +3546,7 @@
 "lat": 10.754337,
 "lon": 106.667327,
 "tags": {
-"name": "Bu",
+"name": "Spa Núp Hẻm",
 "shop": "beauty",
 "beauty": "spa",
 "addr:housenumber": "626",
@@ -3620,7 +3618,7 @@
 "lat": 10.752925,
 "lon": 106.65322,
 "tags": {
-"name": "T.2004 Nails",
+"name": "T.2004",
 "shop": "beauty",
 "beauty": "nails",
 "addr:housenumber": "974",
@@ -3636,7 +3634,8 @@
 "shop": "massage",
 "addr:housenumber": "978",
 "addr:street": "Đường Nguyễn Trãi"
-}
+},
+"gone": "2026-12-04"
 },
 {
 "id": "w1486116584",
@@ -3683,7 +3682,8 @@
 "shop": "beauty",
 "addr:housenumber": "895",
 "addr:street": "Đường Nguyễn Trãi"
-}
+},
+"gone": "2026-12-04"
 },
 {
 "id": "w1487437468",
@@ -3694,8 +3694,7 @@
 "shop": "massage",
 "addr:housenumber": "916",
 "addr:street": "Đường Nguyễn Trãi"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1487718861",
@@ -3706,8 +3705,7 @@
 "shop": "beauty",
 "addr:housenumber": "856",
 "addr:street": "Đường Nguyễn Trãi"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1487718874",
@@ -3718,8 +3716,7 @@
 "shop": "beauty",
 "addr:housenumber": "858",
 "addr:street": "Đường Nguyễn Trãi"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1489501126",
@@ -4095,8 +4092,7 @@
 "beauty": "eyelash",
 "addr:housenumber": "431/4",
 "addr:street": "Đường Phan Văn Trị"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1539963915",
@@ -4108,8 +4104,7 @@
 "beauty": "eyelash",
 "addr:housenumber": "198",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1540713685",
@@ -4121,8 +4116,7 @@
 "beauty": "spa",
 "addr:housenumber": "304",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1543155938",
@@ -4133,8 +4127,7 @@
 "shop": "massage",
 "addr:housenumber": "115-117",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1545385129",
@@ -4146,8 +4139,7 @@
 "beauty": "spa",
 "addr:housenumber": "38A",
 "addr:street": "Đường Tản Đà"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1545385134",
@@ -4159,8 +4151,7 @@
 "beauty": "spa",
 "addr:housenumber": "203",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1547517685",
@@ -4171,8 +4162,7 @@
 "shop": "massage",
 "addr:housenumber": "321",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1547517687",
@@ -4184,8 +4174,7 @@
 "beauty": "skin_care",
 "addr:housenumber": "325",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1551376033",
@@ -4197,8 +4186,7 @@
 "beauty": "nails",
 "addr:housenumber": "71",
 "addr:street": "Đường Ký Hòa"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1554417979",
@@ -4211,8 +4199,7 @@
 "addr:street": "Đường số 19",
 "addr:subdistrict": "Phường An Lạc",
 "addr:city": "Thành phố Hồ Chí Minh"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1559934734",
@@ -4223,8 +4210,7 @@
 "shop": "beauty",
 "addr:housenumber": "65",
 "addr:street": "Đường Tản Đà"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1570099237",
@@ -4236,8 +4222,7 @@
 "beauty": "nails",
 "addr:housenumber": "61C",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1570099251",
@@ -4248,8 +4233,7 @@
 "shop": "beauty",
 "addr:housenumber": "59",
 "addr:street": "Đường Nguyễn Thời Trung"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1570099270",
@@ -4261,8 +4245,7 @@
 "beauty": "spa",
 "addr:housenumber": "75",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1570099279",
@@ -4273,8 +4256,7 @@
 "shop": "beauty",
 "addr:housenumber": "52",
 "addr:street": "Đường Nguyễn Tri Phương"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1570099280",
@@ -4285,8 +4267,7 @@
 "shop": "beauty",
 "addr:housenumber": "50",
 "addr:street": "Đường Nguyễn Tri Phương"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1570099286",
@@ -4298,8 +4279,7 @@
 "beauty": "spa",
 "addr:housenumber": "36",
 "addr:street": "Đường Nguyễn Tri Phương"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1571409542",
@@ -4310,8 +4290,7 @@
 "shop": "massage",
 "addr:housenumber": "53A",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1571409543",
@@ -4322,8 +4301,7 @@
 "shop": "beauty",
 "addr:housenumber": "43",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1574737068",
@@ -4334,8 +4312,7 @@
 "shop": "massage",
 "addr:housenumber": "1129",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1574914387",
@@ -4346,8 +4323,7 @@
 "shop": "massage",
 "addr:housenumber": "1035-1037",
 "addr:street": "Đường Trần Hưng Ðạo"
-},
-"gone": "2026-11-26"
+}
 },
 {
 "id": "w1574914396",
@@ -4358,8 +4334,62 @@
 "shop": "beauty",
 "addr:housenumber": "1049",
 "addr:street": "Đường Trần Hưng Ðạo"
+}
 },
-"gone": "2026-11-26"
+{
+"id": "w1586388214",
+"lat": 10.755162,
+"lon": 106.681257,
+"tags": {
+"name": "Mary Vu",
+"shop": "beauty",
+"addr:housenumber": "793",
+"addr:street": "Đường Trần Hưng Ðạo"
+}
+},
+{
+"id": "w1586388221",
+"lat": 10.755111,
+"lon": 106.681097,
+"tags": {
+"name": "Sol",
+"shop": "beauty",
+"addr:housenumber": "801",
+"addr:street": "Đường Trần Hưng Ðạo"
+}
+},
+{
+"id": "w1586388223",
+"lat": 10.755078,
+"lon": 106.680982,
+"tags": {
+"name": "Tuấn Linh",
+"shop": "beauty",
+"addr:housenumber": "807",
+"addr:street": "Đường Trần Hưng Ðạo"
+}
+},
+{
+"id": "w1587308904",
+"lat": 10.751925,
+"lon": 106.659335,
+"tags": {
+"name": "Xuân Như",
+"shop": "beauty",
+"addr:housenumber": "399D",
+"addr:street": "Đường Trần Hưng Ðạo"
+}
+},
+{
+"id": "w1587308949",
+"lat": 10.751898,
+"lon": 106.661176,
+"tags": {
+"name": "Chill La Chill",
+"shop": "beauty",
+"addr:housenumber": "353",
+"addr:street": "Đường Trần Hưng Ðạo"
+}
 },
 {
 "id": "w543179748",
