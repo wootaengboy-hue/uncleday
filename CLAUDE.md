@@ -29,7 +29,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **209**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **210**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -134,6 +134,7 @@
 21. **버튼 B안** (대표님 결정): 버튼 주황 `--orange-btn #F06000` + 흰 글씨 19px 800 (큰 버튼만 · 머리글 버튼은 크기 그대로) · 명암비 3.3 은 '큰 글씨' 기준 · 로고 · 배너 `--orange` 는 그대로 · 주황 태그 글씨 `#B04700` · 긴 언어 버튼 문구는 `i18n.js` 의 `UI_FIXED` (저장해 둔 AI 번역이 덮지 않음) · 새 큰 버튼은 13개 언어 390px 줄 수 확인
 22. **PC 머리글 상담하기 버튼**만 진한 주황 `#C45100` (흰 글씨 4.6) · **맨 아래 소개 · 블로그 줄** 13개 언어 (`i18n.js` footAbout · footBlog · footBlogSub · `?v=20261204l`) · 소개 · 블로그 글 자체는 한국어
 23. **손님 화면 맨 아래 '관리자' 링크 제거** (대표님 요청) · 관리자 주소는 그대로 `https://www.uncleday.com/admin.html`
+24. **Impeccable 디자인 도구 설치** (대표님 요청 · 4.13.2 · 이 프로젝트만): `.claude/skills/impeccable` · `.claude/agents/impeccable-*` · 자동 점검 hook 은 대표님 PC 의 `.claude/settings.local.json` (저장소에 안 올라감 · 다른 PC 에서는 `npx impeccable install --providers=claude --scope=project` 다시) · 사용 통계 끔 (`.impeccable/config.json` 과 PC 사용자 설정) · 실행 엔진은 `~/.impeccable/bin/` · `.impeccable` 임시 파일은 `.gitignore`
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

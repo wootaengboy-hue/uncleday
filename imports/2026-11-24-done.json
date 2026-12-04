@@ -1618,6 +1618,14 @@
       "title": "손님 화면 맨 아래 '관리자' 링크 제거",
       "note": "첫 화면 맨 아래의 '관리자' 글자를 뺐어요. 관리자 주소는 그대로예요.",
       "memo": "index.html · admin.html 은 변경 없음"
+    },
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "Impeccable 디자인 점검 도구 설치",
+      "note": "화면 파일을 고치면 디자인 문제를 자동으로 알려 주는 도구를 이 프로젝트에만 설치했어요. 사용 통계는 껐어요.",
+      "memo": ".claude/skills/impeccable · .impeccable/config.json · .gitignore · .gitattributes"
     }
   ]
 }
