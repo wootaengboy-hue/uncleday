@@ -1583,6 +1583,7 @@
   {"group": "홈페이지", "priority": "high", "status": "done", "title": "업체 페이지 같은 태그 두 번 보이던 것 정리", "note": "위쪽 #태그만 남기고 '이 가게의 좋은 점' 카드 제거 (태그 데이터는 그대로)", "memo": "shop.js · shop-rich.js · ?v=20261204e"},
   {"group": "홈페이지", "priority": "high", "status": "done", "title": "첫 화면: 얇은 머리글 · 배너와 캐릭터 합치기 · 휴대폰 목록 더 보기", "note": "390 기준 32.5화면 → 10.8화면 · 분야마다 6곳 + 더 보기(13개 언어) · 숨긴 업체 링크는 HTML에 유지 · 13개 언어 360~1440 넘침 없음 · CLS 0.1 아래", "memo": "app.js · index.html · style.css · common.js · images/story-faces.webp"},
     {"group": "홈페이지", "priority": "high", "status": "done", "title": "입점 문의하기 → 사이트 채팅 + 업체용 자동 인사", "note": "카카오톡 대신 사이트 채팅이 열림 · 베트남어 화면은 베트남어, 다른 화면은 베트남어를 같이 보여 줌 · 업체 이름 · 잘로 칸과 [입점 문의] 첫 글 양식 · 채팅 말풍선 안 '엉클데이' 글자가 따로 상자로 보이던 것도 고침", "memo": "chat.js · index.html · style.css"},
-    {"group": "홈페이지", "priority": "high", "status": "done", "title": "첫 화면 속도: 분야 사진 먼저 받기 · 글꼴 받는 양 줄이기", "note": "느린 4G 시험(내 PC 서버) 처음 방문 10.4초 → 6.5초 · 글꼴 한국어 626KB → 214KB · 13개 언어 글자 확인 · Pretendard 유지", "memo": "index.html · app.js · common.js · fonts/ · tools/font-subset.py · tools/share-build.py"}
+    {"group": "홈페이지", "priority": "high", "status": "done", "title": "첫 화면 속도: 분야 사진 먼저 받기 · 글꼴 받는 양 줄이기", "note": "느린 4G 시험(내 PC 서버) 처음 방문 10.4초 → 6.5초 · 글꼴 한국어 626KB → 214KB · 13개 언어 글자 확인 · Pretendard 유지", "memo": "index.html · app.js · common.js · fonts/ · tools/font-subset.py · tools/share-build.py"},
+    {"group": "홈페이지", "priority": "medium", "status": "done", "title": "사장님 소개 페이지: PC에서 긴 장이 위아래로 잘리던 것 고침", "note": "화면보다 긴 장이 위부터 보이고 끝까지 내려감 · 눌려서 잘리던 화면 사진도 고침 · 휴대폰 화면은 그대로", "memo": "gioi-thieu.html"}
   ]
 }
