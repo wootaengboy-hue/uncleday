@@ -229,7 +229,6 @@ if (!shop) {
     </div></div>
     ${tx(shop.desc) && String(tx(shop.desc)).trim() ? `<h2>${ui("about")}</h2><p>${tx(shop.desc)}</p>` : ""}
     ${shop.recommend && tx(shop.recommend) ? `<p class="reco">👍 <b>${ui("recoFor")}</b> ${tx(shop.recommend)}</p>` : ""}
-    <div id="shopHi"></div>
     <p class="go-row">${shop.map ? `<a class="map-link" href="${shop.map}" target="_blank">🗺️ ${ui("map")}</a>` : ""}</p>
     ${rideRow(shop)}
     ${tx(shop.notice) && tx(shop.notice).trim() ? `<div class="vn-box"><b>📌 ${ui("visitNote")}</b>${window.mdLooks && mdLooks(tx(shop.notice)) ? `<div class="md">${mdLite(tx(shop.notice))}</div>` : (L => L.length > 1 ? `<ul>${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div>${esc(L[0] || "")}</div>`)(tx(shop.notice).split("\n").map(x => x.trim()).filter(Boolean))}</div>` : ""}

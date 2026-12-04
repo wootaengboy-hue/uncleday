@@ -58,17 +58,17 @@ drawCommon();
 
 // 배너 (4초마다 전환)
 let b = 0;
-function showBanner() {
-  const x = BANNERS[b];
-  $("banner").style.background = x.color;
-  $("banner").innerHTML = `<h1>${tx(x.title)}</h1><p>${tx(x.desc)}</p>`;
-  b = (b + 1) % BANNERS.length;
+// 문구를 모두 같은 칸에 겹쳐 두고 하나만 보여요 → 가장 긴 문구 높이로 고정돼서 바뀔 때 화면이 밀리지 않아요
+function drawBanner() {
+  const box = $("bnText"); if (!box) return;
+  $("banner").style.background = BANNERS[b].color;
+  box.innerHTML = BANNERS.map((x, i) => `<div class="bn-s${i === b ? " on" : ""}">${i === b ? `<h1>${tx(x.title)}</h1>` : `<div class="bn-h">${tx(x.title)}</div>`}<p>${tx(x.desc)}</p></div>`).join("");
 }
 // 배너 이미지가 정해져 있으면 그 이미지를 보여주고, 없으면 글자 배너를 돌려요
 if (typeof BANNER_IMG !== "undefined" && BANNER_IMG) {
   $("banner").classList.add("img-banner");
   $("banner").innerHTML = `<img src="${BANNER_IMG}" alt="${tx(SITE.name)} - Today is your special day">`;
-} else { showBanner(); setInterval(showBanner, 4000); }
+} else { drawBanner(); setInterval(() => { b = (b + 1) % BANNERS.length; drawBanner(); }, 4000); }
 
 function drawCities() {
   const all = [{ id: "all", name: ui("all") }, ...CITIES];
@@ -115,6 +115,10 @@ function missLater(q) {
     missLast = w; if (typeof LIVE !== "undefined" && LIVE.on && !LIVE.bot) LIVE.rpc("search_miss", { q: w, lg: typeof lang !== "undefined" ? lang : "" }).catch(() => {});
   }, 1500);
 }
+// 📱 휴대폰 첫 화면: 분야마다 6곳만 먼저 보여 주고 '더 보기'로 펼쳐요 (숨긴 업체도 링크는 그대로 있어요 · PC는 전부)
+const MORE_N = 6, moreOpen = new Set();
+const MORE_T = { ko: "더 보기 (+{n}곳)", en: "Show more (+{n})", vi: "Xem thêm (+{n})", ja: "もっと見る（+{n}件）", zh: "查看更多（+{n}家）", "zh-TW": "查看更多（+{n}家）",
+  ru: "Показать ещё (+{n})", fr: "Voir plus (+{n})", de: "Mehr anzeigen (+{n})", es: "Ver más (+{n})", hi: "और देखें (+{n})", th: "ดูเพิ่ม (+{n})", id: "Lihat lainnya (+{n})" };
 function drawShops() {
   // 검색: 띄어쓰기·대소문자·베트남어 성조 무시, 여러 단어는 모두 들어간 업체만
   const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, "");
@@ -145,9 +149,9 @@ function drawShops() {
   });
   const cur = CATEGORIES.find(c => c.id === state.cat);
   $("shopTitle").textContent = cur ? ui("shopsOf", { n: tx(cur.name) }) : ui("recommend");
-  const card = s => {
+  const card = (s, extra) => {
     const img = s.img ? `<img src="${s.img}" alt="" loading="lazy" decoding="async" data-fit="${s.imgFit || ""}" style="object-position:${s.imgPos || "50% 50%"}">` : phCard(s);
-    return `<a class="shop ${s.best ? "is-best" : ""}" href="${shopLink(s.id)}"><div class="shop-media">${img}${s.best ? `<span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</div><div class="info">
+    return `<a class="shop ${s.best ? "is-best" : ""}${extra ? " more-hide" : ""}" href="${shopLink(s.id)}"><div class="shop-media">${img}${s.best ? `<span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</div><div class="info">
       <b>${tx(s.name)}</b>
       ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${s.reviews})</small></div>` : ""}
       <div class="meta">${state.from && s.geo ? `<b class="dist">📍 ${distText(distKm(state.from, s.geo))}</b> · ` : ""}${cityName(s.city)}</div>
@@ -156,7 +160,7 @@ function drawShops() {
       <div class="tags card-tags">${s.tags.map(t => `<span class="tag">${tx(t)}</span>`).join("")}</div>
     </div></a>`;
   };
-  const grid = arr => `<div class="shop-grid">${arr.map(card).join("")}</div>`;
+  const grid = (arr, cut) => `<div class="shop-grid">${arr.map((s, i) => card(s, cut && i >= MORE_N)).join("")}</div>`;
   // 도시를 골랐고 그 도시 안내 글이 있으면 목록 위에 띠 하나
   const gb = $("cityGuide"); if (gb) gb.innerHTML = state.city !== "all" ? guideBar(state.city) : "";
   // 🔎 아무 업체에도 없는 말이면 '못 찾은 검색어'로 세요 (관리자 → 검색어 탭에서 동의어로 붙여요)
@@ -170,17 +174,55 @@ function drawShops() {
     return;
   }
   if (!state.cat) {
+    const first = state.city === "all" && !full && !state.openNow && !state.outcall;   // 검색 · 지역 · 필터를 고르면 결과를 다 보여 줘요
     $("shopGrid").innerHTML = CATEGORIES.map(c => {
       const arr = list.filter(s => catGroup(s.cat).id === c.id);
-      return arr.length ? `<h3 class="cat-title">${c.icon} ${tx(c.name)} <small>${arr.length}</small></h3>${grid(arr)}` : "";
+      const cut = first && !moreOpen.has(c.id) && arr.length > MORE_N;
+      return arr.length ? `<h3 class="cat-title">${c.icon} ${tx(c.name)} <small>${arr.length}</small></h3>${grid(arr, cut)}${cut ? `<button type="button" class="more-btn" data-more="${c.id}">${(MORE_T[lang] || MORE_T.en).replace("{n}", arr.length - MORE_N)} ▾</button>` : ""}` : "";
     }).join("");
   } else {
     $("shopGrid").innerHTML = grid(list);
   }
 }
 
+$("shopGrid").addEventListener("click", e => {
+  const btn = e.target.closest(".more-btn"); if (!btn) return;
+  moreOpen.add(btn.dataset.more);
+  const hidden = [...btn.previousElementSibling.querySelectorAll(".more-hide")];
+  hidden.forEach(a => a.classList.remove("more-hide")); btn.remove();
+  if (hidden[0]) hidden[0].focus({ preventScroll: true });
+});
+
+// 📏 첫 화면에서 내려가면 머리글을 로고 · 검색 · 언어만 남는 얇은 한 줄로, 맨 위로 오면 원래대로
+//    줄어든 높이만큼 아래 여백을 줘서 본문은 한 칸도 움직이지 않아요
+const HD = document.querySelector("header.top");
+let hdFull = 0, hdWait = 0;
+// 모양을 바꾸는 순간은 안 보이게 한 뒤 살짝 나타나게 (버튼이 옮겨 다니는 것처럼 보이지 않아요)
+function hdSwap(change) {
+  HD.classList.add("swap"); change();
+  requestAnimationFrame(() => requestAnimationFrame(() => HD.classList.remove("swap")));
+}
+function hdOff() {
+  if (!HD.classList.contains("slim")) return;
+  hdSwap(() => { HD.classList.remove("slim"); HD.style.marginBottom = ""; dispatchEvent(new Event("ud-fit")); });
+}
+function hdSlim() {
+  hdWait = 0;
+  if ($("home").hidden) { hdOff(); return; }
+  if (!HD.classList.contains("slim")) {
+    hdFull = HD.offsetHeight;
+    if (scrollY >= hdFull) hdSwap(() => { HD.classList.add("slim"); HD.style.marginBottom = Math.max(0, hdFull - HD.offsetHeight) + "px"; });
+  } else if (scrollY <= Math.max(0, hdFull - HD.offsetHeight)) hdOff();
+}
+const hdLater = () => { if (!hdWait) hdWait = requestAnimationFrame(hdSlim); };
+addEventListener("scroll", hdLater, { passive: true });
+addEventListener("resize", () => { hdOff(); hdLater(); });
+hdLater();
+
 if (state.q) { $("search").value = state.q; setTimeout(() => { const g = $("shopGrid"); if (g) g.scrollIntoView({ block: "start" }); }, 300); }
-$("search").oninput = e => { state.q = e.target.value.trim(); if (!$("detail").hidden) location.hash = ""; drawShops(); };
+$("search").oninput = e => { state.q = e.target.value.trim(); if (!$("detail").hidden) location.hash = ""; drawShops();
+  // 얇은 머리글에서 검색하면 결과 제목이 바로 아래에 오게
+  if (HD.classList.contains("slim")) scrollTo(0, $("shopTitle").getBoundingClientRect().top + scrollY - HD.offsetHeight - 8); };
 
 $("steps").innerHTML = STEPS.map(s => `<div class="card"><div class="big">${s.icon}</div><b>${tx(s.title)}</b><p>${tx(s.desc)}</p></div>`).join("");
 // 이용 후기: 업체별로 게시된 후기 중 최신 6개 (없으면 칸을 숨겨요)
@@ -220,7 +262,7 @@ function route() {
     window.scrollTo(0, homeY);
   }
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", () => { route(); hdOff(); hdLater(); });
 route();
 
 /* 🤝 엉클데이와 함께하는 곳 — 제휴 업체 사진이 옆으로 천천히 흘러가요 (labsby 로고 띠처럼)
@@ -242,6 +284,7 @@ setTimeout(() => $("withUs")?.classList.remove("wu-wait"), 6000);
 
 // 데이터베이스에서 새 정보가 오면 화면을 다시 그려요
 window.onLiveUpdate = () => {
+  if (!(typeof BANNER_IMG !== "undefined" && BANNER_IMG)) drawBanner();
   drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs(); $("withUs")?.classList.remove("wu-wait");
   const m = location.hash.match(/^#\/shop\/(.+)$/);
   if (m && !document.querySelector("#detail form:not([hidden]) input:focus, #detail textarea:focus")) renderShop(decodeURIComponent(m[1]));

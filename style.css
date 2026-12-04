@@ -273,9 +273,6 @@ footer b { color: #fff; }
 @media (max-width: 360px) { .logo img.logo-full { height: 50px; } }
 
 /* 초록 배너 아래 캐릭터 이미지 */
-.story { margin-top: 16px; background: #FAF3E0; border: 1px solid var(--line); border-radius: 20px; padding: 16px; text-align: center; line-height: 0; }
-.story img { width: 100%; max-width: 549px; height: auto; }
-@media (max-width: 700px) { .story { padding: 10px; border-radius: 16px; } }
 
 /* 이용 후기 */
 .rv-sum { font-size: 15px; color: var(--orange); font-weight: 700; margin-left: 6px; }
@@ -1003,10 +1000,6 @@ body.udl-on .m-tabs { top: 96px; }
 @media (max-width: 560px) { .gr-nav { width: 32px; height: 32px; font-size: 20px; } .gr-nav.prev { left: -6px; } .gr-nav.next { right: -6px; } }
 
 /* ✨ 업체 페이지: 좋은 점 카드 · 사진 모음 · 안심 포인트 */
-.rh-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 8px 0 6px; }
-.rh-c { background: #fff; border: 1px solid #efe4cf; border-radius: 16px; padding: 16px 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; box-shadow: 0 2px 10px #a0743a0f; }
-.rh-ic { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26px; background: radial-gradient(circle at 35% 30%, #fff, #ffe9cf); box-shadow: inset 0 0 0 1px #f6d9b4; }
-.rh-c b { font-size: 14.5px; line-height: 1.35; color: #2b2116; overflow-wrap: anywhere; }
 .rg-n { font-size: 13px; color: #8a7a66; font-weight: 600; margin-left: 4px; }
 .rg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; border-radius: 16px; overflow: hidden; margin: 8px 0 6px; }
 .rg.big { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 150px 150px; }
@@ -1026,7 +1019,6 @@ body.udl-on .m-tabs { top: 96px; }
 .rt-c { display: flex; gap: 10px; align-items: flex-start; } .rt-c > span { font-size: 22px; line-height: 1; flex: none; width: 34px; height: 34px; border-radius: 10px; background: #fff; box-shadow: 0 1px 4px #0000000f; display: flex; align-items: center; justify-content: center; }
 .rt-c b { display: block; font-size: 14px; } .rt-c small { color: #7a6b58; font-size: 12.5px; line-height: 1.4; }
 @media (max-width: 640px) {
-  .rh-grid { grid-template-columns: repeat(2, 1fr); } .rh-c { padding: 13px 8px 12px; } .rh-ic { width: 44px; height: 44px; font-size: 22px; } .rh-c b { font-size: 13.5px; }
   .rg.big { grid-template-columns: 1fr 1fr; grid-template-rows: 180px; grid-auto-rows: 110px; } .rg.big .rg-i:first-child { grid-column: span 2; grid-row: auto; }
   .rt-grid { grid-template-columns: 1fr; }
 }
@@ -1146,13 +1138,11 @@ body.udl-on .m-tabs { top: 96px; }
 .board.wide img { aspect-ratio: 3 / 2; }
 
 /* 첫 화면 밀림 방지: 스크립트가 채우기 전에 자리를 잡아 둬요 */
-#home #banner { min-height: 165px; }
 header.top:has(+ main#home) #cities { min-height: 40px; }
 header.top:has(+ main#home) #langs { display: inline-block; min-height: 44px; min-width: 104px; }
 @media (max-width: 700px) { header.top:has(+ main#home) #langs { min-height: 36px; min-width: 36px; } }
 #home #catGrid:empty { display: block; min-height: 100vh; }
 .with-us.wu-wait[hidden] { display: block !important; visibility: hidden; height: 207px; }
-@media (max-width: 700px) { #home #banner:not(.img-banner) { min-height: 210px; display: flex; flex-direction: column; justify-content: center; } }
 header.top:has(+ main#home) #cities { box-sizing: border-box; height: 44px; align-items: flex-start; }
 @media (max-width: 700px) { header.top:has(+ main#home) #search { box-sizing: border-box; height: 38px; } header.top:has(+ main#home) #langs { height: 36px; } header.top:has(+ main#home) .top-in { box-sizing: border-box; height: 108px; align-content: center; } }
 
@@ -1183,3 +1173,39 @@ body.has-cta header.top .kakao-link[data-chat], body.has-cta header.top .kk-btn 
 .cta-bar .cta-kk { white-space: nowrap; }
 @media (max-width: 600px) { .cta-bar .cta-book, .cta-bar .cta-ask, .cta-bar .cta-kk { font-size: 14px; padding-left: 10px; padding-right: 10px; } .cta-bar:not(.solo) .cta-ask { flex: 0 1 auto; max-width: 40%; } .cta-bar .cta-book { flex: 1 1 0; } }
 #rvDone + .done { margin-top: 28px; }
+
+/* 🤝 첫 화면 배너 + 캐릭터를 한 칸으로 */
+.banner.bn-merged { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px 14px 14px 28px; background: #116241; }
+.bn-text { display: grid; position: relative; z-index: 1; min-width: 0; min-height: 82px; align-content: center; }
+.bn-s { grid-area: 1 / 1; align-self: center; visibility: hidden; }
+.bn-s.on { visibility: visible; }
+.banner .bn-h { font-family: "Jua", var(--font); font-size: 26px; margin: 0 0 6px; color: #fff; }
+.banner.bn-merged h1, .banner.bn-merged .bn-h { line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.banner.bn-merged p { line-height: 1.5; }
+.bn-art { position: relative; z-index: 1; background: #FAF3E0; border-radius: 14px; padding: 6px 12px; line-height: 0; }
+.bn-art img { display: block; height: 120px; width: auto; aspect-ratio: 470 / 190; }
+@media (max-width: 900px) { .bn-art img { height: 100px; } .banner.bn-merged { padding-left: 20px; } }
+@media (max-width: 600px) { .banner.bn-merged { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 16px 16px; } .bn-art { order: -1; justify-self: center; } .bn-art img { height: 88px; } }
+
+/* 📏 첫 화면에서 내려갔을 때: 로고 · 검색 · 언어만 남는 얇은 한 줄 */
+header.top { overflow-anchor: none; }
+header.top > .wrap { transition: opacity .18s ease; }
+header.top.swap > .wrap { opacity: 0; transition: none; }
+header.top.slim .cities { display: none !important; }
+header.top.slim .top-in { flex-wrap: nowrap !important; height: auto !important; padding-top: 8px !important; padding-bottom: 8px !important; gap: 8px !important; }
+header.top.slim .top-in > :not(.logo):not(#search):not(.langs) { display: none !important; }
+header.top.slim .logo { margin: 0 !important; flex: none; }
+header.top.slim .logo img.logo-full { height: 44px !important; width: auto; }
+header.top.slim #search { order: 0 !important; flex: 1 1 0 !important; width: auto; height: 44px !important; box-sizing: border-box; }
+header.top.slim .langs { flex: none; }
+@media (max-width: 700px) { header.top.slim .logo img.logo-full { height: 36px !important; } header.top.slim #search { height: 38px !important; } }
+
+/* 📱 휴대폰 업체 목록 '더 보기' */
+.more-btn { display: none; }
+@media (max-width: 700px) {
+  .shop.more-hide { display: none !important; }
+  .more-btn { display: block; width: 100%; min-height: 48px; margin-top: 12px; padding: 12px; border: 1.5px solid var(--navy, #0E2843); border-radius: 14px; background: #fff; color: var(--navy, #0E2843); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+}
+/* 태블릿 폭: 어차피 줄어드는 로고 크기를 처음부터 맞춰 둬서 버튼이 들어올 때 화면이 안 밀리게 */
+@media (min-width: 701px) and (max-width: 900px) { header.top:has(+ main#home) .logo img.logo-full { height: 72px; } }
+@media (max-width: 370px) { .bn-text { min-height: 100px; } }

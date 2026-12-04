@@ -326,6 +326,7 @@ const UD_TRAIL = (() => {
   };
   const fit = () => {
     wait = 0;
+    if (t.parentElement.classList.contains("slim")) return;   // 얇은 머리글일 때는 그대로 둬요
     t.classList.remove("hd-1", "hd-2", "hd-3", "hd-4");
     for (const c of ["hd-1", "hd-2", "hd-3", "hd-4"]) { if (!wrapped()) break; t.classList.add(c); }
     t.querySelectorAll(".find-bk, .hist-btn, .acct-btn").forEach(b => { const l = b.querySelector(".fb-t, .hist-l, .acct-l"); if (l && l.textContent) { b.title = l.textContent; b.setAttribute("aria-label", l.textContent); } });
@@ -334,7 +335,7 @@ const UD_TRAIL = (() => {
   const start = () => {
     t = document.querySelector("header.top .top-in"); if (!t) return;
     new MutationObserver(later).observe(t, { childList: true, subtree: true, characterData: true });
-    t.addEventListener("load", later, true); addEventListener("resize", later);
+    t.addEventListener("load", later, true); addEventListener("resize", later); addEventListener("ud-fit", later);
     if (document.fonts) document.fonts.ready.then(later);
     later();
   };
