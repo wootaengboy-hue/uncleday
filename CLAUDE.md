@@ -26,7 +26,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **203**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **204**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -122,7 +122,7 @@
 14. **첫 화면 개선** (`?v=20261204e`): 내려가면 머리글이 로고 · 검색 · 언어 한 줄(`app.js` hdSlim · `header.top.slim`) · 배너 + 캐릭터 한 칸(`images/story-faces.webp`) · 휴대폰은 분야마다 6곳 + '더 보기'(`MORE_N` · 번역 13개 `MORE_T`) · 390 첫 화면 길이 32.5 → 10.8화면 · 아이폰 사파리는 아직 확인 못 함
 15. **입점 문의하기 → 사이트 채팅** (`chat.js` `data-chat="partner"` · `?v=20261204f`): 업체용 자동 인사(베트남어 화면은 베트남어 · 다른 화면은 베트남어 + 그 말 · ko/vi 외에는 영어) · 첫 글이 `[입점 문의]` / `[Đăng ký hợp tác]` / `[Partner inquiry]` 로 시작해서 슬랙 · 관리자 채팅에서 구분 · 답장은 업체가 쓴 말로 자동 번역 (DB 변경 없음) · 말풍선 속 '엉클데이' 상자 모양 버그도 고침 (`.cb-m > span`)
 16. **첫 화면 속도** (`?v=20261204g`): 분야 사진 2장 preload (`<!--ud-preload-->` 구간은 share-previews 가 자동 갱신 · 손으로 고치지 않기) · Pretendard 에서 필요한 글자만 뽑은 `fonts/ud-*.woff2` (`<!--ud-fonts-->` 구간은 `python tools/font-subset.py` 가 만듦 · fonttools brotli 필요 · 글자가 많이 늘면 다시 돌리기 · 없는 글자는 원래 Pretendard 가 이어받음) · Pretendard 조각 CSS · Poppins 는 나중에 붙임 · 주아체는 배너 제목 글자만 · 첫 화면(`index.html`)에만 적용
-17. **사장님 소개 페이지(`gioi-thieu.html`)**: PC에서 긴 장이 위아래로 잘리던 것 고침 · 선 그림 라이브러리 Hairline 은 시험해 보고 **안 쓰기로 함** (대표님 결정 · 저장소에 파일 없음) · `partner.html` 은 소개 페이지가 아니라 업체 예약 답하기 화면
+17. **사장님 소개 페이지(`gioi-thieu.html`)**: PC에서 긴 장이 위아래로 잘리던 것 · 휴대폰에서 화면 사진이 눌려 잘리던 것 고침 · 선 그림 라이브러리 Hairline 은 시험해 보고 **안 쓰기로 함** (대표님 결정 · 저장소에 파일 없음) · `partner.html` 은 소개 페이지가 아니라 업체 예약 답하기 화면
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
