@@ -1586,6 +1586,14 @@
     {"group": "홈페이지", "priority": "high", "status": "done", "title": "첫 화면 속도: 분야 사진 먼저 받기 · 글꼴 받는 양 줄이기", "note": "느린 4G 시험(내 PC 서버) 처음 방문 10.4초 → 6.5초 · 글꼴 한국어 626KB → 214KB · 13개 언어 글자 확인 · Pretendard 유지", "memo": "index.html · app.js · common.js · fonts/ · tools/font-subset.py · tools/share-build.py"},
     {"group": "홈페이지", "priority": "medium", "status": "done", "title": "사장님 소개 페이지: PC에서 긴 장이 위아래로 잘리던 것 고침", "note": "화면보다 긴 장이 위부터 보이고 끝까지 내려감 · 눌려서 잘리던 화면 사진도 고침 · 휴대폰 화면은 그대로", "memo": "gioi-thieu.html"},
     {"group": "홈페이지", "priority": "medium", "status": "done", "title": "사장님 소개 페이지: 휴대폰에서 화면 사진이 눌려 잘리던 것 고침", "note": "360 · 390 · 430 폭 베트남어 · 한국어 확인 · 긴 장은 아래로 내려서 사진 전체를 봄 · PC 화면은 그대로", "memo": "gioi-thieu.html"},
-    {"group": "보안", "priority": "high", "status": "done", "title": "공개돼 있던 업체 연락처 지우기 · 내부 파일 사이트에서 제외", "note": "SQL · 작업 파일에서 업체 연락처와 내부 메모 삭제 (관리자 전용 DB 칸은 그대로) · 내부 폴더는 www.uncleday.com 에서 열리지 않음 · 연락처가 든 SQL 은 앞으로 대화로만 전달 · Git 과거 기록 정리는 결정 대기", "memo": "supabase/ · imports/ · _config.yml · admin.js · CLAUDE.md"}
+    {"group": "보안", "priority": "high", "status": "done", "title": "공개돼 있던 업체 연락처 지우기 · 내부 파일 사이트에서 제외", "note": "SQL · 작업 파일에서 업체 연락처와 내부 메모 삭제 (관리자 전용 DB 칸은 그대로) · 내부 폴더는 www.uncleday.com 에서 열리지 않음 · 연락처가 든 SQL 은 앞으로 대화로만 전달 · Git 과거 기록 정리는 결정 대기", "memo": "supabase/ · imports/ · _config.yml · admin.js · CLAUDE.md"},
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "자동 갱신 시간 줄이기 (글꼴 저장)",
+      "note": "매번 새로 받던 미리보기 글꼴을 GitHub 에 저장해 두고 다시 써요.",
+      "memo": ".github/workflows/share-pages.yml · actions/cache · key noto-cjk-v1 · 저장소 비공개 전환은 남은 일에 적어 둠"
+    }
   ]
 }
