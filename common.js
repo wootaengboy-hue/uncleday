@@ -239,7 +239,7 @@ function phCard(shop, big) {
   const lab = cat ? `${cat.icon} ${esc(tx(cat.name))}` : "";
   // 업체 화면(big)에는 이름 · 분야가 바로 아래에 있어서 '사진 준비 중' 안내만 보여요
   return `<div class="${big ? "hero " : ""}ph ph-card${bg ? " has-bg" : ""}"${bg ? ` style="background-image:url('${bg}')"` : ""}>
-    ${big ? `<small class="ph-note">${esc(ui("phNote"))}</small>` : `<span class="ph-cat">${lab}</span>`}</div>`;
+    ${big ? `<small class="ph-note">${esc(ui("phNote"))}</small>` : `<span class="ph-tags"><span class="ph-cat">${lab}</span><span class="ph-soon">${esc(ui("phSoon"))}</span></span>`}</div>`;
 }
 
 /* ⭐ 구글에도 후기 남기기 — 엉클데이 후기를 쓴 손님에게 (별점과 상관없이 모두에게 똑같이)

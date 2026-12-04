@@ -271,7 +271,7 @@ if (!shop) {
     </form>
     <div id="rvDone" class="done" hidden></div>
 
-    ${pending ? `<div class="done"><h2>${ui("book")}</h2><p>${ui("askNote")}</p></div>` : ""}
+    ${pending ? `<div class="done pend-ask"><h2>${ui("book")}</h2><p>${ui("askNote2")}</p><a class="btn big-btn" href="${SITE.kakao}" target="_blank" rel="noopener" data-chat>💬 ${ui("ctaAskFull")}</a></div>` : ""}
 
     ${similar.length ? `<h2>${ui("similar")}</h2>
     <div class="sim">${similar.map(s => `<a class="sim-item" href="${shopLink(s.id)}"><b>${tx(s.name)}</b><small>${cityName(s.city)} · ${s.tags.slice(0, 2).map(t => tx(t)).join(", ")}</small></a>`).join("")}</div>` : ""}

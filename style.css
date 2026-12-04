@@ -181,6 +181,7 @@ body.has-cta { padding-bottom: 72px; }
    ========================================================= */
 :root {
   --green: #116241; --green-tint: #E5F0EA; --orange: #FD6A00; --orange-d: #E25E00;
+  --orange-btn: #F06000; --orange-btn-d: #D95700;   /* 버튼 주황 (흰 글씨를 크고 굵게) · 로고 · 배너는 --orange 그대로 */
   --navy: #0E2843; --beige: #E1CEB0; --sand: #F4EAD8; --cream: #FFF8E8; --line: #EEE2CB;
   --main: var(--green); --bg: var(--cream); --text: var(--navy);
   --font: "Poppins", "Noto Sans KR", "Pretendard Variable", -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
@@ -201,9 +202,9 @@ h2 { font-weight: 800; }
 #search:focus { outline: 2px solid rgba(17, 98, 65, .25); border-color: var(--green); }
 
 /* 버튼·칩 */
-.btn { background: var(--orange); color: #fff; }
-.btn:hover { background: var(--orange-d); }
-.btn.admin-btn { background: var(--navy); }
+.btn { background: var(--orange-btn); color: #fff; }
+.btn:hover { background: var(--orange-btn-d); }
+.btn.admin-btn { background: var(--navy); color: #fff; }
 .chip { border-color: var(--line); color: var(--navy); background: #fff; }
 .chip.on { background: var(--green); border-color: var(--green); color: #fff; }
 
@@ -299,7 +300,7 @@ a.rv-home small { color: #7a8593; }
 
 /* 태그 색 구분: 순서대로 그린 → 오렌지 → 네이비 → 베이지 */
 .info > div:last-child .tag:nth-child(4n+1), .tags .tag:nth-child(4n+1) { background: #E3F0E8; color: #116241; }
-.info > div:last-child .tag:nth-child(4n+2), .tags .tag:nth-child(4n+2) { background: #FFE9D9; color: #C24F00; }
+.info > div:last-child .tag:nth-child(4n+2), .tags .tag:nth-child(4n+2) { background: #FFE9D9; color: #B04700; }
 .info > div:last-child .tag:nth-child(4n+3), .tags .tag:nth-child(4n+3) { background: #E3E9F1; color: #0E2843; }
 .info > div:last-child .tag:nth-child(4n+4), .tags .tag:nth-child(4n+4) { background: #F4EAD8; color: #6B5530; }
 .info > div:last-child .tag, .tags .tag { font-weight: 600; }
@@ -453,6 +454,9 @@ html[lang="vi"] .btn, html[lang="vi"] .price, html[lang="vi"] .best-badge, html[
 .ph-card.has-bg::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,30,28,.15) 0%, rgba(20,30,28,.62) 100%); }
 .ph-card:not(.has-bg) { background: linear-gradient(135deg, #e8f7f6, var(--sand)); }
 .ph-card > * { position: relative; }
+.ph-tags { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ph-soon { font-size: 12px; font-weight: 700; color: #222; background: rgba(255,255,255,.92); padding: 4px 9px; border-radius: 999px; }
+.ph-tags .ph-cat { position: static; }
 .ph-cat { position: absolute; left: 10px; bottom: 10px; font-size: 12px; font-weight: 700; color: #fff; background: rgba(0,0,0,.38); padding: 4px 9px; border-radius: 999px; backdrop-filter: blur(4px); }
 .ph-card:not(.has-bg) .ph-cat { color: #333; background: rgba(255,255,255,.75); }
 .hero.ph-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; padding: 22px 24px; gap: 4px; height: 240px; }
@@ -686,7 +690,7 @@ footer .foot-priv { display: inline-block; margin: 2px 12px 0 0; color: #fff; te
 .cta-bar .btn { margin: 0; }
 .cta-bar .cta-book { flex: 1 1 auto; max-width: 400px; }
 .cta-bar .cta-ask { flex: 0 0 auto; background: #fff; color: var(--navy, #1E3A5F); border: 1.5px solid currentColor; box-shadow: none; }
-.cta-bar.solo .cta-ask { flex: 1 1 auto; max-width: 520px; background: var(--accent, #E8743B); color: #fff; border-color: transparent; }
+.cta-bar.solo .cta-ask { flex: 1 1 auto; max-width: 520px; background: var(--orange-btn); color: #fff; border-color: transparent; }
 .cta-bar.away { transform: translateY(110%); opacity: 0; pointer-events: none; }
 .chat-fab.by-bar { opacity: 0; pointer-events: none; transform: scale(.6); }
 /* 예약하기 버튼은 <button>이라 브라우저 기본 입체 테두리가 생겨서 지움 */
@@ -713,6 +717,18 @@ footer .foot-priv { display: inline-block; margin: 2px 12px 0 0; color: #fff; te
 .about-ud .about-en { font-size: 13px; color: #6b7280; margin: 0; }
 html:not([lang="ko"]) .about-ud > :not(.about-en) { display: none; }
 html:not([lang="ko"]) .about-ud .about-en { font-size: 14px; color: inherit; }
+html[lang="ko"] .about-ud .about-en { display: none; }   /* 한국어 화면에는 영어 · 베트남어 문단을 안 보여요 */
+/* 소개 글은 접어 두고 제목을 누르면 펼쳐요 */
+.about-ud .about-more { background: none; padding: 0; margin: 0 0 8px; border: 0; box-shadow: none; }
+/* 준비 중 업체의 예약 요청 상자 */
+.done.pend-ask h2 { margin: 0 0 8px; } .done.pend-ask p { margin: 0 0 14px; }
+.done.pend-ask .btn { display: block; max-width: 420px; margin: 0 auto; text-align: center; }
+.about-more > summary { cursor: pointer; display: flex; align-items: center; gap: 10px; list-style: none; }
+.about-more > summary::-webkit-details-marker { display: none; }
+.about-more > summary::after { content: "▾"; margin-left: auto; font-size: 18px; }
+.about-more[open] > summary::after { content: "▴"; }
+.about-more > summary h1 { margin: 0; font-size: 16px; line-height: 1.5; }
+.about-more[open] > summary { margin-bottom: 10px; }
 
 /* 🔎 예약 조회 입구 */
 .top-in > .btn.find-bk { background: #fff; border: 1.5px solid var(--line); color: inherit; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
@@ -1209,3 +1225,6 @@ header.top.slim .langs { flex: none; }
 /* 태블릿 폭: 어차피 줄어드는 로고 크기를 처음부터 맞춰 둬서 버튼이 들어올 때 화면이 안 밀리게 */
 @media (min-width: 701px) and (max-width: 900px) { header.top:has(+ main#home) .logo img.logo-full { height: 72px; } }
 @media (max-width: 370px) { .bn-text { min-height: 100px; } }
+
+/* 큰 주황 버튼: 흰 글씨 19px 굵게 (큰 글씨 명암비 기준 3:1 · 실제 3.3) · 머리글의 작은 버튼은 한 줄 유지를 위해 크기 그대로 */
+.btn.big-btn.big-btn, #detail .btn.rv-open, .partner .btn.btn, .cta-bar .btn.cta-book, .cta-bar.solo .btn.cta-ask { font-size: 19px; font-weight: 800; line-height: 1.3; }

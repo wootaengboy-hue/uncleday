@@ -1594,6 +1594,14 @@
       "title": "자동 갱신 시간 줄이기 (글꼴 저장)",
       "note": "매번 새로 받던 미리보기 글꼴을 GitHub 에 저장해 두고 다시 써요.",
       "memo": ".github/workflows/share-pages.yml · actions/cache · key noto-cjk-v1 · 저장소 비공개 전환은 남은 일에 적어 둠"
+    },
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "첫 화면 · 업체 페이지 손보기 + 버튼 색(B안)",
+      "note": "아이콘 중복 · 소개 상자 접기 · 예약 요청 상자 상담 버튼 · '사진 준비 중' 표시 · 버튼 글씨 크고 굵게 (13개 언어 확인).",
+      "memo": "?v=20261204k · UI_FIXED(i18n.js) · .pend-ask · .about-more · 목록 정렬 업종 → 인증 → 사진"
     }
   ]
 }

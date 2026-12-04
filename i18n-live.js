@@ -14,7 +14,7 @@ const I18N = (() => {
   const put = (root, path, text) => {
     const ps = path.split("."); let o = root;
     for (const p of ps) { if (o == null) return; o = o[/^\d+$/.test(p) ? +p : p]; }
-    if (o && typeof o === "object" && !Array.isArray(o) && typeof text === "string" && text) o[lang] = text;
+    if (o && typeof o === "object" && !Array.isArray(o) && !o._keep && typeof text === "string" && text) o[lang] = text;
   };
   const SITE_ROOTS = () => ({ SITE: typeof SITE !== "undefined" ? SITE : null, CITIES: typeof CITIES !== "undefined" ? CITIES : null,
     CATEGORY_DETAIL: typeof CATEGORY_DETAIL !== "undefined" ? CATEGORY_DETAIL : null, CATEGORIES: typeof CATEGORIES !== "undefined" ? CATEGORIES : null,
@@ -26,7 +26,7 @@ const I18N = (() => {
     if (!rows) return;
     // 화면 문구
     if (rows.ui && typeof UI !== "undefined") { UI[lang] = UI[lang] || {}; for (const [k, v] of Object.entries(rows.ui)) {
-      if (/^days\.\d$/.test(k)) { (UI[lang].days = UI[lang].days || [...UI.en.days])[+k.slice(5)] = v; } else UI[lang][k] = v; } }
+      if (/^days\.\d$/.test(k)) { (UI[lang].days = UI[lang].days || [...UI.en.days])[+k.slice(5)] = v; } else if (!(typeof UI_FIXED !== "undefined" && UI_FIXED[lang] && k in UI_FIXED[lang])) UI[lang][k] = v; } }
     // 지역 · 카테고리 등
     if (rows.site) { const R = SITE_ROOTS(); for (const [p, v] of Object.entries(rows.site)) { const i = p.indexOf("."); const r = R[p.slice(0, i)]; if (r) put(r, p.slice(i + 1), v); } }
     // 업체
