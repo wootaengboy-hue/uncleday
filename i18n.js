@@ -344,3 +344,19 @@ const UI_FIXED = {
   id: { ctaBook: "Pesan", ctaAskFull: "Chat Uncle Day" },
 };
 Object.entries(UI_FIXED).forEach(([l, v]) => { UI[l] = Object.assign(UI[l] || {}, v); });
+// 맨 아래 소개 · 블로그 줄 — 13개 언어 (소개 · 블로그 글 자체는 아직 한국어)
+Object.entries({
+  "ko": { footAbout: "엉클데이 소개", footBlog: "엉클데이 블로그", footBlogSub: "장소 근처 · 시술별 실제 가격 정리" },
+  "en": { footAbout: "About Uncle Day", footBlog: "Uncle Day blog", footBlogSub: "real prices by area and treatment" },
+  "vi": { footAbout: "Giới thiệu Uncle Day", footBlog: "Blog Uncle Day", footBlogSub: "giá thực tế theo khu vực và dịch vụ" },
+  "ja": { footAbout: "Uncle Dayについて", footBlog: "Uncle Day ブログ", footBlogSub: "エリア別・施術別の実際の料金まとめ" },
+  "zh": { footAbout: "关于 Uncle Day", footBlog: "Uncle Day 博客", footBlogSub: "按地点和项目整理的实际价格" },
+  "zh-TW": { footAbout: "關於 Uncle Day", footBlog: "Uncle Day 部落格", footBlogSub: "依地點和項目整理的實際價格" },
+  "ru": { footAbout: "Об Uncle Day", footBlog: "Блог Uncle Day", footBlogSub: "реальные цены по районам и процедурам" },
+  "fr": { footAbout: "À propos d’Uncle Day", footBlog: "Blog Uncle Day", footBlogSub: "les vrais prix par quartier et par soin" },
+  "de": { footAbout: "Über Uncle Day", footBlog: "Uncle-Day-Blog", footBlogSub: "echte Preise nach Ort und Behandlung" },
+  "es": { footAbout: "Sobre Uncle Day", footBlog: "Blog de Uncle Day", footBlogSub: "precios reales por zona y tratamiento" },
+  "hi": { footAbout: "Uncle Day के बारे में", footBlog: "Uncle Day ब्लॉग", footBlogSub: "इलाके और सेवा के हिसाब से असली कीमतें" },
+  "th": { footAbout: "เกี่ยวกับ Uncle Day", footBlog: "บล็อก Uncle Day", footBlogSub: "ราคาจริงแยกตามย่านและบริการ" },
+  "id": { footAbout: "Tentang Uncle Day", footBlog: "Blog Uncle Day", footBlogSub: "harga asli menurut area dan perawatan" },
+}).forEach(([l, v]) => { UI[l] = Object.assign(UI[l] || {}, v); });
