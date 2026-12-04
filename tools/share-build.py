@@ -148,11 +148,11 @@ def facts(shop):
     if tags: ko += f" 특징: {', '.join(tags[:3])}."
     ko += " 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요."
     en_s = f"{en} is a {SUB_EN.get(sub, 'beauty business')} in {cen}, Vietnam."
-    if pr: en_s += f" Prices start from {pr[0]:,} VND (reference price checked by Uncle Day)."
+    if pr: en_s += f" Prices start from {pr[0]:,} VND (reference price compiled by Uncle Day)."
     en_s += " Book through Uncle Day with Korean-language support at the shop's own price — no extra fee."
     faq = [("엉클데이에서 한국어로 예약할 수 있나요?", "네. 엉클데이 사이트 채팅에서 한국어로 물어보고 예약할 수 있어요. 영어 · 일본어 · 중국어 등 13개 언어로도 상담돼요. 엉클데이가 매장에 확인한 뒤 예약을 확정해 드려요."
             + (" 매장에도 " + ", ".join({"ko": "한국어", "en": "영어", "vi": "베트남어"}.get(l, l) for l in shop["staffLangs"]) + "가 되는 직원이 있어요." if shop.get("staffLangs") else ""))]
-    if pr: faq.append((f"{name} 가격은 얼마예요?", f"엉클데이가 확인한 참고가는 {won(pr[0])}부터{(' ' + won(pr[-1]) + '까지') if len(pr) > 1 else ''}예요. 엉클데이를 통해 예약해도 매장 가격과 같고 추가 요금은 없어요."))
+    if pr: faq.append((f"{name} 가격은 얼마예요?", f"엉클데이가 정리한 참고가는 {won(pr[0])}부터{(' ' + won(pr[-1]) + '까지') if len(pr) > 1 else ''}예요. 엉클데이를 통해 예약해도 매장 가격과 같고 추가 요금은 없어요."))
     else: faq.append((f"{name} 가격은 얼마예요?", "메뉴별 가격은 상담할 때 안내해 드려요. 엉클데이를 통해 예약해도 매장 가격과 같고 추가 요금은 없어요."))
     if shop.get("open") and shop.get("close"):
         cl = shop.get("closed") or []
@@ -202,7 +202,7 @@ def build_page(shop, sid, title, desc, url, img):
 <h1>{esc(name)}{f' <small>{esc(en)}</small>' if en and en != name else ''}</h1>
 <p class="seo-sum"><b>{esc(sum_ko)}</b></p>
 <p class="seo-sum" lang="en">{esc(sum_en)}</p>
-<p class="seo-date">정보 확인: {checked(shop)} · <a href="/c/{esc(shop.get('city') or '')}/">{esc(tx(city.get('name')))} 업체 모두 보기</a> · <a href="/en/s/{esc(sid)}/" lang="en" hreflang="en">English</a></p>
+<p class="seo-date">정보 업데이트: {checked(shop)} · <a href="/c/{esc(shop.get('city') or '')}/">{esc(tx(city.get('name')))} 업체 모두 보기</a> · <a href="/en/s/{esc(sid)}/" lang="en" hreflang="en">English</a></p>
 <p>{esc(tx(city.get('name')))} · {esc(tx(cat.get('name')))}{' · ' + ' · '.join('#' + esc(tx(t)) for t in (shop.get('tags') or [])) if shop.get('tags') else ''}</p>
 {('<p class="seo-hash"><b>이렇게도 찾아요:</b> ' + ' '.join(f'<a href="/?q={quote(h)}">#{esc(h)}</a>' for h in hashes) + '</p>') if hashes else ''}
 {f'<p>{esc(tx(shop.get("desc")))}</p>' if tx(shop.get("desc")) else ''}
@@ -305,7 +305,7 @@ def hub_page(cid, shops_c):
     faq = [(f"{cko}에서 한국어로 마사지 예약할 수 있는 곳은?", f"엉클데이에 등록된 {cko} 마사지 · 스파 {len(by['spabody'])}곳은 모두 한국어 상담으로 예약할 수 있어요. 엉클데이가 매장에 확인한 뒤 예약을 확정해 드려요."),
            ("엉클데이로 예약하면 더 비싼가요?", "아니요. 엉클데이를 통해도 매장 가격 그대로이고, 손님이 엉클데이에 따로 내는 돈은 없어요. 결제는 시술 후 매장에서 직접 해요."),
            ("후기는 누가 남길 수 있어요?", "후기는 누구나 남길 수 있어요. 엉클데이가 확인한 뒤에 공개해요.")]
-    if allp: faq.insert(1, (f"{cko} 마사지 가격은 얼마쯤이에요?", f"엉클데이가 확인한 {cko} 마사지 · 스파 참고가는 {won(min(allp))}부터 {won(max(allp))}까지예요. 정확한 가격은 메뉴와 시간에 따라 달라요."))
+    if allp: faq.insert(1, (f"{cko} 마사지 가격은 얼마쯤이에요?", f"엉클데이가 정리한 {cko} 마사지 · 스파 참고가는 {won(min(allp))}부터 {won(max(allp))}까지예요. 정확한 가격은 메뉴와 시간에 따라 달라요."))
     sec = ""
     items = []
     for g, l, le in GROUPS:
@@ -369,14 +369,14 @@ def guide_page(cid, shops_c):
                 rows.setdefault(k, []).append((int(m["price"]), x))
     ptab = "".join(f'<tr><td>{"120분 이상" if k == 120 else str(k) + "분"}</td><td>{won(min(p for p, _ in v)) + (" ~ " + won(max(p for p, _ in v)) if max(p for p, _ in v) > min(p for p, _ in v) else "")}</td><td>{len({id(x) for _, x in v})}곳</td></tr>' for k, v in sorted(rows.items()))
     summary = f"엉클데이에 등록된 {cko} 마사지 · 스파는 {len(sp)}곳이고, 그중 {len(ko)}곳이 한국어로 응대해요."
-    if rows: k0 = 60 if 60 in rows else min(rows); summary += f" 엉클데이가 확인한 참고가는 {'120분 이상' if k0 == 120 else str(k0) + '분'} 기준 {won(min(p for p, _ in rows[k0]))}부터예요."
+    if rows: k0 = 60 if 60 in rows else min(rows); summary += f" 엉클데이가 정리한 참고가는 {'120분 이상' if k0 == 120 else str(k0) + '분'} 기준 {won(min(p for p, _ in rows[k0]))}부터예요."
     faq = [(q, a) for q, a, _ in G["tip"]] + G.get("faq_extra", []) + [("엉클데이로 예약하면 더 비싼가요?", "아니요. 엉클데이를 통해도 매장 가격 그대로이고, 손님이 엉클데이에 따로 내는 돈은 없어요. 결제는 시술 후 매장에서 직접 해요.")]
     h2 = []
     body = f"""<p class="lead">{esc(G['intro'])}</p>
 <div class="box"><b>한눈에 보기</b><p>{esc(summary)}</p><ul>{"".join(f"<li><b>{l}</b> {len(v)}곳 — {lst(v)}</li>" for l, v in feats)}</ul></div>
 <h2 id="price">가격은 얼마쯤이에요?</h2>
 {f'<table class="tb"><thead><tr><th>시간</th><th>엉클데이 확인 참고가</th><th>업체 수</th></tr></thead><tbody>{ptab}</tbody></table>' if ptab else ''}
-{f"<p>{esc(G['price_note'])} {S([G['price_src']])}</p>" if G.get('price_note') else ''}{'' if rows else '<p>아직 엉클데이가 확인한 가격이 적어요. 업체 페이지에서 상담으로 메뉴별 가격을 안내해 드려요.</p>'}<p class="muted">가격은 메뉴 · 시간 · 시즌에 따라 달라요. 업체 페이지의 최신 가격이나 상담으로 확인해 주세요.</p>
+{f"<p>{esc(G['price_note'])} {S([G['price_src']])}</p>" if G.get('price_note') else ''}{'' if rows else '<p>아직 엉클데이가 모은 가격이 적어요. 업체 페이지에서 상담으로 메뉴별 가격을 안내해 드려요.</p>'}<p class="muted">가격은 메뉴 · 시간 · 시즌에 따라 달라요. 업체 페이지의 최신 가격이나 상담으로 확인해 주세요.</p>
 <h2 id="tip">팁은 얼마나 줘요?</h2>{"".join(f"<h3>{esc(q)}</h3><p>{esc(a)} {S(k)}</p>" for q, a, k in G['tip'])}
 {f'<p>엉클데이 업체 중 팁 포함 · 노팁을 내건 곳: {lst([x for x in sp if has(x, "팁 포함|노팁")])}</p>' if any(has(x, "팁 포함|노팁") for x in sp) else ''}
 <h2 id="kinds">어떤 마사지를 고를까요?</h2><dl class="kinds">{"".join(f"<dt>{esc(n)}</dt><dd>{esc(d_)}<br><small>할 수 있는 곳: {lst([x for x in sp if has(x, pat)])}</small></dd>" for n, pat, d_ in G['kinds'])}</dl>
@@ -390,7 +390,7 @@ def guide_page(cid, shops_c):
 <p><a class="cta" href="/c/{cid}/">{esc(cko)} 업체 {len(shops_c)}곳 모두 보기</a></p>
 <h2 id="faq">자주 묻는 질문</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl>
 <h2 id="src">출처</h2><ol class="src">{"".join(f'<li id="src-{k}"><a href="{SOURCES[k][1]}" rel="nofollow noopener" target="_blank">{esc(SOURCES[k][0])}</a></li>' for k in used)}</ol>
-<p class="muted">업체 정보는 엉클데이가 확인한 내용이에요. 바깥 자료의 숫자는 각 출처의 게시 시점 기준이에요.</p>"""
+<p class="muted">업체 정보는 엉클데이가 모아 정리한 내용이에요. 바깥 자료의 숫자는 각 출처의 게시 시점 기준이에요.</p>"""
     title = G["title"]; desc = summary + " 가격 · 팁 · 고르는 법 · 예약 방법을 정리했어요."
     upd = max([G["checked"]] + [checked(x) for x in sp])
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
@@ -426,7 +426,7 @@ def vnd(n): return f"{n:,} VND"
 def en_facts(x):
     pr = mprices(x) or prices(x); tags = [lang(t, "en") for t in (x.get("tags") or []) if lang(t, "en")]
     s_ = f"{ename(x)} is a {SUB_EN.get(x.get('cat'), 'beauty business')} in {ecity(x.get('city'))}."
-    if pr: s_ += f" Prices from {vnd(pr[0])} (reference price checked by Uncle Day)."
+    if pr: s_ += f" Prices from {vnd(pr[0])} (reference price compiled by Uncle Day)."
     if tags: s_ += f" Highlights: {', '.join(tags[:3])}."
     if "en" in (x.get("staffLangs") or []): s_ += " English-speaking staff."
     return s_ + " Book through Uncle Day at the shop’s own price — no extra fee."
@@ -486,7 +486,7 @@ def en_shop_page(x):
         ld["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": avg, "reviewCount": len(rv), "bestRating": 5, "worstRating": 1}
         ld["review"] = [{"@type": "Review", "reviewRating": {"@type": "Rating", "ratingValue": r.get("stars", 5), "bestRating": 5}, "author": {"@type": "Person", "name": r.get("name") or "Guest"}, "reviewBody": r["text"][:500], "inLanguage": "ko"} for r in rv[:5]]
     faq = [(f"Can I book {nm} in English?", f"Yes. Send a message through Uncle Day (site chat or KakaoTalk) and we confirm the booking with the shop for you." + (f" Staff at the shop speak {', '.join(langs)}." if langs else "")),
-           (f"How much does {nm} cost?", ((f"Reference prices checked by Uncle Day start from {vnd(pr[0])}" + (f" up to {vnd(pr[-1])}" if len(pr) > 1 else "") + ".") if pr else "Prices depend on the menu — we tell you the exact price when you ask.") + " Booking through Uncle Day costs the same as the shop price, with no extra fee.")]
+           (f"How much does {nm} cost?", ((f"Reference prices compiled by Uncle Day start from {vnd(pr[0])}" + (f" up to {vnd(pr[-1])}" if len(pr) > 1 else "") + ".") if pr else "Prices depend on the menu — we tell you the exact price when you ask.") + " Booking through Uncle Day costs the same as the shop price, with no extra fee.")]
     if hours: faq.append((f"What are {nm}'s opening hours?", f"Open {hours}."))
     if addr_ok: faq.append((f"Where is {nm}?", f"{addr}." if cen.lower() in addr.lower() else f"{addr}, {cen}."))
     faq.append(("How do I pay?", "You pay the shop directly after your treatment. Uncle Day charges you nothing."))
@@ -506,11 +506,11 @@ def en_shop_page(x):
 {f'<p><b>Great for:</b> {esc(rec)}</p>' if rec else ''}
 <div class="box"><ul>{f'<li>📍 <b>Address:</b> {esc(addr)}</li>' if addr_ok else ''}{f'<li>🕒 <b>Hours:</b> {esc(hours)}</li>' if hours else ''}{f'<li>🗣️ <b>Staff languages:</b> {esc(", ".join(langs))}</li>' if langs else ''}<li>💳 <b>Payment:</b> pay the shop directly after your treatment — no booking fee</li>{f'<li>🗺️ <a data-cta="map" href="{esc(gmap)}" target="_blank" rel="noopener">Open in Google Maps</a></li>' if gmap else ''}</ul></div>
 <p><a class="cta" data-cta="book" href="/s/{sid}/?lang=en">Check availability &amp; book</a> <a class="cta" style="background:var(--green)" data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">💬 Ask us</a></p>
-{('<h2>Menu &amp; prices</h2><table class="tb"><tr><th>Treatment</th><th>Price</th></tr>' + ''.join(f'<tr><td>{esc(lang(m["name"], "en") or tx(m["name"]))}</td><td>{vnd(int(m["price"])) if isinstance(m.get("price"), (int, float)) and m["price"] > 0 else "Ask us"}</td></tr>' for m in menu) + '</table><p class="muted">Reference prices checked by Uncle Day. Booking through Uncle Day costs the same as the shop price.</p>') if menu else ''}
+{('<h2>Menu &amp; prices</h2><table class="tb"><tr><th>Treatment</th><th>Price</th></tr>' + ''.join(f'<tr><td>{esc(lang(m["name"], "en") or tx(m["name"]))}</td><td>{vnd(int(m["price"])) if isinstance(m.get("price"), (int, float)) and m["price"] > 0 else "Ask us"}</td></tr>' for m in menu) + '</table><p class="muted">Reference prices compiled by Uncle Day. Booking through Uncle Day costs the same as the shop price.</p>') if menu else ''}
 {(f'<h2>Guest reviews ({len(rv)}) · ★ {avg}</h2><p class="muted">Posted on Uncle Day and published after a check (original language, mostly Korean).</p>' + ''.join(f'<div class="box" style="margin:8px 0"><b>{"★" * int(r.get("stars", 5))}</b> <small class="muted">{esc(r.get("name") or "Guest")}</small><p style="margin:4px 0 0" lang="ko">{esc(r["text"][:400])}</p></div>' for r in rv[:5])) if rv else ''}
 <h2>FAQ</h2><dl>{''.join(f'<dt>{esc(q)}</dt><dd>{esc(a)}</dd>' for q, a in faq)}</dl>
 {(f'<h2>Similar shops in {esc(cen)}</h2><div class="grid">' + ''.join(f'<a class="card" data-cta="shop" href="/en/s/{y["id"]}/"><b>{esc(ename(y))}</b><small>{esc(SUB_EN2.get(y.get("cat"), ""))}</small><p>{esc(en_facts(y)[:120])}…</p></a>' for y in near) + '</div>') if near else ''}
-<p class="date">Last checked: {checked(x)} · <a href="/s/{sid}/" lang="ko" hreflang="ko">한국어</a></p>"""
+<p class="date">Last updated: {checked(x)} · <a href="/s/{sid}/" lang="ko" hreflang="ko">한국어</a></p>"""
     css_x = ".chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;margin:0 4px 4px 0}"
     return en_shell(title, meta, url, ko, cid, [ld, crumbs, faq_ld], f"<style>{css_x}</style>" + body, upd=checked(x), img=img)
 def en_hub_page(cid, shops_c):
@@ -523,7 +523,7 @@ def en_hub_page(cid, shops_c):
     faq = [(f"Where can I book a massage in {cen}?", f"Uncle Day lists {len(by['spabody'])} massage and spa shops in {cen}. Send a booking request on the shop page; Uncle Day confirms with the shop and sends you the details."),
            ("Is it more expensive to book through Uncle Day?", "No. You pay the shop’s own price directly at the shop after your treatment. Uncle Day charges guests nothing."),
            ("Who can leave a review?", "Anyone can leave a review on Uncle Day. We check it before it is published.")]
-    if allp: faq.insert(1, (f"How much is a massage in {cen}?", f"Reference prices checked by Uncle Day for {cen} massage and spa shops range from {vnd(min(allp))} to {vnd(max(allp))}, depending on the menu and duration."))
+    if allp: faq.insert(1, (f"How much is a massage in {cen}?", f"Reference prices compiled by Uncle Day for {cen} massage and spa shops range from {vnd(min(allp))} to {vnd(max(allp))}, depending on the menu and duration."))
     sec, items = "", []
     for g, _, le in GROUPS:
         if not by[g]: continue
@@ -536,7 +536,7 @@ def en_hub_page(cid, shops_c):
     title = f"{cen} Massage, Spa & Beauty — {len(shops_c)} Trusted Shops | Uncle Day"
     lds = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "inLanguage": "en", "dateModified": upd, "description": lead, "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items}},
            {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
-    body = f"""<h1>{esc(cen)} massage, spa &amp; beauty</h1><p class="lead"><b>{esc(lead)}</b></p><p class="date">Last checked: {upd} · Uncle Day (uncleday.com)</p>
+    body = f"""<h1>{esc(cen)} massage, spa &amp; beauty</h1><p class="lead"><b>{esc(lead)}</b></p><p class="date">Last updated: {upd} · Uncle Day (uncleday.com)</p>
 <a class="cta" data-cta="book" href="/?city={cid}">See {esc(cen)} shops on Uncle Day</a>{f' <a class="cta" data-cta="guide" style="background:var(--green)" href="/en/c/{cid}/guide/">📘 {esc(cen)} massage guide (prices, tipping, how to choose)</a>' if cid in GUIDES_EN else ''}
 <style>{TOPIC_CSS}</style>{topic_chips(cid, shops_c, en=True)}
 {sec}<h2>FAQ</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl>"""
@@ -562,7 +562,7 @@ def en_guide_page(cid, shops_c):
     rng = lambda v: vnd(min(p for p, _ in v)) + (" – " + vnd(max(p for p, _ in v)) if max(p for p, _ in v) > min(p for p, _ in v) else "")
     ptab = "".join(f'<tr><td>{"120 min+" if k == 120 else str(k) + " min"}</td><td>{rng(v)}</td><td>{len({id(x) for _, x in v})}</td></tr>' for k, v in sorted(rows.items()))
     summary = f"Uncle Day lists {len(sp)} massage and spa shops in {cen}."
-    if rows: k0 = 60 if 60 in rows else min(rows); summary += f" Reference prices checked by Uncle Day start from {vnd(min(p for p, _ in rows[k0]))} for {'120+' if k0 == 120 else k0} minutes."
+    if rows: k0 = 60 if 60 in rows else min(rows); summary += f" Reference prices compiled by Uncle Day start from {vnd(min(p for p, _ in rows[k0]))} for {'120+' if k0 == 120 else k0} minutes."
     tips = [(q, a, keys) for (q, a), (_, _, keys) in zip(E["tip"], G["tip"])]
     faq = [(q, a) for q, a, _ in tips] + E.get("faq_extra", []) + [("Is it more expensive to book through Uncle Day?", "No. You pay the shop’s own price directly at the shop. Uncle Day charges guests nothing.")]
     kinds = [(n, d_, pat) for (n, d_), (_, pat, _) in zip(E["kinds"], G["kinds"])]
@@ -573,7 +573,7 @@ def en_guide_page(cid, shops_c):
 <div class="box"><b>At a glance</b><p>{esc(summary)}</p><ul>{"".join(f"<li><b>{l}</b> {len(v)} — {lst(v)}</li>" for l, v in feats)}</ul></div>
 <h2 id="price">How much does a massage cost?</h2>
 {f'<table class="tb"><thead><tr><th>Duration</th><th>Uncle Day reference price</th><th>Shops</th></tr></thead><tbody>{ptab}</tbody></table>' if ptab else ''}
-{f"<p>{esc(E['price_note'])} {S([G['price_src']])}</p>" if E.get('price_note') and G.get('price_src') else ''}{'' if rows else '<p>Uncle Day has only a few checked prices here so far — ask on the shop page and we’ll quote the menu.</p>'}<p class="muted">Prices vary by menu, duration and season. Check the shop page for the latest prices.</p>
+{f"<p>{esc(E['price_note'])} {S([G['price_src']])}</p>" if E.get('price_note') and G.get('price_src') else ''}{'' if rows else '<p>Uncle Day has only a few prices here so far — ask on the shop page and we’ll quote the menu.</p>'}<p class="muted">Prices vary by menu, duration and season. Check the shop page for the latest prices.</p>
 <h2 id="tip">How much should I tip?</h2>{"".join(f"<h3>{esc(q)}</h3><p>{esc(a)} {S(k)}</p>" for q, a, k in tips)}
 <h2 id="kinds">Which massage should I choose?</h2><dl class="kinds">{"".join(f"<dt>{esc(n)}</dt><dd>{esc(d_)}<br><small>Available at: {lst([x for x in sp if has(x, pat)])}</small></dd>" for n, d_, pat in kinds)}</dl>
 <h2 id="area">Which area?</h2><dl class="kinds">{"".join(f"<dt>{esc(n)}</dt><dd>{esc(d_)}<br><small>{lst([x for x in sp if has(x, pat)])}</small></dd>" for n, d_, pat in areas)}</dl>
@@ -585,7 +585,7 @@ def en_guide_page(cid, shops_c):
 <p><a class="cta" href="/en/c/{cid}/">See all {len(shops_c)} shops in {esc(cen)}</a></p>
 <h2 id="faq">FAQ</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl>
 <h2 id="src">Sources</h2><ol class="src">{"".join(f'<li id="src-{k}"><a href="{SOURCES[k][1]}" rel="nofollow noopener" target="_blank">{esc(SOURCES_EN.get(k, SOURCES[k][0]))}</a></li>' for k in used)}</ol>
-<p class="muted">Shop details are checked by Uncle Day. Figures from outside sources reflect each source’s publication date.</p>"""
+<p class="muted">Shop details are compiled by Uncle Day. Figures from outside sources reflect each source’s publication date.</p>"""
     upd = max([G["checked"]] + [checked(x) for x in sp])
     lds = [{"@context": "https://schema.org", "@type": "Article", "headline": E["title"], "inLanguage": "en", "url": url, "dateModified": upd, "datePublished": G["checked"],
             "author": {"@type": "Organization", "name": "Uncle Day", "url": SITE + "/"}, "publisher": {"@type": "Organization", "name": "Uncle Day", "logo": {"@type": "ImageObject", "url": SITE + "/images/logo-og.png"}},
@@ -622,11 +622,11 @@ def topic_page(cid, t, xs, shops_c):
     n = len(xs); pr = sorted(p for x in xs for p in (mprices(x) if t.get("spa") else prices(x)))
     title = f"{cko} {t['kw']} {n}곳 ({YEAR}) — 한국어 예약 | 엉클데이"
     lead = f"엉클데이에 등록된 {cko} 업체 중 '{t['kw']}' 조건에 맞는 곳은 {n}곳이에요. {t['why']}"
-    if pr: lead += f" 엉클데이가 확인한 참고가는 {won(pr[0])}부터예요."
+    if pr: lead += f" 엉클데이가 정리한 참고가는 {won(pr[0])}부터예요."
     upd = max([checked(x) for x in xs] or [BUILT])
     faq = [(f"{cko}에서 {t['kw']} 어디가 있어요?", f"엉클데이에 등록된 곳은 {', '.join(tx(x.get('name')) for x in xs)}이에요. 업체마다 한국어로 상담하고 예약할 수 있어요."),
            ("엉클데이로 예약하면 더 비싼가요?", "아니요. 매장 가격 그대로이고 손님이 엉클데이에 따로 내는 돈은 없어요. 결제는 시술 후 매장에서 직접 해요.")]
-    if pr: faq.insert(1, ("가격은 얼마쯤이에요?", f"엉클데이가 확인한 참고가는 {won(pr[0])}부터{(' ' + won(pr[-1]) + '까지') if len(pr) > 1 else ''}예요. 메뉴와 시간에 따라 달라요."))
+    if pr: faq.insert(1, ("가격은 얼마쯤이에요?", f"엉클데이가 정리한 참고가는 {won(pr[0])}부터{(' ' + won(pr[-1]) + '까지') if len(pr) > 1 else ''}예요. 메뉴와 시간에 따라 달라요."))
     cards = "".join(f'<a class="card" data-cta="shop" href="/s/{x["id"]}/"><b>{esc(tx(x.get("name")))}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{(" · " + won((mprices(x) or prices(x))[0]) + "부터") if (mprices(x) or prices(x)) else ""}{(" · ~" + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(facts(x)[0])}</p></a>' for x in xs)
     items = [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/s/{x['id']}/", "name": tx(x.get("name"))} for i, x in enumerate(xs)]
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
@@ -663,7 +663,7 @@ def en_topic_page(cid, t, xs, shops_c):
     items = [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/en/s/{x['id']}/", "name": ename(x)} for i, x in enumerate(xs)]
     lds = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "inLanguage": "en", "dateModified": upd, "description": lead, "mainEntity": {"@type": "ItemList", "numberOfItems": n, "itemListElement": items}},
            {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
-    body = f"""<h1>{esc(name)} in {esc(cen)} — {n} shops</h1><p class="lead"><b>{esc(lead)}</b></p><p class="date">Last checked: {upd} · Uncle Day (uncleday.com)</p>
+    body = f"""<h1>{esc(name)} in {esc(cen)} — {n} shops</h1><p class="lead"><b>{esc(lead)}</b></p><p class="date">Last updated: {upd} · Uncle Day (uncleday.com)</p>
 <div class="grid">{cards}</div><p><a class="cta" href="/en/c/{cid}/">All shops in {esc(cen)}</a>{f' <a class="cta" data-cta="guide" style="background:var(--green)" href="/en/c/{cid}/guide/">📘 {esc(cen)} massage guide</a>' if cid in GUIDES_EN else ''}</p>
 <style>{TOPIC_CSS}</style>{topic_chips(cid, shops_c, en=True, cur=t['id'])}
 <h2>FAQ</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl>"""
@@ -698,7 +698,7 @@ def price_summary(cko, t, rows, en=False):
         s_ = f"Based on {len(ps)} menu items from {ns} Uncle Day shops in {cko}, {t['en'].lower()} costs {vnd(ps[0])}" + (f" to {vnd(ps[-1])} (median {vnd(med(ps))})" if len(ps) > 1 else "") + "."
         if bd: s_ += " By duration: " + ", ".join(f"{k} min {vnd(min(v))}–{vnd(max(v))}" for k, v in bd.items()) + "."
         return s_
-    s_ = f"엉클데이가 확인한 {cko} 업체 {ns}곳 · 메뉴 {len(ps)}개 기준으로 {t['kw']} 가격은 {won(ps[0])}" + (f"부터 {won(ps[-1])}까지예요 (가운데 값 {won(med(ps))})." if len(ps) > 1 else "이에요.")
+    s_ = f"엉클데이에 등록된 {cko} 업체 {ns}곳 · 메뉴 {len(ps)}개 기준으로 {t['kw']} 가격은 {won(ps[0])}" + (f"부터 {won(ps[-1])}까지예요 (가운데 값 {won(med(ps))})." if len(ps) > 1 else "이에요.")
     if bd: s_ += " 시간별로는 " + ", ".join(f"{k}분 {won(min(v))}~{won(max(v))}" for k, v in bd.items()) + "예요."
     return s_
 PRICE_CSS = ".tb{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}.tb th,.tb td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px;vertical-align:top}.tb th{background:var(--sand);font-size:13px}.tb td.n{text-align:right;white-space:nowrap;font-weight:700}.tb small{color:var(--sub);display:block;font-size:12.5px}.qa{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:12px 0}.qa .who{font-size:12.5px;font-weight:700;color:var(--green);margin-bottom:4px}@media(max-width:560px){.tb th:nth-child(3),.tb td:nth-child(3){display:none}}"
@@ -710,7 +710,7 @@ def price_page(cid, t, rows, all_t):
     q = f"{cko} {t['kw']} 가격은 얼마예요?"
     trs = "".join(f'<tr><td><a data-cta="shop" href="/s/{x["id"]}/">{esc(tx(x.get("name")))}</a><small>{esc(SUB_KO.get(x.get("cat"), ""))}</small></td><td>{esc(tx(m.get("name")))}</td><td>{(str(dur_of(m)) + "분") if dur_of(m) else "-"}</td><td class="n">{won(int(m["price"]))}</td></tr>' for x, m in rows)
     faq = [(q, summ + " 매장 가격 그대로이고 엉클데이로 예약해도 추가 요금은 없어요."),
-           ("가격이 바뀔 수도 있나요?", f"이 가격은 엉클데이가 {upd}까지 확인한 참고가예요. 매장 사정으로 바뀔 수 있어서 예약할 때 엉클데이가 다시 확인해 드려요."),
+           ("가격이 바뀔 수도 있나요?", f"이 가격은 엉클데이가 {upd}까지 정리한 참고가예요. 매장 사정으로 바뀔 수 있어서 예약할 때 엉클데이가 다시 확인해 드려요."),
            ("어떻게 예약해요?", "업체 이름을 눌러 엉클데이 사이트에서 예약 요청을 보내거나, 사이트 채팅으로 편한 언어로 물어보면 돼요. 결제는 시술 후 매장에서 직접 해요.")]
     others = "".join(f'<a class="chip{" on" if tt["id"] == t["id"] else ""}" href="/c/{cid}/price/{tt["id"]}/">{esc(tt["kw"])} <span>{len({r[0]["id"] for r in rr})}곳</span></a>' for tt, rr in all_t)
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
@@ -767,20 +767,20 @@ def en_price_page(cid, t, rows, all_t):
     title = f"{t['en']} prices in {cen} ({YEAR}) — {ns} shops compared | Uncle Day"
     trs = "".join(f'<tr><td><a data-cta="shop" href="/en/s/{x["id"]}/">{esc(ename(x))}</a><small>{esc(SUB_EN2.get(x.get("cat"), ""))}</small></td><td>{esc(lang(m.get("name"), "en") or tx(m.get("name")))}</td><td>{(str(dur_of(m)) + " min") if dur_of(m) else "-"}</td><td class="n">{vnd(int(m["price"]))}</td></tr>' for x, m in rows)
     others = "".join(f'<a class="chip{" on" if tt["id"] == t["id"] else ""}" href="/en/c/{cid}/price/{tt["id"]}/">{esc(tt["en"])}</a>' for tt, _ in all_t)
-    faq = [(q, summ + " Booking through Uncle Day costs the same as the shop price."), ("Can prices change?", f"These are reference prices checked by Uncle Day up to {upd}. We re-check with the shop when you book.")]
+    faq = [(q, summ + " Booking through Uncle Day costs the same as the shop price."), ("Can prices change?", f"These are reference prices compiled by Uncle Day up to {upd}. We re-check with the shop when you book.")]
     lds = [{"@context": "https://schema.org", "@type": "WebPage", "name": title, "url": url, "inLanguage": "en", "dateModified": upd, "description": summ},
            {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in faq]}]
     body = f"""<p class="date"><a href="/en/c/{cid}/price/">← {esc(cen)} prices</a></p><h1>{esc(q)}</h1>
 <div class="qa"><div class="who">Uncle Day summary</div><b>{esc(summ)}</b></div>
 <style>{TOPIC_CSS}{PRICE_CSS}</style><table class="tb"><tr><th>Shop</th><th>Menu</th><th>Time</th><th>Price</th></tr>{trs}</table>
-<p class="date">Reference prices · last checked {upd}</p><p><a class="cta" data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">💬 Ask us</a> <a class="cta" style="background:var(--green)" href="/en/c/{cid}/">All shops in {esc(cen)}</a></p>
+<p class="date">Reference prices · last updated {upd}</p><p><a class="cta" data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">💬 Ask us</a> <a class="cta" style="background:var(--green)" href="/en/c/{cid}/">All shops in {esc(cen)}</a></p>
 <h2>Other treatments</h2><p class="chips">{others}</p><h2>FAQ</h2><dl>{"".join(f"<dt>{esc(a)}</dt><dd>{esc(b)}</dd>" for a, b in faq)}</dl>"""
     return en_shell(title, summ, url, f"{SITE}/c/{cid}/price/{t['id']}/", cid, lds, body, upd=upd)
 def en_price_index(cid, all_t):
     cen = ecity(cid); url = f"{SITE}/en/c/{cid}/price/"; upd = max(checked(x) for _, rr in all_t for x, _ in rr)
     title = f"{cen} massage, spa & beauty prices ({YEAR}) | Uncle Day"; lead = f"Real menu prices from Uncle Day shops in {cen}, by treatment: " + ", ".join(t["en"] for t, _ in all_t[:4]) + " and more — the same price as at the shop, with no booking fee."
     rows_h = "".join(f'<tr><td><a href="/en/c/{cid}/price/{t["id"]}/"><b>{esc(t["en"])}</b></a><small>{len({r[0]["id"] for r in rr})} shops · {len(rr)} menu items</small></td><td class="n">{vnd(int(rr[0][1]["price"]))} – {vnd(int(rr[-1][1]["price"]))}</td></tr>' for t, rr in all_t)
-    body = f"""<h1>{esc(cen)} prices by treatment</h1><p class="lead">{esc(lead)}</p><style>{PRICE_CSS}</style><table class="tb"><tr><th>Treatment</th><th>Price range</th></tr>{rows_h}</table><p class="date">Reference prices · last checked {upd}</p>"""
+    body = f"""<h1>{esc(cen)} prices by treatment</h1><p class="lead">{esc(lead)}</p><style>{PRICE_CSS}</style><table class="tb"><tr><th>Treatment</th><th>Price range</th></tr>{rows_h}</table><p class="date">Reference prices · last updated {upd}</p>"""
     return en_shell(title, lead, url, f"{SITE}/c/{cid}/price/", cid, [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "inLanguage": "en", "dateModified": upd}], body, upd=upd)
 # 미입점 가게의 '이 근처 가격': 반경 2km 안 엉클데이 업체의 실제 메뉴 가격
 KIND_T = {"마사지": "massage", "스파 · 사우나": "massage", "네일 · 뷰티": "nail", "피부 · 클리닉": "facial", "뷰티": "facial"}
@@ -906,7 +906,7 @@ def unclaimed_page(cid, u):
 <div class="row3"><label>방문 날짜<input type="date" name="vday" required></label><label>시간<select name="vtime"><option value="">시간 미정</option><option value="09:00">오전 9:00</option><option value="09:30">오전 9:30</option><option value="10:00">오전 10:00</option><option value="10:30">오전 10:30</option><option value="11:00">오전 11:00</option><option value="11:30">오전 11:30</option><option value="12:00">오후 12:00</option><option value="12:30">오후 12:30</option><option value="13:00">오후 1:00</option><option value="13:30">오후 1:30</option><option value="14:00">오후 2:00</option><option value="14:30">오후 2:30</option><option value="15:00">오후 3:00</option><option value="15:30">오후 3:30</option><option value="16:00">오후 4:00</option><option value="16:30">오후 4:30</option><option value="17:00">오후 5:00</option><option value="17:30">오후 5:30</option><option value="18:00">오후 6:00</option><option value="18:30">오후 6:30</option><option value="19:00">오후 7:00</option><option value="19:30">오후 7:30</option><option value="20:00">오후 8:00</option><option value="20:30">오후 8:30</option><option value="21:00">오후 9:00</option><option value="21:30">오후 9:30</option><option value="22:00">오후 10:00</option><option value="22:30">오후 10:30</option><option value="23:00">오후 11:00</option><option value="23:30">오후 11:30</option></select></label><label>인원<select name="people">{"".join(f'<option value="{i}">{i}명</option>' for i in range(1, 9))}</select></label></div>
 <textarea name="msg" rows="2" placeholder="원하는 코스 · 요청 사항 (선택)" maxlength="1000"></textarea><button type="submit">문의 남기기</button></form>
 <p class="muted">바로 상담하고 싶다면 <a data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">엉클데이 카카오톡</a>으로 이 페이지 주소를 보내 주세요.</p></div>
-{f'<h2>{"근처의" if G else esc(cko) + "의"} 엉클데이 인증 업체</h2><p class="muted">한국어로 상담하고 매장 가격 그대로 바로 예약할 수 있어요.</p><div class="grid">{nearh}</div>' if near else ''}
+{f'<h2>{"근처의" if G else esc(cko) + "의"} 엉클데이 입점 업체</h2><p class="muted">한국어로 상담하고 매장 가격 그대로 바로 예약할 수 있어요.</p><div class="grid">{nearh}</div>' if near else ''}
 {f'<h2>이 근처의 다른 가게</h2><p class="chips">{sibh}</p>' if sib else ''}<p class="muted"><a href="/c/{cid}/more/">{esc(cko)} 가게 전체 목록</a>{f' · <a href="/c/{cid}/price/">{esc(cko)} 시술별 가격</a>' if TREATS.get(cid) else ''}</p>
 <div class="lead-box own" lang="vi"><h2 style="margin-top:0">🏪 Bạn là chủ cửa hàng này? · 이 가게 사장님이세요?</h2>
 <p class="muted">Đăng ký miễn phí trên Uncle Day để nhận khách Hàn Quốc. Không phí đăng ký, không phí hàng tháng — chỉ trả hoa hồng khi khách đến và thanh toán.<br>엉클데이에 무료로 입점하면 한국인 손님을 받을 수 있어요. 입점비 · 월 고정비 없이 손님이 와서 결제했을 때만 수수료.</p>
@@ -1023,14 +1023,14 @@ def blog_page(b):
     title = b.get("title") or (b['kw'] if info else None) or (f"{b['kw']} — 가까운 순 · 실제 가격 정리 ({YEAR})" if lm else f"{b['kw']} — 가격 · 영업시간 · 위치 정리 ({YEAR})" if not b.get("treat") else f"{b['kw']} — 실제 메뉴 가격 비교 ({YEAR})")
     allp = sorted(p for x in xs for p in (mprices(x) or prices(x)))
     rows_tr = treat_rows(tr, xs) if tr else []
-    summ = f"엉클데이가 확인한 {cko} 업체 중 '{b['kw']}'에 맞는 곳은 {n}곳이에요."
+    summ = f"엉클데이에 등록된 {cko} 업체 중 '{b['kw']}'에 맞는 곳은 {n}곳이에요."
     if lm: summ += f" {lm['ko']}에서 가장 가까운 곳은 {tx(xs[0].get('name'))}(약 {dist(xs[0]):.1f}km)예요."
     if rows_tr: summ += " " + price_summary(cko, tr, rows_tr)
     elif allp: summ += f" 엉클데이 확인 참고가는 {won(allp[0])}부터예요."
     kn = sum(1 for x in xs if "ko" in (x.get("staffLangs") or []) or has(x, "한국어|한국인"))
     if kn: summ += f" 그중 {kn}곳은 한국어 응대가 돼요."
     if wide: summ = f"엉클데이에서는 {cko} 마사지 · 스파 · 뷰티 업체를 한국어로 상담하고 예약할 수 있어요. 여행 중 들르기 좋은 곳 {n}곳을 골랐어요." + (f" 그중 {kn}곳은 한국어 응대가 돼요." if kn else "")
-    intro = (b.get("intro") or "").strip() or (f"{lm['ko']} 근처에서 " if lm else f"{cko}에서 ") + (t["why"] if t else tr["why"] if tr else "어디로 갈지 고민된다면, 엉클데이가 직접 확인한 업체 정보(위치 · 가격 · 영업시간 · 한국어 응대)로 비교해 보세요.") + " 모든 업체는 엉클데이에서 한국어로 상담하고 매장 가격 그대로 예약할 수 있어요."
+    intro = (b.get("intro") or "").strip() or (f"{lm['ko']} 근처에서 " if lm else f"{cko}에서 ") + (t["why"] if t else tr["why"] if tr else "어디로 갈지 고민된다면, 엉클데이가 직접 모아 정리한 업체 정보(위치 · 가격 · 영업시간 · 한국어 응대)로 비교해 보세요.") + " 모든 업체는 엉클데이에서 한국어로 상담하고 매장 가격 그대로 예약할 수 있어요."
     def card(i, x):
         pr = mprices(x) or prices(x); f0 = facts(x)[0]; hrs = f"{x['open']}~{x.get('close', '')}" if x.get("open") else ""
         meta = " · ".join(v for v in [SUB_KO.get(x.get("cat"), ""), (f"{lm['ko']}에서 약 {dist(x):.1f}km" if lm else ""), ((("마사지 " if mprices(x) else "") + won(pr[0]) + "부터") if pr else ""), (hrs and "영업 " + hrs), ("한국어 응대" if "ko" in (x.get("staffLangs") or []) else "")] if v)
@@ -1099,10 +1099,10 @@ def blog_index(items):
     nav = "".join(f'<a href="/c/{k}/">{esc(tx(cities[k]["name"]))}</a>' for k in hubs) + '<a class="on" href="/blog/">블로그</a>'
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>엉클데이 블로그 — 베트남 마사지 · 스파 · 뷰티 고르는 법 | 엉클데이</title>{'' if items or os.path.isfile(f"blog/{PH_SL}/index.html") else '<meta name="robots" content="noindex,follow">'}<meta name="description" content="엉클데이가 직접 확인한 업체 정보(위치 · 실제 가격 · 영업시간 · 한국어 응대)로 정리한 베트남 마사지 · 스파 · 뷰티 글."><link rel="canonical" href="{url}">
+<title>엉클데이 블로그 — 베트남 마사지 · 스파 · 뷰티 고르는 법 | 엉클데이</title>{'' if items or os.path.isfile(f"blog/{PH_SL}/index.html") else '<meta name="robots" content="noindex,follow">'}<meta name="description" content="엉클데이가 직접 모아 정리한 업체 정보(위치 · 실제 가격 · 영업시간 · 한국어 응대)로 정리한 베트남 마사지 · 스파 · 뷰티 글."><link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>{HUB_CSS}</style>
 </head><body><header class="hd"><div class="in"><a class="logo" href="/"><img src="/images/logo-full.webp" alt="엉클데이 Uncle Day" width="167" height="72"></a><nav>{nav}</nav>{HCTA}</div></header>
-<main class="wrap"><h1>엉클데이 블로그</h1><p class="lead">엉클데이가 직접 확인한 업체 정보로 정리한 글이에요. 가격 · 영업시간은 매시간 최신 정보로 다시 확인돼요.</p>{f'<div class="grid">{cards}</div>' if cards else '<p>첫 글을 준비하고 있어요. 그동안 도시별 업체 목록을 둘러보세요.</p><p class="chips">' + "".join(f'<a class="cta" href="/c/{k}/">{esc(tx(cities[k]["name"]))}</a>' for k in hubs) + '</p>'}</main>
+<main class="wrap"><h1>엉클데이 블로그</h1><p class="lead">엉클데이가 직접 모아 정리한 업체 정보로 쓴 글이에요. 가격 · 영업시간은 매시간 최신 등록 정보로 바뀌어요.</p>{f'<div class="grid">{cards}</div>' if cards else '<p>첫 글을 준비하고 있어요. 그동안 도시별 업체 목록을 둘러보세요.</p><p class="chips">' + "".join(f'<a class="cta" href="/c/{k}/">{esc(tx(cities[k]["name"]))}</a>' for k in hubs) + '</p>'}</main>
 <footer class="wrap">엉클데이 Uncle Day · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a></footer>{TRACK()}</body></html>
 """
 def more_page(cid, us):
@@ -1113,9 +1113,9 @@ def more_page(cid, us):
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><meta name="description" content="{esc(f'{cko}의 마사지 · 스파 · 네일 가게 {len(us)}곳의 주소 · 영업시간 · 지도. 엉클데이 미입점 가게도 한국어로 예약 문의를 남기면 가능한지 확인해 드려요.')}"><link rel="canonical" href="{url}">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><style>{HUB_CSS}{UNC_CSS}</style>
-</head><body><header class="hd"><div class="in"><a class="logo" href="/"><img src="/images/logo-full.webp" alt="엉클데이 Uncle Day" width="167" height="72"></a><nav><a href="/c/{cid}/">{esc(cko)} 인증 업체</a></nav>{HCTA}</div></header>
-<main class="wrap"><h1>{esc(cko)} 가게 {len(us)}곳 더 보기</h1><p class="lead">엉클데이 인증 업체 말고도 {esc(cko)}에 있는 마사지 · 스파 · 네일 가게를 공개 지도 정보로 모았어요. 가격 · 한국어 응대는 아직 확인 전이에요. 가게 페이지에서 예약 문의를 남기면 엉클데이가 확인해 드려요.</p>
-<p><a class="cta" data-cta="book" href="/c/{cid}/">✅ 엉클데이 인증 업체 먼저 보기</a></p><div class="grid">{rows}</div>
+</head><body><header class="hd"><div class="in"><a class="logo" href="/"><img src="/images/logo-full.webp" alt="엉클데이 Uncle Day" width="167" height="72"></a><nav><a href="/c/{cid}/">{esc(cko)} 입점 업체</a></nav>{HCTA}</div></header>
+<main class="wrap"><h1>{esc(cko)} 가게 {len(us)}곳 더 보기</h1><p class="lead">엉클데이 입점 업체 말고도 {esc(cko)}에 있는 마사지 · 스파 · 네일 가게를 공개 지도 정보로 모았어요. 가격 · 한국어 응대는 아직 확인 전이에요. 가게 페이지에서 예약 문의를 남기면 엉클데이가 확인해 드려요.</p>
+<p><a class="cta" data-cta="book" href="/c/{cid}/">✅ 엉클데이 입점 업체 먼저 보기</a></p><div class="grid">{rows}</div>
 <p class="osm">가게 정보: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors (ODbL)</p></main>
 <footer class="wrap">엉클데이 Uncle Day · <a href="/">홈</a> · <a href="/about/">엉클데이 소개</a></footer>{TRACK()}</body></html>
 """
@@ -1461,7 +1461,7 @@ def about_page():
 <main class="wrap"><h1>엉클데이(Uncle Day) 소개</h1>
 <p class="lead"><b>{esc(desc)}</b></p>
 <h2>엉클데이가 하는 일</h2>
-<p>엉클데이가 직접 확인한 업체를 소개하고, 예약 시간 · 가격 · 위치를 한국어로 안내해 드려요.</p>
+<p>업체 정보와 가격은 엉클데이가 직접 모아 정리했어요. 예약 시간 · 가격 · 위치를 한국어로 안내해 드려요.</p>
 <p>지금 엉클데이에 등록된 업체는 {len(live)}곳이에요.</p>
 <h2>후기</h2>
 <p>후기는 누구나 남길 수 있어요.</p>

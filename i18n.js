@@ -360,3 +360,20 @@ Object.entries({
   "th": { footAbout: "เกี่ยวกับ Uncle Day", footBlog: "บล็อก Uncle Day", footBlogSub: "ราคาจริงแยกตามย่านและบริการ" },
   "id": { footAbout: "Tentang Uncle Day", footBlog: "Blog Uncle Day", footBlogSub: "harga asli menurut area dan perawatan" },
 }).forEach(([l, v]) => { UI[l] = Object.assign(UI[l] || {}, v); });
+
+// 업체 페이지 신뢰 상자 : 인증업체가 아닌 곳은 '직접 확인' 대신 '모아 정리' (13개 언어)
+Object.entries({
+  "ko": { richInfo: "직접 모아 정리한 정보", richInfoD: "주소 · 영업시간 · 가격을 엉클데이가 모아 정리했어요" },
+  "en": { richInfo: "Info compiled by our team", richInfoD: "Address, hours and prices gathered by Uncle Day" },
+  "vi": { richInfo: "Thông tin được tổng hợp", richInfoD: "Địa chỉ, giờ mở cửa, giá do Uncle Day tổng hợp" },
+  "ja": { richInfo: "まとめた店舗情報", richInfoD: "住所・営業時間・料金を Uncle Day がまとめました" },
+  "zh": { richInfo: "整理好的信息", richInfoD: "地址、营业时间和价格由 Uncle Day 整理" },
+  "zh-TW": { richInfo: "整理好的資訊", richInfoD: "地址、營業時間和價格由 Uncle Day 整理" },
+  "ru": { richInfo: "Собранная информация", richInfoD: "Адрес, часы и цены собраны Uncle Day" },
+  "fr": { richInfo: "Infos rassemblées", richInfoD: "Adresse, horaires et tarifs réunis par Uncle Day" },
+  "de": { richInfo: "Zusammengestellte Infos", richInfoD: "Adresse, Öffnungszeiten und Preise von Uncle Day gesammelt" },
+  "es": { richInfo: "Información recopilada", richInfoD: "Dirección, horario y precios reunidos por Uncle Day" },
+  "hi": { richInfo: "जुटाई गई जानकारी", richInfoD: "पता, समय और कीमत Uncle Day ने जुटाई है" },
+  "th": { richInfo: "ข้อมูลที่รวบรวมไว้", richInfoD: "ที่อยู่ เวลาเปิด และราคา รวบรวมโดย Uncle Day" },
+  "id": { richInfo: "Info yang dihimpun", richInfoD: "Alamat, jam buka, dan harga dihimpun Uncle Day" },
+}).forEach(([l, v]) => { UI[l] = Object.assign(UI[l] || {}, v); });

@@ -5,7 +5,7 @@
 function shopRich(shop) {
   // ③ 엉클데이로 예약하면 (안심 포인트)
   const tr = document.getElementById("shopTrust");
-  if (tr) tr.innerHTML = `<div class="rt"><h3>${ui("richTrustH")}</h3><div class="rt-grid">${[["💸", "richT1", "richT1d"], ["💬", "richT2", "richT2d"], shop.verified !== false && shop.open ? ["✅", "richT3", "richT3d"] : null, ["💳", "richT4", "richT4d"]].filter(Boolean)
+  if (tr) tr.innerHTML = `<div class="rt"><h3>${ui("richTrustH")}</h3><div class="rt-grid">${[["💸", "richT1", "richT1d"], ["💬", "richT2", "richT2d"], shop.verified !== false && shop.open ? (shop.best ? ["✅", "richT3", "richT3d"] : ["✅", "richInfo", "richInfoD"]) : null, ["💳", "richT4", "richT4d"]].filter(Boolean)
     .map(([i, a, b]) => `<div class="rt-c"><span>${i}</span><div><b>${ui(a)}</b><small>${ui(b)}</small></div></div>`).join("")}</div></div>`;
   // ② 사진 모음 (검수 통과한 가게 사진 2장 이상일 때만)
   const ga = document.getElementById("shopGal");

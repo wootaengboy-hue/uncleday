@@ -1634,6 +1634,14 @@
       "title": "디자인 기준 문서(PRODUCT.md) 만들기",
       "note": "디자인 도구가 참고할 서비스 설명 문서를 만들었어요. 의도한 디자인 3가지는 지적하지 않게 등록했어요.",
       "memo": "PRODUCT.md · .impeccable/config.json · _config.yml (사이트에서 제외)"
+    },
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "'직접 확인' 문구를 사실대로 바꾸기",
+      "note": "'직접 확인'은 인증업체 설명에만 남기고, 나머지는 '직접 모아 정리'로 바꿨어요 (13개 언어).",
+      "memo": "index.html · i18n.js · data.js · shop-rich.js · tools/share-build.py · tools/ml_strings.py · PRODUCT.md"
     }
   ]
 }
