@@ -314,3 +314,28 @@ const UD_TRAIL = (() => {
   const geo = () => { let z = "", l = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {} try { l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; } catch (e) {} let d = "d"; try { d = /iPad|Tablet/i.test(navigator.userAgent) || (matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) >= 600) ? "t" : matchMedia("(pointer:coarse)").matches ? "m" : "d"; } catch (e) {} return (z.slice(0, 40) + "~" + l.slice(0, 12) + "~" + d).replace(/\|/g, ""); };
   return { pack: () => { push(); const g = geo(); return [here(), t.land, t.src, (t.pages || []).join(",")].join("|").slice(0, 299 - g.length) + "|" + g; } };
 })();
+
+// 📏 머리글 한 줄 유지: 러시아어처럼 글자가 긴 언어에서 버튼이 아랫줄로 밀리면 단계별로 줄여요
+//    hd-1 간격 · 글자 · 로고 작게 → hd-2 시술 기록만 아이콘 → hd-3 예약 조회 · 내 예약도 아이콘 → hd-4 카톡 · 언어도 짧게
+(function () {
+  let t, wait = 0;
+  const wrapped = () => {
+    const mids = [...t.children].filter(e => e.offsetWidth && e.offsetHeight && e.id !== "search").map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; });
+    return mids.length > 1 && Math.max(...mids) - Math.min(...mids) > 16;
+  };
+  const fit = () => {
+    wait = 0;
+    t.classList.remove("hd-1", "hd-2", "hd-3", "hd-4");
+    for (const c of ["hd-1", "hd-2", "hd-3", "hd-4"]) { if (!wrapped()) break; t.classList.add(c); }
+    t.querySelectorAll(".find-bk, .hist-btn, .acct-btn").forEach(b => { const l = b.querySelector(".fb-t, .hist-l, .acct-l"); if (l && l.textContent) { b.title = l.textContent; b.setAttribute("aria-label", l.textContent); } });
+  };
+  const later = () => { if (!wait) wait = requestAnimationFrame(fit); };
+  const start = () => {
+    t = document.querySelector("header.top .top-in"); if (!t) return;
+    new MutationObserver(later).observe(t, { childList: true, subtree: true, characterData: true });
+    t.addEventListener("load", later, true); addEventListener("resize", later);
+    if (document.fonts) document.fonts.ready.then(later);
+    later();
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();

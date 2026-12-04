@@ -1155,3 +1155,14 @@ header.top:has(+ main#home) #langs { display: inline-block; min-height: 44px; mi
 @media (max-width: 700px) { #home #banner:not(.img-banner) { min-height: 210px; display: flex; flex-direction: column; justify-content: center; } }
 header.top:has(+ main#home) #cities { box-sizing: border-box; height: 44px; align-items: flex-start; }
 @media (max-width: 700px) { header.top:has(+ main#home) #search { box-sizing: border-box; height: 38px; } header.top:has(+ main#home) #langs { height: 36px; } header.top:has(+ main#home) .top-in { box-sizing: border-box; height: 108px; align-content: center; } }
+
+/* 📏 머리글이 두 줄이 되려 하면 (common.js 가 붙이는 단계) */
+.top-in.hd-1 { gap: 6px; }
+@media (min-width: 701px) { .top-in.hd-1 .logo img.logo-full { height: 72px; } }
+.top-in.hd-1 .lang-btn, .top-in.hd-1 .find-bk, .top-in.hd-1 .hist-btn, .top-in.hd-1 .acct-btn, .top-in.hd-1 > .btn.kakao-link, .top-in.hd-1 .kk-btn { padding-left: 9px !important; padding-right: 9px !important; font-size: 13px !important; white-space: nowrap; }
+.top-in.hd-2 .hist-btn .hist-l, .top-in.hd-3 .find-bk .fb-t, .top-in.hd-3 .acct-btn .acct-l { display: none; }
+.top-in.hd-2 .hist-btn, .top-in.hd-3 > .btn.find-bk, .top-in.hd-3 > .acct-btn { flex: 0 0 auto; width: 44px; padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
+.top-in.hd-4 .kk-btn .kk-l, .top-in.hd-4 .lang-btn .lg-full { display: none; }
+.top-in.hd-4 .lang-btn .lg-short { display: inline; }
+.top-in.hd-4 .kk-btn { width: 44px; padding-left: 0 !important; padding-right: 0 !important; }
+@media (max-width: 640px) { .top-in.hd-2 .hist-btn, .top-in.hd-3 > .btn.find-bk, .top-in.hd-3 > .acct-btn, .top-in.hd-4 .kk-btn { width: 36px; } .top-in.hd-4 { gap: 4px; } .top-in.hd-4 > .btn.kakao-link:not(.kk-btn) { font-size: 12px !important; padding-left: 7px !important; padding-right: 7px !important; } }
