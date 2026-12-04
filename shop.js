@@ -192,7 +192,7 @@ if (!shop) {
 
   const hasPrice = shop.menu.some(m => m.price > 0);
   const pms = promosOn(shop);
-  const addrOk = !/확인 중|to be confirmed/i.test(JSON.stringify(shop.address));
+  const addrOk = !!String(tx(shop.address) || "").trim() && !/확인 중|to be confirmed/i.test(JSON.stringify(shop.address));
   const checks = [
     [ui("address"), addrOk], [ui("hours"), !!shop.open], [ui("price"), hasPrice],
     [ui("staffLangs"), shop.staffLangs.length > 0], [ui("chkConsent"), shop.verified !== false]
@@ -200,7 +200,7 @@ if (!shop) {
   const facts = [
     ["📍", ui("address"), addrOk ? tx(shop.address) : ui("tbd"), addrOk],
     ["💰", ui("price"), hasPrice ? priceRange(shop) : ui("consultPrice"), hasPrice],
-    ["🕒", ui("hours"), shop.open ? `${hoursText} ${openBadge(shop)}<br><small>${ui("closedDays")}: ${closedText}</small>` : ui("tbd"), !!shop.open],
+    ["🕒", ui("hours"), shop.open ? `${hoursText}<br><small>${ui("closedDays")}: ${closedText}</small>` : ui("tbd"), !!shop.open],
     ["🗣️", ui("staffLangs"), staff, shop.staffLangs.length > 0]
   ];
   // 비슷한 업체: 같은 도시 업체만 (다낭 업체면 다낭만) · 같은 업종 → 같은 큰 분류 → 나머지 순 · 최대 3곳
@@ -223,20 +223,19 @@ if (!shop) {
       <div class="staff-links" id="staffLinks" hidden></div>
     </div>
 
-    <h2>${ui("overview")}</h2>
+    <div id="ovSec"${facts.some(f => f[3]) ? "" : " hidden"}><h2>${ui("overview")}</h2>
     <div class="facts">${facts.map(f => `
-      <div class="fact ${f[3] ? "" : "tbd"}"><span class="fi">${f[0]}</span><div><small>${f[1]}</small><b>${f[2]}</b></div></div>`).join("")}
-    </div>
+      <div class="fact"${f[3] ? "" : " hidden"}><span class="fi">${f[0]}</span><div><small>${f[1]}</small><b>${f[3] ? f[2] : ""}</b></div></div>`).join("")}
+    </div></div>
+    ${tx(shop.desc) && String(tx(shop.desc)).trim() ? `<h2>${ui("about")}</h2><p>${tx(shop.desc)}</p>` : ""}
+    ${shop.recommend && tx(shop.recommend) ? `<p class="reco">👍 <b>${ui("recoFor")}</b> ${tx(shop.recommend)}</p>` : ""}
+    <div id="shopHi"></div>
     <p class="go-row">${shop.map ? `<a class="map-link" href="${shop.map}" target="_blank">🗺️ ${ui("map")}</a>` : ""}</p>
     ${rideRow(shop)}
     ${tx(shop.notice) && tx(shop.notice).trim() ? `<div class="vn-box"><b>📌 ${ui("visitNote")}</b>${window.mdLooks && mdLooks(tx(shop.notice)) ? `<div class="md">${mdLite(tx(shop.notice))}</div>` : (L => L.length > 1 ? `<ul>${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div>${esc(L[0] || "")}</div>`)(tx(shop.notice).split("\n").map(x => x.trim()).filter(Boolean))}</div>` : ""}
     <div id="gBox"></div>
     ${guideBar(shop.city, "in-shop")}
-    <div id="shopHi"></div>
     <div id="shopGal"></div>
-
-    <h2>${ui("about")}</h2><p>${tx(shop.desc)}</p>
-    ${shop.recommend && tx(shop.recommend) ? `<p class="reco">👍 <b>${ui("recoFor")}</b> ${tx(shop.recommend)}</p>` : ""}
     <div id="shopTrust"></div>
 
     ${shop.menu.length ? `<h2>${ui("menu")}</h2>
@@ -273,8 +272,7 @@ if (!shop) {
     </form>
     <div id="rvDone" class="done" hidden></div>
 
-    ${pending ? `<div class="done"><h2>${ui("book")}</h2><p>${ui("askNote")}</p>
-      <a class="btn kakao-link" href="${SITE.kakao}" target="_blank">${ui("askBtn")}</a></div>` : ""}
+    ${pending ? `<div class="done"><h2>${ui("book")}</h2><p>${ui("askNote")}</p></div>` : ""}
 
     ${similar.length ? `<h2>${ui("similar")}</h2>
     <div class="sim">${similar.map(s => `<a class="sim-item" href="${shopLink(s.id)}"><b>${tx(s.name)}</b><small>${cityName(s.city)} · ${s.tags.slice(0, 2).map(t => tx(t)).join(", ")}</small></a>`).join("")}</div>` : ""}
@@ -339,7 +337,9 @@ if (!shop) {
   // 예약 폼이 화면에 보이는 동안에는 바를 숨겨서 "예약 요청하기"와 버튼이 겹치지 않게
   // 사이트 채팅이 켜져 있으면 채팅창이 열리고(chat.js), 아니면 카톡 채널로 이동
   const askHtml = `<a class="btn cta-ask" href="${SITE.kakao}" target="_blank" rel="noopener" data-chat>💬 ${ui(pending ? "ctaAskFull" : "ctaAsk")}</a>`;
-  document.body.insertAdjacentHTML("beforeend", `<div class="cta-bar ${pending ? "solo" : ""}">${pending ? "" : `<button type="button" class="btn cta-book">📅 ${ui("ctaBook")}</button>`}${askHtml}</div>`);
+  // 상담은 이 바 한 곳으로: 사이트 채팅 + 엉클데이 카톡 채널 (업체 페이지에서는 머리글의 상담 버튼을 숨겨요 · style.css)
+  const kkHtml = `<a class="btn cta-kk kakao-link" href="${SITE.kakao}" target="_blank" rel="noopener" title="${esc(ui("kkTalkFull"))}" aria-label="${esc(ui("kkTalkFull"))}"><img src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span>${esc(ui("kkTalk"))}</span></a>`;
+  document.body.insertAdjacentHTML("beforeend", `<div class="cta-bar ${pending ? "solo" : ""}">${pending ? "" : `<button type="button" class="btn cta-book">📅 ${ui("ctaBook")}</button>`}${askHtml}${kkHtml}</div>`);
   document.body.classList.add("has-cta");
   const bar = document.querySelector(".cta-bar");
   const cb = bar.querySelector(".cta-book"); if (cb) cb.onclick = () => { $("bookTitle").scrollIntoView({ behavior: "smooth" }); };

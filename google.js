@@ -21,6 +21,8 @@ const GPLACE = (() => {
   return { on, details, take };
 })();
 
+// '한눈에 보기'에서 숨겨 둔 빈칸을 구글 정보(화면에만)로 채웠을 때 다시 보여 줘요
+const showFact = f => { f.hidden = false; const s = f.closest("#ovSec"); if (s) s.hidden = false; };
 function gplaceBox(shop) {
   const box = document.getElementById("gBox");
   if (!box || !shop.gplace || !GPLACE.on()) return;
@@ -43,7 +45,7 @@ function gplaceBox(shop) {
     const addrEmpty = !shop.address || !Object.values(shop.address).some(v => v && v.trim());
     if (addrEmpty && d.formattedAddress) {
       const f = [...document.querySelectorAll(".fact")].find(x => (x.querySelector(".fi") || {}).textContent === "📍");
-      if (f) { f.classList.remove("tbd"); f.querySelector("b").innerHTML = `${esc(d.formattedAddress)}<br><small>${esc(ui("gAddrNote"))}</small>`; }
+      if (f) { showFact(f); f.querySelector("b").innerHTML = `${esc(d.formattedAddress)}<br><small>${esc(ui("gAddrNote"))}</small>`; }
     }
     // 우리 영업시간이 비어 있으면 '한눈에 보기'의 영업시간 칸에 구글 기준 오늘 시간을 보여 줘요 (저장하지 않고 화면에만)
     if (days && days.length === 7 && !shop.open) {
@@ -51,7 +53,7 @@ function gplaceBox(shop) {
       if (f) {
         const vnDay = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" })).getDay();
         const today = days[(vnDay + 6) % 7], t = today.slice(today.indexOf(":") + 1).trim() || today;
-        f.classList.remove("tbd");
+        showFact(f);
         f.querySelector("b").innerHTML = `${esc(ui("gToday"))} ${esc(t)}<br><small>${esc(ui("gHoursNote"))}</small>`;
       }
     }

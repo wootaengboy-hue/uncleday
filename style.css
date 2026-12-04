@@ -1166,3 +1166,20 @@ header.top:has(+ main#home) #cities { box-sizing: border-box; height: 44px; alig
 .top-in.hd-4 .lang-btn .lg-short { display: inline; }
 .top-in.hd-4 .kk-btn { width: 44px; padding-left: 0 !important; padding-right: 0 !important; }
 @media (max-width: 640px) { .top-in.hd-2 .hist-btn, .top-in.hd-3 > .btn.find-bk, .top-in.hd-3 > .acct-btn, .top-in.hd-4 .kk-btn { width: 36px; } .top-in.hd-4 { gap: 4px; } .top-in.hd-4 > .btn.kakao-link:not(.kk-btn) { font-size: 12px !important; padding-left: 7px !important; padding-right: 7px !important; } }
+
+/* 🧹 업체 화면 정리: 빈칸 숨김 · 상담은 아래 바 한 곳 · 후기 버튼 간격 */
+.facts { display: flex; flex-wrap: wrap; }
+.fact { flex: 1 1 calc(50% - 5px); min-width: 0; }
+.fact[hidden] { display: none; }
+.fact > div { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .fact { flex-basis: 100%; } }
+body.has-cta { padding-bottom: 84px; }
+body.has-cta header.top .kakao-link[data-chat], body.has-cta header.top .kk-btn { display: none; }
+.cta-bar .cta-book, .cta-bar .cta-ask { min-width: 0; }
+.cta-bar .cta-kk { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 6px; background: #FEE500; color: #191600; border: 0; box-shadow: none; padding: 10px 16px; }
+.cta-bar.solo .cta-ask { max-width: 400px; }
+@media (max-width: 600px) { .cta-bar { padding-left: 10px; padding-right: 10px; gap: 6px; } .cta-bar .cta-book { padding-left: 10px; padding-right: 10px; } .cta-bar:not(.solo) .cta-kk { padding: 10px 12px; } .cta-bar:not(.solo) .cta-kk span { display: none; } }
+.cta-bar .btn { white-space: normal; line-height: 1.25; overflow-wrap: anywhere; text-align: center; }
+.cta-bar .cta-kk { white-space: nowrap; }
+@media (max-width: 600px) { .cta-bar .cta-book, .cta-bar .cta-ask, .cta-bar .cta-kk { font-size: 14px; padding-left: 10px; padding-right: 10px; } .cta-bar:not(.solo) .cta-ask { flex: 0 1 auto; max-width: 40%; } .cta-bar .cta-book { flex: 1 1 0; } }
+#rvDone + .done { margin-top: 28px; }
