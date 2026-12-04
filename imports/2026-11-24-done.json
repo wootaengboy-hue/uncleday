@@ -1650,6 +1650,14 @@
       "title": "디자인 규칙 문서(DESIGN.md) 만들기",
       "note": "지금 사이트의 색 · 글꼴 · 버튼 규칙을 문서로 정리했어요.",
       "memo": "DESIGN.md · .impeccable/design.json"
+    },
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "자동 생성 페이지 주황 버튼 색 맞추기",
+      "note": "13개 언어 업체 · 지역 · 블로그 페이지의 버튼을 한국어 화면과 같은 규칙으로 바꿨어요.",
+      "memo": "tools/share-build.py"
     }
   ]
 }

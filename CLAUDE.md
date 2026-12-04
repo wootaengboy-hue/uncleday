@@ -29,7 +29,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **213**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **214**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -138,6 +138,7 @@
 25. **/impeccable init** : `PRODUCT.md` 만듦 (대표님 답: 주 손님 = 모든 외국인 여행객 · 가장 큰 성공 = 상담 시작 · 내세울 것 = 직접 확인한 업체 · 가격/정보 정리 · 한국어 상담/확정 · 매장 가격 그대로) · `index.html` 의 크림 배경 · 흐르는 띠 · 배지 반짝임 지적은 무시 등록 (`.impeccable/config.json`) · `PRODUCT.md` · `DESIGN.md` 는 `_config.yml` 로 사이트에서 제외
 26. **'직접 확인' 문구 정리** (대표님 결정): '직접 확인'은 **엉클 인증업체 배지가 붙은 업체 설명에만** 써요 · 나머지는 '직접 모아 정리' (첫 화면 · 소개 · 블로그 · 업체/도시 페이지 · 13개 언어 · `i18n.js` richInfo · `shop-rich.js` · `tools/share-build.py` · `tools/ml_strings.py` · `?v=20261204m`) · 새 문구도 같은 기준 · '믿을 수 있는/trusted' 표현은 아직 그대로
 27. **/impeccable document** : `DESIGN.md` · `.impeccable/design.json` (한 줄 비유 '믿음직한 동네 아저씨' · 따뜻하고 또렷하게 · 평평한 기본 · 크고 둥근 버튼) · 새 화면은 이 기준을 따라요
+28. **자동 생성 페이지 주황 버튼** (`tools/share-build.py` HUB_CSS): 큰 버튼 `#F06000` + 흰 글씨 19px 800 · 머리글 상담 버튼 `#C45100` · 밝은 주황 `#FD6A00` 은 로고 · 장식에만 · 같은 `.cta` 를 쓰는 초록 · 남색 큰 버튼도 19px · 새 큰 버튼은 13개 언어 390px 두 줄 이하 확인
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
