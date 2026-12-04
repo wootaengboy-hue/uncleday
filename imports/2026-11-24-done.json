@@ -1610,6 +1610,14 @@
       "title": "PC 머리글 상담 버튼 색 · 맨 아래 소개/블로그 줄 번역",
       "note": "머리글의 작은 상담하기 버튼을 더 진한 주황으로, 맨 아래 두 줄을 13개 언어로 바꿨어요.",
       "memo": "?v=20261204l · #C45100 · footAbout/footBlog/footBlogSub"
+    },
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "손님 화면 맨 아래 '관리자' 링크 제거",
+      "note": "첫 화면 맨 아래의 '관리자' 글자를 뺐어요. 관리자 주소는 그대로예요.",
+      "memo": "index.html · admin.html 은 변경 없음"
     }
   ]
 }
