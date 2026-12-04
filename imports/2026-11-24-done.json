@@ -1642,6 +1642,14 @@
       "title": "'직접 확인' 문구를 사실대로 바꾸기",
       "note": "'직접 확인'은 인증업체 설명에만 남기고, 나머지는 '직접 모아 정리'로 바꿨어요 (13개 언어).",
       "memo": "index.html · i18n.js · data.js · shop-rich.js · tools/share-build.py · tools/ml_strings.py · PRODUCT.md"
+    },
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "디자인 규칙 문서(DESIGN.md) 만들기",
+      "note": "지금 사이트의 색 · 글꼴 · 버튼 규칙을 문서로 정리했어요.",
+      "memo": "DESIGN.md · .impeccable/design.json"
     }
   ]
 }

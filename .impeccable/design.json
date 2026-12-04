@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T10:32:09+00:00",
+  "title": "Design System: 엉클데이 Uncle Day",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "neutral",
+        "displayName": "엉클 남색",
+        "canonical": "#0E2843",
+        "tonalRamp": [
+          "oklch(15% 0.018 251.7)",
+          "oklch(27% 0.033 251.7)",
+          "oklch(38% 0.060 251.7)",
+          "oklch(50% 0.060 251.7)",
+          "oklch(62% 0.060 251.7)",
+          "oklch(74% 0.060 251.7)",
+          "oklch(85% 0.033 251.7)",
+          "oklch(95% 0.018 251.7)"
+        ]
+      },
+      "orange": {
+        "role": "primary",
+        "displayName": "아저씨 주황",
+        "canonical": "#FD6A00",
+        "tonalRamp": [
+          "oklch(15% 0.060 45.1)",
+          "oklch(27% 0.110 45.1)",
+          "oklch(38% 0.199 45.1)",
+          "oklch(50% 0.199 45.1)",
+          "oklch(62% 0.199 45.1)",
+          "oklch(74% 0.199 45.1)",
+          "oklch(85% 0.110 45.1)",
+          "oklch(95% 0.060 45.1)"
+        ]
+      },
+      "orange-button": {
+        "role": "primary",
+        "displayName": "버튼 주황",
+        "canonical": "#F06000",
+        "tonalRamp": [
+          "oklch(15% 0.058 43.6)",
+          "oklch(27% 0.107 43.6)",
+          "oklch(38% 0.195 43.6)",
+          "oklch(50% 0.195 43.6)",
+          "oklch(62% 0.195 43.6)",
+          "oklch(74% 0.195 43.6)",
+          "oklch(85% 0.107 43.6)",
+          "oklch(95% 0.058 43.6)"
+        ]
+      },
+      "orange-button-hover": {
+        "role": "primary",
+        "displayName": "버튼 주황 (올림)",
+        "canonical": "#D95700",
+        "tonalRamp": [
+          "oklch(15% 0.054 44.0)",
+          "oklch(27% 0.099 44.0)",
+          "oklch(38% 0.180 44.0)",
+          "oklch(50% 0.180 44.0)",
+          "oklch(62% 0.180 44.0)",
+          "oklch(74% 0.180 44.0)",
+          "oklch(85% 0.099 44.0)",
+          "oklch(95% 0.054 44.0)"
+        ]
+      },
+      "orange-deep": {
+        "role": "primary",
+        "displayName": "진한 주황",
+        "canonical": "#C45100",
+        "tonalRamp": [
+          "oklch(15% 0.049 45.3)",
+          "oklch(27% 0.090 45.3)",
+          "oklch(38% 0.164 45.3)",
+          "oklch(50% 0.164 45.3)",
+          "oklch(62% 0.164 45.3)",
+          "oklch(74% 0.164 45.3)",
+          "oklch(85% 0.090 45.3)",
+          "oklch(95% 0.049 45.3)"
+        ]
+      },
+      "orange-tag-text": {
+        "role": "primary",
+        "displayName": "태그 주황 글씨",
+        "canonical": "#B04700",
+        "tonalRamp": [
+          "oklch(15% 0.046 44.9)",
+          "oklch(27% 0.084 44.9)",
+          "oklch(38% 0.152 44.9)",
+          "oklch(50% 0.152 44.9)",
+          "oklch(62% 0.152 44.9)",
+          "oklch(74% 0.152 44.9)",
+          "oklch(85% 0.084 44.9)",
+          "oklch(95% 0.046 44.9)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "안심 초록",
+        "canonical": "#116241",
+        "tonalRamp": [
+          "oklch(15% 0.028 160.3)",
+          "oklch(27% 0.051 160.3)",
+          "oklch(38% 0.092 160.3)",
+          "oklch(50% 0.092 160.3)",
+          "oklch(62% 0.092 160.3)",
+          "oklch(74% 0.092 160.3)",
+          "oklch(85% 0.051 160.3)",
+          "oklch(95% 0.028 160.3)"
+        ]
+      },
+      "green-tint": {
+        "role": "secondary",
+        "displayName": "연한 초록",
+        "canonical": "#E5F0EA",
+        "tonalRamp": [
+          "oklch(15% 0.004 162.5)",
+          "oklch(27% 0.008 162.5)",
+          "oklch(38% 0.014 162.5)",
+          "oklch(50% 0.014 162.5)",
+          "oklch(62% 0.014 162.5)",
+          "oklch(74% 0.014 162.5)",
+          "oklch(85% 0.008 162.5)",
+          "oklch(95% 0.004 162.5)"
+        ]
+      },
+      "cream": {
+        "role": "neutral",
+        "displayName": "크림 바탕",
+        "canonical": "#FFF8E8",
+        "tonalRamp": [
+          "oklch(15% 0.007 87.1)",
+          "oklch(27% 0.012 87.1)",
+          "oklch(38% 0.022 87.1)",
+          "oklch(50% 0.022 87.1)",
+          "oklch(62% 0.022 87.1)",
+          "oklch(74% 0.022 87.1)",
+          "oklch(85% 0.012 87.1)",
+          "oklch(95% 0.007 87.1)"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "모래",
+        "canonical": "#F4EAD8",
+        "tonalRamp": [
+          "oklch(15% 0.008 82.4)",
+          "oklch(27% 0.014 82.4)",
+          "oklch(38% 0.026 82.4)",
+          "oklch(50% 0.026 82.4)",
+          "oklch(62% 0.026 82.4)",
+          "oklch(74% 0.026 82.4)",
+          "oklch(85% 0.014 82.4)",
+          "oklch(95% 0.008 82.4)"
+        ]
+      },
+      "beige": {
+        "role": "neutral",
+        "displayName": "베이지",
+        "canonical": "#E1CEB0",
+        "tonalRamp": [
+          "oklch(15% 0.014 79.3)",
+          "oklch(27% 0.025 79.3)",
+          "oklch(38% 0.045 79.3)",
+          "oklch(50% 0.045 79.3)",
+          "oklch(62% 0.045 79.3)",
+          "oklch(74% 0.045 79.3)",
+          "oklch(85% 0.025 79.3)",
+          "oklch(95% 0.014 79.3)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "선",
+        "canonical": "#EEE2CB",
+        "tonalRamp": [
+          "oklch(15% 0.010 83.7)",
+          "oklch(27% 0.018 83.7)",
+          "oklch(38% 0.033 83.7)",
+          "oklch(50% 0.033 83.7)",
+          "oklch(62% 0.033 83.7)",
+          "oklch(74% 0.033 83.7)",
+          "oklch(85% 0.018 83.7)",
+          "oklch(95% 0.010 83.7)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "흰 카드",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "oklch(15% 0.000 89.9)",
+          "oklch(27% 0.000 89.9)",
+          "oklch(38% 0.000 89.9)",
+          "oklch(50% 0.000 89.9)",
+          "oklch(62% 0.000 89.9)",
+          "oklch(74% 0.000 89.9)",
+          "oklch(85% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
+        ]
+      },
+      "sub-text": {
+        "role": "neutral",
+        "displayName": "보조 글씨 회색",
+        "canonical": "#5B6676",
+        "tonalRamp": [
+          "oklch(15% 0.009 257.7)",
+          "oklch(27% 0.016 257.7)",
+          "oklch(38% 0.029 257.7)",
+          "oklch(50% 0.029 257.7)",
+          "oklch(62% 0.029 257.7)",
+          "oklch(74% 0.029 257.7)",
+          "oklch(85% 0.016 257.7)",
+          "oklch(95% 0.009 257.7)"
+        ]
+      },
+      "kakao": {
+        "role": "tertiary",
+        "displayName": "카카오 노랑",
+        "canonical": "#FEE500",
+        "tonalRamp": [
+          "oklch(15% 0.057 101.4)",
+          "oklch(27% 0.105 101.4)",
+          "oklch(38% 0.191 101.4)",
+          "oklch(50% 0.191 101.4)",
+          "oklch(62% 0.191 101.4)",
+          "oklch(74% 0.191 101.4)",
+          "oklch(85% 0.105 101.4)",
+          "oklch(95% 0.057 101.4)"
+        ]
+      },
+      "kakao-text": {
+        "role": "tertiary",
+        "displayName": "카카오 글씨",
+        "canonical": "#191600",
+        "tonalRamp": [
+          "oklch(15% 0.012 103.0)",
+          "oklch(27% 0.023 103.0)",
+          "oklch(38% 0.042 103.0)",
+          "oklch(50% 0.042 103.0)",
+          "oklch(62% 0.042 103.0)",
+          "oklch(74% 0.042 103.0)",
+          "oklch(85% 0.023 103.0)",
+          "oklch(95% 0.012 103.0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "첫 화면 배너 제목"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "업체 이름 (휴대폰)"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "구역 제목"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "본문"
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "큰 버튼"
+      }
+    },
+    "shadows": [
+      {
+        "name": "hover",
+        "value": "0 6px 16px rgba(14, 40, 67, .08)",
+        "purpose": "누를 수 있는 카드에 올렸을 때"
+      },
+      {
+        "name": "selected",
+        "value": "0 0 0 2px #116241 inset",
+        "purpose": "고른 업종"
+      },
+      {
+        "name": "certified",
+        "value": "0 2px 10px rgba(253, 106, 0, .45)",
+        "purpose": "인증업체 배지에만"
+      }
+    ],
+    "motion": [
+      {
+        "name": "lift",
+        "value": "transform .15s",
+        "purpose": "누를 수 있는 것의 작은 반응"
+      },
+      {
+        "name": "bar",
+        "value": "transform .25s ease, opacity .25s ease",
+        "purpose": "아래 상담 바"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "480px"
+      },
+      {
+        "name": "sm",
+        "value": "600px"
+      },
+      {
+        "name": "md",
+        "value": "700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "큰 주황 버튼",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "상담 · 예약처럼 한 화면의 가장 큰 행동",
+      "html": "<button class=\"ds-btn\">💬 엉클데이에 상담하기</button>",
+      "css": ".ds-btn{font-family:'Pretendard Variable',Pretendard,sans-serif;background:#F06000;color:#fff;border:0;border-radius:20px;padding:14px 18px;font-size:19px;font-weight:800;line-height:1.3;cursor:pointer}.ds-btn:hover{background:#D95700}.ds-btn:focus-visible{outline:3px solid #116241;outline-offset:2px}"
+    },
+    {
+      "name": "카카오 상담 버튼",
+      "kind": "button",
+      "refersTo": "button-kakao",
+      "description": "큰 버튼 옆의 카카오톡 상담",
+      "html": "<button class=\"ds-kakao\">카톡 상담</button>",
+      "css": ".ds-kakao{font-family:'Pretendard Variable',Pretendard,sans-serif;background:#FEE500;color:#191600;border:0;border-radius:20px;padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer}.ds-kakao:hover{filter:brightness(.97)}.ds-kakao:focus-visible{outline:3px solid #116241;outline-offset:2px}"
+    },
+    {
+      "name": "지역 칩",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "목록을 지역으로 거르기",
+      "html": "<button class=\"ds-chip ds-on\">전체</button> <button class=\"ds-chip\">다낭</button>",
+      "css": ".ds-chip{font-family:'Pretendard Variable',Pretendard,sans-serif;background:#fff;color:#0E2843;border:1px solid #EEE2CB;border-radius:16px;padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer}.ds-chip.ds-on{background:#116241;border-color:#116241;color:#fff;font-weight:700}.ds-chip:hover{border-color:#116241}.ds-chip:focus-visible{outline:2px solid #116241;outline-offset:2px}"
+    },
+    {
+      "name": "태그",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "업종 · 지역 표시",
+      "html": "<span class=\"ds-tag ds-cat\">✨ Skin &amp; Beauty</span> <span class=\"ds-tag\">📍 다낭</span>",
+      "css": ".ds-tag{font-family:'Pretendard Variable',Pretendard,sans-serif;display:inline-block;background:#F4EAD8;color:#0E2843;border-radius:8px;padding:3px 9px;font-size:13px}.ds-cat{background:#116241;color:#fff}"
+    },
+    {
+      "name": "검색창",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "첫 화면 검색",
+      "html": "<input class=\"ds-search\" placeholder=\"마사지, 얼굴윤곽, 피부관리 검색\">",
+      "css": ".ds-search{font-family:'Pretendard Variable',Pretendard,sans-serif;width:100%;background:#fff;border:1px solid #EEE2CB;border-radius:20px;padding:10px 14px;font-size:15px;color:#0E2843}.ds-search:focus{outline:2px solid rgba(17,98,65,.25);border-color:#116241}"
+    },
+    {
+      "name": "업체 카드",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "목록의 업체 한 곳 (사진 3:2)",
+      "html": "<div class=\"ds-card\"><div class=\"ds-ph\">사진 준비 중</div><b>업체 이름</b><small>다낭</small></div>",
+      "css": ".ds-card{font-family:'Pretendard Variable',Pretendard,sans-serif;width:240px;background:#fff;color:#0E2843;border:1px solid #EEE2CB;border-radius:14px;overflow:hidden;padding-bottom:12px}.ds-card:hover{box-shadow:0 6px 16px rgba(14,40,67,.08)}.ds-ph{aspect-ratio:3/2;background:#F4EAD8;display:grid;place-items:center;font-size:13px;margin-bottom:8px}.ds-card b{display:block;padding:0 12px;font-size:19px}.ds-card small{display:block;padding:0 12px;font-size:13px;color:#5B6676}"
+    },
+    {
+      "name": "엉클 인증업체 배지",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "인증업체에만",
+      "html": "<span class=\"ds-best\">✦ 엉클 인증업체 ✦</span>",
+      "css": ".ds-best{font-family:'Pretendard Variable',Pretendard,sans-serif;display:inline-block;color:#fff;background:linear-gradient(110deg,#F25F00 0%,#FF8A00 38%,#FFC233 50%,#FF8A00 62%,#F25F00 100%);background-size:250% 100%;line-height:1;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800;text-shadow:0 1px 2px rgba(120,45,0,.6);box-shadow:0 2px 10px rgba(253,106,0,.45),inset 0 0 0 1px rgba(255,255,255,.45)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "믿음직한 동네 아저씨",
+    "overview": "말이 안 통하는 곳에서 처음 가게를 고르는 여행객을 편하게 챙겨 주는 안내자다.\n분위기는 **따뜻하고 또렷하게**다.\n크림색 바탕 위에 남색 큰 글씨를 놓고, 할 일은 크고 둥근 주황 버튼 하나로 보여 준다.\n화면은 평평하고, 눈에 띄어야 하는 것만 빛이 난다.",
+    "keyCharacteristics": [
+      "크림 바탕, 흰 카드, 얇은 베이지 선",
+      "굵은 제목(800)과 넉넉한 줄 간격의 본문(1.7)",
+      "크고 둥근 버튼, 화면 아래에 붙는 상담 바",
+      "아저씨 캐릭터와 업종 사진",
+      "13개 언어에서 넘치지 않는 짧은 글"
+    ],
+    "rules": [
+      {
+        "name": "The 큰 버튼 Rule",
+        "body": "#F06000 위의 흰 글씨는 큰 굵은 글씨(19px 800)일 때만 쓴다. 작은 글씨 버튼은 명암비 4.5 이상인 색(#C45100 등)을 쓴다.",
+        "section": "colors"
+      },
+      {
+        "name": "The 평평한 기본 Rule",
+        "body": "가만히 있는 화면에는 그림자를 두지 않는다. 빛나는 효과는 인증업체에만 쓴다.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 크림 바탕(#FFF8E8)과 남색 글씨(#0E2843)를 유지한다.",
+      "**Do** 한 화면의 가장 큰 행동은 상담 시작으로 보이게 한다.",
+      "**Do** 새 큰 버튼은 13개 언어 390px에서 2줄 이하인지 확인한다.",
+      "**Do** 사진이 없는 곳은 \"사진 준비 중\"이라고 표시한다.",
+      "**Do** '직접 확인'이라는 말은 엉클 인증업체 설명에만 쓴다."
+    ],
+    "donts": [
+      "**Don't** 작은 흰 글씨를 #F06000 이나 #FD6A00 위에 올리지 않는다.",
+      "**Don't** 인증업체가 아닌 곳에 빛나는 효과나 배지를 붙이지 않는다.",
+      "**Don't** 업체의 전화 · 카톡 · 잘로 연락 버튼을 만들지 않는다.",
+      "**Don't** 허락받지 않은 사진, 지어낸 후기 · 평점 · 숫자를 넣지 않는다."
+    ]
+  }
+}
