@@ -18,6 +18,9 @@
 - DB는 Supabase
 
 ### ■ SQL
+- ⚠ **연락처 · 개인정보가 들어가는 SQL 은 저장소에 올리지 않기** (universe 파일 · `schema.sql` 둘 다) → **대화로만 전달** (대표님이 복사해서 Supabase SQL 편집기에 붙여 실행)
+  - 해당: 업체 이메일 · 전화 · 카톡 · 잘로 · 왓츠앱 · 라인 등 · 담당자 이름 · 내부 연락 메모 · 손님 정보 · 계약 조건
+  - 번호(universeNN)는 그대로 쓰고, 저장소에는 "대화로 전달함" 설명만 담은 빈 파일을 남기기
 - `supabase/universeNN.sql` 로 만들고 **raw GitHub 링크로 전달** (대표님이 Supabase SQL 편집기에서 직접 실행)
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
@@ -26,7 +29,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **204**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **205**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -41,6 +44,8 @@
 - 리서치는 Firecrawl 우선
 
 ### ■ 지킬 것
+- **GitHub 저장소는 공개예요**: 코드 · 문서 · 작업 기록 · 커밋 글에 업체나 손님의 연락처 · 개인정보를 적지 않기 (12/4 에 지움 · 과거 기록에는 남아 있음)
+- 내부 폴더(`supabase/` · `imports/` · `tools/` · `data/` · `CLAUDE.md` · `README.md`)는 `_config.yml` 로 www.uncleday.com 에서 빼요 · `.nojekyll` 파일을 다시 만들지 않기 · 새 내부 폴더는 `_config.yml` 에 추가
 - 메뉴 이름 · 카테고리는 업체 메뉴판 말 그대로, 오타만 고침
 - 업체 전화 · 카톡 · 잘로는 손님에게 보여 주지 않기 (직접 예약 방지) · 손님 연락처도 업체에 안 보여 줌
   - 업체 연락처는 `shop_private.contract` (관리자만 읽는 표)에만 저장. `shops.data` 에 넣지 않기
@@ -123,6 +128,7 @@
 15. **입점 문의하기 → 사이트 채팅** (`chat.js` `data-chat="partner"` · `?v=20261204f`): 업체용 자동 인사(베트남어 화면은 베트남어 · 다른 화면은 베트남어 + 그 말 · ko/vi 외에는 영어) · 첫 글이 `[입점 문의]` / `[Đăng ký hợp tác]` / `[Partner inquiry]` 로 시작해서 슬랙 · 관리자 채팅에서 구분 · 답장은 업체가 쓴 말로 자동 번역 (DB 변경 없음) · 말풍선 속 '엉클데이' 상자 모양 버그도 고침 (`.cb-m > span`)
 16. **첫 화면 속도** (`?v=20261204g`): 분야 사진 2장 preload (`<!--ud-preload-->` 구간은 share-previews 가 자동 갱신 · 손으로 고치지 않기) · Pretendard 에서 필요한 글자만 뽑은 `fonts/ud-*.woff2` (`<!--ud-fonts-->` 구간은 `python tools/font-subset.py` 가 만듦 · fonttools brotli 필요 · 글자가 많이 늘면 다시 돌리기 · 없는 글자는 원래 Pretendard 가 이어받음) · Pretendard 조각 CSS · Poppins 는 나중에 붙임 · 주아체는 배너 제목 글자만 · 첫 화면(`index.html`)에만 적용
 17. **사장님 소개 페이지(`gioi-thieu.html`)**: PC에서 긴 장이 위아래로 잘리던 것 · 휴대폰에서 화면 사진이 눌려 잘리던 것 고침 · 선 그림 라이브러리 Hairline 은 시험해 보고 **안 쓰기로 함** (대표님 결정 · 저장소에 파일 없음) · `partner.html` 은 소개 페이지가 아니라 업체 예약 답하기 화면
+18. **🔒 공개돼 있던 업체 연락처 정리**: `universe85` 와 `schema.sql` · 예전 universe(49 · 51 · 54 · 74 · 81 · 82) · `imports` 에서 지움 (Supabase 관리자 전용 칸의 데이터는 그대로) · 내부 폴더는 사이트에서 제외(`_config.yml`) · 관리자 "조사한 업체 가져오기"는 GitHub 에서 읽음 · **Git 과거 기록 정리는 대표님 확인 뒤에**
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

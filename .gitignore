@@ -1,1 +1,4 @@
 __pycache__/
+# 연락처 · 개인정보가 든 파일은 저장소에 올리지 않기
+private/
+*.private.sql

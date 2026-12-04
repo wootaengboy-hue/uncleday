@@ -1289,9 +1289,11 @@ async function markImport(id) {
   const done = await importsDone();
   if (!done.includes(id)) await sb.from("settings").upsert({ key: "imports_done", value: [...done, id] });
 }
+// imports/ 는 www.uncleday.com 에 올리지 않아서(_config.yml) GitHub 에서 읽어요
+const IMPORTS = "https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/imports/";
 async function checkImports() {
   let idx;
-  try { const r = await fetch("imports/index.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return; idx = await r.json(); } catch (e) { return; }
+  try { const r = await fetch(IMPORTS + "index.json?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) return; idx = await r.json(); } catch (e) { return; }
   const done = await importsDone();
   (idx.files || []).filter(f => !done.includes(f.id)).forEach(f => {
     const n = notice("info", `<span class="grow">${f.kind === "tasks" ? (f.done ? `✅ <b>${esc(f.title)}</b> — 작업 ${f.count}개를 낙서장 '완료' 칸에 넣을 수 있어요.` : `📋 <b>${esc(f.title)}</b> — 할 일 ${f.count}개를 보드에 넣을 수 있어요.`) : `🔎 <b>${esc(f.title)}</b> — 조사한 업체 ${f.count}곳 정보가 준비됐어요.`}</span><button class="btn main sm" data-imp>미리보기·가져오기</button><button class="btn sm" data-skip>안 가져오기</button>`, "imp-" + f.id);
@@ -1301,7 +1303,7 @@ async function checkImports() {
 }
 async function openImport(f, note) {
   let data;
-  try { data = await (await fetch("imports/" + f.file + "?t=" + Date.now(), { cache: "no-store" })).json(); } catch (e) { toast("파일을 읽지 못했어요"); return; }
+  try { data = await (await fetch(IMPORTS + f.file + "?t=" + Date.now(), { cache: "no-store" })).json(); } catch (e) { toast("파일을 읽지 못했어요"); return; }
   if (data.tasks) return openTaskImport(f, data, note);
   const list = (data.shops || []).filter(s => s.id && s.name && catOf(s.cat) && cityOf(s.city));
   const add = list.filter(s => !shops.some(x => x.id === s.id)), upd = list.filter(s => shops.some(x => x.id === s.id));
