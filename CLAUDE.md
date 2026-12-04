@@ -45,7 +45,7 @@
 
 ### ■ 지킬 것
 - **GitHub 저장소는 공개예요**: 코드 · 문서 · 작업 기록 · 커밋 글에 업체나 손님의 연락처 · 개인정보를 적지 않기 (12/4 에 지움 · 과거 기록에는 남아 있음)
-- 내부 폴더(`supabase/` · `imports/` · `tools/` · `data/` · `CLAUDE.md` · `README.md`)는 `_config.yml` 로 www.uncleday.com 에서 빼요 · `.nojekyll` 파일을 다시 만들지 않기 · 새 내부 폴더는 `_config.yml` 에 추가
+- 내부 폴더(`supabase/` · `imports/` · `tools/` · `data/osm.json` · `CLAUDE.md` · `README.md`)는 `_config.yml` 로 www.uncleday.com 에서 빼요 · `.nojekyll` 파일을 다시 만들지 않기 · 새 내부 폴더는 `_config.yml` 에 추가 (이름 앞부분만 같은 파일도 함께 빠지니 추가한 뒤 사이트 확인)
 - 메뉴 이름 · 카테고리는 업체 메뉴판 말 그대로, 오타만 고침
 - 업체 전화 · 카톡 · 잘로는 손님에게 보여 주지 않기 (직접 예약 방지) · 손님 연락처도 업체에 안 보여 줌
   - 업체 연락처는 `shop_private.contract` (관리자만 읽는 표)에만 저장. `shops.data` 에 넣지 않기
