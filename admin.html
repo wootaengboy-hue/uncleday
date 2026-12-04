@@ -557,7 +557,10 @@ button.cm-shop{cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden
 .cmt-act button:hover{color:var(--text);text-decoration:underline}
 .cmt-t{font-size:14px;line-height:1.55;overflow-wrap:anywhere;margin-top:2px}
 .cmt-t textarea{padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
-.adm-row{display:flex;align-items:center;gap:8px;margin:4px 0}.adm-row small{color:var(--sub)}
+.adm-row{display:flex;align-items:center;gap:8px;margin:4px 0}.adm-row small{color:var(--sub);min-width:0;overflow-wrap:anywhere}
+/* ⚙️ 계정 · 직원 추가 줄: 휴대폰에서는 이메일 칸이 한 줄, 그 아래 권한 목록 + 추가 (화면이 옆으로 밀리지 않게) */
+#tab-acc .two>.box{min-width:0}#addAdm{flex-wrap:wrap}#addAdm input{flex:1 1 200px!important;min-width:0}#addAdm select{flex:1 1 150px;min-width:0}#addAdm .btn{flex:none}
+@media (max-width:600px){.adm-row{flex-wrap:wrap;row-gap:2px;margin:10px 0}.adm-row small{order:1;flex:1 1 100%;padding-left:24px}}
 .nick-in{width:120px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:700}
 .nick-nudge{background:#fff7e8;border:1px solid #f3dcb0;border-radius:12px;padding:10px 14px;margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 .at-wrap{position:relative;flex:1;min-width:0}.at-wrap textarea{width:100%;box-sizing:border-box}
