@@ -30,6 +30,24 @@
         ],
         "createdAt": "2026-12-04T10:04:00.510Z",
         "reason": "User confirmed: orange shine on the certified-shop badge (.best-badge) is intentional design"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ud sans l",
+        "createdAt": "2026-12-04T10:37:05.502Z",
+        "reason": "Agent: Pretendard subset font built by tools/font-subset.py (same typeface as DESIGN.md body)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ud sans m",
+        "createdAt": "2026-12-04T10:37:05.742Z",
+        "reason": "Agent: Pretendard subset font built by tools/font-subset.py (same typeface as DESIGN.md body)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ud sans k",
+        "createdAt": "2026-12-04T10:37:05.999Z",
+        "reason": "Agent: Pretendard subset font built by tools/font-subset.py (same typeface as DESIGN.md body)"
       }
     ]
   }

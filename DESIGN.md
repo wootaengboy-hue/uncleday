@@ -58,6 +58,10 @@ typography:
     fontSize: "13px"
     fontWeight: 600
     lineHeight: 1.7
+  logo:
+    fontFamily: "Poppins, sans-serif"
+    fontSize: "22px"
+    fontWeight: 800
   button:
     fontFamily: "'Pretendard Variable', Pretendard, sans-serif"
     fontSize: "19px"
