@@ -59,8 +59,17 @@ drawCommon();
 // 배너 (4초마다 전환)
 let b = 0;
 // 문구를 모두 같은 칸에 겹쳐 두고 하나만 보여요 → 가장 긴 문구 높이로 고정돼서 바뀔 때 화면이 밀리지 않아요
+// 배너 큰 제목의 주아체는 지금 제목에 쓰는 글자만 받아요 (전체를 받으면 파일이 여러 개)
+let juaText = "";
+function juaFont() {
+  const s = [...new Set(" a" + BANNERS.map(x => tx(x.title)).join(""))].sort().join("");   // " a" = 일본어 · 중국어 제목도 줄 높이가 지금과 같게
+  if (!s || s === juaText) return; juaText = s;
+  let l = $("juaCss"); if (!l) { l = document.createElement("link"); l.id = "juaCss"; l.rel = "stylesheet"; document.head.appendChild(l); }
+  l.href = "https://fonts.googleapis.com/css2?family=Jua&display=swap&text=" + encodeURIComponent(s);
+}
 function drawBanner() {
   const box = $("bnText"); if (!box) return;
+  juaFont();
   $("banner").style.background = BANNERS[b].color;
   box.innerHTML = BANNERS.map((x, i) => `<div class="bn-s${i === b ? " on" : ""}">${i === b ? `<h1>${tx(x.title)}</h1>` : `<div class="bn-h">${tx(x.title)}</div>`}<p>${tx(x.desc)}</p></div>`).join("");
 }
@@ -83,10 +92,11 @@ function drawCities() {
       drawCities(); drawNear(); drawShops(); });
 }
 
+let catHtml = "";
 function drawCats() {
   const gImg = c => catImg(c.id) || c.members.map(catImg).find(Boolean) || "";
   $("catGrid").classList.toggle("two", CATEGORIES.length <= 3);
-  $("catGrid").innerHTML = CATEGORIES.length <= 3
+  const html = CATEGORIES.length <= 3
     // 묶음 카테고리: 사진이 카드 전체를 채우고 글자는 사진 위에
     ? CATEGORIES.map(c => { const n = SHOPS.filter(s => catGroup(s.cat).id === c.id).length;
         return `<button class="cat-hero ${c.id === state.cat ? "on" : ""} cat-${c.id}" data-id="${c.id}"${gImg(c) ? ` style="background-image:url('${gImg(c)}')"` : ""}>
@@ -94,6 +104,9 @@ function drawCats() {
           ${n ? "" : `<span class="ch-cnt">${ui("soon")}</span>`}${c.id === state.cat ? `<span class="ch-on">✓</span>` : ""}</button>`; }).join("")
     : CATEGORIES.map(c =>
     `<button class="cat ${c.id === state.cat ? "on" : ""} ${gImg(c) ? "has-img" : ""}" data-id="${c.id}">${gImg(c) ? `<i class="cat-img" style="background-image:url('${gImg(c)}')"></i>` : `<span>${c.icon}</span>`}<b class="cat-n">${tx(c.name)}</b>${c.desc ? `<small class="cat-d">${tx(c.desc)}</small>` : ""}${SHOPS.some(s => catGroup(s.cat).id === c.id) ? "" : `<em class="soon">${ui("soon")}</em>`}</button>`).join("");
+  // 새 업체 정보가 와도 내용이 같으면 사진 칸을 다시 만들지 않아요 (다시 만들면 첫 화면 사진이 늦게 뜬 것으로 돼요)
+  if (html === catHtml && $("catGrid").firstElementChild) return;
+  $("catGrid").innerHTML = catHtml = html;
   $("catGrid").querySelectorAll("button").forEach(el => el.onclick = () => {
     state.cat = state.cat === el.dataset.id ? "" : el.dataset.id;
     drawCats(); drawShops();

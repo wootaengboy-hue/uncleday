@@ -1484,6 +1484,10 @@ os.makedirs("about", exist_ok=True); open("about/index.html", "w", encoding="utf
 _home = open("index.html", encoding="utf-8", newline="").read()
 _block = f'<!--ud-shops--><details class="about-faq"><summary>엉클데이 입점 업체 {len(live)}곳</summary><dl>{shop_links()}</dl></details><!--/ud-shops-->'
 _new = re.sub(r"<!--ud-shops-->.*?<!--/ud-shops-->", lambda m: _block, _home, count=1, flags=re.S)
+# 첫 화면 분야 사진 두 장을 먼저 받게 (<!--ud-preload--> · 관리자에서 사진을 바꾸면 여기도 따라 바뀌어요)
+_ci = d.get("catImgs") or {}
+_pre = "".join(f'<link rel="preload" as="image" href="{esc(u)}" fetchpriority="high">' for u in [next((_ci[k] for k in [c["id"]] + c.get("members", []) if _ci.get(k)), "") for c in d["categories"][:2]] if u)
+_new = re.sub(r"<!--ud-preload-->.*?<!--/ud-preload-->", lambda m: "<!--ud-preload-->" + _pre + "<!--/ud-preload-->", _new, count=1, flags=re.S)
 if live and _new != _home: open("index.html", "w", encoding="utf-8", newline="").write(_new)
 
 # ---- llms.txt : AI에게 "엉클데이는 이런 곳이고 정보는 여기 있어요" 알려 주는 안내문 (llmstxt.org 형식) ----

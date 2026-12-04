@@ -336,7 +336,7 @@ const UD_TRAIL = (() => {
     t = document.querySelector("header.top .top-in"); if (!t) return;
     new MutationObserver(later).observe(t, { childList: true, subtree: true, characterData: true });
     t.addEventListener("load", later, true); addEventListener("resize", later); addEventListener("ud-fit", later);
-    if (document.fonts) document.fonts.ready.then(later);
+    if (document.fonts) { document.fonts.ready.then(later); document.fonts.addEventListener("loadingdone", later); }   // 글꼴이 늦게 오면 머리글 폭을 다시 맞춰요
     later();
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
