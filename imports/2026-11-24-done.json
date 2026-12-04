@@ -1666,6 +1666,14 @@
       "title": "데모 · 사장님 소개 화면 주황 버튼 맞추기",
       "note": "데모 버튼과 소개 화면의 주황 알약을 같은 색 규칙으로 바꾸고, 영어 가이드 버튼 문구를 줄였어요.",
       "memo": "demo.css · demo.html · gioi-thieu.html · tools/share-build.py · .impeccable/config.json"
+    },
+    {
+      "group": "보안",
+      "priority": "high",
+      "status": "done",
+      "title": "데모 화면 '다음' 버튼 항상 보이게 하기",
+      "note": "휴대폰에서 안내 글이 길어도 이전 · 다음 버튼이 카드 아래에 늘 보여요.",
+      "memo": "demo.css · demo.html"
     }
   ]
 }
