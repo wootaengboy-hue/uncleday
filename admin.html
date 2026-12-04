@@ -532,6 +532,8 @@ button.cm-shop{cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden
 .noti-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
 .noti-h b{flex:1}
 .noti-h button{border:0;background:none;color:var(--main);font-weight:700;cursor:pointer;font-size:12.5px}
+/* 휴대폰 · 태블릿: 종 버튼이 화면 가운데쯤에 있어서, 알림창은 버튼이 아니라 머리글 폭에 맞춰 펼쳐요 (왼쪽이 잘리지 않게) */
+@media (max-width:900px){.top-in{position:relative}.bell-wrap{position:static}.noti{left:12px;right:12px;top:calc(100% - 4px);width:auto;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);overscroll-behavior:contain}}
 .ni{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid #f3efe6;cursor:pointer}
 .ni:hover{background:#fbfaf6}
 .ni.unread{background:#f3f8f5}
