@@ -8,6 +8,18 @@ const CHAT = (() => {
   const L = () => (typeof lang !== "undefined" ? lang : "ko");
   const t = (k, v) => ui("cb_" + k, v || {});
 
+  // 🏪 입점 문의 (첫 화면 맨 아래 '입점 문의하기'): 업체 사장님용 인사 · 칸 안내 · 첫 글 양식
+  // 베트남 사장님이 한국어 화면에서 눌러도 알아보게, 베트남어가 아닌 화면에는 베트남어를 같이 보여요 (카카오톡 링크는 빼요)
+  const PT = {
+    vi: { hello: "Xin chào! Đây là Uncle Day 😊\nCảm ơn bạn đã quan tâm đến việc đăng cơ sở trên Uncle Day.\nHãy gửi cho chúng tôi tên cơ sở, thành phố và số Zalo. Bạn cứ nhắn bằng tiếng Việt nhé.", name: "Tên cơ sở / người liên hệ", contact: "Zalo / số điện thoại", draft: "[Đăng ký hợp tác]\nTên cơ sở: " },
+    ko: { hello: "안녕하세요, 엉클데이예요 😊\n입점에 관심 가져 주셔서 감사해요.\n업체 이름, 도시, 연락받을 잘로·전화번호를 남겨 주세요.", name: "업체 이름 / 담당자", contact: "잘로 · 전화번호", draft: "[입점 문의]\n업체 이름: " },
+    en: { hello: "Hi! This is Uncle Day 😊\nThank you for your interest in listing your shop.\nPlease send us your shop name, city and Zalo or phone number.", name: "Shop name / contact person", contact: "Zalo / phone number", draft: "[Partner inquiry]\nShop name: " }
+  };
+  const pt = () => PT[L()] || PT.en;
+  let partner = false, partnerAfter = null;   // partnerAfter: 업체 인사를 어느 메시지 뒤에 둘지 (보내기 전에는 맨 아래)
+  const partnerHello = () => `<div class="cb-m us"><span>${(L() === "vi" ? [pt().hello] : [PT.vi.hello, pt().hello]).map(x => esc(x).replace(/\n/g, "<br>")).join("<br><br>")}</span></div>`;
+  const pinPartner = () => { if (partner && partnerAfter == null) partnerAfter = msgs.length ? msgs[msgs.length - 1].id : 0; };
+
   // 메시지 속 엉클데이 주소는 짧은 버튼 모양 링크로
   const linkify = h => h.replace(/https:\/\/(?:www\.)?uncleday\.com\/[^\s<]*/g, u => `<a class="cb-a" href="${u}">${/booking\.html/.test(u) ? t("voucher") : u}</a>`);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -85,27 +97,34 @@ const CHAT = (() => {
     const m = Math.max(1, +speed.min);
     return m <= 60 ? t("subMin", { n: m }) : m <= 24 * 60 ? t("subHr", { n: Math.ceil(m / 60) }) : t("sub");
   }
+  function withPartner(html, grps) {
+    if (partner && msgs.length) { let k = partnerAfter == null ? html.length : grps.findIndex(g => g[0].id > partnerAfter); html.splice(k < 0 ? html.length : k, 0, partnerHello()); }
+    return html.join("");
+  }
   function draw() {
     GAL = [];
+    const old = box.querySelector(".cb-form"), kept = {};   // 새 답장이 와서 다시 그려도 쓰던 글은 그대로
+    if (old) ["name", "contact", "body"].forEach(n => { if (old[n]) kept[n] = old[n].value; });
+    const focused = old && document.activeElement === old.body;
     const fmt = d => { try { return new Date(d).toLocaleTimeString(L(), { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
     const showForm = !known && !(typeof ACCT !== "undefined" && ACCT.user()) && !onVoucher;
     box.innerHTML = `<div class="cb-head"><div><b>${t("title")}</b><small>${subText()}</small></div><button type="button" class="cb-x" aria-label="close">✕</button></div>
       <div class="cb-list">
-        <div class="cb-m us"><span>${booking ? `<b>${esc(t("bk", { c: booking }))}</b><br>` : ""}${esc(t("hello")).replace(/\n/g, "<br>")}</span></div>
-        ${rows().map(grp => { const m = grp[0], z = grp[grp.length - 1];
+        ${partner ? (msgs.length ? "" : partnerHello()) : `<div class="cb-m us"><span>${booking ? `<b>${esc(t("bk", { c: booking }))}</b><br>` : ""}${esc(t("hello")).replace(/\n/g, "<br>")}</span></div>`}
+        ${withPartner(rows().map(grp => { const m = grp[0], z = grp[grp.length - 1];
           if (m.del) return `<div class="cb-m ${m.from === "admin" ? "us" : "me"}"><span class="cb-del">🚫 ${esc(t("deleted"))}</span><time>${fmt(m.at)}</time></div>`;
           const un = m.from !== "admin" && Date.now() - Date.parse(z.at) < 5 * 60e3 ? `<button type="button" class="cb-un" data-un="${m.id}">${esc(t("unsend"))}</button> · ` : "";
-          return `<div class="cb-m ${m.from === "admin" ? "us" : "me"}">${grp.length > 1 ? gridHtml(grp) : attHtml(m)}${isPh(m) ? "" : `<span>${linkify(esc(m.body)).replace(/\n/g, "<br>")}</span>`}<time>${un}${m.auto ? "🌐 " + ({ ko: "자동 번역", vi: "Tự động dịch" }[document.documentElement.lang] || "Auto-translated") + " · " : ""}${grp.length > 1 ? "📷 " + grp.length + " · " : ""}${fmt(z.at)}</time></div>`; }).join("")}
+          return `<div class="cb-m ${m.from === "admin" ? "us" : "me"}">${grp.length > 1 ? gridHtml(grp) : attHtml(m)}${isPh(m) ? "" : `<span>${linkify(esc(m.body)).replace(/\n/g, "<br>")}</span>`}<time>${un}${m.auto ? "🌐 " + ({ ko: "자동 번역", vi: "Tự động dịch" }[document.documentElement.lang] || "Auto-translated") + " · " : ""}${grp.length > 1 ? "📷 " + grp.length + " · " : ""}${fmt(z.at)}</time></div>`; }), rows())}
       </div>
       <form class="cb-form">
-        ${showForm ? `<div class="cb-who"><input name="name" placeholder="${t("name")}" maxlength="60" autocomplete="name"><input name="contact" placeholder="${t("contact")}" maxlength="100" autocomplete="tel"></div>` : ""}
+        ${showForm ? `<div class="cb-who"><input name="name" placeholder="${partner ? pt().name : t("name")}" maxlength="60" autocomplete="name"><input name="contact" placeholder="${partner ? pt().contact : t("contact")}" maxlength="100" autocomplete="tel"></div>` : ""}
         <div class="cb-row"><button type="button" class="cb-att" aria-label="${esc(t("attach"))}" title="${esc(t("attach"))}">📎</button><input type="file" class="cb-fi" accept="image/*,application/pdf" multiple hidden><textarea name="body" rows="1" placeholder="${t("ph")}" maxlength="2000"></textarea><button class="cb-send" type="submit">${t("send")}</button></div>
         <div class="cb-up" hidden></div>
         <div class="cb-foot">${msgs.length ? `<span>${t("keep")}</span>` : ""}
           ${typeof ACCT !== "undefined" && ACCT.on && !ACCT.user() ? `<button type="button" class="cb-link" data-login>${t("login")}</button>` : ""}
-          ${typeof SITE !== "undefined" && SITE.kakao ? `<a class="cb-link" href="${SITE.kakao}" target="_blank" rel="noopener">${t("kakao")}</a>` : ""}</div>
+          ${!partner && typeof SITE !== "undefined" && SITE.kakao ? `<a class="cb-link" href="${SITE.kakao}" target="_blank" rel="noopener">${t("kakao")}</a>` : ""}</div>
       </form>`;
-    const list = box.querySelector(".cb-list"); list.scrollTop = list.scrollHeight;
+    const list = box.querySelector(".cb-list"); list.scrollTop = partner && !msgs.length ? 0 : list.scrollHeight;   // 업체 인사는 베트남어(첫 줄)부터 보이게
     box.querySelector(".cb-x").onclick = () => toggle(false);
     const lg = box.querySelector("[data-login]"); if (lg) lg.onclick = () => ACCT.openLogin();
     const f = box.querySelector(".cb-form"), ta = f.body;
@@ -127,13 +146,15 @@ const CHAT = (() => {
     fi.onchange = () => { const fl = [...(fi.files || [])]; fi.value = ""; if (fl.length) sendFiles(fl); };
     ta.onpaste = e => { const fl = [...((e.clipboardData && e.clipboardData.files) || [])]; if (fl.length) { e.preventDefault(); sendFiles(fl); } };   // 붙여넣기(Ctrl+V)로도 보내요
     ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; };
+    ["name", "contact", "body"].forEach(n => { if (kept[n] && f[n]) f[n].value = kept[n]; });
+    if (kept.body) { ta.oninput(); if (focused) ta.focus(); }
     ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
     f.onsubmit = async e => {
-      e.preventDefault(); const body = ta.value.trim(); if (!body || sending) return; sending = true; f.querySelector(".cb-send").disabled = true;
+      e.preventDefault(); const body = ta.value.trim(); if (!body || sending) return; pinPartner(); sending = true; f.querySelector(".cb-send").disabled = true;
       try {
         const r = await LIVE.rpc("chat_send", { body, t: get() || null, bt: bt(), name: f.name ? f.name.value.trim() || null : null, contact: f.contact ? f.contact.value.trim() || null : null, lang: L(), page: typeof UD_TRAIL !== "undefined" ? UD_TRAIL.pack() : ((location.hash.match(/#\/shop\/([^/?]+)/) || [])[1] || (onVoucher ? "voucher" : "home")) });   // 어떤 화면을 보다가 문의했는지 · 어디서 왔는지
         if (r && r.token && !bt()) put(r.token);
-        known = true; take(r, true); ta.value = ""; draw(); box.querySelector(".cb-form textarea").focus();
+        known = true; take(r, true); box.querySelector(".cb-form textarea").value = ""; ta.value = ""; draw(); box.querySelector(".cb-form textarea").focus();
         if (typeof LIVE.track === "function") LIVE.track("chat");
       } catch (err) { alert(err.server ? err.message : t("err")); }
       sending = false; const sb = box.querySelector(".cb-send"); if (sb) sb.disabled = false;
@@ -141,7 +162,7 @@ const CHAT = (() => {
   }
   // 여러 장을 한꺼번에 (최대 10개): 사진이 2장 이상이면 한 묶음(g)으로 보내서 카톡처럼 모아 보여요
   async function sendFiles(list) {
-    const f = box.querySelector(".cb-form"), ta = f && f.body; if (!f || sending) return;
+    const f = box.querySelector(".cb-form"), ta = f && f.body; if (!f || sending) return; pinPartner();
     let files = list.filter(x => /^image\//.test(x.type) || x.type === "application/pdf");
     if (!files.length) { alert(t("type")); return; }
     if (files.length > 10) { alert(t("max")); files = files.slice(0, 10); }
@@ -171,7 +192,7 @@ const CHAT = (() => {
         last = j; known = true; if (k === 0) ta.value = "";
       } catch (err) { if (stopUp) break; fail++; if (files.length === 1) alert(err.message || t("err")); else if (fail === 1) alert(file.name + ": " + (err.message || t("err"))); }
     }
-    if (last) { take(last, true); draw(); if (typeof LIVE.track === "function") LIVE.track("chat"); }
+    if (last) { take(last, true); const nt = box.querySelector(".cb-form textarea"); if (nt) nt.value = ta.value; draw(); if (typeof LIVE.track === "function") LIVE.track("chat"); }
     sending = false; const u2 = box.querySelector(".cb-up"); if (u2) u2.hidden = true;
   }
   let changed = false;   // 상대가 보내기 취소한 메시지가 생기면 다시 그려요
@@ -206,7 +227,11 @@ const CHAT = (() => {
   // 상단 "상담하기"·업체 화면 아래 "상담" 버튼 → 사이트 채팅 열기
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-chat]"); if (!a) return;
-    e.preventDefault(); e.stopPropagation(); toggle(true);
+    e.preventDefault(); e.stopPropagation();
+    const wantPartner = a.dataset.chat === "partner";
+    if (wantPartner !== partner) { partner = wantPartner; box.innerHTML = ""; }   // 안내가 바뀌면 이전 양식 글은 비워요
+    partnerAfter = null; toggle(true);
+    if (partner) { setTimeout(() => { const ta = box.querySelector("textarea[name=body]"); if (ta && !ta.value) { ta.value = pt().draft; ta.oninput && ta.oninput(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 80); return; }
     const m = (window.SHOP_ID && [0, window.SHOP_ID]) || location.hash.match(/^#\/shop\/([^/?]+)/) || (/shop\.html$/.test(location.pathname) && [0, location.hash.slice(1)]);
     const shop = m && typeof SHOPS !== "undefined" && SHOPS.find(s => s.id === decodeURIComponent(m[1]));
     if (shop && !msgs.length) setTimeout(() => { const ta = box.querySelector("textarea[name=body]"); if (ta && !ta.value) { ta.value = t("shopQ", { shop: tx(shop.name) }); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.oninput && ta.oninput(); } }, 80);
