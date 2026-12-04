@@ -1562,6 +1562,14 @@
       "title": "업체 페이지 검색 제목을 실제 내용에 맞게 (영어 · 10개 언어)",
       "note": "가격 · 후기가 있을 때만 제목에 '가격 · 후기' · 이름에 도시가 있으면 한 번 더 안 붙임 (Da Nang Da Nang 고침) · CLAUDE.md 인계 메모 갱신",
       "memo": "tools/share-build.py · tools/ml_strings.py"
+    },
+    {
+      "group": "홈페이지",
+      "priority": "high",
+      "status": "done",
+      "title": "영어 · 다른 언어 업체 페이지와 도시 목록에 업체 사진 넣기",
+      "note": "업체 페이지 맨 위 대표 사진 16:9 (영어 + 10개 언어) · 도시 목록 카드 사진 3:2 (한국어 · 영어 · 다른 언어) · 대표 사진 없는 업체는 글만 · 자동 갱신의 글꼴 설치가 멈춰도 4분 뒤 다시 시도",
+      "memo": "tools/share-build.py shop_img · .github/workflows/share-pages.yml"
     }
   ]
 }

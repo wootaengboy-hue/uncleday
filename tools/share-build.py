@@ -280,7 +280,19 @@ h1,h2,h3{color:var(--navy);letter-spacing:-.03em;font-weight:800}h1{font-size:27
 .cta{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;padding:11px 20px;font-weight:700;text-decoration:none;margin:8px 4px 8px 0}.cta:hover{background:var(--orange-d)}
 dl dt{font-weight:700;margin-top:12px}dl dd{margin:4px 0 0}main a{color:var(--green)}main a.cta,main a.card,main a.chip{color:inherit}main a.cta{color:#fff}
 footer{background:var(--navy);color:#C9D2DC;font-size:13.5px;padding:26px max(16px,calc((100% - 968px)/2)) 50px;margin-top:44px;max-width:none}footer a{color:#fff}
+.ph-hero{display:block;width:100%;max-width:760px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:6px 0 14px;background:var(--sand)}
+.card .ph-card{display:block;width:calc(100% + 32px);max-width:none;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:15px 15px 0 0;margin:-14px -16px 10px;background:var(--sand)}
 @media(max-width:700px){h1{font-size:24px}}"""
+# 🖼️ 글 위주 페이지(도시 목록 · 영어와 다른 언어 업체 페이지)에 넣는 업체 대표 사진 — 한국어 화면에서 쓰는 사진 그대로
+def shop_img(x, alt, card=False):
+    src = x.get("img")
+    if not isinstance(src, str) or not src or src.startswith("data:"): return ""
+    if not src.startswith("http"): src = "/" + src.lstrip("/")
+    pos = str(x.get("imgPos") or "")
+    pos = f' style="object-position:{pos}"' if re.fullmatch(r"[0-9.]+% [0-9.]+%", pos) else ""
+    cls, w, h, how = ("ph-card", 600, 400, 'loading="lazy"') if card else ("ph-hero", 1600, 900, 'fetchpriority="high"')
+    return f'<img class="{cls}" src="{esc(src)}" alt="{esc(alt)}" width="{w}" height="{h}" {how} decoding="async"{pos}>'
+
 def hub_page(cid, shops_c):
     city = cities.get(cid, {}); cko = tx(city.get("name")); cen = CITY_EN.get(cid, lang(city.get("name"), "en")); url = f"{SITE}/c/{cid}/"
     by = {g: [x for x in shops_c if grp(x) == g] for g, _, _ in GROUPS}
@@ -301,7 +313,7 @@ def hub_page(cid, shops_c):
         sec += f'<h2>{esc(cko)} {esc(l)} <small class="en">{esc(le)}</small></h2><div class="grid">'
         for x in by[g]:
             sk, _, _ = facts(x); nm = tx(x.get("name")); u = f"/s/{x['id']}/"
-            sec += f'<a class="card" href="{u}"><b>{esc(nm)}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{" · " + won(prices(x)[0]) + "부터" if prices(x) else ""}</small><p>{esc(sk)}</p></a>'
+            sec += f'<a class="card" href="{u}">{shop_img(x, nm, True)}<b>{esc(nm)}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{" · " + won(prices(x)[0]) + "부터" if prices(x) else ""}</small><p>{esc(sk)}</p></a>'
             items.append({"@type": "ListItem", "position": len(items) + 1, "url": SITE + u, "name": nm})
         sec += "</div>"
     title = f"{cko} 마사지 · 스파 · 피부관리 한국어 예약 {len(shops_c)}곳 | 엉클데이"
@@ -487,6 +499,7 @@ def en_shop_page(x):
     near = [y for y in live if y.get("city") == cid and y["id"] != sid and grp(y) == grp(x)][:3]
     body = f"""<p class="date"><a href="/en/c/{cid}/">← {esc(cen)} massage, spa &amp; beauty</a></p>
 <h1>{esc(nm)} <small class="en">{esc(cen)} · {esc(kind2)}</small></h1>
+{shop_img(x, nm)}
 <p class="lead"><b>{esc(summary)}</b></p>
 {f'<p>{" ".join(f"<span class=chip>#{esc(t)}</span>" for t in tags)}</p>' if tags else ''}
 {f'<p>{esc(desc_en)}</p>' if desc_en else ''}
@@ -517,7 +530,7 @@ def en_hub_page(cid, shops_c):
         sec += f'<h2>{esc(cen)} {esc(le.lower())}</h2><div class="grid">'
         for x in by[g]:
             u = f"/en/s/{x['id']}/"; pr = mprices(x) or prices(x)
-            sec += f'<a class="card" href="{u}"><b>{esc(ename(x))}</b><small>{esc(SUB_EN2.get(x.get("cat"), ""))}{" · from " + vnd(pr[0]) if pr else ""}</small><p>{esc(en_facts(x))}</p></a>'
+            sec += f'<a class="card" href="{u}">{shop_img(x, ename(x), True)}<b>{esc(ename(x))}</b><small>{esc(SUB_EN2.get(x.get("cat"), ""))}{" · from " + vnd(pr[0]) if pr else ""}</small><p>{esc(en_facts(x))}</p></a>'
             items.append({"@type": "ListItem", "position": len(items) + 1, "url": SITE + u, "name": ename(x)})
         sec += "</div>"
     title = f"{cen} Massage, Spa & Beauty — {len(shops_c)} Trusted Shops | Uncle Day"
@@ -1349,6 +1362,7 @@ def ml_shop_page(L, x0):
     book = f"/s/{sid}/?lang={L}"
     body = f"""<p class="date"><a href="/{mdir(L)}/c/{cid}/">{esc(mf(S_["back"], city=cn))}</a></p>
 <h1>{esc(nm)} <small class="en">{esc(cn)} · {esc(kind)}</small></h1>
+{shop_img(x, nm)}
 <p class="lead"><b>{esc(summary)}</b></p>
 {f'<p>{" ".join(f"<span class=chip>#{esc(t)}</span>" for t in tags)}</p>' if tags else ''}
 {f'<p>{esc(desc_l)}</p>' if desc_l else ''}
@@ -1376,7 +1390,7 @@ def ml_hub_page(L, cid, shops_c):
         sec += f'<h2>{esc(cn)} · {esc(S_["groups"][g])}</h2><div class="grid">'
         for x in by[g]:
             has_l = x["id"] in ML_S[L]; u = f"/{mdir(L)}/s/{x['id']}/" if has_l else f"/en/s/{x['id']}/"; pr = mprices(x) or prices(x)
-            sec += f'<a class="card" href="{u}"><b>{esc(lt(x.get("name"), L))}</b><small>{esc(m_kind(L, x))}{" · " + esc(mf(S_["frm"], p=vnd(pr[0]))) if pr else ""}</small><p>{esc(m_facts(L, x) if has_l else en_facts(x))}</p></a>'
+            sec += f'<a class="card" href="{u}">{shop_img(x, lt(x.get("name"), L), True)}<b>{esc(lt(x.get("name"), L))}</b><small>{esc(m_kind(L, x))}{" · " + esc(mf(S_["frm"], p=vnd(pr[0]))) if pr else ""}</small><p>{esc(m_facts(L, x) if has_l else en_facts(x))}</p></a>'
             items.append({"@type": "ListItem", "position": len(items) + 1, "url": SITE + u, "name": lt(x.get("name"), L)})
         sec += "</div>"
     title = mf(S_["h_title"], city=cn, n=len(xs))
