@@ -1488,6 +1488,10 @@ _new = re.sub(r"<!--ud-shops-->.*?<!--/ud-shops-->", lambda m: _block, _home, co
 _ci = d.get("catImgs") or {}
 _pre = "".join(f'<link rel="preload" as="image" href="{esc(u)}" fetchpriority="high">' for u in [next((_ci[k] for k in [c["id"]] + c.get("members", []) if _ci.get(k)), "") for c in d["categories"][:2]] if u)
 _new = re.sub(r"<!--ud-preload-->.*?<!--/ud-preload-->", lambda m: "<!--ud-preload-->" + _pre + "<!--/ud-preload-->", _new, count=1, flags=re.S)
+# 지도 카드가 손님 언어의 업체 페이지로 연결되게: 어느 업체에 어느 언어 페이지가 있는지 (<!--ud-pages--> · map.js pageUrl)
+_pg = {"dirs": {"en": "en", **{K: mdir(K) for K in ML_LANGS if ML_S[K]}}, "ids": sorted(keep_en),
+       "miss": {K: sorted(i for i in keep_en if i not in ML_S[K]) for K in ML_LANGS if ML_S[K] and any(i not in ML_S[K] for i in keep_en)}}
+_new = re.sub(r"<!--ud-pages-->.*?<!--/ud-pages-->", lambda m: "<!--ud-pages--><script>window.UD_PAGES=" + json.dumps(_pg, ensure_ascii=True, separators=(",", ":")).replace("<", "\\u003c") + "</script><!--/ud-pages-->", _new, count=1, flags=re.S)
 if live and _new != _home: open("index.html", "w", encoding="utf-8", newline="").write(_new)
 
 # ---- llms.txt : AI에게 "엉클데이는 이런 곳이고 정보는 여기 있어요" 알려 주는 안내문 (llmstxt.org 형식) ----

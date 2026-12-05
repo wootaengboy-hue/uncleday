@@ -1,4 +1,4 @@
-/* 🗺️ 지도 — 첫 화면 작은 지도 + 하단 탭 '지역찾기'
+/* 🗺️ 지도 — 첫 화면 '지도로 보기'(접어 둠 · 누를 때만 불러와요) + 지역찾기 화면
  *  · 업체 위치는 우리가 가진 위도 · 경도(shop.geo)만 써요. 구글 지도의 사진 · 리뷰는 받지도 저장하지도 않아요.
  *  · 카드 · 목록에는 사진 · 이름 · 분야 · 도시 · 별점 · 가격 · 거리만 넣어요 (업체 연락처는 넣지 않아요).
  *  · 내 위치는 이 화면의 변수에만 두고 저장하거나 서버로 보내지 않아요.
@@ -21,12 +21,14 @@ const UDMAP = (() => {
   let view = "";                          // "home" | "area" | "" (업체 상세)
   let me = null;                          // 내 위치 [위도, 경도] — 메모리에만
   let asked = false;                      // 지역찾기에서 위치를 한 번 물어봤는지
+  let optOut = false;                     // 손님이 가까운 순을 끄거나 기준 장소를 고름 → 저절로 다시 켜지 않아요
+  const mine = () => me && state.fromName === "me";   // 가까운 순 칩이 켜져 있음 (위 · 아래 칩 · 카드 순서 · 안내 글이 모두 이 값을 따라요)
   const area = { cat: "all", city: "", mode: "map", sel: "", msg: "" };
-  const home = { list: [], sel: "", key: "" };
+  const home = { list: [], sel: "", key: "", open: false };   // open = 지도를 펼쳤는지 (이 화면에만 · 저장 안 함)
 
   // ---------- 보여 줄 업체
-  const homeCity = () => state.city !== "all" ? state.city : (me && nearCity(me)) || "danang";
-  const homeFrom = () => me && (state.city === "all" || nearCity(me) === state.city) ? me : CENTER[homeCity()] || CENTER.danang;
+  const homeCity = () => state.city !== "all" ? state.city : (mine() && nearCity(me)) || "danang";
+  const homeFrom = () => mine() && nearCity(me) && (state.city === "all" || nearCity(me) === state.city) ? me : CENTER[homeCity()] || CENTER.danang;
   // 첫 화면 카드: 보고 있는 도시의 ✦ 엉클 인증업체 먼저, 그다음 나머지 (각각 가까운 순 · 다른 도시 인증업체는 앞으로 안 당겨요)
   function homeList() {
     const from = homeFrom(), city = homeCity(), top = s => s.best && s.city === city ? 1 : 0;
@@ -43,19 +45,40 @@ const UDMAP = (() => {
   }
 
   // ---------- 카드 (여기에 적은 칸만 나와요)
+  const ARROW = '<span class="mc-arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M5.5 2.5 11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+  // 손님 언어의 업체 페이지 주소. 어느 업체에 어느 언어 페이지가 있는지는 index.html 의 UD_PAGES (share-previews 가 만들어요)
+  // 그 언어 페이지가 없으면(베트남어 · 번역 전 업체) 전체 업체 페이지를 그 언어로 열어요
+  function pageUrl(id) {
+    const base = shopLink(id); if (lang === "ko") return base;
+    const P = window.UD_PAGES, dir = P && P.dirs[lang];
+    return dir && P.ids.includes(id) && !(P.miss[lang] || []).includes(id) ? "/" + dir + base : base + "?lang=" + encodeURIComponent(lang);
+  }
+  // 가로 카드 · 미리보기 카드 · 목록 카드 모두 카드 전체가 업체 상세 링크
   function cardHtml(s, cls) {
     const img = s.img ? `<img src="${s.img}" alt="" loading="lazy" decoding="async" style="object-position:${s.imgPos || "50% 50%"}">` : phCard(s);
     const cat = catDetail(s.cat) || catGroup(s.cat);
     const dist = me && hasGeo(s) && distKm(me, s.geo) < 100 ? `<b class="dist">📍 ${distText(distKm(me, s.geo))}</b> · ` : "";
-    return `<article class="mc ${cls || ""}" data-id="${esc(s.id)}">
-      <a class="mc-top" href="${shopLink(s.id)}" tabindex="-1" aria-hidden="true"><div class="shop-media">${img}</div></a>
+    return `<a class="mc mc-link ${cls || ""}" data-id="${esc(s.id)}" href="${pageUrl(s.id)}" draggable="false" aria-label="${esc(ui("mapOpen", { n: tx(s.name) }))}">
+      <div class="mc-top"><div class="shop-media">${img}</div></div>
       <div class="mc-info"><b>${esc(tx(s.name))}</b>
         ${s.best ? `<span class="mc-cert">✦ ${esc(ui("certBadge"))}</span>` : ""}
         <div class="meta">${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}</div>
         ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${+s.reviews || 0})</small></div>` : ""}
-        <div class="price">${priceFrom(s)}</div>
-        <a class="mc-go" href="${shopLink(s.id)}">${esc(ui("mapDetail"))}</a>
-      </div></article>`;
+        <div class="price">${priceFrom(s).replace(/ ~$/, "\u00a0~")}</div>
+      </div>${ARROW}</a>`;
+  }
+
+  // ---------- 사진 핀: tools/pin-thumbs.py 가 만든 작은 파일 (images/pins/) · 없으면 기본 핀
+  function pinHash(t) { let h = 0; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) >>> 0; return ("0000000" + h.toString(16)).slice(-8); }
+  const pinFile = s => typeof s.img === "string" && s.img && !s.img.startsWith("data:") ? `images/pins/${String(s.id).toLowerCase().replace(/[^a-z0-9-]/g, "")}-${pinHash(s.img + "|" + (s.imgPos || ""))}.webp` : "";
+  const pinState = new Map();             // 파일 → true(받음) · false(없음)
+  function pinPhoto(b, s) {
+    const f = pinFile(s); if (!f || pinState.get(f) === false) return;
+    const i = new Image(); i.alt = ""; i.draggable = false;
+    i.onload = () => { pinState.set(f, true); b.classList.add("photo"); };
+    i.onerror = () => { pinState.set(f, false); b.classList.remove("photo"); i.remove(); };
+    if (pinState.get(f)) b.classList.add("photo");
+    i.src = f; b.appendChild(i);
   }
 
   // ---------- 구글 지도 (한 번만 불러와요)
@@ -63,6 +86,7 @@ const UDMAP = (() => {
   function fail() {
     if (failed) return; failed = true;
     document.body.classList.add("map-fail");
+    if (el("hmBig")) el("hmBig").textContent = ui("viewList");
     if (view === "area") drawArea();
   }
   function load() {
@@ -97,11 +121,12 @@ const UDMAP = (() => {
     return o;
   }
   const world = (g, z) => { const k = 256 * Math.pow(2, z), s = Math.sin(g[0] * Math.PI / 180); return [(g[1] + 180) / 360 * k, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * k]; };
-  function clusters(list, z) {            // 화면에서 44px 안에 모인 핀은 숫자 묶음으로
+  const NEAR = 56;                        // 화면에서 이 거리 안에 모인 핀은 숫자 묶음으로 (사진 핀 48px 이 겹치지 않게)
+  function clusters(list, z) {
     const out = [];
     list.forEach(s => {
       if (s.id === selId) return;
-      const p = world(s.geo, z), c = out.find(c => Math.hypot(c.p[0] - p[0], c.p[1] - p[1]) < 44);
+      const p = world(s.geo, z), c = out.find(c => Math.hypot(c.p[0] - p[0], c.p[1] - p[1]) < NEAR);
       if (c) c.items.push(s); else out.push({ p, items: [s] });
     });
     const sel = list.find(s => s.id === selId); if (sel) out.push({ items: [sel], sel: true });
@@ -117,12 +142,12 @@ const UDMAP = (() => {
       const pos = one ? s.geo : [c.items.reduce((a, x) => a + +x.geo[0], 0) / c.items.length, c.items.reduce((a, x) => a + +x.geo[1], 0) / c.items.length];
       b.className = one ? "ud-pin" + (c.sel ? " on" : "") : "ud-cluster";
       b.setAttribute("aria-label", one ? tx(s.name) : String(c.items.length));
-      if (one) { b.dataset.id = s.id; b.innerHTML = "<i></i>"; } else b.textContent = c.items.length;
+      if (one) { b.dataset.id = s.id; b.innerHTML = "<i></i>"; pinPhoto(b, s); } else b.textContent = c.items.length;
       b.onclick = e => { e.stopPropagation();
         if (one) { if (onPick) onPick(s.id); return; }
         const box = new google.maps.LatLngBounds(); c.items.forEach(x => box.extend(ll(x.geo)));
         gmap.fitBounds(box, 60);
-        google.maps.event.addListenerOnce(gmap, "idle", () => { if (gmap.getZoom() > 18) gmap.setZoom(18); });
+        google.maps.event.addListenerOnce(gmap, "idle", () => { if (gmap.getZoom() > 20) gmap.setZoom(20); });
       };
       pins.push(overlay(pos, b));
     });
@@ -134,19 +159,19 @@ const UDMAP = (() => {
     d.innerHTML = "<span></span>";
     mePin = overlay(me, d);
   }
-  function zoomToShow(center, g, z, box) {  // 고른 핀이 칸 밖이거나 지도 위 버튼에 가리면 중심은 그대로 두고 한 단계씩 넓게
-    const W = box.clientWidth, H = box.clientHeight, o = box.getBoundingClientRect();
+  function zoomToShow(center, s, z, box) {  // 고른 핀이 칸 밖이거나 지도 위 버튼에 가리면 중심은 그대로 두고 한 단계씩 넓게
+    const W = box.clientWidth, H = box.clientHeight, o = box.getBoundingClientRect(), photo = !!pinFile(s) && pinState.get(pinFile(s)) !== false;
     const btns = [...box.parentNode.querySelectorAll(":scope > a, :scope > button")].map(e => e.getBoundingClientRect()).filter(r => r.width);
     for (; z > 10; z--) {
-      const a = world(center, z), b = world(g, z), x = W / 2 + b[0] - a[0], y = H / 2 + b[1] - a[1];   // 핀 끝이 놓이는 곳
-      const l = x - 17, r = x + 17, t = y - 40;   // 끝 몇 점 닿는 것까지는 괜찮아요
-      if (l >= 4 && r <= W - 4 && t >= 4 && y <= H - 28 && !btns.some(q => l < q.right - o.left && r > q.left - o.left && t < q.bottom - o.top && y > q.top - o.top)) break;
+      const a = world(center, z), b = world(s.geo, z), x = W / 2 + b[0] - a[0], y = H / 2 + b[1] - a[1];   // 위치가 놓이는 곳
+      const half = photo ? 29 : 17, l = x - half, r = x + half, t = y - (photo ? 29 : 40), d = y + (photo ? 29 : 0);   // 사진 핀은 가운데, 기본 핀은 끝이 위치
+      if (l >= 4 && r <= W - 4 && t >= 4 && d <= H - 22 && !btns.some(q => l < q.right - o.left && r > q.left - o.left && t < q.bottom - o.top && d > q.top - o.top)) break;
     }
     return z;
   }
   // 지도를 지금 화면의 칸으로 옮기고 핀을 그려요
   async function paint(opt) {
-    if (!(await load()) || failed || view !== opt.view) return;
+    if (!(await load()) || failed || view !== opt.view || (opt.view === "home" && !home.open)) return;
     ensureMap();
     const box = el(opt.box); if (host.parentNode !== box) box.appendChild(host);
     gmap.setOptions({ gestureHandling: opt.view === "home" ? "cooperative" : "greedy", zoomControl: opt.view === "area",
@@ -157,11 +182,11 @@ const UDMAP = (() => {
   }
 
   // ---------- 첫 화면
-  let homeSeen = false, scrollT = 0, painted = "";
+  let scrollT = 0, painted = "";
   function drawHome(force) {
     const box = el("homeMap"); if (!box) return;
     const list = homeList(), from = homeFrom();
-    const key = [lang, state.city, me ? me.join() : "", list.map(s => s.id + (s.img || "")).join()].join("|");
+    const key = [lang, state.city, state.fromName, me ? me.join() : "", list.map(s => s.id + (s.img || "")).join()].join("|");
     if (key !== home.key || force) {
       home.key = key; home.list = list; home.sel = list[0] ? list[0].id : "";
       const near = me && from === me ? ui("mapFromMe") : ui("mapFrom", { p: cityName(homeCity()) });
@@ -169,11 +194,15 @@ const UDMAP = (() => {
       el("hmCards").innerHTML = list.length ? list.map(s => cardHtml(s, s.id === home.sel ? "on" : "")).join("") : `<p class="empty">${esc(ui("mapEmpty"))}</p>`;
       el("hmCards").scrollLeft = 0;
     }
-    el("hmBig").textContent = ui("mapBig");
-    el("hmMe").textContent = "📍 " + ui("mapMe");
-    if (view !== "home" || !homeSeen) return;
+    el("hmBig").textContent = ui(failed ? "viewList" : "mapBig");   // 지도가 안 떠도 지역찾기(목록)로 가는 길은 남겨요
+    el("hmNear").textContent = ui("nearBtn");
+    const near = state.fromName === "me"; el("hmNear").classList.toggle("on", near); el("hmNear").setAttribute("aria-pressed", String(near));
+    el("hmToggle").textContent = "🗺️ " + ui(home.open ? "mapHide" : "mapShow");
+    el("hmToggle").setAttribute("aria-expanded", String(home.open));
+    el("hmBox").hidden = !home.open; box.classList.toggle("open", home.open);
+    if (view !== "home" || !home.open) return;      // 접혀 있으면 지도를 불러오지 않아요
     const mk = "home|" + home.key, first = home.list.find(s => s.id === home.sel);
-    paint({ view: "home", box: "hmCanvas", list: home.list, sel: home.sel, center: painted === mk ? null : from, zoom: 13, show: first && first.geo,
+    paint({ view: "home", box: "hmCanvas", list: home.list, sel: home.sel, center: painted === mk ? null : from, zoom: 13, show: first,
       pick: id => { homeSelect(id, false); const c = homeCard(id); if (c) el("hmCards").scrollTo({ left: c.offsetLeft - el("hmCards").offsetLeft, behavior: "smooth" }); scrollT = -1; setTimeout(() => { scrollT = 0; }, 700); } })
       .then(() => { if (gmap && view === "home") painted = mk; });
   }
@@ -182,7 +211,7 @@ const UDMAP = (() => {
     if (!id) return;
     home.sel = id;
     el("hmCards").querySelectorAll(".mc").forEach(c => c.classList.toggle("on", c.dataset.id === id));
-    if (view !== "home" || !gmap || failed) return;
+    if (view !== "home" || !home.open || !gmap || failed) return;
     selId = id; drawPins();
     const s = home.list.find(x => x.id === id); if (s && pan) gmap.panTo(ll(s.geo));
   }
@@ -202,6 +231,7 @@ const UDMAP = (() => {
   function drawArea(recenter) {
     const list = areaList(), total = areaAll(), noGeo = total.length - list.length;
     el("amTitle").textContent = ui("tabArea");
+    el("amBack").textContent = "‹ " + ui("backHome");
     el("amCats").innerHTML = ["all", "massage", "barber", "nail"].map(c => `<button type="button" class="chip ${area.cat === c ? "on" : ""}" aria-pressed="${area.cat === c}" data-k="${c}">${esc(c === "all" ? ui("all") : ui("mapCat_" + c))}</button>`).join("");
     el("amCities").innerHTML = CITY_IDS.map(c => `<button type="button" class="chip ${area.city === c ? "on" : ""}" aria-pressed="${area.city === c}" data-k="${c}">${esc(cityName(c))}</button>`).join("");
     const mode = failed ? "list" : area.mode;
@@ -235,38 +265,62 @@ const UDMAP = (() => {
   }
 
   // ---------- 내 위치 (허용했을 때만 · 저장 · 전송 없음)
-  function locate(byUser) {
+  // 위치를 받으면 가까운 순 칩(위 · 아래)을 켜요. 서비스 도시 60km 밖이면 저절로 켜지 않아요 (직접 누르면 켜져요)
+  function adopt() {
+    if (!me || optOut) return;
+    if (state.fromName !== "me" && (state.fromName || !nearCity(me))) return;
+    state.from = me; state.fromName = "me"; drawNear(); drawShops();
+  }
+  function locate(byUser, done) {
     const say = k => { area.msg = k ? ui(k) : ""; if (view === "area") drawArea(); else if (byUser && el("hmNote")) el("hmNote").textContent = ui(k); };
     if (!navigator.geolocation) { if (byUser) say("locFail"); return; }
     try {
       navigator.geolocation.getCurrentPosition(p => {
         me = [p.coords.latitude, p.coords.longitude];
         const c = nearCity(me);
+        if (byUser) { optOut = false; if (c) state.fromName = "me"; }   // 직접 누른 경우: 골라 둔 기준 장소보다 내 위치
+        adopt();
         area.msg = c ? "" : ui("locFar");
         if (view === "area") { if (c) area.city = c; drawArea(!!c); }
         else if (view === "home") { drawHome(true); if (byUser && !c) el("hmNote").textContent = ui("locFar"); }
+        if (done) done();
       }, () => { if (byUser) say("locFail"); },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
     } catch (e) { if (byUser) say("locFail"); }
   }
-  async function locateIfAllowed() {      // 이미 허용해 둔 경우에만 조용히
-    try { const r = await navigator.permissions.query({ name: "geolocation" }); if (r.state === "granted") locate(false); } catch (e) {}
+  // 맨 위 '내 위치에서 가까운 순' 칩: 가로 카드와 아래 업체 목록을 함께 가까운 순으로 (다시 누르면 풀기)
+  function nearToggle() {
+    if (state.fromName === "me") { state.from = null; state.fromName = ""; drawNear(); drawShops(); setMe(null); return; }
+    locate(true, () => { state.from = me; state.fromName = "me"; drawNear(); drawShops(); drawHome(); if (!nearCity(me)) el("hmNote").textContent = ui("locFar"); });
+  }
+  function setMe(p) { me = p; optOut = !p; drawHome(true); drawMe(); }   // 아래 업체 목록의 칩 · '해제'와 맞춰요 (app.js 가 불러요)
+  const keepOff = () => { optOut = true; };                              // 아래에서 기준 장소를 고른 경우 (app.js)
+  function forget() {                      // 사이트를 보는 중에 위치 허용을 거둔 경우
+    if (!me) return;
+    me = null;
+    if (state.fromName === "me") { state.from = null; state.fromName = ""; drawNear(); drawShops(); }
+    drawMe(); sync();
+  }
+  async function locateIfAllowed() {      // 이미 허용해 둔 경우에만 조용히 (아직 안 물어본 상태에서는 묻지 않아요)
+    try {
+      const r = await navigator.permissions.query({ name: "geolocation" });
+      if (r.state === "granted") locate(false);
+      r.onchange = () => { if (r.state === "granted") locate(false); else forget(); };
+    } catch (e) {}
   }
 
   // ---------- 화면 전환 (app.js route 가 불러요)
   function show(v) {
     view = v;
     document.body.classList.toggle("view-area", v === "area"); if (v !== "area") document.body.classList.remove("am-full", "am-preview");
-    document.body.classList.toggle("view-detail", v === "");
     const a = el("area"); if (a) a.hidden = v !== "area";
-    document.querySelectorAll(".ud-tabs a").forEach(t => { const on = t.dataset.tab === v; t.classList.toggle("on", on); if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
     if (v === "area") {
       if (!area.city) area.city = state.city !== "all" ? state.city : (me && nearCity(me)) || "danang";
       fit(); drawArea();
       if (!asked && !me) { asked = true; locate(false); }
     } else if (v === "home") drawHome();
   }
-  function fit() {                        // 지역찾기 화면 높이 = 화면 − 머리글 − 하단 탭
+  function fit() {                        // 지역찾기 화면 높이 = 화면 − 머리글 − 상담 버튼 자리
     const h = document.querySelector("header.top");
     if (h) document.documentElement.style.setProperty("--hd-h", h.offsetHeight + "px");
   }
@@ -275,21 +329,14 @@ const UDMAP = (() => {
   function init() {
     if (!el("homeMap")) return;
     el("hmCards").addEventListener("scroll", homeScrolled, { passive: true });
-    el("hmMe").onclick = () => locate(true);
+    el("hmNear").onclick = nearToggle;
+    el("hmToggle").onclick = () => { home.open = !home.open; drawHome(); };
     el("amMe").onclick = el("amMeList").onclick = () => locate(true);
     el("amCats").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; area.cat = b.dataset.k; area.sel = ""; drawArea(); };
     el("amCities").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; area.city = b.dataset.k; area.sel = ""; area.msg = ""; drawArea(true); };
     el("amModes").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; area.mode = b.dataset.k; drawArea(); };
     addEventListener("resize", () => { if (view === "area") fit(); });
-    // 첫 화면 지도는 첫 그림이 다 뜬 뒤, 지도 칸이 보일 때 불러와요 (첫 화면 속도를 지켜요)
-    const watch = () => {
-      if (!("IntersectionObserver" in window)) { homeSeen = true; sync(); return; }
-      const io = new IntersectionObserver(x => { if (x.some(e => e.isIntersecting)) { io.disconnect(); homeSeen = true; if (view === "home") drawHome(); } });
-      io.observe(el("hmCanvas"));
-    };
-    const later = () => setTimeout(watch, 300);
-    if (document.readyState === "complete") later(); else addEventListener("load", later);
     locateIfAllowed();
   }
-  return { init, show, sync };
+  return { init, show, sync, setMe, keepOff };
 })();

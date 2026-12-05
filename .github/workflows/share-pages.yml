@@ -4,7 +4,7 @@ name: share-previews
 on:
   push:
     branches: [main]
-    paths-ignore: ["s/**", "og/**", "c/**", "en/**", "p/**", "blog/**", "about/**", "ja/**", "zh/**", "zh-tw/**", "ru/**", "fr/**", "de/**", "es/**", "hi/**", "th/**", "id/**", "data/osm.json", "sitemap.xml", "llms.txt"]
+    paths-ignore: ["s/**", "og/**", "c/**", "en/**", "p/**", "blog/**", "about/**", "ja/**", "zh/**", "zh-tw/**", "ru/**", "fr/**", "de/**", "es/**", "hi/**", "th/**", "id/**", "data/osm.json", "sitemap.xml", "llms.txt", "images/pins/**"]
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -61,9 +61,10 @@ jobs:
         run: |
           node tools/share-dump.js "$RUNNER_TEMP/share.json"
           python3 tools/share-build.py "$RUNNER_TEMP/share.json"
+          python3 tools/pin-thumbs.py "$RUNNER_TEMP/share.json" || echo "지도 핀 사진 건너뜀"
       - name: 바뀐 것만 올리기
         run: |
-          git add -A s og c en p blog about sitemap.xml llms.txt index.html; for L in ja zh zh-tw ru fr de es hi th id; do if [ -d "$L" ]; then git add -A "$L"; fi; done; [ -f data/osm.json ] && git add data/osm.json
+          git add -A s og c en p blog about sitemap.xml llms.txt index.html; if [ -d images/pins ]; then git add -A images/pins; fi; for L in ja zh zh-tw ru fr de es hi th id; do if [ -d "$L" ]; then git add -A "$L"; fi; done; [ -f data/osm.json ] && git add data/osm.json
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
           git diff --cached --name-only > "$RUNNER_TEMP/changed.txt"
           git config user.name "uncleday-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

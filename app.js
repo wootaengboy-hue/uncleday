@@ -36,18 +36,18 @@ function drawNear() {
     const v = e.target.value;
     if (v === "") { state.from = null; state.fromName = ""; }
     else { const p = PLACES[+v]; state.from = p.geo; state.fromName = v; state.city = p.city; drawCities(); }
-    drawNear(); drawShops(); UDMAP.sync();
+    UDMAP.keepOff(); drawNear(); drawShops(); UDMAP.sync();   // 위 지도 카드의 칩 표시도 맞춰요
   };
   $("openNow").onclick = () => { state.openNow = !state.openNow; drawNear(); drawShops(); };
   if ($("ocOnly")) $("ocOnly").onclick = () => { state.outcall = !state.outcall; drawNear(); drawShops(); };
-  if ($("nearOff")) $("nearOff").onclick = () => { state.from = null; state.fromName = ""; drawNear(); drawShops(); };
+  if ($("nearOff")) $("nearOff").onclick = () => { const mine = state.fromName === "me"; state.from = null; state.fromName = ""; drawNear(); drawShops(); if (mine) UDMAP.setMe(null); else UDMAP.sync(); };
   $("nearMe").onclick = () => {
     const msg = t => { $("nearMsg").textContent = t; };
     if (!navigator.geolocation) { msg(ui("nearFail")); return; }
     msg(ui("nearWait"));
     try {
       navigator.geolocation.getCurrentPosition(
-        pos => { state.from = [pos.coords.latitude, pos.coords.longitude]; state.fromName = "me"; drawNear(); drawShops(); },
+        pos => { state.from = [pos.coords.latitude, pos.coords.longitude]; state.fromName = "me"; drawNear(); drawShops(); UDMAP.setMe(state.from); },
         () => msg(ui("nearFail")),
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
     } catch (e) { msg(ui("nearFail")); }
@@ -180,21 +180,22 @@ function drawShops() {
   if (full && !SHOPS.some(s => any(textOf(s), "all"))) missLater(state.q);
   if (!list.length) { $("shopGrid").innerHTML = `<p class="empty">${state.openNow ? ui("op_none") : state.q ? ui("empty") : ui("comingSoon")}</p>`; return; }
   // 카테고리를 고르지 않았으면 카테고리별로 묶어서 보여줘요
-  if (state.from) {
-    const far = list.filter(s => !s.geo);
-    const near = list.filter(s => s.geo).sort((a, b) => distKm(state.from, a.geo) - distKm(state.from, b.geo));
-    $("shopGrid").innerHTML = grid(near.concat(far));
+  // 가까운 순: 위치가 있는 업체를 가까운 차례로, 위치가 없는 업체는 그 뒤에
+  const byFrom = arr => !state.from ? arr : arr.filter(s => s.geo).sort((a, b) => distKm(state.from, a.geo) - distKm(state.from, b.geo)).concat(arr.filter(s => !s.geo));
+  // 기준 장소를 고르면 한 줄로 · '내 위치에서 가까운 순'은 아래의 분야 묶음을 그대로 두고 묶음 안에서만 가까운 순
+  if (state.from && state.fromName !== "me") {
+    $("shopGrid").innerHTML = grid(byFrom(list));
     return;
   }
   if (!state.cat) {
     const first = state.city === "all" && !full && !state.openNow && !state.outcall;   // 검색 · 지역 · 필터를 고르면 결과를 다 보여 줘요
     $("shopGrid").innerHTML = CATEGORIES.map(c => {
-      const arr = list.filter(s => catGroup(s.cat).id === c.id);
+      const arr = byFrom(list.filter(s => catGroup(s.cat).id === c.id));
       const cut = first && !moreOpen.has(c.id) && arr.length > MORE_N;
       return arr.length ? `<h3 class="cat-title">${c.icon} ${tx(c.name)} <small>${arr.length}</small></h3>${grid(arr, cut)}${cut ? `<button type="button" class="more-btn" data-more="${c.id}">${(MORE_T[lang] || MORE_T.en).replace("{n}", arr.length - MORE_N)} ▾</button>` : ""}` : "";
     }).join("");
   } else {
-    $("shopGrid").innerHTML = grid(list);
+    $("shopGrid").innerHTML = grid(byFrom(list));
   }
 }
 
@@ -254,10 +255,12 @@ drawCities(); drawNear(); drawCats(); drawShops();
 
 // ---------- 화면 전환: 업체를 누르면 새로고침 없이 상세 화면으로, 뒤로 가면 보던 위치로 (첫 화면 · 지역찾기 · 업체 상세)
 let homeY = 0, areaY = 0;
+// 지도 카드(.mc)의 주소는 손님 언어의 업체 페이지예요 (새 탭 · 주소 복사용) · 그냥 누르면 새로고침 없이 상세 화면
+const CARD_PAGE = /^(?:\/(?:en|ja|zh|zh-tw|ru|fr|de|es|hi|th|id))?\/s\/([^/?#]+)\/(?:\?lang=[\w-]+)?$/;
 document.addEventListener("click", e => {
-  const a = e.target.closest('a[href^="/s/"], a[href^="#/shop/"], a[href="#/map"]'); if (!a) return;
+  const a = e.target.closest('a[href*="/s/"], a[href^="#/shop/"], a[href="#/map"]'); if (!a) return;
   if (!$("home").hidden) homeY = window.scrollY; else if (!$("area").hidden) areaY = window.scrollY;
-  const m = a.getAttribute("href").match(/^\/s\/([^/]+)\/$/);
+  const m = a.getAttribute("href").match(a.classList.contains("mc") ? CARD_PAGE : /^\/s\/([^/]+)\/$/);
   if (m && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0 && a.target !== "_blank") { e.preventDefault(); location.hash = "#/shop/" + m[1]; }
 }, true);
 function closeDetail() {

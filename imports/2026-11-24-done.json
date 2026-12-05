@@ -1706,6 +1706,38 @@
       "title": "지도와 하단 탭 '지역찾기' 만들기",
       "note": "첫 화면 작은 지도, 지역찾기 전체 지도 · 목록, 내 위치 캐릭터를 만들었어요. 첫 화면 카드는 인증업체를 먼저 보여 주고 그다음 가까운 순이에요. 실제 구글 지도로 확인했어요.",
       "memo": "map.js · app.js · i18n.js · style.css · index.html"
+    },
+    {
+      "group": "손님 화면",
+      "priority": "high",
+      "status": "done",
+      "title": "하단 탭 되돌리기 · 지도 카드 전체 누르기 · 개인정보처리방침에 지도 안내",
+      "note": "하단 홈 · 지역찾기 탭을 없애고, 첫 화면 가로 카드와 지도 미리보기 카드는 카드 전체를 누르면 업체 상세로 가게 했어요. 360 태국어 · 러시아어 줄바꿈을 고치고 개인정보처리방침(한국어)에 지도 · 내 위치 안내를 넣었어요.",
+      "memo": "index.html · map.js · style.css · i18n.js · chat.js · privacy.html"
+    },
+    {
+      "group": "손님 화면",
+      "priority": "high",
+      "status": "done",
+      "title": "지도 접어 두기 · 지도 사진 핀 · 지역찾기 홈 버튼 · 방침 3개 언어",
+      "note": "첫 화면 지도는 접어 두고 '지도로 보기'를 누를 때만 불러와요. 지도 핀은 업체 사진으로 바꾸고, 지역찾기에 '‹ 홈'을 넣었어요. 개인정보처리방침은 3개 언어를 맞추고 휴대폰 옆 밀림을 고쳤어요.",
+      "memo": "index.html · map.js · app.js · i18n.js · style.css · privacy.html · tools/pin-thumbs.py · images/pins · share-pages.yml"
+    },
+    {
+      "group": "손님 화면",
+      "priority": "medium",
+      "status": "done",
+      "title": "'가까운 순' 칩 상태 맞추기",
+      "note": "위치를 허용한 손님은 첫 화면의 위 · 아래 '가까운 순' 칩이 켜진 채로 시작하고 항상 같은 상태로 보여요. 둥근 네모 핀은 바꿔 쓸 수 있게 남겨 뒀어요.",
+      "memo": "map.js · app.js · style.css · index.html · booking.html · history.html · shop.html"
+    },
+    {
+      "group": "손님 화면",
+      "priority": "medium",
+      "status": "done",
+      "title": "가까운 순에서도 분야 묶음 유지 · 지도 카드 언어 주소",
+      "note": "위치를 허용해도 첫 화면은 분야 묶음과 '더 보기'를 그대로 보여 주고 묶음 안에서만 가까운 순이에요. 지도 카드 주소는 손님이 보던 언어의 상세 페이지예요.",
+      "memo": "map.js · app.js · index.html · tools/share-build.py"
     }
   ]
 }
