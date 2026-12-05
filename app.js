@@ -279,18 +279,67 @@ addEventListener("hashchange", () => { route(); hdOff(); hdLater(); });
 route();
 
 /* 🤝 엉클데이와 함께하는 곳 — 제휴 업체 사진이 옆으로 천천히 흘러가요 (labsby 로고 띠처럼)
- *  예약 받는(검수 끝난) 업체 중 사진 있는 곳만 · 인증업체(✦) 먼저 · 마우스를 올리거나 손가락을 대면 멈춰요 · '움직임 줄이기' 설정이면 손으로 넘기는 줄로 */
+ *  예약 받는(검수 끝난) 업체 중 사진 있는 곳만 · 인증업체(✦) 먼저 · 평소에는 저절로 흐르고, 손가락으로 밀거나 마우스로 끌어서 찾을 수 있어요
+ *  (만지는 동안 · 마우스를 올린 동안은 멈추고, 놓으면 2초 뒤 다시 흘러요) · 누르면 업체 상세 화면 · '움직임 줄이기' 설정이면 손으로 넘기는 줄로 */
+let wuStop = null, wuAt = 0;   // wuAt: 한 묶음 안에서 지금 보고 있는 자리 (0~1) — 다시 그려도 이어져요
+function wuRun(box, secs) {
+  const mask = box.querySelector(".wu-mask"), track = box.querySelector(".wu-track");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const unit = () => (track.scrollWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)) / 3;   // 똑같은 묶음 3개 중 하나의 폭
+  let pos = null, last = 0, raf = 0, hover = false, touching = false, drag = null, until = 0, dragged = false;
+  const hold = ms => { until = Math.max(until, performance.now() + ms); };
+  const frame = now => {
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(now - (last || now), 64) / 1000; last = now;
+    if (!mask.clientWidth || calm.matches) { pos = null; return; }
+    const u = unit(); if (u <= 0) return;
+    if (pos === null) { pos = u * (1 + wuAt); mask.scrollLeft = pos; return; }   // 처음 · 상세 화면에서 돌아왔을 때
+    const x = mask.scrollLeft;
+    if (hover || touching || drag || now < until || mask.querySelector(":focus-visible")) {
+      pos = x;
+      // 가운데 묶음에서 벗어나면 같은 그림 자리로 옮겨요 — 밀고 있을 때는 끝에 닿기 직전에만 (관성 스크롤이 끊기지 않게)
+      const idle = !touching && !drag && now > until - 1500, max = mask.scrollWidth - mask.clientWidth;
+      if ((idle && (x < u * .5 || x > u * 1.5)) || x < 40 || x > max - 40) {
+        const to = x < u ? x + u : x - u;
+        if (drag) drag.left += to - x;
+        mask.scrollLeft = pos = to;
+      }
+    } else {
+      pos += u / secs * dt;
+      if (pos >= u * 2) pos -= u; else if (pos < u * .5) pos += u;
+      mask.scrollLeft = pos;
+    }
+    wuAt = (((pos % u) + u) % u) / u;
+  };
+  mask.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
+  mask.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hover = false; hold(300); } });
+  mask.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+  ["touchend", "touchcancel"].forEach(t => mask.addEventListener(t, () => { touching = false; hold(2000); }, { passive: true }));
+  mask.addEventListener("wheel", () => hold(2000), { passive: true });
+  mask.addEventListener("scroll", () => { if (performance.now() < until) hold(2000); }, { passive: true });   // 밀고 난 뒤 미끄러지는 동안은 계속 기다려요
+  // PC: 마우스로 끌어서 넘기기 (끌었으면 업체가 눌리지 않아요)
+  const move = e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) { dragged = true; mask.classList.add("wu-drag"); } if (dragged) mask.scrollLeft = drag.left - dx; };
+  const up = () => { if (!drag) return; drag = null; mask.classList.remove("wu-drag"); hold(2000); setTimeout(() => { dragged = false; }, 0); };
+  const eat = e => { if (dragged && mask.contains(e.target)) { e.preventDefault(); e.stopPropagation(); } };
+  mask.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button !== 0) return; dragged = false; drag = { x: e.clientX, left: mask.scrollLeft }; });
+  mask.addEventListener("dragstart", e => e.preventDefault());
+  addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up); addEventListener("click", eat, true);
+  raf = requestAnimationFrame(frame);
+  return () => { cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); removeEventListener("click", eat, true); };
+}
 function drawWithUs() {
   const box = $("withUs"); if (!box) return;
   const list = SHOPS.filter(s => s.img && s.verified && !s.hidden).sort((a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0) || (b.rating || 0) - (a.rating || 0)).slice(0, 18);
   if (list.length < 4) { box.hidden = true; return; }
   const item = (s, dup) => `<a class="wu-i" href="${shopLink(s.id)}"${dup ? ' tabindex="-1" aria-hidden="true"' : ""}><span class="wu-img"><img src="${s.img}" alt="" loading="lazy" decoding="async" onerror="this.closest('.wu-i').remove()" style="object-position:${s.imgPos || "50% 50%"}"></span><b>${esc(tx(s.name).replace(/\s*\(.*\)\s*$/, ""))}</b></a>`;
-  // 넓은 화면에서도 띠가 끊기지 않게 최소 14칸이 되도록 반복한 뒤 한 번 더 이어 붙여요 (앞 절반만 키보드로 고를 수 있게)
+  // 넓은 화면에서도 띠가 끊기지 않게 최소 14칸이 되도록 반복한 묶음을 3번 이어 붙여요 (양쪽으로 밀 수 있게 가운데에서 시작 · 가운데 묶음만 키보드로 고를 수 있게)
   const base = Array.from({ length: Math.max(1, Math.ceil(14 / list.length)) }, () => list).flat();
-  const row = base.map((s, i) => item(s, i >= list.length)).join("") + base.map(s => item(s, true)).join("");
+  const copy = real => base.map((s, i) => item(s, !real || i >= list.length)).join("");
+  if (wuStop) wuStop();
   box.innerHTML = `<h2>${ui("withUs")}</h2><p class="wu-sub">${ui("withUsSub")}</p>
-    <div class="wu-mask"><div class="wu-track" style="--wu-dur:${base.length * 3.2}s">${row}</div></div>`;
+    <div class="wu-mask"><div class="wu-track">${copy(false)}${copy(true)}${copy(false)}</div></div>`;
   box.hidden = false; box.classList.remove("wu-wait");
+  wuStop = wuRun(box, base.length * 3.2);   // 한 묶음이 지나가는 시간(초) = 예전 흐르는 속도 그대로
 }
 drawWithUs();
 setTimeout(() => $("withUs")?.classList.remove("wu-wait"), 6000);
