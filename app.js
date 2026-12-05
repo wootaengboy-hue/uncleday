@@ -36,7 +36,7 @@ function drawNear() {
     const v = e.target.value;
     if (v === "") { state.from = null; state.fromName = ""; }
     else { const p = PLACES[+v]; state.from = p.geo; state.fromName = v; state.city = p.city; drawCities(); }
-    drawNear(); drawShops();
+    drawNear(); drawShops(); UDMAP.sync();
   };
   $("openNow").onclick = () => { state.openNow = !state.openNow; drawNear(); drawShops(); };
   if ($("ocOnly")) $("ocOnly").onclick = () => { state.outcall = !state.outcall; drawNear(); drawShops(); };
@@ -89,7 +89,7 @@ function drawCities() {
       if (!$("detail").hidden) location.hash = "";
       // 다른 도시를 고르면 그 도시와 맞지 않는 기준 장소는 해제
       if (state.from && state.fromName !== "me" && state.city !== "all" && PLACES[+state.fromName].city !== state.city) { state.from = null; state.fromName = ""; }
-      drawCities(); drawNear(); drawShops(); });
+      drawCities(); drawNear(); drawShops(); UDMAP.sync(); });
 }
 
 let catHtml = "";
@@ -252,29 +252,42 @@ $("faq").innerHTML = FAQ.map(f => `<details><summary>${tx(f.q)}</summary><p>${tx
 
 drawCities(); drawNear(); drawCats(); drawShops();
 
-// ---------- 화면 전환: 업체를 누르면 새로고침 없이 상세 화면으로, 뒤로 가면 보던 위치로
-let homeY = 0;
+// ---------- 화면 전환: 업체를 누르면 새로고침 없이 상세 화면으로, 뒤로 가면 보던 위치로 (첫 화면 · 지역찾기 · 업체 상세)
+let homeY = 0, areaY = 0;
 document.addEventListener("click", e => {
-  const a = e.target.closest('a[href^="/s/"], a[href^="#/shop/"]'); if (!a) return;
-  if ($("detail").hidden) homeY = window.scrollY;
+  const a = e.target.closest('a[href^="/s/"], a[href^="#/shop/"], a[href="#/map"]'); if (!a) return;
+  if (!$("home").hidden) homeY = window.scrollY; else if (!$("area").hidden) areaY = window.scrollY;
   const m = a.getAttribute("href").match(/^\/s\/([^/]+)\/$/);
   if (m && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0 && a.target !== "_blank") { e.preventDefault(); location.hash = "#/shop/" + m[1]; }
 }, true);
+function closeDetail() {
+  $("detail").hidden = true; $("detail").innerHTML = "";
+  document.querySelectorAll(".cta-bar").forEach(e => e.remove());
+  document.body.classList.remove("has-cta");
+  document.title = HOME_TITLE;
+}
 function route() {
   const m = location.hash.match(/^#\/shop\/(.+)$/);
   if (m) {
     $("home").hidden = true; $("detail").hidden = false;
+    UDMAP.show("");
     renderShop(decodeURIComponent(m[1]));
     window.scrollTo(0, 0);
+  } else if (location.hash === "#/map") {
+    if (!$("detail").hidden) closeDetail();
+    $("home").hidden = true;
+    UDMAP.show("area");
+    window.scrollTo(0, areaY);
   } else {
-    if ($("detail").hidden) return;
-    $("detail").hidden = true; $("detail").innerHTML = "";
-    document.querySelectorAll(".cta-bar").forEach(e => e.remove());
-    document.body.classList.remove("has-cta");
-    $("home").hidden = false; document.title = HOME_TITLE;
+    if (!$("home").hidden) return;
+    if (!$("detail").hidden) closeDetail();
+    $("home").hidden = false;
+    UDMAP.show("home");
     window.scrollTo(0, homeY);
   }
 }
+UDMAP.init();
+UDMAP.show("home");
 addEventListener("hashchange", () => { route(); hdOff(); hdLater(); });
 route();
 
@@ -347,7 +360,7 @@ setTimeout(() => $("withUs")?.classList.remove("wu-wait"), 6000);
 // 데이터베이스에서 새 정보가 오면 화면을 다시 그려요
 window.onLiveUpdate = () => {
   if (!(typeof BANNER_IMG !== "undefined" && BANNER_IMG)) drawBanner();
-  drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs(); $("withUs")?.classList.remove("wu-wait");
+  drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs(); $("withUs")?.classList.remove("wu-wait"); UDMAP.sync();
   const m = location.hash.match(/^#\/shop\/(.+)$/);
   if (m && !document.querySelector("#detail form:not([hidden]) input:focus, #detail textarea:focus")) renderShop(decodeURIComponent(m[1]));
 };

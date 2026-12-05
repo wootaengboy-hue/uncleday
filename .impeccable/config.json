@@ -183,6 +183,33 @@
         ],
         "createdAt": "2026-12-04T13:21:52.016Z",
         "reason": "User confirmed: navy shadow is status board card decoration"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "shop.html"
+        ],
+        "createdAt": "2026-12-05T09:34:43.524Z",
+        "reason": "User confirmed: cream background is the Uncle Day brand color"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "history.html"
+        ],
+        "createdAt": "2026-12-05T09:34:43.784Z",
+        "reason": "User confirmed: cream background is the Uncle Day brand color"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "booking.html"
+        ],
+        "createdAt": "2026-12-05T09:34:44.071Z",
+        "reason": "User confirmed: cream background is the Uncle Day brand color"
       }
     ]
   }
