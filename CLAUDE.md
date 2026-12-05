@@ -160,6 +160,8 @@
 ## 3. 남은 일
 
 ### 대표님이 할 일
+- **지도 하루 불러오기 한도** 설정 (Google Cloud · 지도가 첫 화면 맨 위라 첫 화면 방문이 거의 다 1회로 세어져요)
+- 아이폰 사파리에서 지도 · 지역찾기 확인
 - Supabase → Edge Functions → **gsc** 다시 올리기 (raw: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/functions/gsc/index.ts` · 비밀값 · Verify JWT 그대로) — 안 올리면 검색어 표가 100개에서 잘림
 - **폭시 MD 가격표** 받아서 등록 · 카드 결제 되는지 업체 확인
 - 서치 콘솔에서 `/about/` 과 첫 화면 색인 생성 요청 · 2~4주 뒤 `엉클` 필터 다시 확인
@@ -168,6 +170,7 @@
 - NQ 스파 업체 확인: 영업 시작 09:00/08:30 · CO2 가격 차이 · "처음 3일" 뜻 · 산소 관리 순서가 '산소 디톡스'가 맞는지
 
 ### 다음 작업
+- **지도 위치 채우기** (12/5 기준 56곳 중 22곳은 위치 없음 · Search Console 상위 `foxy-md-clinic` · `emly-beauty` · `nq-spa` 포함 · 인증업체 `happy-skin` 포함) · 그다음 '대략 위치' 22곳 정확히
 - **저장소 비공개 전환 (A안 · Pro 가입) — 업체 계약 시작 · 홍보 시작 전 또는 1~2달 안에** (전환은 대표님이 GitHub 에서 직접 · 아직 준비 작업은 안 함)
   - Pro 가입이 먼저 (무료 상태로 비공개로 바꾸면 사이트가 내려감)
   - A안: 자동 갱신이 `imports/` 를 Supabase 관리자 전용 칸에 옮겨 담게 바꾸기 (지금 `admin.js` 는 GitHub raw 주소에서 읽어서 비공개가 되면 끊김)
