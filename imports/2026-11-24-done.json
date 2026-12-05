@@ -1738,6 +1738,14 @@
       "title": "가까운 순에서도 분야 묶음 유지 · 지도 카드 언어 주소",
       "note": "위치를 허용해도 첫 화면은 분야 묶음과 '더 보기'를 그대로 보여 주고 묶음 안에서만 가까운 순이에요. 지도 카드 주소는 손님이 보던 언어의 상세 페이지예요.",
       "memo": "map.js · app.js · index.html · tools/share-build.py"
+    },
+    {
+      "group": "손님 화면",
+      "priority": "medium",
+      "status": "done",
+      "title": "첫 화면 배너를 4장 슬라이드로 교체",
+      "note": "그림 4장 위에 13개 언어 글과 단추를 얹은 슬라이드 배너예요. 4초마다 넘어가고 밀어서도 넘기며, 누르면 상담이 열려요.",
+      "memo": "banner.js · style.css · app.js · data.js · index.html · images/banners/"
     }
   ]
 }

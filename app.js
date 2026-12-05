@@ -56,28 +56,8 @@ function drawNear() {
 document.title = HOME_TITLE;
 drawCommon();
 
-// 배너 (4초마다 전환)
-let b = 0;
-// 문구를 모두 같은 칸에 겹쳐 두고 하나만 보여요 → 가장 긴 문구 높이로 고정돼서 바뀔 때 화면이 밀리지 않아요
-// 배너 큰 제목의 주아체는 지금 제목에 쓰는 글자만 받아요 (전체를 받으면 파일이 여러 개)
-let juaText = "";
-function juaFont() {
-  const s = [...new Set(" a" + BANNERS.map(x => tx(x.title)).join(""))].sort().join("");   // " a" = 일본어 · 중국어 제목도 줄 높이가 지금과 같게
-  if (!s || s === juaText) return; juaText = s;
-  let l = $("juaCss"); if (!l) { l = document.createElement("link"); l.id = "juaCss"; l.rel = "stylesheet"; document.head.appendChild(l); }
-  l.href = "https://fonts.googleapis.com/css2?family=Jua&display=swap&text=" + encodeURIComponent(s);
-}
-function drawBanner() {
-  const box = $("bnText"); if (!box) return;
-  juaFont();
-  $("banner").style.background = BANNERS[b].color;
-  box.innerHTML = BANNERS.map((x, i) => `<div class="bn-s${i === b ? " on" : ""}">${i === b ? `<h1>${tx(x.title)}</h1>` : `<div class="bn-h">${tx(x.title)}</div>`}<p>${tx(x.desc)}</p></div>`).join("");
-}
-// 배너 이미지가 정해져 있으면 그 이미지를 보여주고, 없으면 글자 배너를 돌려요
-if (typeof BANNER_IMG !== "undefined" && BANNER_IMG) {
-  $("banner").classList.add("img-banner");
-  $("banner").innerHTML = `<img src="${BANNER_IMG}" alt="${tx(SITE.name)} - Today is your special day">`;
-} else { drawBanner(); setInterval(() => { b = (b + 1) % BANNERS.length; drawBanner(); }, 4000); }
+// 배너 (banner.js)
+initHero($("banner"));
 
 function drawCities() {
   const all = [{ id: "all", name: ui("all") }, ...CITIES];
@@ -362,7 +342,6 @@ setTimeout(() => $("withUs")?.classList.remove("wu-wait"), 6000);
 
 // 데이터베이스에서 새 정보가 오면 화면을 다시 그려요
 window.onLiveUpdate = () => {
-  if (!(typeof BANNER_IMG !== "undefined" && BANNER_IMG)) drawBanner();
   drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs(); $("withUs")?.classList.remove("wu-wait"); UDMAP.sync();
   const m = location.hash.match(/^#\/shop\/(.+)$/);
   if (m && !document.querySelector("#detail form:not([hidden]) input:focus, #detail textarea:focus")) renderShop(decodeURIComponent(m[1]));

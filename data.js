@@ -96,16 +96,7 @@ const CATEGORY_DETAIL = [
       { ko: "통역 동행", en: "Interpreter", vi: "Phiên dịch" } ] }
 ];
 
-// 5) 배너
-// 메인 배너 이미지 (비우면 아래 글자 배너가 4초마다 바뀌며 나와요)
-const BANNER_IMG = "";
-
-const BANNERS = [
-  { title: { ko: "추가 요금 없이 업체 가격 그대로", en: "Same price as booking direct", vi: "Giá như đặt trực tiếp" },
-    desc:  { ko: "엉클데이로 예약해도 더 내는 돈이 없어요", en: "No extra fees when you book with us", vi: "Không phát sinh phí khi đặt qua chúng tôi" }, color: "#116241" },
-  { title: { ko: "한국어로 상담·예약", en: "Korean-speaking support", vi: "Hỗ trợ tiếng Hàn" },
-    desc:  { ko: "말이 안 통해도 걱정 없어요", en: "No language worries", vi: "Không lo rào cản ngôn ngữ" }, color: "#0E2843" }
-];
+// 5) 첫 화면 배너 문구는 banner.js 에 있어요
 
 /* 6) 업체 목록은 shops.js 로 옮겼어요. 관리자 페이지(admin.html)에서 수정하세요. */
 

@@ -48,7 +48,7 @@ def main():
     latin = r(0x20, 0x7e) | r(0xa0, 0x24f) | r(0x300, 0x36f) | r(0x1e00, 0x1eff) | r(0x2000, 0x206f) | r(0x20a0, 0x20bf) | r(0x2100, 0x214f) | r(0x2190, 0x22ff) | r(0x25a0, 0x27bf)   # 화살표 · ≈ 같은 기호 · ▾ ✓
     # 다른 언어 화면에도 늘 보이는 한글 (아래쪽 소개 · 블로그 링크, 언어 이름, 업체 태그)
     mini = set("".join(HG.findall("엉클데이 소개 블로그 장소 근처 시술별 실제 가격 정리 관리자 한국어 짐보관 무료샌딩 뎁에우히")))
-    files = ["index.html", "data.js", "shops.js", "i18n.js", "app.js", "common.js", "shop.js", "shop-rich.js", "chat.js", "account.js", "google.js", "live.js", "config.js", "md-lite.js"]
+    files = ["index.html", "data.js", "banner.js", "shops.js", "i18n.js", "app.js", "common.js", "shop.js", "shop-rich.js", "chat.js", "account.js", "google.js", "live.js", "config.js", "md-lite.js"]
     kr = set(HG.findall("".join(read(f) for f in files) + db_text())) - mini
     faces = [("UD Sans L", "ud-latin.woff2", latin), ("UD Sans M", "ud-ko-mini.woff2", {ord(c) for c in mini}), ("UD Sans K", "ud-ko.woff2", {ord(c) for c in kr})]
     css = []
