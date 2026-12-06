@@ -197,6 +197,7 @@ const UDMAP = (() => {
       el("hmCards").innerHTML = list.length ? list.map(s => cardHtml(s, s.id === home.sel ? "on" : "")).join("") : `<p class="empty">${esc(ui("mapEmpty"))}</p>`;
       el("hmCards").scrollLeft = 0;
     }
+    howBtn();
     el("hmBig").textContent = ui(failed ? "viewList" : "mapBig");   // 지도가 안 떠도 지역찾기(목록)로 가는 길은 남겨요
     el("hmNear").textContent = ui("nearBtn");
     const near = state.fromName === "me"; el("hmNear").classList.toggle("on", near); el("hmNear").setAttribute("aria-pressed", String(near));
@@ -304,13 +305,50 @@ const UDMAP = (() => {
     if (state.fromName === "me") { state.from = null; state.fromName = ""; drawNear(); drawShops(); }
     drawMe(); sync();
   }
-  async function locateIfAllowed() {      // 이미 허용해 둔 경우에만 조용히 (아직 안 물어본 상태에서는 묻지 않아요)
+  // 위치 상태: prompt(아직 안 물어봄 · 칩을 누르면 브라우저 허용 창) · granted(가까운 순) · denied(안내 글 + '위치 켜는 방법 보기')
+  async function readPerm() {
     try {
       const r = await navigator.permissions.query({ name: "geolocation" });
-      perm = r.state; if (perm === "denied") sync();
-      if (r.state === "granted") locate(false);
-      r.onchange = () => { perm = r.state; if (r.state === "granted") locate(false); else { forget(); sync(); } };
+      perm = r.state;
+      if (!r.__bound) { r.__bound = true; r.onchange = () => { perm = r.state; if (r.state === "granted") locate(false); else { forget(); sync(); } howBtn(); }; }
     } catch (e) {}
+    howBtn(); return perm;
+  }
+  async function locateIfAllowed() {      // 이미 허용해 둔 경우에만 조용히 (아직 안 물어본 상태에서는 묻지 않아요)
+    await readPerm(); if (perm === "denied") sync();
+    if (perm === "granted") locate(false);
+    // 설정을 바꾸고 돌아오면 상태를 다시 읽어요
+    const back = async () => { if (document.hidden) return; const was = perm; await readPerm(); if (perm === "granted" && !me) locate(false); else if (perm !== "granted" && was === "granted") { forget(); sync(); } else if (perm !== was) sync(); };
+    document.addEventListener("visibilitychange", back); addEventListener("pageshow", back); addEventListener("focus", back);
+  }
+  // ---------- '위치 켜는 방법 보기' 버튼 + 설정 안내 창
+  function howBtn() {
+    const n = el("hmNote"); if (!n) return;
+    let b = el("hmHow");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "hmHow"; b.className = "hm-how"; b.onclick = openHow; n.insertAdjacentElement("afterend", b); }
+    b.textContent = ui("howBtn");
+    b.hidden = !(view === "home" && perm === "denied" && n.classList.contains("ask") && n.textContent === ui("nearDenied"));
+  }
+  function openHow() {
+    if (el("howDim")) return;
+    const inApp = /KAKAOTALK|NAVER\(inapp|; wv\)|Line\/|FBAN|FBAV|Instagram|DaumApps/i.test(navigator.userAgent);
+    const d = document.createElement("div"); d.id = "howDim"; d.className = "how-dim";
+    d.innerHTML = `<div class="how-box" role="dialog" aria-modal="true" aria-labelledby="howT"><button type="button" class="how-x" aria-label="${esc(ui("mapClose"))}">✕</button>
+      <h2 id="howT">${esc(ui("howTitle"))}</h2>${inApp ? `<p class="how-app">${esc(ui("howInApp"))}</p>` : ""}
+      <ol><li>${esc(ui("howChrome"))}</li><li>${esc(ui("howSafari"))}</li><li>${esc(ui("howSamsung"))}</li></ol>
+      <p class="how-st" aria-live="polite"></p><button type="button" class="how-go">${esc(ui("howRecheck"))}</button></div>`;
+    document.body.appendChild(d); document.body.classList.add("how-open");
+    const close = () => { d.remove(); document.body.classList.remove("how-open"); document.removeEventListener("keydown", key); const b = el("hmHow"); if (b && !b.hidden) b.focus(); };
+    const key = e => { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", key);
+    d.onclick = e => { if (e.target === d) close(); };
+    d.querySelector(".how-x").onclick = close;
+    d.querySelector(".how-go").onclick = async () => {
+      await readPerm();
+      if (perm === "granted") { close(); if (state.fromName !== "me") nearToggle(); else locate(false); }
+      else d.querySelector(".how-st").textContent = ui(perm === "denied" ? "nearDenied" : "nearAsk");
+    };
+    d.querySelector(".how-go").focus();
   }
 
   // ---------- 화면 전환 (app.js route 가 불러요)
@@ -333,6 +371,7 @@ const UDMAP = (() => {
   function init() {
     if (!el("homeMap")) return;
     el("hmCards").addEventListener("scroll", homeScrolled, { passive: true });
+    howBtn();
     // PC: 마우스로 끌어서 옆으로 넘기기 (휴대폰 손가락 밀기는 그대로) · 끈 뒤의 클릭은 업체 열기를 막아요
     (() => {
       const row = el("hmCards"); let d = null, moved = false;
