@@ -1301,7 +1301,7 @@ body.pin-square .ud-pin.photo { border-radius: 13px; }
 .ud-me span { display: block; width: 100%; height: 100%; background: url(images/story-faces.webp) no-repeat; background-size: 222px 90px; background-position: -47px -5px; }
 
 /* ===== 첫 화면 배너 (banner.js) · 16:9 · 글 자리 = 그림(2752×1536)에서 잰 % ===== */
-.bnr { position: relative; aspect-ratio: 16 / 9; width: 100%; max-width: 640px; margin: 12px auto 0; border-radius: 16px; overflow: hidden; background: #0D2C47; container-type: inline-size; --u: min(1vw, 6.4px); }
+.bnr { position: relative; aspect-ratio: 16 / 9; width: 100%; margin: 12px 0 0; border-radius: 16px; overflow: hidden; background: #0D2C47; container-type: inline-size; --u: min(1vw, 9.68px); }
 @supports (width: 1cqw) { .bnr { --u: 1cqw; } .bnr-view { --u: 1cqw; } }
 .bnr-view { position: absolute; inset: 0; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bnr.drag .bnr-view { cursor: grabbing; }
