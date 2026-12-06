@@ -333,6 +333,21 @@ const UDMAP = (() => {
   function init() {
     if (!el("homeMap")) return;
     el("hmCards").addEventListener("scroll", homeScrolled, { passive: true });
+    // PC: 마우스로 끌어서 옆으로 넘기기 (휴대폰 손가락 밀기는 그대로) · 끈 뒤의 클릭은 업체 열기를 막아요
+    (() => {
+      const row = el("hmCards"); let d = null, moved = false;
+      row.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button || e.offsetY >= row.clientHeight) return; d = { x: e.clientX, left: row.scrollLeft, on: false }; moved = false; });
+      row.addEventListener("pointermove", e => {
+        if (!d) return; const dx = e.clientX - d.x;
+        if (!d.on) { if (Math.abs(dx) < 6) return; d.on = true; moved = true; row.classList.add("drag"); row.setPointerCapture(e.pointerId); }
+        row.scrollLeft = d.left - dx;
+      });
+      const end = e => { if (!d) return; const was = d.on; d = null; row.classList.remove("drag"); if (was) { try { row.releasePointerCapture(e.pointerId); } catch (_) {} setTimeout(() => { moved = false; }, 50); } };
+      row.addEventListener("pointerup", end); row.addEventListener("pointercancel", end);
+      row.addEventListener("dragstart", e => e.preventDefault());
+      row.addEventListener("mousedown", e => { if (!e.button) e.preventDefault(); });   // 링크 · 사진이 끌려가는 기본 동작 막기
+      row.addEventListener("click", e => { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    })();
     el("hmNear").onclick = nearToggle;
     el("hmToggle").onclick = () => { home.open = !home.open; drawHome(); };
     el("amMe").onclick = el("amMeList").onclick = () => locate(true);

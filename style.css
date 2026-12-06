@@ -1224,6 +1224,7 @@ header.top.slim .langs { flex: none; }
 .hm-note { margin: 8px 2px 6px; font-size: 13px; color: var(--navy); }
 .hm-cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; scrollbar-width: thin; overscroll-behavior-x: contain; }
 .hm-cards .mc { flex: 0 0 min(82%, 340px); scroll-snap-align: start; }
+@media (hover: hover) and (pointer: fine) { .hm-cards { cursor: grab; } .hm-cards.drag { cursor: grabbing; scroll-snap-type: none; user-select: none; } .hm-cards .mc { -webkit-user-drag: none; } }
 .hm-cards .empty { flex: 1 0 100%; }
 .mc { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 10px; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 8px; text-align: left; }
 .mc.on { border-color: var(--green); }
@@ -1326,10 +1327,12 @@ body.pin-square .ud-pin.photo { border-radius: 13px; }
 .s1-text .bnr-sub { font-size: .56em; }
 .s1-text .bnr-cta { font-size: .6em !important; margin-top: .4em !important; }
 /* 2번: 말풍선 두 개 + 왼쪽 아래 글 · 오른쪽 아래 단추 */
-.s2-ask { left: 64.8%; top: 27.6%; width: 26.6%; height: 11.6%; --f: 2.75; color: #14253D; font-weight: 700; text-align: center; line-height: 1.18; }
-.s2-reply { left: 59.8%; top: 44.4%; width: 23.8%; height: 11.9%; --f: 2.6; color: #14253D; font-weight: 700; text-align: center; line-height: 1.18; }
-.bnr .s2-ask .bnr-in > span, .bnr .s2-reply .bnr-in > span { line-height: 1.18; letter-spacing: -.02em; }
-.bnr:lang(th) .s2-ask .bnr-in > span, .bnr:lang(th) .s2-reply .bnr-in > span, .bnr:lang(hi) .s2-ask .bnr-in > span, .bnr:lang(hi) .s2-reply .bnr-in > span { line-height: 1.3; }
+.s2-ask { left: 64.3%; top: 27.3%; width: 27.6%; height: 12.1%; --f: 2.75; color: #14253D; font-weight: 700; text-align: center; }
+.s2-reply { left: 59.9%; top: 44.4%; width: 24%; height: 12.1%; --f: 2.6; color: #14253D; font-weight: 700; text-align: center; }
+/* 말풍선 글자는 어떤 폭에서도 10px 아래로 줄이지 않아요 (넘치면 문구를 짧게) · 두 줄까지 */
+.bnr .s2-ask, .bnr .s2-reply { font-size: max(10px, calc(var(--u) * var(--f) * var(--k))); line-height: 1.08; }
+.bnr .s2-ask .bnr-in > span, .bnr .s2-reply .bnr-in > span { line-height: 1.08; letter-spacing: -.03em; word-break: keep-all; overflow-wrap: anywhere; }
+.bnr:lang(th) .s2-ask .bnr-in > span, .bnr:lang(th) .s2-reply .bnr-in > span, .bnr:lang(hi) .s2-ask .bnr-in > span, .bnr:lang(hi) .s2-reply .bnr-in > span { line-height: 1.1; }
 .s2-text { left: 6%; bottom: 10%; width: 46%; height: 50%; justify-content: flex-end; --f: 4.6; }
 .s2-text .bnr-sub { font-size: .66em; }
 .s2-btn { right: 6%; bottom: 9%; width: 32%; height: 15%; justify-content: flex-end; --f: 4.2; }
