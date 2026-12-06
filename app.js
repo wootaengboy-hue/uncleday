@@ -22,16 +22,15 @@ function drawNear() {
   const groups = CITIES.filter(c => places.some(p => p.city === c.id));
   const sel = state.fromName && state.fromName !== "me" ? state.fromName : "";
   $("near").innerHTML = `
-    <button class="chip near-me ${state.fromName === "me" ? "on" : ""}" id="nearMe" type="button">${ui("nearBtn")}</button>
     <select id="nearPlace" class="near-sel" aria-label="${lang === "ko" ? "내 위치 선택" : "Choose a place"}">
       <option value="">${ui("nearPick")}</option>
       ${groups.map(c => `<optgroup label="${tx(c.name)}">${places.filter(p => p.city === c.id).map(p =>
         `<option value="${PLACES.indexOf(p)}" ${String(PLACES.indexOf(p)) === sel ? "selected" : ""}>${tx(p.name)}</option>`).join("")}</optgroup>`).join("")}
     </select>
-    ${state.from ? `<button class="chip" id="nearOff" type="button">${ui("nearOff")}</button>` : ""}
+    ${sel ? `<button class="chip" id="nearOff" type="button">${ui("nearOff")}</button>` : ""}
     <button class="chip op-chip ${state.openNow ? "on" : ""}" id="openNow" type="button">${ui("op_filter")}</button>
     ${SHOPS.some(s => s.outcall) ? `<button class="chip ${state.outcall ? "on" : ""}" id="ocOnly" type="button">${ui("oc_filter")}</button>` : ""}
-    <div class="near-msg" id="nearMsg">${state.from ? (state.fromName === "me" ? ui("nearFromMe") : ui("nearFromPlace", { p: tx(PLACES[+state.fromName].name) })) + ` · <small>${ui("nearApprox")}</small>` : ""}</div>`;
+    <div class="near-msg" id="nearMsg">${sel ? ui("nearFromPlace", { p: tx(PLACES[+sel].name) }) + ` · <small>${ui("nearApprox")}</small>` : ""}</div>`;
   $("nearPlace").onchange = e => {
     const v = e.target.value;
     if (v === "") { state.from = null; state.fromName = ""; }
@@ -40,18 +39,7 @@ function drawNear() {
   };
   $("openNow").onclick = () => { state.openNow = !state.openNow; drawNear(); drawShops(); };
   if ($("ocOnly")) $("ocOnly").onclick = () => { state.outcall = !state.outcall; drawNear(); drawShops(); };
-  if ($("nearOff")) $("nearOff").onclick = () => { const mine = state.fromName === "me"; state.from = null; state.fromName = ""; drawNear(); drawShops(); if (mine) UDMAP.setMe(null); else UDMAP.sync(); };
-  $("nearMe").onclick = () => {
-    const msg = t => { $("nearMsg").textContent = t; };
-    if (!navigator.geolocation) { msg(ui("nearFail")); return; }
-    msg(ui("nearWait"));
-    try {
-      navigator.geolocation.getCurrentPosition(
-        pos => { state.from = [pos.coords.latitude, pos.coords.longitude]; state.fromName = "me"; drawNear(); drawShops(); UDMAP.setMe(state.from); },
-        () => msg(ui("nearFail")),
-        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
-    } catch (e) { msg(ui("nearFail")); }
-  };
+  if ($("nearOff")) $("nearOff").onclick = () => { state.from = null; state.fromName = ""; drawNear(); drawShops(); UDMAP.sync(); };
 }
 document.title = HOME_TITLE;
 drawCommon();
@@ -147,8 +135,8 @@ function drawShops() {
     return `<a class="shop ${s.best ? "is-best" : ""}${extra ? " more-hide" : ""}" href="${shopLink(s.id)}"><div class="shop-media">${img}${s.best ? `<span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</div><div class="info">
       <b>${tx(s.name)}</b>
       ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${s.reviews})</small></div>` : ""}
-      <div class="meta">${state.from && s.geo ? `<b class="dist">📍 ${distText(distKm(state.from, s.geo))}</b> · ` : ""}${cityName(s.city)}</div>
-      <div class="price">${priceFrom(s)}</div>
+      <div class="meta">${hasAddr(s) ? `${state.from && s.geo ? `<b class="dist">📍 ${distText(distKm(state.from, s.geo))}</b> · ` : ""}${cityName(s.city)}` : `${cityName(s.city)} · ${tx((catDetail(s.cat) || catGroup(s.cat)).name)}`}</div>
+      ${cardPrice(s)}
       <div class="card-badges">${openBadge(s)}${pmBadge(s)}${ocBadge(s)}${ptsBadge(s)}</div>
       <div class="tags card-tags">${s.tags.map(t => `<span class="tag">${tx(t)}</span>`).join("")}</div>
     </div></a>`;

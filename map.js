@@ -21,6 +21,7 @@ const UDMAP = (() => {
   let view = "";                          // "home" | "area" | "" (업체 상세)
   let me = null;                          // 내 위치 [위도, 경도] — 메모리에만
   let asked = false;                      // 지역찾기에서 위치를 한 번 물어봤는지
+  let perm = "";                          // 위치 허용 상태 (granted · denied · prompt) — 거부한 손님에게는 다른 안내 글
   let optOut = false;                     // 손님이 가까운 순을 끄거나 기준 장소를 고름 → 저절로 다시 켜지 않아요
   const mine = () => me && state.fromName === "me";   // 가까운 순 칩이 켜져 있음 (위 · 아래 칩 · 카드 순서 · 안내 글이 모두 이 값을 따라요)
   const area = { cat: "all", city: "", mode: "map", sel: "", msg: "" };
@@ -62,9 +63,9 @@ const UDMAP = (() => {
       <div class="mc-top"><div class="shop-media">${img}</div></div>
       <div class="mc-info"><b>${esc(tx(s.name))}</b>
         ${s.best ? `<span class="mc-cert">✦ ${esc(ui("certBadge"))}</span>` : ""}
-        <div class="meta">${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}</div>
+        <div class="meta">${hasAddr(s) ? `${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(cityName(s.city))} · ${esc(tx(cat.name))}`}</div>
         ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${+s.reviews || 0})</small></div>` : ""}
-        <div class="price">${priceFrom(s).replace(/ ~$/, "\u00a0~")}</div>
+        ${cardPrice(s)}
       </div>${ARROW}</a>`;
   }
 
@@ -186,11 +187,13 @@ const UDMAP = (() => {
   function drawHome(force) {
     const box = el("homeMap"); if (!box) return;
     const list = homeList(), from = homeFrom();
-    const key = [lang, state.city, state.fromName, me ? me.join() : "", list.map(s => s.id + (s.img || "")).join()].join("|");
+    const withCards = state.fromName === "me" || home.open;   // 가까운 순이 꺼져 있고 지도도 접혀 있으면 안내 글만
+    const key = [lang, state.city, state.fromName, withCards, perm, me ? me.join() : "", list.map(s => s.id + (s.img || "")).join()].join("|");
     if (key !== home.key || force) {
       home.key = key; home.list = list; home.sel = list[0] ? list[0].id : "";
       const near = me && from === me ? ui("mapFromMe") : ui("mapFrom", { p: cityName(homeCity()) });
-      el("hmNote").textContent = list[0] && list[0].best ? ui("mapCertFirst") + " · " + near : near;
+      el("hmNote").textContent = !withCards ? ui(me && !nearCity(me) ? "locFar" : perm === "denied" ? "nearDenied" : "nearAsk") : list[0] && list[0].best ? ui("mapCertFirst") + " · " + near : near;
+      el("hmNote").classList.toggle("ask", !withCards); el("hmCards").hidden = !withCards;
       el("hmCards").innerHTML = list.length ? list.map(s => cardHtml(s, s.id === home.sel ? "on" : "")).join("") : `<p class="empty">${esc(ui("mapEmpty"))}</p>`;
       el("hmCards").scrollLeft = 0;
     }
@@ -293,7 +296,7 @@ const UDMAP = (() => {
     if (state.fromName === "me") { state.from = null; state.fromName = ""; drawNear(); drawShops(); setMe(null); return; }
     locate(true, () => { state.from = me; state.fromName = "me"; drawNear(); drawShops(); drawHome(); if (!nearCity(me)) el("hmNote").textContent = ui("locFar"); });
   }
-  function setMe(p) { me = p; optOut = !p; drawHome(true); drawMe(); }   // 아래 업체 목록의 칩 · '해제'와 맞춰요 (app.js 가 불러요)
+  function setMe(p) { me = p; optOut = !p; drawHome(true); drawMe(); }   // 맨 위 칩을 끄거나 켤 때
   const keepOff = () => { optOut = true; };                              // 아래에서 기준 장소를 고른 경우 (app.js)
   function forget() {                      // 사이트를 보는 중에 위치 허용을 거둔 경우
     if (!me) return;
@@ -304,8 +307,9 @@ const UDMAP = (() => {
   async function locateIfAllowed() {      // 이미 허용해 둔 경우에만 조용히 (아직 안 물어본 상태에서는 묻지 않아요)
     try {
       const r = await navigator.permissions.query({ name: "geolocation" });
+      perm = r.state; if (perm === "denied") sync();
       if (r.state === "granted") locate(false);
-      r.onchange = () => { if (r.state === "granted") locate(false); else forget(); };
+      r.onchange = () => { perm = r.state; if (r.state === "granted") locate(false); else { forget(); sync(); } };
     } catch (e) {}
   }
 
@@ -338,5 +342,5 @@ const UDMAP = (() => {
     addEventListener("resize", () => { if (view === "area") fit(); });
     locateIfAllowed();
   }
-  return { init, show, sync, setMe, keepOff };
+  return { init, show, sync, keepOff };
 })();

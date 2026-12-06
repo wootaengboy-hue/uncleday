@@ -26,7 +26,7 @@
 <!--ud-preload--><link rel="preload" as="image" href="images/cat-skin-v1.jpg" fetchpriority="high"><link rel="preload" as="image" href="images/cat-massage-mw320hwc.jpg" fetchpriority="high"><!--/ud-preload-->
 <script>/* 한국어 화면이면 한글 글꼴 묶음을 써요 (common.js 의 언어 고르기와 같은 순서) */
 try{var q=new URLSearchParams(location.search).get("lang"),v=q||localStorage.getItem("lang")||navigator.language||"ko";var d=document.documentElement;if(v.slice(0,2)==="ko")d.className+=" ud-kr";else d.lang=v /* 다른 언어 화면에서 한국어 소개 글이 잠깐 보이며 한글 글꼴을 받지 않게 */}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=20261206a">
+<link rel="stylesheet" href="style.css?v=20261206c">
 <!--ud-fonts--><style>
 @font-face{font-family:"UD Sans L";font-weight:400 900;font-display:swap;src:url(fonts/ud-latin.woff2?v=088b9a5b) format("woff2");unicode-range:U+20-7E,U+A0-148,U+14A-1C3,U+1C5-24F,U+300-31E,U+321-36F,U+1E00-1EFF,U+2000-200D,U+2010-2027,U+202F-2060,U+20A0-20BF,U+2100-2101,U+2103,U+2105-2106,U+2109,U+2113,U+2116-2117,U+211E-2123,U+2126,U+212A-212B,U+212E,U+2132,U+213B,U+214D,U+214F,U+2190-2199,U+21A9-21AA,U+21B0-21B1,U+21B3-21B5,U+21BA-21BB,U+21D0,U+21D2,U+21D4,U+21DE-21DF,U+21E4-21E5,U+21E7,U+21EA,U+2202,U+2205-2206,U+220F,U+2211-2212,U+221A,U+221E,U+222B,U+2248,U+2260,U+2264-2265,U+226A-226B,U+22EF,U+25A0-25A2,U+25AA,U+25B2-25B3,U+25B6-25B7,U+25BA-25BD,U+25C0-25C1,U+25C4-25C7,U+25CA-25CB,U+25CF,U+25E6,U+25EF,U+2600,U+2605-2606,U+263C,U+2661,U+2665,U+266A,U+26A0,U+2713,U+2717,U+2756,U+2776-2789}
 @font-face{font-family:"UD Sans M";font-weight:400 900;font-display:swap;src:url(fonts/ud-ko-mini.woff2?v=63885a14) format("woff2");unicode-range:U+AC00,U+AC1C,U+ACA9,U+AD00,U+AD6D,U+ADF8,U+ADFC,U+B370,U+B381,U+B529,U+B85C,U+B8CC,U+B9AC,U+BB34,U+BCC4,U+BCF4,U+BE14,U+C0CC,U+C18C,U+C220,U+C2DC,U+C2E4,U+C5B4,U+C5C9,U+C5D0,U+C6B0,U+C774,U+C790,U+C7A5,U+C815,U+C81C,U+C9D0,U+CC98,U+D074,U+D55C,U+D788}
@@ -56,13 +56,13 @@ html.ud-kr:root{--font:"UD Sans L","UD Sans M","UD Sans K","Pretendard Variable"
 </header>
 
 <main class="wrap" id="home">
+  <section class="bnr" id="banner" aria-roledescription="carousel" aria-label="Uncle Day"></section>
   <section class="hm" id="homeMap">
     <div class="hm-tools"><button type="button" class="chip near-me" id="hmNear" aria-pressed="false"></button><button type="button" class="chip" id="hmToggle" aria-expanded="false" aria-controls="hmBox"></button></div>
     <div class="hm-box" id="hmBox" hidden><div class="hm-canvas" id="hmCanvas"></div><a class="hm-big" id="hmBig" href="#/map"></a></div>
     <p class="hm-note" id="hmNote" aria-live="polite"></p>
     <div class="hm-cards" id="hmCards"></div>
   </section>
-  <section class="bnr" id="banner" aria-roledescription="carousel" aria-label="Uncle Day"></section>
 
   <section class="with-us wu-wait" id="withUs" hidden></section>
 
@@ -157,18 +157,18 @@ html.ud-kr:root{--font:"UD Sans L","UD Sans M","UD Sans K","Pretendard Variable"
 <script src="ime-guard.js?v=20261128a"></script>
 <script src="config.js?v=20261111b"></script>
 <script src="live.js?v=20261203a"></script>
-<script src="i18n.js?v=20261205f"></script>
+<script src="i18n.js?v=20261206e"></script>
 <script src="notranslate.js?v=20261111b"></script>
-<script src="common.js?v=20261204i"></script>
+<script src="common.js?v=20261206b"></script>
 <script src="i18n-live.js?v=20261204k"></script>
 <script src="google.js?v=20261204d"></script>
 <script src="shop-rich.js?v=20261204m"></script>
 <script src="md-lite.js?v=20261202a"></script>
 <script src="shop.js?v=20261204i"></script>
 <!--ud-pages--><script>window.UD_PAGES={"dirs":{"en":"en","ja":"ja","zh":"zh","zh-TW":"zh-tw","ru":"ru","fr":"fr","de":"de","es":"es","hi":"hi","th":"th","id":"id"},"ids":["ada-tran-spa","an-spa","anna-spa-vinwonders","aramsa-nails","aura-beauty","azit-spa","clover-spa","coleni-beauty","dahan-spa","dany-style","doctor-international","dong-a-beauty","dr-harvard","dr-quang-tuan","emly-beauty","face-wash-fox","face-wash-fox-aeon-mall-da-nang","foxy-md-clinic","golden-lotus-spa","grand-spa-nhatrang","happy-skin","herbal-spa","hieu-dep","j-spa","jw-korea-hospital","la-belle-spa","la-maison-grand-spa","linh-chau","lumi-lux-nail","miti-nail-spa","moringa-spa","mouse-hair-salon","ngo-massage-spa","nguon-spa","nha-spa","nq-spa","paragon-spa","rendezvous-spa","sarangbang-spa","seoul-plastic-danang","sform-clinic","skin-bar","soon-spa","soul-skin-spa","swan-spa","tam-an-medical","tham-my-vien-bs-dung-nha-trang","the-tien-con2our","view-spa","villa-aesthetica","villa-de-spa","w-spa-nail","waxing-danang","well-spa","white-spa-nail","xuan-truong"],"miss":{"ja":["face-wash-fox-aeon-mall-da-nang"],"zh":["face-wash-fox-aeon-mall-da-nang"],"zh-TW":["face-wash-fox-aeon-mall-da-nang"],"ru":["face-wash-fox-aeon-mall-da-nang"],"fr":["face-wash-fox-aeon-mall-da-nang"],"de":["face-wash-fox-aeon-mall-da-nang"],"es":["face-wash-fox-aeon-mall-da-nang"],"hi":["face-wash-fox-aeon-mall-da-nang"],"th":["face-wash-fox-aeon-mall-da-nang"],"id":["face-wash-fox-aeon-mall-da-nang"]}}</script><!--/ud-pages-->
-<script src="map.js?v=20261205h"></script>
-<script src="banner.js?v=20261206a"></script>
-<script src="app.js?v=20261206a"></script>
+<script src="map.js?v=20261206d"></script>
+<script src="banner.js?v=20261206e"></script>
+<script src="app.js?v=20261206b"></script>
 <script src="account.js?v=20261124m"></script>
 <script src="chat.js?v=20261205e"></script>
 

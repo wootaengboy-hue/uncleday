@@ -1746,6 +1746,22 @@
       "title": "첫 화면 배너를 4장 슬라이드로 교체",
       "note": "그림 4장 위에 13개 언어 글과 단추를 얹은 슬라이드 배너예요. 4초마다 넘어가고 밀어서도 넘기며, 누르면 상담이 열려요.",
       "memo": "banner.js · style.css · app.js · data.js · index.html · images/banners/"
+    },
+    {
+      "group": "화면",
+      "priority": "normal",
+      "status": "done",
+      "title": "카드 가격 줄 · 위치 줄 · 겹친 칩 정리",
+      "note": "카드 가격은 ₫ 짧게, 가격 없으면 '가격 준비 중', 주소 없으면 '도시 · 분야', '가까운 순' 칩은 위쪽 하나만",
+      "memo": "?v=20261206b · 390 · 360 · 1440 · 13개 언어 확인 · 올리기 전 대표님 확인"
+    },
+    {
+      "group": "손님 화면",
+      "priority": "medium",
+      "status": "done",
+      "title": "배너 4장 16:9 새 그림 · 첫 화면 순서",
+      "note": "첫 화면은 배너, 가까운 순, 분야 목록 순서예요. 새 16:9 그림 4장을 넣고 배너 글에서 시간 약속 표현을 뺐어요. 위치를 켜지 않으면 가까운 순 자리에 안내 글만 보여요.",
+      "memo": "banner.js · i18n.js · map.js · style.css · index.html · images/banners/ · ?v=20261206c · 올리기 전 대표님 확인"
     }
   ]
 }

@@ -42,10 +42,20 @@ function money(vnd) {
   }
   return s;
 }
-const priceFrom = shop => {
-  const ps = shop.menu.map((m, i) => { const pf = typeof promoFor === "function" && m.price > 0 ? promoFor(shop, i) : null; return pf && pf.cut ? pf.price : m.price; }).filter(p => p > 0);   // 🎁 할인 중이면 할인가 기준
-  return ps.length ? money(Math.min(...ps)) + " ~" : ui("consultPrice");
+// 가장 싼 메뉴 가격 (🎁 할인 중이면 할인가 기준) · 가격이 없으면 0
+const minPrice = shop => {
+  const ps = shop.menu.map((m, i) => { const pf = typeof promoFor === "function" && m.price > 0 ? promoFor(shop, i) : null; return pf && pf.cut ? pf.price : m.price; }).filter(p => p > 0);
+  return ps.length ? Math.min(...ps) : 0;
 };
+// 카드용 짧은 가격: ₫319K~ · ₫1.25M~ (원화 환산은 상세 화면에만) · 실제 가장 싼 값보다 낮거나 높게 보이지 않게 필요한 소수까지 적어요
+const shortVnd = v => {
+  const f = (n, u) => String(+(v / n).toFixed(String(n).length - 1)) + u;
+  return "₫" + (v >= 1e6 ? f(1e6, "M") : v >= 1e3 ? f(1e3, "K") : String(v));
+};
+// 카드의 가격 줄 (항상 한 줄 · 같은 높이)
+const cardPrice = shop => { const v = minPrice(shop); return v ? `<div class="price card-price">${shortVnd(v)}~</div>` : `<div class="price card-price soon">${ui("priceSoon")}</div>`; };
+// 주소가 적혀 있는지 (업체 상세 화면과 같은 기준)
+const hasAddr = shop => !!String(tx(shop.address) || "").trim() && !/확인 중|to be confirmed/i.test(JSON.stringify(shop.address));
 // 업체 상세 💰 가격: 가장 싼 것 ~ 가장 비싼 것 (할인 중이면 할인가) · 예: ₫448,000 ~ ₫5,408,000 (약 ₩24,600 ~ ₩297,000)
 const priceRange = shop => {
   const ps = shop.menu.map((m, i) => { const pf = typeof promoFor === "function" && m.price > 0 ? promoFor(shop, i) : null; return pf && pf.cut ? pf.price : m.price; }).filter(p => p > 0);
