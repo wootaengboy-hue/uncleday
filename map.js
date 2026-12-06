@@ -192,7 +192,7 @@ const UDMAP = (() => {
     if (key !== home.key || force) {
       home.key = key; home.list = list; home.sel = list[0] ? list[0].id : "";
       const near = me && from === me ? ui("mapFromMe") : ui("mapFrom", { p: cityName(homeCity()) });
-      el("hmNote").textContent = !withCards ? ui(me && !nearCity(me) ? "locFar" : perm === "denied" ? "nearDenied" : "nearAsk") : list[0] && list[0].best ? ui("mapCertFirst") + " · " + near : near;
+      el("hmNote").textContent = !withCards ? ui(me && !nearCity(me) ? "locFar" : perm === "denied" ? "nearDeniedHow" : "nearAsk") : list[0] && list[0].best ? ui("mapCertFirst") + " · " + near : near;
       el("hmNote").classList.toggle("ask", !withCards); el("hmCards").hidden = !withCards;
       el("hmCards").innerHTML = list.length ? list.map(s => cardHtml(s, s.id === home.sel ? "on" : "")).join("") : `<p class="empty">${esc(ui("mapEmpty"))}</p>`;
       el("hmCards").scrollLeft = 0;
@@ -322,12 +322,12 @@ const UDMAP = (() => {
     document.addEventListener("visibilitychange", back); addEventListener("pageshow", back); addEventListener("focus", back);
   }
   // ---------- '위치 켜는 방법 보기' 버튼 + 설정 안내 창
-  function howBtn() {
+  function howBtn() {                     // 거부 상태의 안내 글 한 줄이 그대로 '켜는 방법 보기' 버튼이 돼요
     const n = el("hmNote"); if (!n) return;
-    let b = el("hmHow");
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "hmHow"; b.className = "hm-how"; b.onclick = openHow; n.insertAdjacentElement("afterend", b); }
-    b.textContent = ui("howBtn");
-    b.hidden = !(view === "home" && perm === "denied" && n.classList.contains("ask") && n.textContent === ui("nearDenied"));
+    const on = view === "home" && perm === "denied" && n.classList.contains("ask") && n.textContent === ui("nearDeniedHow");
+    n.classList.toggle("how", on);
+    if (on) { n.setAttribute("role", "button"); n.tabIndex = 0; n.onclick = openHow; n.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openHow(); } }; }
+    else { n.removeAttribute("role"); n.removeAttribute("tabindex"); n.onclick = n.onkeydown = null; }
   }
   function openHow() {
     if (el("howDim")) return;
@@ -339,7 +339,7 @@ const UDMAP = (() => {
       <ol><li>${esc(ui("howChrome"))}</li><li>${esc(ui("howSafari"))}</li><li>${esc(ui("howSamsung"))}</li></ol>
       <p class="how-st" aria-live="polite"></p><button type="button" class="how-go">${esc(ui("howRecheck"))}</button></div>`;
     document.body.appendChild(d); document.body.classList.add("how-open");
-    const close = () => { d.remove(); document.body.classList.remove("how-open"); document.removeEventListener("keydown", key); const b = el("hmHow"); if (b && !b.hidden) b.focus(); };
+    const close = () => { d.remove(); document.body.classList.remove("how-open"); document.removeEventListener("keydown", key); const b = el("hmNote"); if (b && b.classList.contains("how")) b.focus(); };
     const key = e => { if (e.key === "Escape") close(); };
     document.addEventListener("keydown", key);
     d.onclick = e => { if (e.target === d) close(); };
