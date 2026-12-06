@@ -338,6 +338,7 @@ const UDMAP = (() => {
       ${inApp ? `<p class="how-app">${esc(ui("howInApp"))}</p>` : ""}<h2 id="howT">${esc(ui("howTitle"))}</h2>
       <p class="how-gps">${esc(ui("howGps"))}</p>
       <ol><li>${esc(ui("howChrome"))}</li><li>${esc(ui("howSafari"))}</li><li>${esc(ui("howSamsung"))}</li></ol>
+      <p class="how-reset">${esc(ui("howReset"))}</p>
       <p class="how-st" aria-live="polite"></p><button type="button" class="how-go">${esc(ui("howRecheck"))}</button></div>`;
     document.body.appendChild(d); document.body.classList.add("how-open");
     const close = () => { d.remove(); document.body.classList.remove("how-open"); document.removeEventListener("keydown", key); const b = el("hmNote"); if (b && b.classList.contains("how")) b.focus(); };

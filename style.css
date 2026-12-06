@@ -1383,6 +1383,7 @@ body.how-open { overflow: hidden; }
 .how-box ol { margin: 0 0 12px; padding-left: 22px; font-size: 14px; line-height: 1.6; }
 .how-box li { margin-bottom: 8px; overflow-wrap: anywhere; }
 .how-gps { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: #EEF4FA; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.how-reset { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #F4F5F7; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 .how-app { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #FFF3E6; color: #8A3B00; font-size: 14px; font-weight: 700; line-height: 1.5; }
 .how-st { margin: 0 0 8px; color: #B04700; font-size: 13px; line-height: 1.5; }
 .how-st:empty { display: none; }
