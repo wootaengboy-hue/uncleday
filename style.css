@@ -1228,11 +1228,14 @@ header.top.slim .langs { flex: none; }
 .hm-cards .empty { flex: 1 0 100%; }
 .mc { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 10px; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 8px; text-align: left; }
 .mc.on { border-color: var(--green); }
-.mc-top { display: block; align-self: start; }
-.mc .shop-media { position: relative; aspect-ratio: 1 / 1; width: 100%; border-radius: 10px; overflow: hidden; }
-.mc .shop-media img, .mc .shop-media .ph { width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
+.mc-top { display: block; align-self: stretch; }
+.mc .shop-media { position: relative; aspect-ratio: auto; width: 100%; height: 100%; min-height: 84px; border-radius: 10px; overflow: hidden; }   /* 사진이 카드 높이에 딱 맞게 */
+.mc .shop-media img, .mc .shop-media .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
 .mc .ph-tags { display: none; }
 .mc-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mc-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; min-width: 0; }
+.mc-line .meta { min-width: 0; }
+.mc-line .card-price { flex: none; white-space: nowrap; }
 .mc-cert { font-size: 12px; font-weight: 800; line-height: 1.3; color: #B04700; }
 .mc-info > b { flex: none; font-size: 16px; line-height: 1.3; max-height: 2.6em; color: var(--navy); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 /* 태국어 · 힌디어는 글자 위 표시가 높아서 줄 높이를 넉넉히 (셋째 줄이 비치지 않게) */
@@ -1255,6 +1258,12 @@ body.view-area.am-full footer { display: none; }   /* 전체 지도 화면은 �
 .partner .btn { max-width: 100%; white-space: normal; text-wrap: balance; }
 .am-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .am-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 8px; flex: none; }
+/* 분야 · 도시 필터는 한 줄 (옆으로 밀어 보기) · 지도가 더 크게 */
+.am-filters { display: flex; flex: none; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.am-filters::-webkit-scrollbar { display: none; }
+.am-filters > .am-row { display: contents; }
+.am-filters .chip { flex: none; white-space: nowrap; }
+.am-sep { flex: none; width: 1.5px; height: 22px; margin: 0 4px; background: var(--line); border-radius: 2px; }
 .am-row .chip { flex: none; }
 .am-top { display: flex; flex: none; align-items: stretch; gap: 8px; margin-bottom: 8px; }
 .am-back { flex: none; display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }

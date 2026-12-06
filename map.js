@@ -63,9 +63,9 @@ const UDMAP = (() => {
       <div class="mc-top"><div class="shop-media">${img}</div></div>
       <div class="mc-info"><b>${esc(tx(s.name))}</b>
         ${s.best ? `<span class="mc-cert">✦ ${esc(ui("certBadge"))}</span>` : ""}
-        <div class="meta">${hasAddr(s) ? `${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(cityName(s.city))} · ${esc(tx(cat.name))}`}</div>
+        <div class="mc-line"><div class="meta">${hasAddr(s) ? `${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(cityName(s.city))} · ${esc(tx(cat.name))}`}</div>
+          ${cardPrice(s)}</div>
         ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${+s.reviews || 0})</small></div>` : ""}
-        ${cardPrice(s)}
       </div>${ARROW}</a>`;
   }
 
