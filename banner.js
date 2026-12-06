@@ -16,7 +16,7 @@ function initHero(root) {
   const keep = s => lang === "th" ? s.replace("นักเดินทาง", '<span class="bnr-ph">นักเดินทาง</span>') : s;   // 한 낱말은 한 줄에
   const T = HERO_KEYS.map((ks, i) => ks.map(k => keep(phr(ui(`banner.s${i + 1}.${k}`)))));
   // 글 한 칸: 칸 크기는 CSS · 넘치면 아래 fit() 이 글씨를 줄여요
-  const box = (cls, inner) => `<span class="bnr-box ${cls}" data-fit><span class="bnr-in">${inner}</span></span>`;
+  const box = (cls, inner) => `<span class="bnr-box ${cls}" lang="${lang}" data-fit><span class="bnr-in">${inner}</span></span>`;
   const cta = t => `<span class="bnr-cta">${t}</span>`;
   const [a, b, c, d] = T;
   const SLIDES = [
