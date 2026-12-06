@@ -236,8 +236,10 @@ const UDMAP = (() => {
     const list = areaList(), total = areaAll(), noGeo = total.length - list.length;
     el("amTitle").textContent = ui("tabArea");
     el("amBack").textContent = "‹ " + ui("backHome");
-    el("amCats").innerHTML = ["all", "massage", "barber", "nail"].map(c => `<button type="button" class="chip ${area.cat === c ? "on" : ""}" aria-pressed="${area.cat === c}" data-k="${c}">${esc(c === "all" ? ui("all") : ui("mapCat_" + c))}</button>`).join("");
-    el("amCities").innerHTML = CITY_IDS.map(c => `<button type="button" class="chip ${area.city === c ? "on" : ""}" aria-pressed="${area.city === c}" data-k="${c}">${esc(cityName(c))}</button>`).join("");
+    el("amCat").innerHTML = ["all", "massage", "barber", "nail"].map(c => `<option value="${c}"${area.cat === c ? " selected" : ""}>${esc(c === "all" ? ui("all") : ui("mapCat_" + c))}</option>`).join("");   // 분야 · 도시는 드롭다운 (한 줄)
+    el("amCat").setAttribute("aria-label", ui("all") + " · " + ui("mapCat_massage"));
+    el("amCity").innerHTML = CITY_IDS.map(c => `<option value="${c}"${area.city === c ? " selected" : ""}>${esc(cityName(c))}</option>`).join("");
+    el("amCity").setAttribute("aria-label", ui("tabArea"));
     const mode = failed ? "list" : area.mode;
     el("amModes").hidden = failed;
     el("amModes").querySelectorAll("button").forEach(b => { b.textContent = ui(b.dataset.k === "map" ? "viewMap" : "viewList"); b.setAttribute("aria-pressed", String(b.dataset.k === mode)); });
@@ -393,8 +395,8 @@ const UDMAP = (() => {
     el("hmNear").onclick = nearToggle;
     el("hmToggle").onclick = () => { home.open = !home.open; drawHome(); };
     el("amMe").onclick = el("amMeList").onclick = () => locate(true);
-    el("amCats").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; area.cat = b.dataset.k; area.sel = ""; drawArea(); };
-    el("amCities").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; area.city = b.dataset.k; area.sel = ""; area.msg = ""; drawArea(true); };
+    el("amCat").onchange = e => { area.cat = e.target.value; area.sel = ""; drawArea(); };
+    el("amCity").onchange = e => { area.city = e.target.value; area.sel = ""; area.msg = ""; drawArea(true); };
     el("amModes").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; area.mode = b.dataset.k; drawArea(); };
     addEventListener("resize", () => { if (view === "area") fit(); });
     locateIfAllowed();

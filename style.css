@@ -1252,24 +1252,22 @@ body.map-fail .hm-canvas { display: none; }
 body.map-fail .hm-box { height: auto; display: flex; justify-content: flex-end; background: none; border: 0; border-radius: 0; overflow: visible; }
 body.map-fail .hm-big { position: static; }
 body.view-area #search, body.view-area #cities { display: none; }
-#area { padding-top: 10px; display: flex; flex-direction: column; height: calc(100vh - var(--hd-h, 90px) - 84px); height: calc(100dvh - var(--hd-h, 90px) - 84px - env(safe-area-inset-bottom)); min-height: 460px; }
+#area { padding-top: 10px; display: flex; flex-direction: column; height: calc(100vh - var(--hd-h, 90px) - 8px); height: calc(100dvh - var(--hd-h, 90px) - 8px - env(safe-area-inset-bottom)); min-height: 460px; }
 #area[hidden] { display: none; }
 body.view-area.am-full footer { display: none; }   /* 전체 지도 화면은 지도만 · 목록 보기에서는 바닥글이 나와요 */
 .partner .btn { max-width: 100%; white-space: normal; text-wrap: balance; }
 .am-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .am-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 8px; flex: none; }
-/* 분야 · 도시 필터는 한 줄 (옆으로 밀어 보기) · 지도가 더 크게 */
-.am-filters { display: flex; flex: none; flex-wrap: nowrap; align-items: center; gap: 6px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
-.am-filters::-webkit-scrollbar { display: none; }
-.am-filters > .am-row { display: contents; }
-.am-filters .chip { flex: none; white-space: nowrap; }
-.am-sep { flex: none; width: 1.5px; height: 22px; margin: 0 4px; background: var(--line); border-radius: 2px; }
+/* 지도 크게 보기 위쪽 한 줄: 홈 · 분야 ▾ · 도시 ▾ · 지도/목록 (머리글의 검색창 자리를 써요) */
+.am-sel { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 22px 0 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230D2C47' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center; -webkit-appearance: none; appearance: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--navy); text-overflow: ellipsis; cursor: pointer; }
 .am-row .chip { flex: none; }
 .am-top { display: flex; flex: none; align-items: stretch; gap: 8px; margin-bottom: 8px; }
-.am-back { flex: none; display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
-.am-modes { display: flex; flex: 1 1 0; min-width: 0; max-width: 360px; margin-left: auto; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
+.am-back { flex: none; display: inline-flex; align-items: center; min-height: 40px; max-width: 66px; padding-left: 10px; padding-right: 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-decoration: none; }
+/* 지도 크게 보기에서는 검색창이 숨겨지므로 머리글의 빈 자리를 줄여요 */
+@media (max-width: 700px) { body.view-area header.top:has(+ main#home) .top-in { height: 74px; } }
+.am-modes { display: flex; flex: 0 1 auto; min-width: 0; max-width: 112px; margin-left: auto; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; }
 .am-modes[hidden] { display: none; }
-.am-modes button { flex: 1; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: var(--navy); padding: 9px 8px; cursor: pointer; }
+.am-modes button { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: var(--navy); padding: 9px 7px; cursor: pointer; }
 .am-modes button[aria-pressed="true"] { background: var(--green); color: #fff; }
 .am-map { position: relative; flex: 1 1 auto; min-height: 280px; border-radius: 16px; overflow: hidden; background: #E8EFE9; border: 1px solid var(--line); margin-bottom: 8px; isolation: isolate; }
 .am-map .am-me { bottom: auto; left: 10px; top: 10px; }
