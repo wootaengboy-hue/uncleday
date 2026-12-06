@@ -334,7 +334,8 @@ const UDMAP = (() => {
     const inApp = /KAKAOTALK|NAVER\(inapp|; wv\)|Line\/|FBAN|FBAV|Instagram|DaumApps/i.test(navigator.userAgent);
     const d = document.createElement("div"); d.id = "howDim"; d.className = "how-dim";
     d.innerHTML = `<div class="how-box" role="dialog" aria-modal="true" aria-labelledby="howT"><button type="button" class="how-x" aria-label="${esc(ui("mapClose"))}">✕</button>
-      <h2 id="howT">${esc(ui("howTitle"))}</h2>${inApp ? `<p class="how-app">${esc(ui("howInApp"))}</p>` : ""}
+      ${inApp ? `<p class="how-app">${esc(ui("howInApp"))}</p>` : ""}<h2 id="howT">${esc(ui("howTitle"))}</h2>
+      <p class="how-gps">${esc(ui("howGps"))}</p>
       <ol><li>${esc(ui("howChrome"))}</li><li>${esc(ui("howSafari"))}</li><li>${esc(ui("howSamsung"))}</li></ol>
       <p class="how-st" aria-live="polite"></p><button type="button" class="how-go">${esc(ui("howRecheck"))}</button></div>`;
     document.body.appendChild(d); document.body.classList.add("how-open");
@@ -346,7 +347,7 @@ const UDMAP = (() => {
     d.querySelector(".how-go").onclick = async () => {
       await readPerm();
       if (perm === "granted") { close(); if (state.fromName !== "me") nearToggle(); else locate(false); }
-      else d.querySelector(".how-st").textContent = ui(perm === "denied" ? "nearDenied" : "nearAsk");
+      else d.querySelector(".how-st").textContent = ui("howStill");
     };
     d.querySelector(".how-go").focus();
   }
