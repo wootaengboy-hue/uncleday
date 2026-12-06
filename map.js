@@ -288,13 +288,14 @@ const UDMAP = (() => {
         if (view === "area") { if (c) area.city = c; drawArea(!!c); }
         else if (view === "home") { drawHome(true); if (byUser && !c) el("hmNote").textContent = ui("locFar"); }
         if (done) done();
-      }, () => { if (byUser) say("locFail"); },
+      }, err => { if (byUser) { say("locFail"); if (/[?&]geodebug/.test(location.search) && el("hmNote")) el("hmNote").textContent = `위치 오류 ${err.code} (1=거부 2=못 찾음 3=시간 초과) · ${err.message || "-"} · 권한 ${perm || "?"} · ${isSecureContext ? "https" : "http 아님"}`; } },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
     } catch (e) { if (byUser) say("locFail"); }
   }
   // 맨 위 '내 위치에서 가까운 순' 칩: 가로 카드와 아래 업체 목록을 함께 가까운 순으로 (다시 누르면 풀기)
   function nearToggle() {
     if (state.fromName === "me") { state.from = null; state.fromName = ""; drawNear(); drawShops(); setMe(null); return; }
+    if (perm === "denied") { openHow(); return; }   // 거부해 둔 브라우저는 허용 창을 다시 띄우지 않아요 → 켜는 방법 창
     locate(true, () => { state.from = me; state.fromName = "me"; drawNear(); drawShops(); drawHome(); if (!nearCity(me)) el("hmNote").textContent = ui("locFar"); });
   }
   function setMe(p) { me = p; optOut = !p; drawHome(true); drawMe(); }   // 맨 위 칩을 끄거나 켤 때
