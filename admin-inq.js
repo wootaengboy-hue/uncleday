@@ -73,6 +73,14 @@ async function loadInq() {
       nG: guest.length, nA: real.length, repMin: rep ? Math.round((Date.parse(rep.created_at) - Date.parse(g0.created_at)) / 6e4) : null,
       src: pp.length >= 3 ? pp[2] : "", land: pp.length >= 3 ? pp[1] : "", res, bk: bk || later || null, cust, ch: "site", pick: th.shop_id || "", kind: th.kind || "guest" };
   });
+  // 📝 사이트 채팅에 덧붙인 상담 기록 (universe89 chat_notes)
+  const notes = {}; INQ.notesOk = true;
+  for (let i = 0; i < ids.length; i += 150) {
+    const r = await sb.from("chat_notes").select("*").in("thread_id", ids.slice(i, i + 150));
+    if (r.error) { INQ.notesOk = false; break; }
+    (r.data || []).forEach(n => notes[n.thread_id] = n);
+  }
+  INQ.rows.forEach(r => inqApplyNote(r, notes[r.th.id], bkBy));
   // ✍️ 직접 입력한 문의 (카톡 · 잘로 · 전화 …)
   let mq = sb.from("inquiries").select("*").order("asked_at", { ascending: false }).limit(3000);
   if (INQ.days) mq = mq.gte("asked_at", new Date(Date.now() - INQ.days * 864e5).toISOString());
@@ -90,11 +98,25 @@ async function loadInq() {
   INQ.key = key;
 }
 
+// 덧붙인 상담 기록을 문의 한 줄에 반영 — 비워 둔 칸은 자동 값 그대로
+function inqApplyNote(r, n, bkBy) {
+  if (!n) return;
+  r.note = n;
+  r.th = { ...r.th, name: n.name || r.th.name, contact: n.contact || r.th.contact };
+  if ((n.topics || []).length) r.topics = n.topics;
+  const code = (n.booking_code || "").trim().toUpperCase();
+  const byCode = code && (BOOKINGS || []).find(b => (b.code || "").toUpperCase() === code);
+  const key = inqDigits(n.contact) || String(n.contact || "").trim().toLowerCase();
+  const byKey = !r.bk && !byCode && key && (bkBy[key] || []).filter(b => b.created_at >= new Date(Date.parse(r.th.created_at) - 864e5).toISOString())[0];
+  if (byCode || byKey) { r.bk = byCode || byKey; r.cust = r.bk.customer_id; r.res = byCode ? "book" : "later"; }
+  if (n.result) r.res = n.result;
+}
+
 function inqFilter() {
   const q = INQ.q.trim().toLowerCase();
   return INQ.rows.filter(r => (INQ.test || !r.test) && (!INQ.cty || (r.geo.home || "?") === INQ.cty) && (!INQ.shop || r.shops.includes(INQ.shop))
     && (!INQ.topic || r.topics.includes(INQ.topic)) && (!INQ.res || r.res === INQ.res) && (!INQ.kind || r.kind === INQ.kind) && (!INQ.ch || (INQ.ch === "site" ? r.ch === "site" : INQ.ch === "out" ? r.ch !== "site" : r.ch === INQ.ch))
-    && (!q || [r.th.name, r.th.contact, r.first, ...r.shops.map(id => (shopById(id) || { name: {} }).name.ko || id)].join(" ").toLowerCase().includes(q)));
+    && (!q || [r.th.name, r.th.contact, r.first, r.note && r.note.note, r.manual && r.manual.memo, ...r.shops.map(id => (shopById(id) || { name: {} }).name.ko || id)].join(" ").toLowerCase().includes(q)));
 }
 const inqShopNm = id => { const s = shopById(id); return s ? (s.name.ko || s.name.en) : id; };
 const inqTop = (rows, f, n = 3) => { const c = {}; rows.forEach(r => [].concat(f(r)).filter(Boolean).forEach(k => c[k] = (c[k] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n); };
@@ -141,13 +163,13 @@ async function drawInq(el) {
           <div class="inq-meta"><span class="inq-ch ${r.ch === "site" ? "site" : ""}">${r.ch === "site" ? "🌐 사이트 채팅" : INQ_CH[r.ch] || r.ch}</span> ${g.home ? `${ccFlag(g.home)} ${esc(ccName(g.home))}` : "❔ 나라 모름"}${g.here ? ` · ${g.here === "VN" ? "베트남 현지" : "여행 전"}` : ""}${g.dv ? ` · ${INQ_DEV[g.dv] || ""}` : ""}${r.src ? ` · ${esc(INQ_SRC[r.src] || r.src)}` : ""}</div></div>
         <div class="inq-what">${r.kind !== "guest" ? `<div class="inq-kind k-${r.kind}">${INQ_KIND[r.kind] || r.kind}</div>` : ""}${r.shops.length ? `<div class="inq-shops">${r.shops.slice(0, 3).map((id, i) => `<span class="${i ? "inq-s2" : "inq-s1"}">🏪 ${esc(inqShopNm(id))}${!i && (r.pick || r.manual) ? ` <small class="inq-pick">✍️ 지정</small>` : ""}</span>`).join("")}${r.shops.length > 3 ? ` <small class="hint">+${r.shops.length - 3}</small>` : ""}</div>` : r.pick === "-" ? `<div class="hint"><small>✍️ 업체 없는 일반 문의</small></div>` : r.manual ? `<div class="hint"><small>업체 안 정함</small></div>` : `<div class="hint"><small>업체 화면 없이 문의 (${esc(typeof chatPageName === "function" && r.land ? chatPageName(r.land) : "첫 화면")})</small></div>`}
           <div class="inq-topics">${r.topics.map(k => `<span class="chip">${tName(k)}</span>`).join("")}</div>
-          ${String(r.first || "").trim() ? `<div class="inq-first">“${esc(String(r.first).slice(0, 110))}${String(r.first).length > 110 ? "…" : ""}”</div>` : `<div class="hint"><small>(사진 · 예약 알림만 있음)</small></div>`}</div>
+          ${String(r.first || "").trim() ? `<div class="inq-first">“${esc(String(r.first).slice(0, 110))}${String(r.first).length > 110 ? "…" : ""}”</div>` : `<div class="hint"><small>(사진 · 예약 알림만 있음)</small></div>`}${r.note && r.note.note ? `<div class="inq-note">📝 ${esc(r.note.note.slice(0, 140))}${r.note.note.length > 140 ? "…" : ""}</div>` : ""}</div>
         <div class="inq-res"><span class="inq-r ${r.res}">${INQ_RES[r.res]}</span>${r.bk ? `<small>${esc(r.bk.code || "")}${r.bk.visit_date ? ` · ${esc(r.bk.visit_date.slice(5).replace("-", "/"))} 방문` : ""}</small>` : ""}
-          ${r.manual ? `<small class="hint">✍️ 직접 입력${r.manual.memo ? " · 메모 있음" : ""} · 눌러서 고치기</small>` : `<small class="hint">손님 ${r.nG} · 답장 ${r.nA}${r.repMin != null ? ` · ${mm(r.repMin)} 만에` : ""}</small>`}<span class="inq-btns">${r.manual ? "" : `<button type="button" class="btn sm" data-inqset="${esc(r.th.id)}">✏️ 종류 · 업체 · 나라</button>`}${r.cust ? `<button type="button" class="btn sm" data-inqcust="${esc(r.cust)}">👤 손님 카드</button>` : ""}</span></div>
+          ${r.manual ? `<small class="hint">✍️ 직접 입력${r.manual.memo ? " · 메모 있음" : ""} · 눌러서 고치기</small>` : `<small class="hint">손님 ${r.nG} · 답장 ${r.nA}${r.repMin != null ? ` · ${mm(r.repMin)} 만에` : ""}</small>`}<span class="inq-btns">${r.manual ? "" : `<button type="button" class="btn sm" data-inqset="${esc(r.th.id)}">📝 ${r.note ? "상담 기록 고치기" : "상담 기록 추가"}</button>`}${r.cust ? `<button type="button" class="btn sm" data-inqcust="${esc(r.cust)}">👤 손님 카드</button>` : ""}</span></div>
       </a>`; }).join("") || `<div class="todo"><div class="empty">조건에 맞는 문의가 없어요.</div></div>`}</div>
     ${list.length > 400 ? `<p class="hint">앞의 400건만 보여요. 조건으로 좁혀 주세요.</p>` : ""}
     <p class="hint" style="margin:12px 0 30px">💡 따로 적지 않아도 채팅이 들어오면 자동으로 쌓여요. <b>언제 · 누구 · 나라 · 기기 · 들어온 곳 · 보던 업체 · 물어본 것(자동 분류) · 예약했는지 · 답장 속도</b>까지.
-      나라 · 기기는 11/27 이후 채팅부터 정확해요. '나중에 예약' = 문의 뒤에 같은 연락처로 들어온 예약이에요. 줄을 누르면 그 채팅이 열려요. 채팅을 열지 않고 <b>✏️ 종류 · 업체 · 나라</b>로 바로 고칠 수도 있어요.<br>
+      나라 · 기기는 11/27 이후 채팅부터 정확해요. '나중에 예약' = 문의 뒤에 같은 연락처로 들어온 예약이에요. 줄을 누르면 그 채팅이 열려요. <b>📝 상담 기록 추가</b>를 누르면 상담 내용 · 연락처 · 결과를 덧붙이고, 종류 · 업체 · 나라도 고칠 수 있어요.<br>
       카톡 · 잘로 · 전화로 온 문의는 <b>＋ 카톡 · 전화 문의 입력</b>으로 넣으면 같은 목록 · 숫자에 함께 들어가요. 사이트 채팅의 업체는 채팅 화면 위 <b>🏪 문의 업체</b>에서 직접 고를 수 있어요.</p>`;
   el.querySelectorAll("[data-inq]").forEach(b => b.onclick = () => { const k = b.dataset.inq, v = b.dataset.v; INQ[k] = k === "days" ? +v : v; drawCrm(); });
   const qi = $("inqQ"); qi.oninput = () => { INQ.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { drawCrm().then(() => { const x = $("inqQ"); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }); }, 250); };
@@ -161,9 +183,9 @@ async function drawInq(el) {
   $("inqReload").onclick = () => { INQ.rows = null; drawCrm(); };
   el.querySelectorAll("[data-inqcust]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); openCustomer(b.dataset.inqcust); });
   $("inqCsv").onclick = () => {
-    const H = ["문의 시각(베트남)", "종류", "경로", "이름", "연락처(가림)", "나라", "나라 근거", "위치", "기기", "브라우저 언어", "들어온 곳", "문의 업체", "함께 본 업체", "주제", "첫 문의", "손님 메시지 수", "답장 수", "첫 답장(분)", "결과", "예약 번호"];
+    const H = ["문의 시각(베트남)", "종류", "경로", "이름", "연락처(가림)", "나라", "나라 근거", "위치", "기기", "브라우저 언어", "들어온 곳", "문의 업체", "함께 본 업체", "주제", "첫 문의", "손님 메시지 수", "답장 수", "첫 답장(분)", "결과", "예약 번호", "상담 기록 · 메모"];
     const L = list.map(r => [inqTime(r.th.created_at), (INQ_KIND[r.kind] || "").replace(/^\S+ /, ""), r.ch === "site" ? "사이트 채팅" : (INQ_CH[r.ch] || r.ch).replace(/^\S+ /, ""), r.th.name || "", inqMask(r.th.contact), r.geo.home ? ccName(r.geo.home) : "", r.geo.how || "", r.geo.here === "VN" ? "베트남 현지" : r.geo.here ? "여행 전" : "", (INQ_DEV[r.geo.dv] || "").replace(/^\S+ /, ""), r.geo.bl || "",
-      (INQ_SRC[r.src] || r.src || "").replace(/^\S+ /, ""), r.shops[0] ? inqShopNm(r.shops[0]) : "", r.shops.slice(1).map(inqShopNm).join(" / "), r.topics.map(k => tName(k).replace(/^\S+ /, "")).join(" / "), r.first || "", r.nG ?? "", r.nA ?? "", r.repMin ?? "", INQ_RES[r.res].replace(/^\S+ /, ""), r.bk ? r.bk.code || "" : ""]);
+      (INQ_SRC[r.src] || r.src || "").replace(/^\S+ /, ""), r.shops[0] ? inqShopNm(r.shops[0]) : "", r.shops.slice(1).map(inqShopNm).join(" / "), r.topics.map(k => tName(k).replace(/^\S+ /, "")).join(" / "), r.first || "", r.nG ?? "", r.nA ?? "", r.repMin ?? "", INQ_RES[r.res].replace(/^\S+ /, ""), r.bk ? r.bk.code || "" : "", (r.note && r.note.note) || (r.manual && r.manual.memo) || ""]);
     const csv = "﻿" + [H, ...L].map(row => row.map(v => `"${String(v).replace(/"/g, '""').replace(/\n/g, " ")}"`).join(",")).join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = `엉클데이_문의기록_${vnToday()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   };
@@ -247,12 +269,23 @@ function spBind(root) {
 }
 
 // ✏️ 사이트 채팅 문의를 정리 (종류 · 문의 업체 · 나라) — 문의 기록과 채팅창 둘 다에서 열려요
-function inqSetChat(th, first, bk) {
-  if (!th) return; const auto = inqShops(th.page)[0] || (bk && bk.shop_id) || "";
+async function inqSetChat(th, first, bk) {
+  if (!th || document.querySelector(".inq-chatset")) return;
+  const nr = await sb.from("chat_notes").select("*").eq("thread_id", th.id).maybeSingle();
+  const noteOk = !nr.error, n = nr.data || {};
+  if (document.querySelector(".inq-chatset")) return;
+  const auto = inqShops(th.page)[0] || (bk && bk.shop_id) || "";
   const g = typeof chatGeo === "function" ? chatGeo({ ...th, country: null }) : {};
   const d = document.createElement("div"); d.className = "overlay center";
-  d.innerHTML = `<div class="modal inq-modal" style="width:min(580px,calc(100% - 32px))"><h2>✏️ 문의 정리</h2>
+  d.innerHTML = `<div class="modal inq-modal inq-chatset" style="width:min(640px,calc(100% - 32px))"><h2>📝 상담 기록 · 문의 정리</h2>
     <p class="hint"><b>${esc(th.name || "손님")}</b> · ${esc(inqTime(th.created_at))}${first ? `<br>“${esc(String(first).slice(0, 140))}”` : ""}</p>
+    ${noteOk ? `<label class="f"><span>상담 내용 <small class="hint">— 통화 · 카톡으로 더 나눈 이야기, 다음에 할 일 (팀만 봐요)</small></span><textarea id="isNote" rows="5" placeholder="예: 내일 3시 2명 희망 · 가격 안내함 · 저녁에 다시 연락">${esc(n.note || "")}</textarea></label>
+    <button type="button" class="btn sm" data-stamp>＋ 오늘 날짜로 한 줄 더 적기</button>
+    <div class="two"><label class="f"><span>손님 이름 · 닉네임</span><input id="isName" maxlength="100" value="${esc(n.name || "")}" placeholder="${esc(th.name || "채팅에 적힌 이름 없음")}"></label>
+      <label class="f"><span>연락처 · 카톡 ID</span><input id="isContact" maxlength="200" value="${esc(n.contact || "")}" placeholder="${esc(th.contact || "채팅에 적힌 연락처 없음")}"></label></div>
+    <div class="two"><label class="f"><span>결과</span><select id="isRes"><option value="">자동 (채팅 · 예약 기준)</option>${Object.entries(INQ_RES).map(([k, v]) => `<option value="${k}" ${n.result === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+      <label class="f"><span>예약 번호 <small class="hint">(예약했으면)</small></span><input id="isCode" maxlength="40" value="${esc(n.booking_code || "")}" placeholder="UD-1127-1234"></label></div>
+    <div class="f"><span>물어본 것 <small class="hint">— 아무것도 안 고르면 채팅에서 자동 분류</small></span><div class="inq-tps">${INQ_TOPICS.map(([k, v]) => `<label><input type="checkbox" value="${k}" ${(n.topics || []).includes(k) ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></div>` : `<p class="err-text">상담 내용을 적으려면 먼저 supabase/universe89.sql 을 실행해 주세요.</p>`}
     <div class="f"><span>무슨 문의?</span><div class="inq-chs">${Object.entries(INQ_KIND).map(([k, v]) => `<label><input type="radio" name="isKind" value="${k}" ${(th.kind || "guest") === k ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></div>
     <div class="f"><span>어느 업체 문의?</span>${spHtml(th.shop_id || "", auto ? "자동: " + inqShopNm(auto) + " (보던 화면 기준)" : "자동 (보던 화면 기준 · 지금은 모름)")}</div>
     <label class="f"><span>나라</span><select id="isCty"><option value="">${g.home ? "자동: " + esc(ccName(g.home)) + (g.how ? ` (${esc(g.how)})` : "") : "자동 (지금은 모름)"}</option><option value="ZZ" ${th.country === "ZZ" ? "selected" : ""}>🧪 테스트 (통계에서 빼기)</option>
@@ -260,6 +293,8 @@ function inqSetChat(th, first, bk) {
     <div class="btns">${TAB === "chat" ? "" : `<button class="btn" data-open>💬 채팅 열기</button>`}<span style="flex:1"></span><button class="btn" data-no>취소</button><button class="btn main" data-yes>저장</button></div></div>`;
   document.body.appendChild(d);
   const getShop = spBind(d);
+  const stamp = d.querySelector("[data-stamp]"); if (stamp) stamp.onclick = () => { const t = d.querySelector("#isNote"), now = new Date();
+    t.value = (t.value.trim() ? t.value.replace(/\s+$/, "") + "\n" : "") + `[${now.getMonth() + 1}/${now.getDate()}] `; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; };
   d.querySelector("[data-no]").onclick = () => d.remove();
   const op = d.querySelector("[data-open]"); if (op) op.onclick = () => { d.remove(); goChat(th.id); };
   d.querySelector("[data-yes]").onclick = async () => {
@@ -268,8 +303,15 @@ function inqSetChat(th, first, bk) {
     let x = await sb.from("chat_threads").update(row).eq("id", th.id);
     if (x.error && /kind/.test(x.error.message || "")) { if (row.kind) return dbErr(x.error, "문의 종류 저장 (supabase/universe58.sql 실행 필요)"); delete row.kind; x = await sb.from("chat_threads").update(row).eq("id", th.id); }
     if (x.error) return dbErr(x.error, /shop_id|country/.test(x.error.message || "") ? "저장 (supabase/universe56 · 57.sql 실행 필요)" : "저장");
+    if (noteOk) {
+      const v = id => d.querySelector(id).value.trim(), tp = [...d.querySelectorAll(".inq-tps input:checked")].map(i => i.value);
+      const note = { name: v("#isName") || null, contact: v("#isContact") || null, note: v("#isNote") || null, topics: tp.length ? tp : null, result: v("#isRes") || null, booking_code: v("#isCode") || null };
+      const w = Object.values(note).some(Boolean) ? await sb.from("chat_notes").upsert({ thread_id: th.id, ...note, updated_at: new Date().toISOString() }, { onConflict: "thread_id" })
+        : n.thread_id ? await sb.from("chat_notes").delete().eq("thread_id", th.id) : {};
+      if (w.error) return dbErr(w.error, "상담 기록 저장");
+    }
     Object.assign(th, row); const T = (typeof THREADS !== "undefined" ? THREADS : []).find(t => t.id === th.id); if (T) Object.assign(T, row);
-    d.remove(); toast("정리했어요"); INQ.rows = null;
+    d.remove(); toast("저장했어요"); INQ.rows = null;
     if (TAB === "chat" && typeof drawThread === "function") drawThread(); else drawCrm();
   };
 }

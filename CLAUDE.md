@@ -25,11 +25,11 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe88** (다음은 universe89)
+- 마지막 번호: **universe89** (다음은 universe90)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **236**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **237**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -162,6 +162,7 @@
 48. **허용 창이 안 뜨는 원인 · 크롬 재설정 안내 · 다크 모드** (`map.js` · `i18n.js` · `style.css` `?v=20261206k`): 12/6 대표님 폰에서 크롬만 허용 창이 안 뜸 → 크롬에 저장된 uncleday.com 위치 거부 기록이 원인 (시크릿 창은 평소 크롬의 사이트 권한을 이어받아 같은 결과) · 크롬 ⋮ → 설정 → 사이트 설정 → 모든 사이트 → uncleday → 삭제 및 재설정 으로 해결 · 이 방법을 안내 창 `howReset` 에 13개 언어로 넣음 · 사이트 코드 문제 아님 (다른 위치 시험 사이트에서는 허용 창 뜸) · 삼성 인터넷 다크 모드가 웹 페이지를 어둡게 바꿔 디자인이 달라 보이던 것 → `index.html` · `shop.html` · `booking.html` · `history.html` 에 `<meta name="color-scheme" content="only light">` (효과는 삼성 인터넷에서 확인) · `/s/` 자동 생성 페이지에는 아직 안 넣음
 49. **지도 카드 사진 맞춤 · 지역찾기 필터 한 줄** (대표님 요청 · `map.js` · `style.css` `?v=20261206l` · 대표님이 '바로 올려' 해서 확인 뒤 바로 main 반영): 지도 카드(`.mc`: 첫 화면 가로 · 미리보기 · 지역찾기 목록)는 사진이 카드 높이에 딱 맞음(`.mc .shop-media` 높이 100% · 사진 absolute) · 분야 · 도시 옆에 가격(`.mc-line` 줄바꿈 허용 · 거리까지 길면 가격이 아랫줄) · 별점은 그 아래 · (지역찾기의 칩 줄은 50번에서 드롭다운으로 바뀜) · 첫 화면 '추천 업체' 카드(`app.js`)는 그대로
 50. **지도 크게 보기 위쪽 한 줄 · 크게** (대표님 요청 · `map.js` · `style.css` `?v=20261206m` · '바로 올려' 로 확인 뒤 main 반영): 지역찾기 위쪽은 [‹ 홈][분야 ▾][도시 ▾][지도|목록] 한 줄(`.am-top` · `<select class="am-sel">` `#amCat` `#amCity`) · 휴대폰에서 검색창이 숨겨지는 지역찾기에서는 머리글 `.top-in` 높이를 74px 로 줄임(108px 고정이라 빈 자리가 남던 것) · `#area` 높이에서 아래 상담 버튼 자리(84px)를 빼서 지도가 화면 아래까지 · 상담 버튼(`.chat-fab`)은 지도 위에 떠 있음 · 홈 버튼은 긴 언어에서 `…` 로 줄임 · 320 · 360 · 390 · 1440 에서 한 줄 확인
+51. **문의 기록: 사이트 채팅 문의에도 상담 기록** (대표님 요청 · `admin-inq.js?v=20261207a` · `universe89`): 채팅 문의 줄의 [📝 상담 기록 추가] (채팅 화면의 '문의 업체' 버튼도 같은 창) · 상담 내용 · 이름 · 연락처 · 결과 · 예약 번호 · 물어본 것은 `chat_notes` 표(관리자 · 직원만)에 저장 · `chat_threads` 는 손님에게 통째로 돌아가서(`chat_find`) 팀 메모 칸을 거기에 만들지 않기 · universe89 실행은 대표님 확인 필요
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
