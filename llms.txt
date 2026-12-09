@@ -5,7 +5,7 @@
 - 손님은 엉클데이 사이트 채팅(한국어 · 영어 등 13개 언어 · 자동 번역)이나 카카오톡으로 상담하고, 엉클데이가 매장에 확인한 뒤 예약을 확정해요.
 - 엉클데이를 통해도 매장 가격 그대로예요. 손님이 엉클데이에 내는 추가 요금은 없고, 결제는 시술 후 매장에서 직접 해요.
 - 후기는 누구나 남길 수 있어요. 엉클데이가 확인한 뒤에 공개해요.
-- 등록 업체 56곳 · 정보 업데이트 2026-12-08
+- 등록 업체 56곳 · 정보 업데이트 2026-12-09
 
 ## 도시별 모아보기
 - [호치민 (Ho Chi Minh City) 6곳](https://www.uncleday.com/c/hcm/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
@@ -103,15 +103,15 @@ Uncle Day also has English city pages and massage guides for international trave
 
 ## Other languages
 Shop and city pages translated from Uncle Day's own data (shop names, descriptions, menus):
-- 日本語 (ja): [ホーチミン](https://www.uncleday.com/ja/c/hcm/) · [ハノイ](https://www.uncleday.com/ja/c/hanoi/) · [ダナン](https://www.uncleday.com/ja/c/danang/) · [ニャチャン](https://www.uncleday.com/ja/c/nhatrang/) · 55 shop pages
+- 日本語 (ja): [ホーチミン](https://www.uncleday.com/ja/c/hcm/) · [ハノイ](https://www.uncleday.com/ja/c/hanoi/) · [ダナン](https://www.uncleday.com/ja/c/danang/) · [ニャチャン](https://www.uncleday.com/ja/c/nhatrang/) · 56 shop pages
 - 简体中文 (zh-CN): [胡志明市](https://www.uncleday.com/zh/c/hcm/) · [河内](https://www.uncleday.com/zh/c/hanoi/) · [岘港](https://www.uncleday.com/zh/c/danang/) · [芽庄](https://www.uncleday.com/zh/c/nhatrang/) · 56 shop pages
-- 繁體中文 (zh-TW): [胡志明市](https://www.uncleday.com/zh-tw/c/hcm/) · [河內](https://www.uncleday.com/zh-tw/c/hanoi/) · [峴港](https://www.uncleday.com/zh-tw/c/danang/) · [芽莊](https://www.uncleday.com/zh-tw/c/nhatrang/) · 55 shop pages
-- Русский (ru): [Хошимин](https://www.uncleday.com/ru/c/hcm/) · [Ханой](https://www.uncleday.com/ru/c/hanoi/) · [Дананг](https://www.uncleday.com/ru/c/danang/) · [Нячанг](https://www.uncleday.com/ru/c/nhatrang/) · 55 shop pages
+- 繁體中文 (zh-TW): [胡志明市](https://www.uncleday.com/zh-tw/c/hcm/) · [河內](https://www.uncleday.com/zh-tw/c/hanoi/) · [峴港](https://www.uncleday.com/zh-tw/c/danang/) · [芽莊](https://www.uncleday.com/zh-tw/c/nhatrang/) · 56 shop pages
+- Русский (ru): [Хошимин](https://www.uncleday.com/ru/c/hcm/) · [Ханой](https://www.uncleday.com/ru/c/hanoi/) · [Дананг](https://www.uncleday.com/ru/c/danang/) · [Нячанг](https://www.uncleday.com/ru/c/nhatrang/) · 56 shop pages
 - Français (fr): [Hô Chi Minh-Ville](https://www.uncleday.com/fr/c/hcm/) · [Hanoï](https://www.uncleday.com/fr/c/hanoi/) · [Da Nang](https://www.uncleday.com/fr/c/danang/) · [Nha Trang](https://www.uncleday.com/fr/c/nhatrang/) · 55 shop pages
-- Deutsch (de): [Ho-Chi-Minh-Stadt](https://www.uncleday.com/de/c/hcm/) · [Hanoi](https://www.uncleday.com/de/c/hanoi/) · [Da Nang](https://www.uncleday.com/de/c/danang/) · [Nha Trang](https://www.uncleday.com/de/c/nhatrang/) · 55 shop pages
-- Español (es): [Ciudad Ho Chi Minh](https://www.uncleday.com/es/c/hcm/) · [Hanói](https://www.uncleday.com/es/c/hanoi/) · [Da Nang](https://www.uncleday.com/es/c/danang/) · [Nha Trang](https://www.uncleday.com/es/c/nhatrang/) · 55 shop pages
-- हिन्दी (hi): [हो ची मिन्ह सिटी](https://www.uncleday.com/hi/c/hcm/) · [हनोई](https://www.uncleday.com/hi/c/hanoi/) · [दा नांग](https://www.uncleday.com/hi/c/danang/) · [न्हा ट्रांग](https://www.uncleday.com/hi/c/nhatrang/) · 55 shop pages
-- ภาษาไทย (th): [โฮจิมินห์](https://www.uncleday.com/th/c/hcm/) · [ฮานอย](https://www.uncleday.com/th/c/hanoi/) · [ดานัง](https://www.uncleday.com/th/c/danang/) · [ญาจาง](https://www.uncleday.com/th/c/nhatrang/) · 55 shop pages
+- Deutsch (de): [Ho-Chi-Minh-Stadt](https://www.uncleday.com/de/c/hcm/) · [Hanoi](https://www.uncleday.com/de/c/hanoi/) · [Da Nang](https://www.uncleday.com/de/c/danang/) · [Nha Trang](https://www.uncleday.com/de/c/nhatrang/) · 56 shop pages
+- Español (es): [Ciudad Ho Chi Minh](https://www.uncleday.com/es/c/hcm/) · [Hanói](https://www.uncleday.com/es/c/hanoi/) · [Da Nang](https://www.uncleday.com/es/c/danang/) · [Nha Trang](https://www.uncleday.com/es/c/nhatrang/) · 56 shop pages
+- हिन्दी (hi): [हो ची मिन्ह सिटी](https://www.uncleday.com/hi/c/hcm/) · [हनोई](https://www.uncleday.com/hi/c/hanoi/) · [दा नांग](https://www.uncleday.com/hi/c/danang/) · [न्हा ट्रांग](https://www.uncleday.com/hi/c/nhatrang/) · 56 shop pages
+- ภาษาไทย (th): [โฮจิมินห์](https://www.uncleday.com/th/c/hcm/) · [ฮานอย](https://www.uncleday.com/th/c/hanoi/) · [ดานัง](https://www.uncleday.com/th/c/danang/) · [ญาจาง](https://www.uncleday.com/th/c/nhatrang/) · 56 shop pages
 - Bahasa Indonesia (id): [Kota Ho Chi Minh](https://www.uncleday.com/id/c/hcm/) · [Hanoi](https://www.uncleday.com/id/c/hanoi/) · [Da Nang](https://www.uncleday.com/id/c/danang/) · [Nha Trang](https://www.uncleday.com/id/c/nhatrang/) · 55 shop pages
 
 ## 블로그 (엉클데이 업체 데이터로 쓴 글)
@@ -132,10 +132,10 @@ Shop and city pages translated from Uncle Day's own data (shop names, descriptio
 - [다낭 여행 준비물 체크리스트, 빠짐없이 챙기는 법](https://www.uncleday.com/blog/danang-guide-18/): 업체 6곳 · 정보 확인 2026-12-03
 - [한국어 되는 다낭 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-korean-19/): 업체 8곳 · 정보 확인 2026-12-03
 - [다낭 네일 · 속눈썹 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-nail-21/): 업체 5곳 · 정보 확인 2026-12-05
-- [환전하고 들르기 좋은 다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-22/): 업체 7곳 · 정보 확인 2026-12-08
+- [환전하고 들르기 좋은 다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-22/): 업체 7곳 · 정보 확인 2026-12-09
 - [다낭여행 마사지 편의 FAQ — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-23/): 업체 9곳 · 정보 확인 2026-12-03
 - [다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-32/): 업체 10곳 · 정보 확인 2026-12-03
 - [관광 후 피로 풀기 좋은 다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-46/): 업체 10곳 · 정보 확인 2026-12-03
 - [남자 피지관리 중요성, 다낭 여행 전에 알아둘 점](https://www.uncleday.com/blog/danang-guide-47/): 업체 9곳 · 정보 확인 2026-12-03
 - [다낭 발 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-foot-48/): 업체 5곳 · 정보 확인 2026-12-03
-- [다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-49/): 업체 7곳 · 정보 확인 2026-12-08
+- [다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-49/): 업체 7곳 · 정보 확인 2026-12-09
