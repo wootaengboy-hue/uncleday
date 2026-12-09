@@ -25,11 +25,11 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe92** (다음은 universe93)
+- 마지막 번호: **universe95** (다음은 universe96)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **240**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **243**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -166,6 +166,8 @@
 52. **응우온 스파 가격표 · 소개 · 방문 전 참고** `universe90` (12/9 대표님 요청 · 가게 가격표 6장 · 메뉴 32개 · 커플 패키지는 대표님 요청으로 뺌 · 마감 00:00 · 분야 skin 유지 · 메뉴판에 한국어가 있으면 그 말 그대로 · 클룩 페이지는 읽지 않음 · 카드 최저가 ₫115K~(추가 서비스)는 그대로 두기로 함) · universe90 실행은 대표님 확인 필요 · 가격표 사진 아래에 업체 연락처가 인쇄돼 있어 잘라 낸 사진으로 다시 올려야 해요 (관리자에서 가격표 사진을 빼도 저장소 파일은 남아서 Supabase Storage 에서 따로 지우기)
 53. **응우온 스파 엉클데이 가격표** `universe91` (12/9 대표님 요청 · `images/boards/nguon-spa-2612.webp` · '가격표' 맨 앞 · 커플이 남아 있던 3번 사진은 `nguon-spa-vip-2612.webp` 로 교체 · 만들 때 Pretendard otf 폴더를 `UD_FONTS` 로 알려 주기) · universe90 은 대표님 실행 · 가격표 사진 교체 · 예전 파일 삭제까지 확인함
 54. **엠리 뷰티 메뉴 분류 정리 · 엉클데이 가격표** `universe92` (12/9 대표님 요청 · `images/boards/emly-beauty-2612.webp` · 새 가격 없음 · 헤드스파 / 피부 관리 / 추가 서비스 · 대표님이 'Emily' 철자는 검색 키워드로 따로 넣어 둠 · 페이스북 · 인스타 · 틱톡은 수집 금지/불가라 읽지 않음 · 메뉴 시간 · 제모 메뉴 · 방문 전 참고는 대표님 자료 대기)
+55. **정보 적은 비인증 업체 23곳 풍성하게** `universe93` (12/9 대표님 요청 · 엉클 인증 · 오늘 한 응우온 · 엠리 · NQ 스파 제외 · `tools/price-card.py` 로 `images/boards/<id>-2612.webp` 23장 · 가격표 맨 앞 · 가격표 사진 문구는 '메뉴판 기준'이 아니라 '엉클데이가 모아 정리한 가격표' (가격 출처가 업체마다 달라서) · 소개는 지금 글 그대로일 때만, 태그 · 추천 · 방문 전 참고는 비어 있을 때만 · 메뉴에 있는 사실만 · 지도 좌표(위도 · 경도)는 안 채움 · 가격 없는 업체는 조사 · 대표님 자료 필요 · universe93 실행은 대표님 확인 필요)
+56. **지도 위치 51곳 · 아람사 네일 가격표** `universe94` `universe95` (12/9 대표님 요청 · 위치는 `config.js` 의 구글 키로 Places API(New) `places/<gplace>` 의 `location` 만 읽어 shop.geo 에 저장 · `geoApprox` 지움 · 구글 사진 · 후기 저장 안 함 · 사랑방 스파(sarangbang-spa)는 저장된 gplace 가 하노이 가게를 가리켜 주소로 다시 찾아 `ChIJIxvQZrbG64URr1P42ntOyIM` 로 바꿈 · 아람사 네일은 공식 사이트 aramsa.vn 가격표 이미지에서 마사지 12 · 네일 12 가격 · 나머지 가격 없는 업체는 업체 공식 가격표를 못 찾아 그대로 (블로그 · 예약 대행 사이트 가격은 쓰지 않음) · universe94 · 95 실행은 대표님 확인 필요)
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
