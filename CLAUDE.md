@@ -25,11 +25,11 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe90** (다음은 universe91)
+- 마지막 번호: **universe91** (다음은 universe92)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **238**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **239**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -164,6 +164,7 @@
 50. **지도 크게 보기 위쪽 한 줄 · 크게** (대표님 요청 · `map.js` · `style.css` `?v=20261206m` · '바로 올려' 로 확인 뒤 main 반영): 지역찾기 위쪽은 [‹ 홈][분야 ▾][도시 ▾][지도|목록] 한 줄(`.am-top` · `<select class="am-sel">` `#amCat` `#amCity`) · 휴대폰에서 검색창이 숨겨지는 지역찾기에서는 머리글 `.top-in` 높이를 74px 로 줄임(108px 고정이라 빈 자리가 남던 것) · `#area` 높이에서 아래 상담 버튼 자리(84px)를 빼서 지도가 화면 아래까지 · 상담 버튼(`.chat-fab`)은 지도 위에 떠 있음 · 홈 버튼은 긴 언어에서 `…` 로 줄임 · 320 · 360 · 390 · 1440 에서 한 줄 확인
 51. **문의 기록: 사이트 채팅 문의에도 상담 기록** (대표님 요청 · `admin-inq.js?v=20261207a` · `universe89`): 채팅 문의 줄의 [📝 상담 기록 추가] (채팅 화면의 '문의 업체' 버튼도 같은 창) · 상담 내용 · 이름 · 연락처 · 결과 · 예약 번호 · 물어본 것은 `chat_notes` 표(관리자 · 직원만)에 저장 · `chat_threads` 는 손님에게 통째로 돌아가서(`chat_find`) 팀 메모 칸을 거기에 만들지 않기 · universe89 실행은 대표님 확인 필요
 52. **응우온 스파 가격표 · 소개 · 방문 전 참고** `universe90` (12/9 대표님 요청 · 가게 가격표 6장 · 메뉴 32개 · 커플 패키지는 대표님 요청으로 뺌 · 마감 00:00 · 분야 skin 유지 · 메뉴판에 한국어가 있으면 그 말 그대로 · 클룩 페이지는 읽지 않음 · 카드 최저가 ₫115K~(추가 서비스)는 그대로 두기로 함) · universe90 실행은 대표님 확인 필요 · 가격표 사진 아래에 업체 연락처가 인쇄돼 있어 잘라 낸 사진으로 다시 올려야 해요 (관리자에서 가격표 사진을 빼도 저장소 파일은 남아서 Supabase Storage 에서 따로 지우기)
+53. **응우온 스파 엉클데이 가격표** `universe91` (12/9 대표님 요청 · `images/boards/nguon-spa-2612.webp` · '가격표' 맨 앞 · 커플이 남아 있던 3번 사진은 `nguon-spa-vip-2612.webp` 로 교체 · 만들 때 Pretendard otf 폴더를 `UD_FONTS` 로 알려 주기) · universe90 은 대표님 실행 · 가격표 사진 교체 · 예전 파일 삭제까지 확인함
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

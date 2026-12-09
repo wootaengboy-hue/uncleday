@@ -1850,6 +1850,14 @@
       "title": "응우온 스파 가격표 · 소개 · 방문 전 참고 (universe90 · 실행 필요)",
       "note": "가게 가격표 6장으로 메뉴 32개를 넣고 소개 · 태그 · 추천 · 방문 전 참고를 채웠어요. 커플 패키지는 빼고 마감 시간은 00:00 으로 바꿔요.",
       "memo": "supabase/universe90.sql · DB 만 바뀜 · 390 · 1440 미리보기 확인"
+    },
+    {
+      "group": "업체 정보",
+      "priority": "medium",
+      "status": "done",
+      "title": "응우온 스파 가격표 첫 번째에 엉클데이 가격표 (universe91 · 실행 필요)",
+      "note": "가게 가격표 숫자로 엉클데이 디자인 가격표를 새로 그려 업체 페이지 '가격표' 맨 앞에 붙여요. 커플 패키지가 남은 사진도 바꿔요.",
+      "memo": "supabase/universe91.sql · images/boards/nguon-spa-2612.webp · tools/price-card.py 에 UD_FONTS"
     }
   ]
 }

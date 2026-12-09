@@ -2,9 +2,9 @@
    다른 사람 사진(구글 리뷰 등)을 쓰지 않고, 가게 메뉴판에서 옮겨 적은 숫자만으로 새로 그려요.
    사용: python3 tools/price-card.py 입력.json 출력.png
    입력.json = {"title": "뷰스파", "sub": "부산이발관 본점 · 다낭 한시장", "note": "…", "menu": [ {sec, name{ko}, orig, min, price, desc{ko}} … ]}"""
-import json, sys
+import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
-F = lambda w, s: ImageFont.truetype(f"/root/.fonts/Pretendard-{w}.otf", s)
+F = lambda w, s: ImageFont.truetype(os.path.join(os.environ.get("UD_FONTS", "/root/.fonts"), f"Pretendard-{w}.otf"), s)   # UD_FONTS = Pretendard otf 가 있는 폴더
 GREEN, DEEP, CREAM, ORANGE, INK, MUTE, LINE = (17, 98, 65), (14, 40, 33), (250, 243, 224), (232, 116, 59), (30, 34, 32), (120, 112, 100), (232, 222, 202)
 W, PAD = 1200, 72
 d = json.load(open(sys.argv[1]))
