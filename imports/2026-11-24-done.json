@@ -1858,6 +1858,14 @@
       "title": "응우온 스파 가격표 첫 번째에 엉클데이 가격표 (universe91 · 실행 필요)",
       "note": "가게 가격표 숫자로 엉클데이 디자인 가격표를 새로 그려 업체 페이지 '가격표' 맨 앞에 붙여요. 커플 패키지가 남은 사진도 바꿔요.",
       "memo": "supabase/universe91.sql · images/boards/nguon-spa-2612.webp · tools/price-card.py 에 UD_FONTS"
+    },
+    {
+      "group": "업체 정보",
+      "priority": "medium",
+      "status": "done",
+      "title": "엠리 뷰티 메뉴 분류 · 소개 · 추천 정리 (universe92 · 실행 필요)",
+      "note": "분류 없이 '기타'에 섞여 있던 헤드스파 · 피부 관리 메뉴를 나누고 소개 · 추천을 채우고 엉클데이 가격표 그림을 '가격표' 맨 앞에 붙여요. 새 가격은 넣지 않았어요.",
+      "memo": "supabase/universe92.sql · 390 · 1440 미리보기 확인"
     }
   ]
 }
