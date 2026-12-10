@@ -1898,6 +1898,14 @@
       "title": "[12/10] 👤 CRM에 반영 버튼 · 손님 휴지통 · 영구 삭제 · 테스트 표시 (universe96 · 실행 필요)",
       "note": "관리자 채팅 대화와 예약 목록에서 손님 상태(문의 · 예약 · 예약 취소 · 방문 완료)를 CRM에 남겨요. 삭제는 휴지통으로 숨기고, 영구 삭제는 휴지통에서만.",
       "memo": "supabase/universe96.sql · admin-crm.js"
+    },
+    {
+      "group": "예약",
+      "priority": "medium",
+      "status": "done",
+      "title": "[12/10] 📅 예약 고객 확정 · 월별 예약 보기 · 손님 취소 요청 · 업체 알림 · 손님 숨김 (universe97 · 실행 완료)",
+      "note": "상담에서 '예약'으로 반영한 손님을 예약 고객 탭에서 확정해요. 손님 취소는 요청으로 받고 관리자가 확정 · 거절해요. 손님 '내 예약 내역'은 확정된 예약만 보여요.",
+      "memo": "supabase/universe97.sql · admin-resv.js · booking.js"
     }
   ]
 }

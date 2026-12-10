@@ -6,7 +6,7 @@
    ========================================================= */
 let CUSTOMERS = [], COUPONS = [], CRM_READY = null;
 let crmSeg = "all", crmQ = "", crmTag = "", crmSel = new Set();
-// 🗑 휴지통 · 🧪 테스트 · 📌 CRM에 반영 (universe96)
+// 🙈 숨긴 손님 · 🧪 테스트 · 📌 상담 반영 (universe96)
 let CRM_V96 = false, CRM_TESTLOG = new Set(), trashSel = new Set();
 
 async function loadCrm() {
@@ -16,6 +16,7 @@ async function loadCrm() {
   if (c.error) { CRM_READY = false; CUSTOMERS = []; COUPONS = []; return; }
   CRM_READY = true; CUSTOMERS = c.data || []; COUPONS = k.error ? [] : (k.data || []);
   CRM_V96 = !(await sb.from("customers").select("hidden_at").limit(1)).error;
+  if (typeof loadV97 === "function") await loadV97();
   // 기록 글에 '테스트'가 적힌 손님 (🧪 테스트 후보 찾기용)
   const tl = await sb.from("customer_logs").select("customer_id").or("body.ilike.%테스트%,body.ilike.%test%").limit(2000);
   CRM_TESTLOG = new Set((tl.data || []).map(x => x.customer_id));
@@ -55,18 +56,19 @@ const SEGS = [
   ["new", "🆕 이번 달 처음", c => (c.first_at || "").slice(0, 7) === vnToday().slice(0, 7)],
   ["test", "🧪 테스트", c => crmLooksTest(c)]];
 
-let crmView = "cust";
-const crmViewBar = () => `<div class="crm-views"><button class="chip ${crmView === "cust" ? "on" : ""}" data-crmv="cust">👥 예약 손님</button><button class="chip ${crmView === "inq" ? "on" : ""}" data-crmv="inq">💬 문의 기록 <small>채팅 자동 기록</small></button>${CRM_V96 ? `<button class="chip ${crmView === "trash" ? "on" : ""}" data-crmv="trash">🗑 휴지통 <small>${CUSTOMERS.filter(c => c.hidden_at).length}</small></button>` : ""}</div>`;
+let crmView = "cust";   // cust 전체 손님 · resv 예약 고객 · inq 문의 기록 · trash 숨긴 손님
+const crmViewBar = () => `<div class="crm-views"><button class="chip ${crmView === "cust" ? "on" : ""}" data-crmv="cust">👥 전체 손님</button><button class="chip ${crmView === "resv" ? "on" : ""}" data-crmv="resv">📅 예약 고객</button><button class="chip ${crmView === "inq" ? "on" : ""}" data-crmv="inq">💬 문의 기록 <small>채팅 자동 기록</small></button>${CRM_V96 ? `<button class="chip ${crmView === "trash" ? "on" : ""}" data-crmv="trash">🙈 숨긴 손님 <small>${CUSTOMERS.filter(c => c.hidden_at).length}</small></button>` : ""}</div>`;
 function crmViewBind(el) { el.querySelectorAll("[data-crmv]").forEach(b => b.onclick = () => { if (crmView === b.dataset.crmv) return; crmView = b.dataset.crmv; NAV_QUIET = false; navSync(); drawCrm(); }); }
 async function drawCrm() {
   const el = $("tab-crm");
-  if (crmView === "inq" && typeof drawInq === "function") { await drawInq(el); el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el); return; }
+  if (crmView === "inq" && typeof drawInq === "function") { if (CRM_READY === null) await loadCrm(); await drawInq(el); el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el); return; }
   if (CRM_READY === null) { el.innerHTML = `<p class="hint" style="padding:20px">불러오는 중…</p>`; await loadCrm(); }
   if (!CRM_READY) {
     el.innerHTML = `<div class="box" style="margin-top:16px"><h3>👥 고객 관리 준비가 필요해요</h3><p class="hint">사장님이 Supabase SQL Editor에서 <a href="https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/crm.sql" target="_blank">crm.sql</a>을 한 번 실행해 주세요. 실행하면 지금까지의 예약이 손님별로 자동으로 묶여요.</p></div>`;
     return;
   }
   if (crmView === "trash") return drawTrash(el);
+  if (crmView === "resv" && typeof drawResv === "function") return drawResv(el);
   const live = crmLive();
   crmSel.forEach(id => { if (!live.some(c => c.id === id)) crmSel.delete(id); });
   const rows = live.map(c => ({ c, s: custStats(c.id) }));
@@ -91,10 +93,10 @@ async function drawCrm() {
         <button class="btn" id="crmCoupons">🎟 쿠폰 목록 (${COUPONS.filter(k => k.status === "issued").length})</button></div>
     </div>
     <div class="crm-bulk" ${crmSel.size ? "" : "hidden"}><b>${crmSel.size}명 선택</b>
-      <button class="btn main sm" id="crmBulkCoupon">🎟 쿠폰 한꺼번에 발급</button><button class="btn sm" id="crmBulkMsg">💬 메시지 만들기</button>${CRM_V96 ? `<button class="btn sm" id="crmBulkTest">🧪 테스트 표시</button><button class="btn sm danger" id="crmBulkHide">🗑 삭제 (휴지통으로)</button>` : ""}<button class="btn sm" id="crmBulkClear">선택 풀기</button>
+      <button class="btn main sm" id="crmBulkCoupon">🎟 쿠폰 한꺼번에 발급</button><button class="btn sm" id="crmBulkMsg">💬 메시지 만들기</button>${CRM_V96 ? `<button class="btn sm" id="crmBulkTest">🧪 테스트 표시</button><button class="btn sm danger" id="crmBulkHide">🙈 숨기기</button>` : ""}<button class="btn sm" id="crmBulkClear">선택 풀기</button>
       <span class="hint">동의하지 않은 손님은 자동으로 빠져요</span></div>
-    ${CRM_V96 ? "" : `<p class="hint">삭제 · 휴지통 · 테스트 표시 · 'CRM에 반영'을 쓰려면 <code>supabase/universe96.sql</code> 을 한 번 실행해 주세요.</p>`}
-    <div class="tscroll"><table class="t crm-tbl"><thead><tr><th class="ck"><input type="checkbox" id="crmAll"></th><th>손님</th><th>연락처</th><th class="num">예약 · 방문</th><th class="num">결제 합계</th><th>마지막 방문</th><th>자주 간 업체</th><th class="c" title="마케팅 수신 동의 · 🎟 쓸 수 있는 쿠폰">안내 동의</th></tr></thead>
+    ${CRM_V96 ? "" : `<p class="hint">숨기기 · 테스트 표시 · 상담 반영을 쓰려면 <code>supabase/universe96.sql</code> 을 한 번 실행해 주세요.</p>`}
+    <div class="tscroll"><table class="t crm-tbl"><thead><tr><th class="ck"><input type="checkbox" id="crmAll"></th><th>손님</th><th>연락처</th><th class="num">예약 · 방문</th><th class="num">결제 합계</th><th>마지막 방문</th><th>자주 간 업체</th><th class="c" title="마케팅 수신 동의 · 🎟 쓸 수 있는 쿠폰">안내 동의</th>${CRM_V96 ? "<th></th>" : ""}</tr></thead>
     <tbody>${list.slice(0, 500).map(({ c, s }) => `<tr data-cid="${c.id}">
       <td class="ck"><input type="checkbox" data-sel="${c.id}" ${crmSel.has(c.id) ? "checked" : ""}></td>
       <td><b>${esc(crmName(c))}</b> <small class="hint">${LANG_KO[c.lang] || ""}</small>${crmTestBadge(c)}${(c.tags || []).length ? `<div class="crm-tags">${c.tags.map(t => `<span class="ctag">${esc(t)}</span>`).join("")}</div>` : ""}</td>
@@ -103,8 +105,8 @@ async function drawCrm() {
       <td class="num">${s.paid ? vnd(s.paid) : `<span class="hint">-</span>`}</td>
       <td>${s.lastVisit ? `${s.lastVisit.slice(5).replace("-", "/")} <small class="hint">${daysAgo(s.lastVisit)}일 전</small>` : `<small class="hint">-</small>`}</td>
       <td>${s.fav ? `${esc((shopById(s.fav) || {}).name ? shopById(s.fav).name.ko : s.fav)} <small class="hint">${s.favN}회</small>` : `<span class="hint">-</span>`}</td>
-      <td class="c">${c.marketing_ok ? "✅" : `<span class="hint">—</span>`}${s.coupons ? ` 🎟${s.coupons}` : ""}</td></tr>`).join("")
-      || `<tr><td colspan="8" class="hint" style="padding:24px;text-align:center">${live.length ? "조건에 맞는 손님이 없어요" : "아직 손님이 없어요. 예약이 들어오면 연락처별로 자동으로 생겨요."}</td></tr>`}</tbody></table></div>
+      <td class="c">${c.marketing_ok ? "✅" : `<span class="hint">—</span>`}${s.coupons ? ` 🎟${s.coupons}` : ""}</td>${CRM_V96 ? `<td class="nw"><button class="btn sm" data-hide="${c.id}">숨김</button></td>` : ""}</tr>`).join("")
+      || `<tr><td colspan="9" class="hint" style="padding:24px;text-align:center">${live.length ? "조건에 맞는 손님이 없어요" : "아직 손님이 없어요. 예약이 들어오면 연락처별로 자동으로 생겨요."}</td></tr>`}</tbody></table></div>
     ${list.length > 500 ? `<p class="hint">앞의 500명만 보여요. 검색이나 조건으로 좁혀 주세요.</p>` : ""}
     <p class="hint" style="margin-top:10px">💡 같은 <b>연락처</b>로 들어온 예약은 한 손님으로 자동으로 묶여요 (010-1234-5678 = +82 10 1234 5678, 카톡 ID는 대소문자·띄어쓰기 무시). 연락처가 없는 예약은 묶이지 않아요.</p>`;
   el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el);
@@ -112,7 +114,8 @@ async function drawCrm() {
   const qi = $("crmQ"); qi.oninput = () => { crmQ = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { drawCrm(); const n = $("crmQ"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
   $("crmTag").onchange = e => { crmTag = e.target.value; drawCrm(); };
   $("crmCoupons").onclick = openCouponList;
-  el.querySelectorAll("tr[data-cid]").forEach(tr => tr.onclick = e => { if (e.target.closest("input")) return; openCustomer(tr.dataset.cid); });
+  el.querySelectorAll("tr[data-cid]").forEach(tr => tr.onclick = e => { if (e.target.closest("input,button")) return; openCustomer(tr.dataset.cid); });
+  el.querySelectorAll("[data-hide]").forEach(b => b.onclick = e => { e.stopPropagation(); crmHide([b.dataset.hide], () => drawCrm()); });
   el.querySelectorAll("[data-sel]").forEach(x => x.onchange = () => { x.checked ? crmSel.add(x.dataset.sel) : crmSel.delete(x.dataset.sel); drawCrm(); });
   $("crmAll").onchange = e => { list.slice(0, 500).forEach(({ c }) => e.target.checked ? crmSel.add(c.id) : crmSel.delete(c.id)); drawCrm(); };
   if ($("crmBulkClear")) {
@@ -146,9 +149,9 @@ async function openCustomer(cid) {
   ].sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const d = document.createElement("div"); d.className = "overlay center";
   d.innerHTML = `<div class="modal crm-modal" style="width:min(1040px,calc(100% - 32px))">
-    <div class="crm-head"><div>${c.hidden_at ? `<div class="notice warn">🗑 휴지통에 있는 손님이에요 (${dt(c.hidden_at)} 에 숨김)</div>` : ""}<h2 style="margin:0">👤 <input id="cuName" class="cu-name" value="${esc(c.name || "")}" placeholder="이름"></h2>
+    <div class="crm-head"><div>${c.hidden_at ? `<div class="notice warn">🙈 숨긴 손님이에요 (${dt(c.hidden_at)} 에 숨김)</div>` : ""}<h2 style="margin:0">👤 <input id="cuName" class="cu-name" value="${esc(c.name || "")}" placeholder="이름"></h2>
       <div class="hint">${esc(c.contact || "")} · ${LANG_KO[c.lang] || c.lang || ""} · 처음 ${dt(c.first_at)} · 최근 ${dt(c.last_at)}</div></div>
-      <div class="btn-row" style="margin:0"><button class="btn main" id="cuMsg">💬 메시지</button><button class="btn" id="cuCoupon">🎟 쿠폰 발급</button>${!CRM_V96 ? "" : c.hidden_at ? `<button class="btn" id="cuRestore">↩ 복구</button><button class="btn danger" id="cuPurge">영구 삭제</button>` : `<button class="btn danger" id="cuHide">🗑 삭제</button>`}</div></div>
+      <div class="btn-row" style="margin:0"><button class="btn main" id="cuMsg">💬 메시지</button><button class="btn" id="cuCoupon">🎟 쿠폰 발급</button>${!CRM_V96 ? "" : c.hidden_at ? `<button class="btn" id="cuRestore">👁 다시 보이기</button>` : `<button class="btn" id="cuHide">🙈 숨기기</button>`}</div></div>
     <div class="crm-body">
     <div class="kpis crm-kpis">
       <div class="kpi"><small>예약</small><b>${s.all}건</b></div><div class="kpi"><small>방문</small><b>${s.done}회</b></div>
@@ -158,7 +161,7 @@ async function openCustomer(cid) {
       <div>
         <div class="box"><h3>🏷️ 태그 <small class="hint">누르면 붙고, 다시 누르면 빠져요</small></h3><div class="crm-tagpick">${[...new Set([...CRM_TAGS, ...(c.tags || [])])].map(t => `<button type="button" class="chip ${(c.tags || []).includes(t) ? "on" : ""}" aria-pressed="${(c.tags || []).includes(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
           <input id="cuNewTag" placeholder="+ 새 태그 입력 후 Enter" class="at-in" style="width:100%"></div>
-        ${CRM_V96 ? `<div class="box"><label class="sl-ck"><input type="checkbox" id="cuTest" ${c.is_test ? "checked" : ""}><span><b>🧪 테스트 손님</b><small>'저장'을 누르면 반영돼요. 🧪 테스트 목록에서 모아 지울 수 있어요</small></span></label></div>` : ""}
+        ${CRM_V96 ? `<div class="box"><label class="sl-ck"><input type="checkbox" id="cuTest" ${c.is_test ? "checked" : ""}><span><b>🧪 테스트 손님</b><small>'저장'을 누르면 반영돼요. 🧪 테스트 목록에서 모아 숨길 수 있어요</small></span></label></div>` : ""}
         <div class="box"><h3>📝 메모 <small class="hint">손님 취향·주의할 점 (팀만 봐요)</small></h3><textarea id="cuMemo" rows="4" style="width:100%;box-sizing:border-box">${esc(c.memo || "")}</textarea></div>
         <div class="box"><h3>📒 시술 기록 <small class="hint">손님은 모든 가게 기록을 보고, 각 가게는 자기 가게 기록만 봐요</small></h3>
           ${visits.length ? visits.map(b => { const v = VN[b.id]; return `<div class="vn-row"><span class="hint">${esc(b.visit_date || "")}</span><div><b>${esc(shopById(b.shop_id) ? shopById(b.shop_id).name.ko : b.shop_name || "")}</b> · ${esc(b.menu_name || "")}
@@ -192,7 +195,6 @@ async function openCustomer(cid) {
   const after = () => { d.remove(); if (TAB === "crm") drawCrm(); };
   if (d.querySelector("#cuHide")) d.querySelector("#cuHide").onclick = () => crmHide([cid], after);
   if (d.querySelector("#cuRestore")) d.querySelector("#cuRestore").onclick = () => crmRestore([cid], after);
-  if (d.querySelector("#cuPurge")) d.querySelector("#cuPurge").onclick = () => crmPurge([cid], after);
   d.querySelectorAll("[data-cp-use]").forEach(b => b.onclick = () => useCoupon(b.dataset.cpUse, () => { d.remove(); openCustomer(cid); }));
   d.querySelectorAll("[data-cp-void]").forEach(b => b.onclick = () => voidCoupon(b.dataset.cpVoid, () => { d.remove(); openCustomer(cid); }));
   d.querySelector("[data-no]").onclick = () => d.remove();
@@ -224,7 +226,7 @@ async function openCustomer(cid) {
   };
 }
 
-/* ----- 🗑 휴지통 · 영구 삭제 (universe96) ----- */
+/* ----- 🙈 숨긴 손님 (universe96) · 삭제 기능은 화면에 두지 않아요 ----- */
 // 지워지는 사람 수와 이름을 보여 주는 확인 창
 function crmConfirm(title, ids, note, yes, danger) {
   return new Promise(done => {
@@ -241,53 +243,46 @@ function crmConfirm(title, ids, note, yes, danger) {
 }
 async function crmSetHidden(ids, at) {
   const r = await sb.from("customers").update({ hidden_at: at, updated_at: new Date().toISOString() }).in("id", ids);
-  if (r.error) { dbErr(r.error, at ? "삭제" : "복구"); return false; }
+  if (r.error) { dbErr(r.error, at ? "숨기기" : "다시 보이기"); return false; }
   CUSTOMERS.forEach(c => { if (ids.includes(c.id)) c.hidden_at = at; });
   ids.forEach(id => { crmSel.delete(id); trashSel.delete(id); });
   return true;
 }
 async function crmHide(ids, after) {
-  if (!await crmConfirm("휴지통으로 옮겨요", ids, "목록에서만 숨겨요. 기록은 그대로이고 휴지통에서 다시 복구할 수 있어요. 새 예약이 들어오면 자동으로 다시 나와요.", "휴지통으로", true)) return;
-  if (await crmSetHidden(ids, new Date().toISOString())) { toast(`${ids.length}명을 휴지통으로 옮겼어요`); after && after(); }
+  if (!await crmConfirm("손님을 숨겨요", ids, "목록에서만 숨겨요. 기록은 그대로이고 '숨긴 손님' 탭에서 다시 보이게 할 수 있어요. 새 예약이 들어오면 자동으로 다시 나와요.", "숨기기")) return;
+  if (await crmSetHidden(ids, new Date().toISOString())) { toast(`${ids.length}명을 숨겼어요`); after && after(); }
 }
-async function crmRestore(ids, after) { if (await crmSetHidden(ids, null)) { toast(`${ids.length}명을 복구했어요`); after && after(); } }
-async function crmPurge(ids, after) {
-  if (!await crmConfirm("영구 삭제해요", ids, "<b>되돌릴 수 없어요.</b> 손님 카드 · 메모 · 연락 기록이 지워지고, 남은 쿠폰은 '취소'가 돼요. 예약 기록은 지워지지 않아요.", "영구 삭제", true)) return;
-  const r = await sb.rpc("crm_purge", { p_ids: ids }); if (r.error) return dbErr(r.error, "영구 삭제");
-  ids.forEach(id => trashSel.delete(id));
-  await loadCrm(); toast(`${r.data}명을 영구 삭제했어요`); after && after();
-}
+async function crmRestore(ids, after) { if (await crmSetHidden(ids, null)) { toast(`${ids.length}명을 다시 보이게 했어요`); after && after(); } }
 function drawTrash(el) {
   const list = CUSTOMERS.filter(c => c.hidden_at).sort((a, b) => String(b.hidden_at).localeCompare(String(a.hidden_at)));
   trashSel.forEach(id => { if (!list.some(c => c.id === id)) trashSel.delete(id); });
   el.innerHTML = `
-    <p class="hint" style="margin:14px 0">숨긴 손님이에요. <b>↩ 복구</b>하면 예약 손님 목록으로 돌아가요. 영구 삭제는 여기에서만 할 수 있어요.</p>
-    <div class="crm-bulk" ${trashSel.size ? "" : "hidden"}><b>${trashSel.size}명 선택</b><button class="btn sm main" id="trRestore">↩ 복구</button><button class="btn sm danger" id="trPurge">영구 삭제</button></div>
+    <p class="hint" style="margin:14px 0">숨긴 손님이에요. <b>👁 다시 보이기</b>를 누르면 전체 손님 목록으로 돌아가요.</p>
+    <div class="crm-bulk" ${trashSel.size ? "" : "hidden"}><b>${trashSel.size}명 선택</b><button class="btn sm main" id="trRestore">👁 다시 보이기</button></div>
     <div class="tscroll"><table class="t crm-tbl crm-trash"><thead><tr><th class="ck"><input type="checkbox" id="trAll" ${list.length && trashSel.size === list.length ? "checked" : ""}></th><th>손님</th><th>연락처</th><th>숨긴 때</th><th></th></tr></thead>
     <tbody>${list.map(c => `<tr data-cid="${c.id}"><td class="ck"><input type="checkbox" data-tsel="${c.id}" ${trashSel.has(c.id) ? "checked" : ""}></td>
       <td><b>${esc(crmName(c))}</b>${crmTestBadge(c)}</td><td class="hint nw">${esc(maskContact(c.contact) || "-")}</td><td class="hint nw">${dt(c.hidden_at)}</td>
-      <td class="nw"><button class="btn sm" data-tr="${c.id}">↩ 복구</button> <button class="btn sm danger" data-tp="${c.id}">영구 삭제</button></td></tr>`).join("") || `<tr><td colspan="5" class="hint" style="padding:24px;text-align:center">휴지통이 비어 있어요</td></tr>`}</tbody></table></div>`;
+      <td class="nw"><button class="btn sm" data-tr="${c.id}">👁 다시 보이기</button></td></tr>`).join("") || `<tr><td colspan="5" class="hint" style="padding:24px;text-align:center">숨긴 손님이 없어요</td></tr>`}</tbody></table></div>`;
   el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el);
   el.querySelectorAll("tr[data-cid]").forEach(tr => tr.onclick = e => { if (e.target.closest("input,button")) return; openCustomer(tr.dataset.cid); });
   el.querySelectorAll("[data-tsel]").forEach(x => x.onchange = () => { x.checked ? trashSel.add(x.dataset.tsel) : trashSel.delete(x.dataset.tsel); drawCrm(); });
   el.querySelectorAll("[data-tr]").forEach(b => b.onclick = () => crmRestore([b.dataset.tr], drawCrm));
-  el.querySelectorAll("[data-tp]").forEach(b => b.onclick = () => crmPurge([b.dataset.tp], drawCrm));
   $("trAll").onchange = e => { list.forEach(c => e.target.checked ? trashSel.add(c.id) : trashSel.delete(c.id)); drawCrm(); };
-  if (trashSel.size) { $("trRestore").onclick = () => crmRestore([...trashSel], drawCrm); $("trPurge").onclick = () => crmPurge([...trashSel], drawCrm); }
+  if (trashSel.size) { $("trRestore").onclick = () => crmRestore([...trashSel], drawCrm); }
 }
 
 /* ----- 📌 CRM에 반영 (채팅 대화 · 예약 목록) ----- */
-const CRM_ST = { inquiry: "문의", booked: "예약", cancelled: "예약 취소", visited: "방문 완료" };
-function crmReflect({ threadId = null, bookingId = null }) {
+const CRM_ST = { inquiry: "문의 중", booked: "예약", cancelled: "예약 취소", visited: "방문 완료" };
+function crmReflect({ threadId = null, bookingId = null, inquiryId = null, name = "", after = null }) {
   const th = threadId ? THREADS.find(x => x.id === threadId) : null;
   const b = BOOKINGS.find(x => x.id === (bookingId || (th && th.booking_id)));
   const first = !b ? "inquiry" : ["cancelled", "rejected", "noshow"].includes(b.status) ? "cancelled" : ["visited", "settled"].includes(b.status) ? "visited" : "booked";
   const d = document.createElement("div"); d.className = "overlay center";
-  d.innerHTML = `<div class="modal crm-reflect" style="width:min(440px,calc(100% - 32px))"><h2>👤 CRM에 반영</h2>
-    <p class="hint"><b>${esc((b && b.customer_name) || (th && th.name) || "손님")}</b>${b ? ` · 예약 ${esc(b.code)}` : ""}${th ? " · 채팅 대화" : ""}</p>
+  d.innerHTML = `<div class="modal crm-reflect" style="width:min(440px,calc(100% - 32px))"><h2>👤 ${bookingId ? "CRM에 반영" : "예약 고객으로 반영"}</h2>
+    <p class="hint"><b>${esc((b && b.customer_name) || (th && th.name) || name || "손님")}</b>${b ? ` · 예약 ${esc(b.code)}` : ""}${th ? ` · 채팅 대화 · 문의 #${inqNo(th.id)}` : inquiryId ? ` · 문의 #${inqNo(inquiryId)}` : ""}</p>
     <div class="crm-stpick">${Object.entries(CRM_ST).map(([k, n]) => `<label><input type="radio" name="crmSt" value="${k}" ${k === first ? "checked" : ""}><span>${n}</span></label>`).join("")}</div>
     <label class="f" data-why ${first === "cancelled" ? "" : "hidden"}><span>취소 사유 <small class="hint">(안 적어도 돼요)</small></span><textarea id="crmWhy" rows="2" maxlength="500" placeholder="예: 일정 변경"></textarea></label>
-    <p class="hint">CRM 기록만 남겨요. <b>예약 상태는 바뀌지 않고</b> 손님 · 업체에 알림이 가지 않아요.</p>
+    <p class="hint">CRM 기록만 남겨요. <b>예약 상태는 바뀌지 않고</b> 손님 · 업체에 알림이 가지 않아요. '예약'으로 반영하면 📅 예약 고객 탭에 나와요.</p>
     <p class="crm-done" role="status" hidden></p>
     <div class="btns"><button class="btn" data-no>닫기</button><button class="btn" data-card hidden>👤 손님 카드 열기</button><button class="btn main" data-yes>반영</button></div></div>`;
   document.body.appendChild(d);
@@ -297,7 +292,7 @@ function crmReflect({ threadId = null, bookingId = null }) {
   yes.onclick = async () => {
     yes.disabled = true;
     const st = d.querySelector('[name="crmSt"]:checked').value;
-    const r = await sb.rpc("crm_reflect", { p_status: st, p_thread: threadId, p_booking: bookingId, p_reason: st === "cancelled" ? d.querySelector("#crmWhy").value.trim() || null : null });
+    const r = await sb.rpc("crm_reflect", { p_status: st, p_thread: threadId, p_booking: bookingId, p_reason: st === "cancelled" ? d.querySelector("#crmWhy").value.trim() || null : null, ...(inquiryId ? { p_inquiry: inquiryId } : {}) });
     yes.disabled = false;
     if (r.error) return dbErr(r.error, /crm_reflect/.test(r.error.message || "") ? "CRM에 반영 (supabase/universe96.sql 실행 필요)" : "CRM에 반영");
     const o = r.data, nm = o.name || "이름 없는 손님";
@@ -305,10 +300,11 @@ function crmReflect({ threadId = null, bookingId = null }) {
     done.textContent = o.created ? `✅ ${nm} · 새 손님으로 만들고 '${CRM_ST[st]}' 기록을 남겼어요`
       : o.added ? `✅ ${nm} · 이미 있는 손님에 '${CRM_ST[st]}' 기록을 더했어요`
       : `ℹ️ ${nm} · 같은 '${CRM_ST[st]}' 기록이 이미 있어요 (새로 만들지 않았어요)`;
-    if (o.restored) done.textContent += " · 휴지통에서 꺼냈어요";
+    if (o.restored) done.textContent += " · 숨긴 손님에서 다시 보이게 했어요";
     await loadCrm();
     card.hidden = false; card.onclick = () => { d.remove(); openCustomer(o.customer_id); };
     if (TAB === "crm") drawCrm();
+    after && after();
   };
 }
 

@@ -183,7 +183,7 @@ function drawThread() {
         const k = th.kind && typeof INQ_KIND !== "undefined" ? INQ_KIND[th.kind] + " · " : "";
         return `<button type="button" class="cm-shop${th.shop_id || th.kind ? " set" : ""}" data-cshop title="문의 종류 · 업체 · 나라 정리 (문의 기록에 쌓여요)">${esc(k)}${th.shop_id === "-" ? "📝 일반 문의" : th.shop_id ? "🏪 " + esc(nm(th.shop_id)) : au ? "🏪 자동: " + esc(nm(au)) : "🏪 문의 업체 고르기"} ▾</button>`; })()}
         ${b ? `<button class="btn sm" data-bk="${b.id}">📅 ${esc(b.code)}</button>` : ""}
-        ${typeof IS_FIELD === "function" && IS_FIELD() ? "" : `<button type="button" class="btn sm" data-crm>👤 CRM에 반영</button>`}
+        ${typeof IS_FIELD === "function" && IS_FIELD() ? "" : `<button type="button" class="btn sm" data-crm>👤 예약 고객으로 반영</button>`}
         <button class="btn sm" data-st>${th.status === "open" ? "✓ 대화 끝내기" : "다시 열기"}</button></div></div>
     <div class="cm-trbar">🌐 <b>자동 번역</b> <button type="button" class="tgl ${CTR.on ? "on" : ""}" data-ctr="on">${CTR.on ? "켜짐" : "꺼짐"}</button>
       <span>내가 볼 말</span><select data-ctr="me">${["ko", "vi", "en"].map(l => `<option value="${l}" ${CTR.me === l ? "selected" : ""}>${ctrName(l)}</option>`).join("")}</select>

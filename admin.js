@@ -137,20 +137,21 @@ const TODO = [
   ["noAmount", "💸", "방문 완료인데 결제 금액이 비어 있음", b => b.status === "visited" && b.paid_amount == null],
   ["rejected", "🔁", "업체가 불가 — 손님에게 시간 변경 안내 필요", b => b.status === "rejected"],
   ["resWait", "⏳", "시간 변경 안내 후 손님 답 기다리는 중", b => b.status === "reschedule"],
-  ["follow", "💌", "방문 시간이 지난 손님 · 안부(별점) 메시지 보내기", b => needFollow(b)]
+  ["follow", "💌", "방문 시간이 지난 손님 · 안부(별점) 메시지 보내기", b => needFollow(b)],
+  ["cancelReq", "🙏", "손님이 취소를 요청한 예약 · 확정 또는 거절", b => b.cancel_req_at && b.status !== "cancelled"]
 ];
 
 /* ===== 탭 ===== */
 let TAB = "home";
 // 브라우저 '뒤로 가기'가 관리자 페이지 안에서 움직이게: 탭 · 포털 앱마다 주소(#bk, #home/price …)를 남겨요
 let NAV_QUIET = true;   // 처음 열 때 · 뒤로 가기로 움직일 때는 기록을 새로 쌓지 않아요
-function navHash() { if (TAB === "chat" && typeof CHAT_CUR !== "undefined" && CHAT_CUR) return "chat/" + CHAT_CUR; if (TAB === "crm" && typeof crmView !== "undefined" && crmView === "inq") return "crm/inq"; return TAB === "home" && typeof PORTAL !== "undefined" && PORTAL.view && PORTAL.view !== "home" ? "home/" + PORTAL.view : TAB; }
+function navHash() { if (TAB === "chat" && typeof CHAT_CUR !== "undefined" && CHAT_CUR) return "chat/" + CHAT_CUR; if (TAB === "crm" && typeof crmView !== "undefined" && (crmView === "inq" || crmView === "resv")) return "crm/" + crmView; return TAB === "home" && typeof PORTAL !== "undefined" && PORTAL.view && PORTAL.view !== "home" ? "home/" + PORTAL.view : TAB; }
 function navSync() { const h = navHash(); if (location.hash.slice(1) === h) return; if (NAV_QUIET) history.replaceState(null, "", "#" + h); else history.pushState(null, "", "#" + h); }
 window.addEventListener("popstate", () => {
   if (typeof TAB === "undefined" || $("app").hidden) return;
   const [t, v] = location.hash.slice(1).split("/"); if (!t || /=/.test(t)) return;
   NAV_QUIET = true;
-  try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = v === "inq" ? "inq" : "cust"; showTab(t); } }
+  try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = v === "inq" || v === "resv" ? v : "cust"; showTab(t); } }
   finally { NAV_QUIET = false; }
 });
 const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "shops", "syn", "rv", "uni", "acc"];
@@ -308,6 +309,7 @@ function filteredBookings() {
     (!qq || [b.code, b.customer_name, b.contact, shopName(b), b.menu_name].join(" ").toLowerCase().replace(/\s/g, "").includes(qq)));
 }
 function drawBookings() {
+  if (typeof drawMonth === "function" && bkView === "month") return drawMonth($("tab-bk"));
   const list = filteredBookings();
   const sortKey = b => (isOpenSt(b.status) ? "0" : "1") + (b.visit_date || "9999") + (b.visit_time || "");
   if (bkF.st === "open" || bkF.st === "requested" || bkF.st === "confirmed") list.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
@@ -315,7 +317,7 @@ function drawBookings() {
   else if (bkF.st === "all") list.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
   const td = bkF.todo ? TODO.find(t => t[0] === bkF.todo) : null;
   const shopOpts = [...new Set(BOOKINGS.map(b => b.shop_id).filter(Boolean))].map(id => [id, shopName({ shop_id: id })]).sort((a, b) => a[1].localeCompare(b[1]));
-  $("tab-bk").innerHTML = `
+  $("tab-bk").innerHTML = (typeof resvBkHead === "function" ? resvBkHead() : "") + `
     <div class="pill-filter">${ST_GROUPS.map(([k, n, f]) => `<button data-st="${k}" class="${bkF.st === k && !bkF.todo ? "on" : ""}">${n}<em>${BOOKINGS.filter(f).length}</em></button>`).join("")}</div>
     ${td ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow">${td[1]} <b>${td[2]}</b> 만 보는 중</span><button class="btn sm" id="tdOff">전체 보기</button></div>` : ""}
     <div class="toolbar" style="margin-top:6px">
@@ -332,13 +334,14 @@ function drawBookings() {
       <td>${esc(shopName(b))}</td>
       <td class="hide-m">${esc(b.menu_name || "-")} <span class="hint">× ${b.people}</span></td>
       <td>${esc(b.customer_name || "")}<br><span class="hint">${esc(b.contact || "")}</span>${IS_FIELD() ? "" : `<br><button type="button" class="btn sm bk-crm" data-crmbk="${b.id}">👤 CRM에 반영</button>`}</td>
-      <td>${stBadge(b.status)}</td>
+      <td>${stBadge(b.status)}${b.cancel_req_at && b.status !== "cancelled" ? `<br><span class="chip late">취소 요청 중</span>` : ""}</td>
       <td>${marks(b)}</td>
       <td class="num">${b.paid_amount != null ? vnd(b.paid_amount) + `<br><b style="color:var(--main)">${vnd(b.commission)}</b>` : `<span class="hint">${b.list_price ? "예상 " + vnd(b.list_price) : "-"}</span>`}</td>
     </tr>`).join("") || `<tr><td colspan="8"><div class="empty">조건에 맞는 예약이 없어요.</div></td></tr>`}
     </tbody></table></div>
     <p class="hint" style="margin:12px 0 40px">흔적: 📨 업체에 알림 · 🏪 업체가 링크로 답함 · 📣 손님에게 안내 · 🙋 손님이 방문 확인 · ⭐ 후기. 흔적이 많을수록 "엉클데이 손님"이라는 근거가 단단해져요.</p>`;
   $("tab-bk").querySelectorAll("[data-st]").forEach(b => b.onclick = () => { bkF.st = b.dataset.st; bkF.todo = ""; drawBookings(); });
+  if (typeof resvBkBind === "function") resvBkBind($("tab-bk"));
   if ($("tdOff")) $("tdOff").onclick = () => { bkF.todo = ""; drawBookings(); };
   let t; $("bkQ").oninput = e => { clearTimeout(t); t = setTimeout(() => { bkF.q = e.target.value; const pos = e.target.selectionStart; drawBookings(); $("bkQ").focus(); $("bkQ").setSelectionRange(pos, pos); }, 250); };
   $("bkShop").onchange = e => { bkF.shop = e.target.value; drawBookings(); };
@@ -378,6 +381,7 @@ function exportBookings(list) {
 
 /* ===== 업체·손님에게 보낼 메시지 ===== */
 function shopMsg(b, l) {
+  if (b.status === "confirmed" && typeof shopConfirmMsg === "function") return shopConfirmMsg(b, l);
   const s = shopById(b.shop_id);
   const m = s && (s.menu || []).find(x => x.name.ko === b.menu_name);
   const mn = m ? (m.name[l] || m.name.en || m.name.ko) : b.menu_name;
@@ -481,15 +485,17 @@ async function openBooking(id) {
       <div class="box" id="bkSv" hidden><h3>📋 방문 전 질문 <small>건강 정보 — 이 시술에만 · 방문 30일 뒤 자동 삭제</small></h3><div id="bkSvIn"></div></div>
 
       <div class="two">
-        <div class="box"><h3>🏪 업체에 알리기</h3>
+        <div class="box" id="shopBox"><h3>🏪 업체에 알리기</h3>
           <div class="hint">${esc(shop ? shop.name.ko : b.shop_name || "")}${ct.person ? " · " + esc(ct.person) : ""}${ct.phone ? " · " + esc(ct.phone) : ""}${!ct.phone && !ct.zalo && !ct.kakao ? ` · <span style="color:var(--danger)">업체 연락처가 없어요 (업체 수정 → 계약·정산)</span>` : ""}</div>
           <div class="btn-row">${[["vi", "베트남어"], ["en", "영어"], ["ko", "한국어"]].map(([k, n]) => `<button class="btn sm ${k === msgLang ? "main" : ""}" data-ml="${k}">${n}</button>`).join("")}</div>
           <pre class="msg-prev" id="shopMsg"></pre>
           <div class="btn-row">
-            <button class="btn main" id="copyShop">📋 메시지 복사 (보낸 걸로 기록)</button>
+            <button class="btn main" id="copyShop">📋 메시지 복사</button>
             ${zaloLink(ct.zalo || ct.phone) ? `<a class="btn" href="${esc(zaloLink(ct.zalo || ct.phone))}" target="_blank" rel="noopener">잘로 열기</a>` : ""}
+            ${typeof shopOpenBtns === "function" ? shopOpenBtns(ct) : ""}
             <a class="btn sm" href="partner.html#${esc(b.shop_token)}" target="_blank" rel="noopener">업체 화면 미리보기</a>
           </div>
+          <div class="btn-row" id="toldRow" hidden><button class="btn sm" id="toldShop">✔ 업체 알림 완료로 기록</button><span class="hint" id="toldAt"></span></div>
           <div class="hint">업체는 링크에서 로그인 없이 <b>수락 / 불가 / 방문 완료(+금액)</b>만 눌러요. 누르면 시간과 함께 아래 기록에 남아요.</div>
         </div>
         <div class="box"><h3>🙋 손님에게 안내</h3>
@@ -530,7 +536,7 @@ async function openBooking(id) {
         <ul class="tl" id="tl"><li>불러오는 중…</li></ul>
       </div>
     </div></div></div>`;
-  const close = () => { $("layer").innerHTML = ""; if (TAB === "bk") drawBookings(); else if (TAB === "dash") drawDash(); drawCounts(); };
+  const close = () => { $("layer").innerHTML = ""; if (TAB === "bk") drawBookings(); else if (TAB === "dash") drawDash(); else if (TAB === "crm") drawCrm(); drawCounts(); };
   $("pCancel").onclick = close;
   $("ov").onclick = e => { if (e.target.id === "ov") close(); };
 
@@ -551,6 +557,8 @@ async function openBooking(id) {
     $("stBtns").querySelectorAll("[data-st]").forEach(x => x.onclick = () => setStatus(x.dataset.st));
     $("shopMsg").textContent = shopMsg(b, msgLang);
     $("custMsg").textContent = custMsg(b);
+    $("toldRow").hidden = b.status !== "confirmed";
+    $("toldAt").textContent = typeof toldTxt === "function" ? toldTxt(b.id) || "문구를 보낸 뒤 눌러 주세요 (자동으로 보내지 않아요)" : "";
     drawTrace(); drawNext();
   }
   // 👉 지금 할 일: 단계마다 버튼 하나로 (메시지 복사 + 잘로·카톡 열기 + 기록)
@@ -666,8 +674,14 @@ async function openBooking(id) {
     msgLang = x.dataset.ml; document.querySelectorAll("[data-ml]").forEach(y => y.classList.toggle("main", y === x)); $("shopMsg").textContent = shopMsg(b, msgLang); });
   $("copyShop").onclick = async () => {
     await copy(shopMsg(b, msgLang), "업체 메시지를 복사했어요. 잘로·카톡에 붙여 넣어 보내 주세요.");
+    if (b.status === "confirmed") return;   // 확정 안내는 '알림 완료로 기록'을 눌러야 남아요
     if (!b.sent_to_shop_at) b = await updBooking(b.id, { sent_to_shop_at: new Date().toISOString() }).catch(() => b);
     await logEvent(b.id, "sent_to_shop", { lang: msgLang }); drawTop(); loadEvents();
+  };
+  $("toldShop").onclick = async () => {
+    const at = new Date().toISOString();
+    if (!b.sent_to_shop_at) b = await updBooking(b.id, { sent_to_shop_at: at }).catch(() => b);   // 처음 알린 시각은 그대로
+    await logEvent(b.id, "sent_to_shop", { lang: msgLang, kind: "confirmed" }); SHOPTOLD[b.id] = at; toast("업체 알림 완료로 기록했어요"); drawTop(); loadEvents();
   };
   $("copyCust").onclick = async () => {
     await copy(custMsg(b), "손님 안내 메시지를 복사했어요.");
@@ -705,7 +719,7 @@ async function openBooking(id) {
     bkSurvey(b, shop); bkVisitNote(b);
     $("trace").innerHTML = rows.map(([ok, t]) => `<div><span class="${ok ? "y" : "n"}">${ok ? "✓" : "○"}</span><span>${esc(t)}</span></div>`).join("");
   }
-  const EVN = { created: "예약 접수", status: "상태 변경", edit: "정보 수정", sent_to_shop: "업체에 메시지 보냄", sent_to_customer: "손님에게 안내 보냄", customer_visited: "손님이 체크인·방문 확인", sent_followup: "안부(별점) 메시지 보냄", customer_kakao: "손님이 '카톡으로 확정 받기' 누름", shop_memo: "업체 메모", memo: "메모" };
+  const EVN = { created: "예약 접수", status: "상태 변경", edit: "정보 수정", sent_to_shop: "업체에 메시지 보냄", sent_to_customer: "손님에게 안내 보냄", customer_visited: "손님이 체크인·방문 확인", sent_followup: "안부(별점) 메시지 보냄", customer_kakao: "손님이 '카톡으로 확정 받기' 누름", cancel_requested: "손님이 취소 요청", cancel_denied: "취소 요청 거절", shop_memo: "업체 메모", memo: "메모" };
   const FN = { status: "상태", paid_amount: "결제 금액", commission_rate: "수수료율", visit_date: "방문일", visit_time: "시간", people: "인원", menu_name: "메뉴", shop_id: "업체", customer_name: "이름", contact: "연락처", settlement_id: "정산서", source: "경로" };
   const fv = (k, v) => v == null ? "없음" : k === "status" ? ST_SHORT[v] || v : k === "paid_amount" ? vnd(v) : k === "commission_rate" ? v + "%" : k === "settlement_id" ? "연결됨" : k === "source" ? SRC[v] || v : String(v);
   async function loadEvents() {
@@ -716,7 +730,7 @@ async function openBooking(id) {
       let d = "";
       if (e.action === "status" || e.action === "edit") d = Object.entries(e.detail || {}).map(([k, [a, c]]) => `${FN[k] || k}: ${esc(fv(k, a))} → <b>${esc(fv(k, c))}</b>`).join("<br>");
       else if (e.detail && e.detail.memo) d = esc(e.detail.memo);
-      else if (e.action === "sent_to_shop") d = `${{ vi: "베트남어", en: "영어", ko: "한국어" }[e.detail.lang] || ""} 메시지`;
+      else if (e.action === "sent_to_shop") d = `${e.detail.kind === "confirmed" ? "업체 알림 완료 · 확정 안내 · " : ""}${{ vi: "베트남어", en: "영어", ko: "한국어" }[e.detail.lang] || ""} 메시지`;
       else if (e.action === "created") d = `${SRC[e.detail.source] || e.detail.source || ""}`;
       return `<li><time>${dt(e.at)}</time><div><span class="who ${who}">${esc(e.actor)}</span> · ${EVN[e.action] || e.action}${d ? `<br>${d}` : ""}</div></li>`;
     }).join("") || `<li>기록이 없어요</li>`;
@@ -727,10 +741,10 @@ async function openBooking(id) {
 }
 
 /* ===== 예약 직접 등록 (카톡·전화로 받은 예약) ===== */
-function newBooking() {
+function newBooking(pre = {}) {
   const d = document.createElement("div"); d.className = "overlay center";
   const live = shops.filter(isPub).concat(shops.filter(s => !isPub(s)));
-  d.innerHTML = `<div class="modal" style="width:min(720px,calc(100% - 32px))"><h2>예약 직접 등록</h2><p class="hint">카카오톡·전화로 받은 예약도 여기에 넣어야 수수료 기록이 남아요.</p>
+  d.innerHTML = `<div class="modal" style="width:min(720px,calc(100% - 32px))"><h2>${pre.title || "예약 직접 등록"}</h2><p class="hint">${pre.save ? "날짜 · 업체 · 메뉴를 확인하고 '예약 확정'을 누르면 🗓️ 예약 탭에 확정으로 들어가요. 손님 사이트 채팅에도 확정 안내가 가요." : "카카오톡·전화로 받은 예약도 여기에 넣어야 수수료 기록이 남아요."}</p>
     <div style="display:grid;gap:10px;margin-top:10px">
       <div class="two"><label class="f"><span>업체 <em>*</em></span><select id="nShop">${live.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)} · ${esc(cityName(s.city))}</option>`).join("")}</select></label>
         <label class="f"><span>메뉴 <em>*</em></span><select id="nMenu"></select></label></div>
@@ -746,16 +760,25 @@ function newBooking() {
       <label class="f"><span>상태</span><select id="nSt"><option value="requested">접수 (업체 확인 전)</option><option value="confirmed">업체 확정</option><option value="visited">이미 방문 완료</option></select></label>
       <div class="err-text" id="nErr"></div>
     </div>
-    <div class="btns"><button class="btn" data-no>취소</button><button class="btn main" data-yes>등록</button></div></div>`;
+    <div class="btns"><button class="btn" data-no>취소</button><button class="btn main" data-yes>${pre.save ? "예약 확정" : "등록"}</button></div></div>`;
   document.body.appendChild(d);
   const $$ = id => d.querySelector("#" + id);
+  if (pre.save) {
+    if (pre.shop && shopById(pre.shop)) $$("nShop").value = pre.shop;
+    else $$("nShop").insertAdjacentHTML("afterbegin", `<option value="" selected>업체를 골라 주세요</option>`);
+    $$("nName").value = pre.name || ""; $$("nContact").value = pre.contact || ""; $$("nSrc").value = pre.src || "etc";
+    if (LANG_KO[pre.lang]) $$("nLang").value = pre.lang;
+    $$("nDate").value = ""; $$("nSt").value = "confirmed"; $$("nSt").closest("label").hidden = true; $$("nMk").closest("label").hidden = true;
+  }
   const fill = () => { const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
   fill(); $$("nShop").onchange = fill; $$("nMenu").onchange = () => $$("nCustomWrap").hidden = $$("nMenu").value !== "custom";
   d.querySelector("[data-no]").onclick = () => d.remove();
   d.querySelector("[data-yes]").onclick = async () => {
     const s = shopById($$("nShop").value);
     const mi = $$("nMenu").value;
-    const m = mi === "custom" ? { name: { ko: $$("nMenuName").value.trim() }, min: null, price: num($$("nPrice").value) } : s.menu[+mi];
+    const m = !s ? null : mi === "custom" ? { name: { ko: $$("nMenuName").value.trim() }, min: null, price: num($$("nPrice").value) } : s.menu[+mi];
+    if (!s) { $$("nErr").textContent = "업체를 골라 주세요."; return; }
+    if (pre.save && !$$("nDate").value) { $$("nErr").textContent = "방문일을 골라 주세요."; return; }
     if (!$$("nName").value.trim()) { $$("nErr").textContent = "손님 이름을 적어 주세요."; return; }
     if (!m || !m.name.ko) { $$("nErr").textContent = "메뉴를 골라 주세요."; return; }
     const ppl = Math.max(1, +$$("nPpl").value || 1);
@@ -763,10 +786,12 @@ function newBooking() {
       list_price: m.price ? m.price * ppl : null, visit_date: $$("nDate").value || null, visit_time: $$("nTime").value || null,
       customer_name: $$("nName").value.trim(), contact: $$("nContact").value.trim(), note: $$("nNote").value, lang: $$("nLang").value,
       source: $$("nSrc").value, status: $$("nSt").value, commission_rate: rateOf(s.id), marketing_ok: $$("nMk").checked };
+    const yes = d.querySelector("[data-yes]"); yes.disabled = true;   // 두 번 눌러도 한 번만
     try {
+      if (pre.save) { const b = await pre.save(row); d.remove(); openBooking(b.id); return; }
       const b = await q(sb.from("bookings").insert(row).select().single(), "예약 등록");
       BOOKINGS.unshift(b); d.remove(); toast(`${b.code} 예약을 등록했어요`); openBooking(b.id);
-    } catch (e) {}
+    } catch (e) { yes.disabled = false; }
   };
 }
 

@@ -13,21 +13,19 @@ const fmtDate = (d, t) => {
 };
 
 function findForm(msg) {
-  let mine = []; try { mine = JSON.parse(localStorage.getItem("uncleday-my-bookings") || "[]"); } catch (e) {}
+  document.title = `${ui("mb_title")} | ${tx(SITE.name)}`;
   box.innerHTML = `<div class="done voucher">
-    <h1>${ui("vFind")}</h1>${msg ? `<p class="pending-box">${msg}</p>` : ""}
-    ${tpParam ? `<p class="pending-box">💌 ${ui("tpQrFind")}</p>` : ""}<p>${ui("vFindDesc")}</p>
+    <h1>${ui("mb_title")}</h1>${msg ? `<p class="pending-box">${msg}</p>` : ""}
+    ${tpParam ? `<p class="pending-box">💌 ${ui("tpQrFind")}</p>` : ""}
+    <p class="mb-sub">${ui("mb_sub")}</p><div id="mbList" aria-live="polite"><p class="empty">…</p></div>
+    <h3 class="v-mine-h">${ui("mb_find")}</h3><p>${ui("vFindDesc")}</p>
     <form id="findF" class="form" style="padding:0;box-shadow:none">
       <label>${ui("vFindCode")}<input name="c" required autocomplete="off"></label>
       <label>${ui("vFindContact")}<input name="ct" required></label>
       <button class="btn big-btn" type="submit">${ui("vFindBtn")}</button>
     </form>
-    ${mine.length ? (() => { const today = new Date().toISOString().slice(0, 10), pal = ["#116241", "#2f5fb3", "#8a4fb5", "#c27a00", "#0f7c86", "#B23A1E"];
-      const nm = id => { const s = (typeof SHOPS !== "undefined" ? SHOPS : []).find(x => x.id === id); return s ? tx(s.name) : ""; };
-      // 📱 이 기기에서 한 예약: 다가오는 예약은 색 카드로, 지난 예약은 흐리게 (예전엔 모두 같은 주황 버튼이라 구별이 안 됐어요)
-      return `<h3 class="v-mine-h">${ui("vMineH")}</h3><div class="v-mine">${mine.map((m, i) => { const up = (m.date || "") >= today, c = pal[i % pal.length], n = nm(m.shop);
-        return `<a class="v-mc ${up ? "up" : "past"}" style="--vc:${c}" href="#${esc(m.token)}"><span class="v-mc-top">${up ? `<em>${ui("vUp")}</em>` : `<em class="p">${ui("vPast")}</em>`}<b>📅 ${esc(m.date || "-")}</b></span>${n ? `<span class="v-mc-n">${esc(n)}</span>` : ""}<span class="v-mc-c" translate="no">${esc(m.code)}</span><i aria-hidden="true">›</i></a>`; }).join("")}</div>`; })() : ""}
     <p><a href="./">${ui("vHome")}</a></p></div>`;
+  myList();
   $("findF").onsubmit = async e => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
@@ -36,6 +34,40 @@ function findForm(msg) {
       if (t) location.hash = t; else toastV(ui("vNotFound"));
     } catch (err) { toastV(/Too many/i.test(err && err.message || "") ? ui("vTooMany") : ui("vNotFound")); }
   };
+}
+
+// 📒 확정된 예약만 (이 기기에서 한 예약 + 로그인한 손님의 예약). 연락처는 보여 주지 않아요
+const MB_ST = ["confirmed", "visited", "settled"];
+let MB_USER = false;
+async function myList() {
+  const el = $("mbList"); if (!el) return;
+  if (!MB_USER && typeof ACCT !== "undefined" && ACCT.on) { MB_USER = true; let last = null; ACCT.onUser(u => { const id = u ? u.id : null; if (id !== last) { last = id; myList(); } }); }
+  let mine = []; try { mine = JSON.parse(localStorage.getItem("uncleday-my-bookings") || "[]"); } catch (e) {}
+  const rows = new Map();
+  if (LIVE.on) {
+    const got = await Promise.all(mine.slice(0, 30).map(m => LIVE.rpc("booking_for_customer", { t: m.token }).then(b => b && { ...b, t: m.token }).catch(() => null)));
+    got.filter(Boolean).forEach(b => rows.set(b.code, b));
+    if (typeof ACCT !== "undefined" && ACCT.on && ACCT.user()) { try { (await LIVE.rpc("my_bookings", {}) || []).forEach(b => { if (!rows.has(b.code)) rows.set(b.code, b); }); } catch (e) {} }
+  }
+  if ($("mbList") !== el) return;
+  const list = [...rows.values()].filter(b => MB_ST.includes(b.status));
+  const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+  const isUp = b => b.status === "confirmed" && (b.visit_date || "") >= today;
+  const key = b => (b.visit_date || "") + (b.visit_time || "");
+  list.sort((a, b) => isUp(b) - isUp(a) || (isUp(a) ? key(a).localeCompare(key(b)) : key(b).localeCompare(key(a))));
+  el.innerHTML = list.length ? `<div class="v-mine">${list.map(b => { const up = isUp(b), nm = b.shop && b.shop.name ? tx(b.shop.name) : (() => { const s = (typeof SHOPS !== "undefined" ? SHOPS : []).find(x => x.id === b.shop_id); return s ? tx(s.name) : b.shop_name || ""; })();
+    return `<a class="v-mc ${up ? "up" : "past"}" style="--vc:#116241" href="#${esc(b.t)}"><span class="v-mc-top">${up ? `<em>${ui("vUp")}</em>` : `<em class="p">${ui("vPast")}</em>`}<b>📅 ${esc(fmtDate(b.visit_date, b.visit_time))}</b></span><span class="v-mc-n">${esc(nm)}</span><span class="v-mc-c">${ui("st_" + b.status)} · <span translate="no">${esc(b.code)}</span></span><i aria-hidden="true">›</i></a>`; }).join("")}</div>`
+    : `<p class="mb-empty">${ui("mb_empty")}</p>`;
+}
+
+// 취소는 바로 되지 않아요: 요청 → 관리자 확인
+async function cxInit(t) {
+  let s = null; try { s = await LIVE.rpc("booking_cancel_state", { t }); } catch (e) { return; }
+  const el = $("cxBox"); if (!s || !el || token() !== t) return;
+  if (s.req) {
+    const btn = $("vCancel"); if (btn) btn.remove();
+    el.innerHTML = `<p class="v-ok cx-wait" role="status">⏳ ${ui("cx_wait")}</p>`;
+  } else el.innerHTML = s.denied && $("vCancel") ? `<p class="v-ok cx-no">${ui("cx_denied")}</p>` : "";
 }
 
 async function load() {
@@ -109,8 +141,9 @@ function draw(b) {
       <button class="btn" type="button" id="vChat">💬 ${ui("vChat")}</button>
       <a class="btn kakao-link" href="${SITE.kakao}" target="_blank">${ui("vAsk")}</a>
       <button class="btn" id="vLink">${ui("vCopyLink")}</button>
-      ${open ? `<button class="btn v-cancel" id="vCancel">${ui("vCancel")}</button>` : ""}
+      ${open ? `<button class="btn v-cancel" id="vCancel">${ui("cx_btn")}</button>` : ""}
     </div>
+    <div id="cxBox"></div>
     <div id="vRvBox"></div>
     ${pbCan ? `<div class="pb-box" id="pbBox"></div>` : ""}
     ${b.reviewed && tpCan ? `<div class="tp-box" id="tpBox"><b>💌 ${ui("tpRvBoxTitle")}</b><p>${ui("tpRvBoxDesc")}</p>${tpForm(tpLeft)}<button class="btn big-btn" type="button" id="tpSend">${ui("tpRvSend")}</button></div>` : ""}
@@ -134,7 +167,7 @@ function draw(b) {
   $("vLink").onclick = () => { try { navigator.clipboard.writeText(location.href); toastV(ui("vLinkCopied")); } catch (e) {} };
   if ($("vCancel")) $("vCancel").onclick = () => {
     const d = document.createElement("div"); d.className = "lightbox";
-    d.innerHTML = `<div class="done" style="max-width:340px;margin:auto"><h2>${ui("vCancelAsk")}</h2><button class="btn v-cancel" data-y>${ui("vYes")}</button> <button class="btn" data-n>${ui("vNo")}</button></div>`;
+    d.innerHTML = `<div class="done" style="max-width:340px;margin:auto"><h2>${ui("cx_ask")}</h2><button class="btn v-cancel" data-y>${ui("cx_yes")}</button> <button class="btn" data-n>${ui("vNo")}</button></div>`;
     d.style.background = "#0009"; d.style.display = "flex"; d.style.alignItems = "center"; d.style.justifyContent = "center";
     document.body.appendChild(d);
     d.querySelector("[data-n]").onclick = () => d.remove();
@@ -144,6 +177,7 @@ function draw(b) {
   if (pbCan) pbInit(b, t);
   if (svCan) svInit(t, s);
   vhInit(t);
+  if (open) cxInit(t);
   function tpForm(list) {
     return `<div class="tp-pick"><span>${ui("tpRvWho")}</span><div class="tp-chips">${list.map(x => `<button type="button" class="tp-chip ${x.id === tpParam ? "on" : ""}" data-tpid="${esc(x.id)}" aria-pressed="${x.id === tpParam}">${esc(x.name)}</button>`).join("")}</div>
       <div class="tp-stars" ${b.reviewed ? "" : "hidden"}>${[1, 2, 3, 4, 5].map(n => `<button type="button" data-ts="${n}">★</button>`).join("")}</div>

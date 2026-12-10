@@ -1395,3 +1395,5 @@ body.how-open { overflow: hidden; }
 .how-st { margin: 0 0 8px; color: #B04700; font-size: 13px; line-height: 1.5; }
 .how-st:empty { display: none; }
 .how-go { display: block; width: 100%; padding: 14px 12px; border: 0; border-radius: 999px; background: #F06000; color: #fff; font-size: 19px; font-weight: 800; line-height: 1.25; font-family: inherit; cursor: pointer; }
+/* 📒 내 예약 내역 (universe97) */
+.mb-sub{color:#5f6b78;font-size:14px;margin:0 0 10px}.mb-empty{background:#fff;border:1px dashed #d8ccb0;border-radius:14px;padding:18px;text-align:center;color:#5f6b78}.cx-wait{background:#fff4e5;color:#9a5208}.cx-no{background:#fdecec;color:#b42318}
