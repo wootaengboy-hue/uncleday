@@ -183,6 +183,7 @@ function drawThread() {
         const k = th.kind && typeof INQ_KIND !== "undefined" ? INQ_KIND[th.kind] + " · " : "";
         return `<button type="button" class="cm-shop${th.shop_id || th.kind ? " set" : ""}" data-cshop title="문의 종류 · 업체 · 나라 정리 (문의 기록에 쌓여요)">${esc(k)}${th.shop_id === "-" ? "📝 일반 문의" : th.shop_id ? "🏪 " + esc(nm(th.shop_id)) : au ? "🏪 자동: " + esc(nm(au)) : "🏪 문의 업체 고르기"} ▾</button>`; })()}
         ${b ? `<button class="btn sm" data-bk="${b.id}">📅 ${esc(b.code)}</button>` : ""}
+        ${typeof IS_FIELD === "function" && IS_FIELD() ? "" : `<button type="button" class="btn sm" data-crm>👤 CRM에 반영</button>`}
         <button class="btn sm" data-st>${th.status === "open" ? "✓ 대화 끝내기" : "다시 열기"}</button></div></div>
     <div class="cm-trbar">🌐 <b>자동 번역</b> <button type="button" class="tgl ${CTR.on ? "on" : ""}" data-ctr="on">${CTR.on ? "켜짐" : "꺼짐"}</button>
       <span>내가 볼 말</span><select data-ctr="me">${["ko", "vi", "en"].map(l => `<option value="${l}" ${CTR.me === l ? "selected" : ""}>${ctrName(l)}</option>`).join("")}</select>
@@ -198,6 +199,7 @@ function drawThread() {
       ${phone ? `<button class="btn sm" data-ping="sms">📱 답장 알림 문자 (${esc(phone)})</button>` : ""}<button class="btn sm" data-ping="copy">📋 알림 메시지 복사 (카톡 등)</button></div>` : ""}`;
   const list = box.querySelector(".cm-list"); list.scrollTop = list.scrollHeight;
   { const d = box.querySelector("details.ch-src"); if (d) d.ontoggle = () => { CH_SRC_OPEN = d.open; }; }
+  { const cr = box.querySelector("[data-crm]"); if (cr) cr.onclick = () => crmReflect({ threadId: th.id }); }
   { const cs = box.querySelector("[data-cshop]"); if (cs) cs.onclick = () => { const g0 = CHAT_MSGS.find(m => m.sender === "guest"); inqSetChat(th, g0 ? g0.body : th.last_body, b); }; }
   box.querySelector(".cm-back").onclick = () => { CHAT_CUR = null; clearInterval(CHAT_TIMER); drawChat(); NAV_QUIET = true; navSync(); NAV_QUIET = false; };
   const bk = box.querySelector("[data-bk]"); if (bk) bk.onclick = () => openBooking(bk.dataset.bk);

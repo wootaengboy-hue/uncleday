@@ -331,7 +331,7 @@ function drawBookings() {
       <td><b>${dayKo(b.visit_date)}</b><br>${esc(b.visit_time || "")}</td>
       <td>${esc(shopName(b))}</td>
       <td class="hide-m">${esc(b.menu_name || "-")} <span class="hint">× ${b.people}</span></td>
-      <td>${esc(b.customer_name || "")}<br><span class="hint">${esc(b.contact || "")}</span></td>
+      <td>${esc(b.customer_name || "")}<br><span class="hint">${esc(b.contact || "")}</span>${IS_FIELD() ? "" : `<br><button type="button" class="btn sm bk-crm" data-crmbk="${b.id}">👤 CRM에 반영</button>`}</td>
       <td>${stBadge(b.status)}</td>
       <td>${marks(b)}</td>
       <td class="num">${b.paid_amount != null ? vnd(b.paid_amount) + `<br><b style="color:var(--main)">${vnd(b.commission)}</b>` : `<span class="hint">${b.list_price ? "예상 " + vnd(b.list_price) : "-"}</span>`}</td>
@@ -347,6 +347,7 @@ function drawBookings() {
   $("bkNew").onclick = () => newBooking();
   $("bkExp").onclick = () => exportBookings(list);
   $("tab-bk").querySelectorAll("[data-b]").forEach(r => r.onclick = () => openBooking(r.dataset.b));
+  $("tab-bk").querySelectorAll("[data-crmbk]").forEach(x => x.onclick = e => { e.stopPropagation(); crmReflect({ bookingId: x.dataset.crmbk }); });
 }
 const TOLD = new Set();   // 손님 안내 기록이 있는 예약 (이벤트에서)
 const FOLLOWED = new Set();   // 방문 뒤 안부(별점) 메시지를 보낸 예약
