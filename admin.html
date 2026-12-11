@@ -439,6 +439,9 @@ button.cm-shop{cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden
 .crm-bar{display:grid;gap:10px;margin:16px 0 10px}.crm-segs{display:flex;flex-wrap:wrap;gap:6px}.crm-segs .chip small{opacity:.7;margin-left:3px}
 .crm-filters{display:flex;gap:8px;flex-wrap:wrap}.crm-filters input{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}.crm-filters select{padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit}
 .crm-bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#e9f2ec;border-radius:12px;padding:8px 12px;margin-bottom:10px}
+.inq-b{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#eef2f7;color:#334155}.inq-b.cx{background:#fdecec;color:#b42318}.inq-b.chg{background:#fff1de;color:#8a4b00}
+.cu-hist .hist-flow{font-weight:700;line-height:1.7;margin:0 0 8px}.cu-hist .hist{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}.cu-hist .hist li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.cu-hist time{font-size:12px;color:var(--sub)}
+.crm-stpick .btn{padding:14px 6px;font-size:16px;justify-content:center}
 .ctag.test{background:#fdecec;color:#b42318}.ctag.maybe{background:#fff4e5;color:#92500a}.bk-crm{margin-top:4px;white-space:nowrap}
 .crm-names{max-height:38vh;overflow:auto}.crm-trash td.nw{white-space:nowrap}
 .crm-stpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.crm-stpick label{display:block;cursor:pointer}.crm-stpick input{position:absolute;opacity:0}.crm-stpick span{display:block;text-align:center;padding:12px 6px;border:1px solid var(--line);border-radius:10px;font-weight:700}.crm-stpick input:checked+span{background:#14532d;border-color:#14532d;color:#fff}.crm-stpick input:focus-visible+span{outline:2px solid #1d4f91;outline-offset:2px}
@@ -975,6 +978,8 @@ textarea.ed-ta:focus{overflow:auto}
 .bk-views{display:flex;gap:6px;margin:12px 0 8px}.bk-views button.chip{font-size:14px;padding:8px 14px}
 .cx-box{border-color:#f0b4ae;background:#fff7f6;margin-bottom:10px}.cx-row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #f3d3cf}.cx-row .btn-row{margin:0}
 .ok-t{color:var(--ok);font-weight:700}
+.chip.chg{background:#fff1de;color:#8a4b00;border-color:#f3c98b}.stale-t{color:#b45309;font-weight:700}.cal-ev .ev.chg{background:#fff1de;color:#8a4b00}.cal-ct .chg{background:#b45309;color:#fff}.cal-row.chg{background:#fff9f0}
+.bk-tbl .btn-row{gap:4px}
 .rv-tbl td{vertical-align:top}.rv-tbl .btn-row{margin:0;justify-content:flex-end}.rv-pend td{background:#fffaf0}
 @media (max-width:760px){.tscroll table.t.rv-tbl{min-width:0;display:block;background:none}.rv-tbl thead{display:none}.rv-tbl tbody{display:grid;gap:10px}.rv-tbl tr{display:grid;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}table.t.rv-tbl td,.rv-tbl tr.rv-pend td{display:grid;grid-template-columns:68px minmax(0,1fr);gap:8px;border:0;padding:0;background:none;overflow-wrap:anywhere}table.t.rv-tbl td::before{content:attr(data-l);color:var(--sub);font-size:12px}table.t.rv-tbl td[data-l=""],table.t.rv-tbl td[colspan]{grid-template-columns:1fr}.rv-tbl tr.rv-pend{background:#fffaf0}.rv-tbl .btn-row{justify-content:flex-start}}
 .cal-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.cal-top h3{margin:0 4px;min-width:104px;text-align:center}
@@ -999,9 +1004,9 @@ textarea.ed-ta:focus{overflow:auto}
   <button data-tab="home" class="on">🏠 포털</button>
   <button data-tab="dash">📊 대시보드</button>
   <button data-tab="work">📝 낙서장<span class="cnt" id="cntWork"></span></button>
-  <button data-tab="bk">📅 예약<span class="cnt" id="cntBk"></span></button>
+  <button data-tab="bk">📅 예약관리<span class="cnt" id="cntBk"></span></button>
   <button data-tab="chat">💬 채팅<span class="cnt" id="cntChat"></span></button>
-  <button data-tab="crm">👥 고객</button>
+  <button data-tab="crm">👥 고객<span class="cnt" id="cntCrm"></span></button>
   <button data-tab="settle">💰 정산</button>
   <button data-tab="shops">🏪 업체 <span class="hint" id="shopCount"></span></button>
   <button data-tab="syn">🔎 검색어</button>
@@ -1075,22 +1080,22 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="md-lite.js?v=20261202a"></script>
 <script src="admin-shops.js?v=20261203b"></script>
 <script src="admin-editor.js?v=20261111b"></script>
-<script src="admin-guide.js?v=20261203a"></script>
+<script src="admin-guide.js?v=20261211a"></script>
 <script src="admin-work.js?v=20261118d"></script>
-<script src="admin-crm.js?v=20261210b"></script>
-<script src="admin-inq.js?v=20261210b"></script>
-<script src="admin-resv.js?v=20261210b"></script>
+<script src="admin-crm.js?v=20261211a"></script>
+<script src="admin-inq.js?v=20261211a"></script>
+<script src="admin-resv.js?v=20261211a"></script>
 <script src="admin-syn.js?v=20261125b"></script>
 <script src="admin-imgshrink.js?v=20261203a"></script>
 <script src="admin-verify.js?v=20261203d"></script>
 <script src="admin-ai.js?v=20261126c"></script>
-<script src="admin-chat.js?v=20261210b"></script>
+<script src="admin-chat.js?v=20261211a"></script>
 <script src="admin-contract-default.js?v=20261119a"></script>
 <script src="admin-contract.js?v=20261119a"></script>
 <script src="admin-owner.js?v=20261119a"></script>
 <script src="owner-board.js?v=20261119a"></script>
 <script src="admin-universe.js?v=20261112b"></script>
-<script src="admin-portal.js?v=20261128a"></script>
+<script src="admin-portal.js?v=20261211a"></script>
 <script src="vendor/qrcode-generator-1.4.4.js"></script>
 <script src="admin-links.js?v=20261115a"></script>
 <script src="admin-price.js?v=20261118c"></script>
@@ -1105,7 +1110,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-i18n.js?v=20261206k"></script>
 <script src="admin-brand.js?v=20261112a"></script>
 <script src="admin-udlib.js?v=20261128s"></script>
-<script src="admin.js?v=20261210b"></script>
+<script src="admin.js?v=20261211a"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>

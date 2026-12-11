@@ -31,7 +31,7 @@ const PORTAL_MSG = {
 // 할 일은 이곳 한 군데에서만 세요 (예약 할 일 = TODO, 팀 일 = workTodos)
 function portalTodos() {
   const shops = PORTAL.shops || [], B = (PORTAL.bonus && PORTAL.bonus.counts) || {};
-  const bk = TODO.map(([k, ic, label, f]) => [ic, label, BOOKINGS.filter(f).length, () => { bkF = { ...BKF0, st: "all", todo: k }; showTab("bk"); }]);
+  const bk = TODO.map(([k, ic, label, f]) => [ic, label, BOOKINGS.filter(f).length, () => goTodo(k)]);
   const team = workTodos().map(([k, ic, label, n, go]) => [ic, label, n, go]);
   const etc = [
     ["💬", "답 안 한 채팅", typeof chatCount === "function" ? chatCount() : 0, () => showTab("chat")],

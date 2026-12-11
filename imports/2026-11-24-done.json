@@ -1906,6 +1906,14 @@
       "title": "[12/10] 📅 예약 고객 확정 · 월별 예약 보기 · 손님 취소 요청 · 업체 알림 · 손님 숨김 (universe97 · 실행 완료)",
       "note": "상담에서 '예약'으로 반영한 손님을 예약 고객 탭에서 확정해요. 손님 취소는 요청으로 받고 관리자가 확정 · 거절해요. 손님 '내 예약 내역'은 확정된 예약만 보여요.",
       "memo": "supabase/universe97.sql · admin-resv.js · booking.js"
+    },
+    {
+      "group": "예약",
+      "priority": "medium",
+      "status": "done",
+      "title": "[12/11] 📅 문의기록 정리 · 예약관련고객 · 예약관리(변경·취소·월별 보기) · 손님 이력 (universe98 · 실행 완료)",
+      "note": "반영 창은 문의중·예약 두 개. 예약관련고객에서 확정하면 예약관리에 올라가고 행은 남아요. 안내만 보낸 대화는 문의기록에서 빼고, 문의는 숨길 수 있어요. 손님 상세에 날짜순 이력이 보여요.",
+      "memo": "supabase/universe98.sql · admin-resv.js · admin-inq.js · admin-crm.js"
     }
   ]
 }
