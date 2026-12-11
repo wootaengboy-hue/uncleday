@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-04T00:47:49",
+"fetched": "2026-12-11T07:02:59",
 "license": "© OpenStreetMap contributors, ODbL 1.0",
 "cities": {
 "danang": [
@@ -1068,6 +1068,20 @@
 "addr:street": "Nguyễn Thị Minh Khai",
 "addr:city": "Nha Trang",
 "opening_hours": "09:00-22:00"
+}
+},
+{
+"id": "n14460658001",
+"lat": 12.23953,
+"lon": 109.19424,
+"tags": {
+"name": "SPA CÁT VÀNG",
+"shop": "massage",
+"addr:housenumber": "46/37",
+"addr:street": "Hùng Vương",
+"addr:suburb": "Phường Nha Trang",
+"addr:city": "Nha Trang",
+"opening_hours": "Mo-Su 11:00-23:00"
 }
 },
 {
@@ -2666,8 +2680,8 @@
 },
 {
 "id": "n14404837853",
-"lat": 10.748561,
-"lon": 106.615805,
+"lat": 10.748569,
+"lon": 106.615804,
 "tags": {
 "name": "Tâm Nails",
 "shop": "beauty",
@@ -2702,6 +2716,20 @@
 "addr:housenumber": "7F",
 "addr:street": "Nguyễn Thị Minh Khai",
 "opening_hours": "Mo-Su 09:00-20:00"
+}
+},
+{
+"id": "n14476473128",
+"lat": 10.751547,
+"lon": 106.612044,
+"tags": {
+"name": "Queen Pearl Luxuru Spa",
+"shop": "beauty",
+"beauty": "spa",
+"addr:housenumber": "297",
+"addr:street": "Đường số 24",
+"addr:subdistrict": "Phường An Lạc",
+"addr:city": "Thành phố Hồ Chí Minh"
 }
 },
 {
