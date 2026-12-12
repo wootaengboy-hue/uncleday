@@ -29,7 +29,7 @@ const wasChanged = b => !!(FLAGS[b.id] && FLAGS[b.id].ch);
 const needTell = b => b.status === "confirmed" || cxAfter(b);
 const toldStale = b => { const f = FLAGS[b.id]; if (!f) return false; const c = b.status === "cancelled" ? f.cx : f.ch; return !!c && (!SHOPTOLD[b.id] || Date.parse(SHOPTOLD[b.id]) < Date.parse(c)); };
 const resvBadge = b => (cxAfter(b) ? `<span class="st cancelled">확정 후 취소</span>` : stBadge(b.status))
-  + (b.status !== "cancelled" && wasChanged(b) ? ` <span class="chip chg">변경됨</span>` : "")
+  + (b.status !== "cancelled" && wasChanged(b) ? ` <span class="chip chg">확정 후 변경</span>` : "")
   + (b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : "");
 function goTodo(k) {
   if (PRE_TODO.includes(k)) { resvTodo = k; crmView = "resv"; showTab("crm"); }
@@ -185,24 +185,53 @@ function resvEdit(b, after) {
   };
 }
 
+/* ----- 예약관련고객 상태 (탭과 문의 기록 배지가 같은 함수를 써요) ----- */
+const RS = { ask: "문의중", hold: "예약 보류", ok: "예약 확정", chg: "확정 후 변경", cx: "확정 후 취소", done: "방문 완료" };
+let HOLD = {}, resvF = "";
+const holdKey = (cust, book) => book ? "b:" + book : "c:" + cust;
+async function loadHolds() {
+  const r = await sb.from("customer_history").select("action,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 보류"]).order("id", { ascending: false }).limit(2000);
+  const seen = {}; HOLD = {};
+  (r.data || []).forEach(h => { const k = holdKey(h.customer_id, h.booking_id); if (seen[k]) return; seen[k] = 1; if (h.action === "예약 보류") HOLD[k] = true; });
+}
+// 예약이 있는 줄
+function bkState(b) {
+  if (cxAfter(b)) return { k: "cx" };
+  if (b.status === "noshow") return { k: "cx", note: "노쇼" };
+  if (b.status === "visited" || b.status === "settled") return { k: "done" };
+  if (b.status === "confirmed") return { k: wasChanged(b) ? "chg" : "ok" };
+  if (b.status === "cancelled") return { k: "hold", note: "취소됨", closed: true };
+  if (b.status === "rejected") return { k: "hold", note: "업체 불가" };
+  if (b.status === "reschedule") return { k: "hold", note: "시간 변경 안내" };
+  return { k: HOLD[holdKey(null, b.id)] ? "hold" : "ask" };
+}
+// 예약이 아직 없는 손님 줄 (상담 반영 기록)
+function logState(l) {
+  if (l.status === "cancelled") return { k: "hold", note: "취소됨", closed: true };
+  if (l.status === "visited") return { k: "done" };
+  return { k: HOLD[holdKey(l.customer_id, null)] ? "hold" : "ask" };
+}
+const rsBadge = (k, label) => `<span class="rs rs-${k}">${label || RS[k]}</span>`;
+
 /* ----- 고객 탭: 📅 예약관련고객 ----- */
-// 상담에서 '예약'으로 반영했지만 아직 예약이 없는 손님 + 모든 예약 (확정해도 줄이 남아요)
+// 상담에서 반영(문의중 · 예약)했지만 아직 예약이 없는 손님 + 모든 예약 (확정 · 취소해도 줄이 남아요)
 async function resvLogs() {
   const r = await sb.from("customer_logs").select("*").eq("kind", "crm").order("id", { ascending: false }).limit(2000);
   return r.data || [];
 }
 async function drawResv(el) {
   if (V97 === null) await loadV97();
-  const logs = await resvLogs();
+  const logs = await resvLogs(); await loadHolds();
   const hidden = new Set(CUSTOMERS.filter(c => c.hidden_at).map(c => c.id));
-  const seen = new Set(), who = new Set(), pending = [], noOf = {};
+  const seen = new Set(), who = new Set(), pending = [], noOf = {}, saidBook = {};
   logs.forEach(l => {
     const k = l.thread_id || l.inquiry_id || (l.booking_id ? "b:" + l.booking_id : "c:" + l.customer_id);
     if (l.booking_id && !noOf[l.booking_id] && (l.thread_id || l.inquiry_id)) noOf[l.booking_id] = inqNo(l.thread_id || l.inquiry_id);
+    if (l.booking_id && !(l.booking_id in saidBook)) saidBook[l.booking_id] = l.status === "booked";
     if (seen.has(k)) return; seen.add(k);
-    if (l.status !== "booked" || l.booking_id || hidden.has(l.customer_id) || who.has(l.customer_id)) return;
+    if (l.booking_id || hidden.has(l.customer_id) || who.has(l.customer_id)) return;
     // 같은 손님의 확정 전 예약이 이미 있으면 한 줄만 · 반영한 뒤에 잡힌 예약이 있어도 마찬가지
-    if (BOOKINGS.some(b => b.customer_id === l.customer_id && (PRE_ST.includes(b.status) || (b.status === "confirmed" && b.created_at >= l.at)))) return;
+    if (BOOKINGS.some(b => b.customer_id === l.customer_id && (PRE_ST.includes(b.status) || b.created_at >= l.at))) return;
     who.add(l.customer_id); pending.push(l);
   });
   const ids = a => [...new Set(a.filter(Boolean))];
@@ -214,36 +243,57 @@ async function drawResv(el) {
   const when = b => (b.visit_date || "9999") + (b.visit_time || "");
   const live = BOOKINGS.filter(b => !hidden.has(b.customer_id));
   const pre = live.filter(b => PRE_ST.includes(b.status)).sort((a, b) => when(a).localeCompare(when(b)));
-  const rest = live.filter(b => !PRE_ST.includes(b.status)).sort((a, b) => when(b).localeCompare(when(a))).slice(0, 300);
+  const rest = live.filter(b => !PRE_ST.includes(b.status)).sort((a, b) => when(b).localeCompare(when(a)));
   const td0 = resvTodo ? TODO.find(t => t[0] === resvTodo) : null;
-  const books = td0 ? live.filter(td0[3]) : [...pre, ...rest];
   const cust = id => CUSTOMERS.find(c => c.id === id) || {};
   const pend = l => {
     const c = cust(l.customer_id), t = TH[l.thread_id] || {}, q = Q[l.inquiry_id] || {};
     const shop = q.shop_id || (shops.find(s => String(t.page || "").includes(s.id)) || {}).id || "";
-    return { l, c, name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: t.lang || c.lang || "ko", shop,
+    return { l, c, s: logState(l), name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: t.lang || c.lang || "ko", shop,
       src: q.channel === "phone" ? "phone" : q.channel === "kakao" ? "kakao" : l.thread_id ? "web" : "etc" };
   };
-  const P = td0 ? [] : pending.map(pend);
+  const allP = td0 ? [] : pending.map(pend);
+  const allB = (td0 ? live.filter(td0[3]) : [...pre, ...rest]).map(b => ({ b, s: bkState(b) }));
+  const count = {}; [...allP, ...allB].forEach(x => count[x.s.k] = (count[x.s.k] || 0) + 1);
+  const f = td0 ? "" : resvF;
+  const P = allP.filter(x => !f || x.s.k === f), B = allB.filter(x => !f || x.s.k === f).slice(0, 300);
   const td = (label, html) => `<td data-l="${label}"><div>${html}</div></td>`;
-  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("방문", `<span class="chip today">날짜 입력 전</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b><br><small class="hint">${esc(maskContact(p.contact) || "연락처 없음")}</small>`)}
+  const cardBtn = attr => `<button class="btn sm" ${attr}>👤 고객 기록 열기</button>`;
+  // 상태별 버튼: 문의중 = 확정 · 보류 / 예약 보류 = 확정 / 확정 · 확정 후 변경 = 없음(예약관리) / 그 밖 = 고객 기록
+  const btns = (s, ok, hold, card) => {
+    if (s.k === "ok" || s.k === "chg") return "";
+    const h = s.k === "ask" ? ok + hold : s.k === "hold" && !s.closed ? ok : card;
+    return h ? `<div class="btn-row">${h}</div>` : "";
+  };
+  const small = (...a) => `<br><small class="hint">${a.filter(Boolean).join(" · ")}</small>`;
+  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("방문", `<span class="chip today">날짜 입력 전</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체 · 메뉴", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
-    ${td("상태", `<span class="cst s-booked">예약함</span><br><small class="hint">${p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : ""} · ${dt(p.l.at)}</small>`)}
-    ${td("", `<div class="btn-row"><button class="btn sm main" data-pok="${i}">✅ 예약 확정</button></div>`)}</tr>`;
-  const rowB = b => `<tr class="click" data-open="${b.id}">${td("방문", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}`)}${td("손님", `<b>${esc(b.customer_name || "")}</b><br><small class="hint">${esc(maskContact(b.contact) || "연락처 없음")} · ${b.people}명</small>`)}
-    ${td("업체 · 메뉴", `${esc(shopName(b))}<br><small class="hint">${esc(b.menu_name || "-")}</small>`)}
-    ${td("상태", `${resvBadge(b)}<br><small class="hint">${esc(b.code)}${noOf[b.id] ? ` · 문의 #${noOf[b.id]}` : ""}</small>`)}
-    ${td("", ["requested", "shop_ok", "reschedule"].includes(b.status) ? `<div class="btn-row"><button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button></div>` : "")}</tr>`;
+    ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && p.s.k === "ask" ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "", dt(p.l.at))}`)}
+    ${td("", btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="" data-cust="${esc(p.l.customer_id)}">⏸ 예약 보류로 바꾸기</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`)))}</tr>`;
+  const rowB = ({ b, s }) => `<tr class="click" data-open="${b.id}">${td("방문", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
+    ${td("업체 · 메뉴", `${esc(shopName(b))}${small(esc(b.menu_name || "-"))}`)}
+    ${td("상태", `${rsBadge(s.k)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, esc(b.code), noOf[b.id] ? "문의 #" + noOf[b.id] : "")}`)}
+    ${td("", btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="${b.id}" data-cust="${esc(b.customer_id || "")}">⏸ 예약 보류로 바꾸기</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : ""))}</tr>`;
   if (crmView !== "resv") return;
+  const chip = (k, label, n) => `<button class="chip ${resvF === k ? "on" : ""}" data-rvf="${k}">${label} <small>${n}</small></button>`;
   el.innerHTML = `
-    <p class="hint" style="margin:14px 0">상담에서 '예약'한 손님과 예약이에요. <b>✅ 예약 확정</b>을 누르면 📅 예약관리에 등록되고, 손님 사이트 채팅에 확정 안내가 가요. 줄을 누르면 자세히 볼 수 있어요.</p>
-    ${td0 ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow">${td0[1]} <b>${td0[2]}</b> 만 보는 중</span><button class="btn sm" id="rvTodoOff">전체 보기</button></div>` : ""}
+    <p class="hint" style="margin:14px 0">상담에서 반영한 손님과 예약이에요. 예약을 안 해도 기록으로 남아요. <b>✅ 예약 확정</b>을 누르면 📅 예약관리에 등록되고, 손님 사이트 채팅에 확정 안내가 가요. 확정한 뒤의 변경 · 취소는 📅 예약관리에서 해요.</p>
+    ${td0 ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow">${td0[1]} <b>${td0[2]}</b> 만 보는 중</span><button class="btn sm" id="rvTodoOff">전체 보기</button></div>`
+      : `<div class="crm-segs rv-filter">${chip("", "전체", allP.length + allB.length)}${Object.entries(RS).map(([k, v]) => chip(k, v, count[k] || 0)).join("")}</div>`}
     ${V97 ? "" : `<p class="notice warn">예약 확정을 쓰려면 <code>${RESV_NEED}</code></p>`}
     <div class="tscroll"><table class="t rv-tbl"><thead><tr><th>방문</th><th>손님</th><th>업체 · 메뉴</th><th>상태</th><th></th></tr></thead>
-    <tbody>${P.map(rowP).join("")}${books.map(rowB).join("") || (P.length ? "" : `<tr><td colspan="5" class="hint" style="padding:24px;text-align:center">예약관련고객이 없어요</td></tr>`)}</tbody></table></div>`;
+    <tbody>${P.map(rowP).join("")}${B.map(rowB).join("") || (P.length ? "" : `<tr><td colspan="5" class="hint" style="padding:24px;text-align:center">${resvF ? RS[resvF] + " 손님이 없어요" : "예약관련고객이 없어요"}</td></tr>`)}</tbody></table></div>`;
   el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el);
   const by = id => BOOKINGS.find(b => b.id === id), again = () => drawCrm();
   const off = $("rvTodoOff"); if (off) off.onclick = () => { resvTodo = ""; drawCrm(); };
+  el.querySelectorAll("[data-rvf]").forEach(x => x.onclick = () => { resvF = x.dataset.rvf; drawCrm(); });
+  el.querySelectorAll("[data-card]").forEach(x => x.onclick = () => openCustomer(x.dataset.card));
+  el.querySelectorAll("[data-hold]").forEach(x => x.onclick = async () => {
+    x.disabled = true;
+    const r = await sb.rpc("resv_hold", { p_customer: x.dataset.cust || null, p_booking: x.dataset.hold || null });
+    if (r.error) { x.disabled = false; return dbErr(r.error, /resv_hold/.test(r.error.message || "") ? "예약 보류 (supabase/universe99.sql 실행 필요)" : "예약 보류"); }
+    toast("예약 보류로 바꿨어요"); if (typeof INQ !== "undefined") INQ.rows = null; again();
+  });
   el.querySelectorAll("tr[data-open]").forEach(x => x.onclick = e => { if (!e.target.closest("button")) openBooking(x.dataset.open); });
   el.querySelectorAll("tr[data-pcard]").forEach(x => x.onclick = e => { if (!e.target.closest("button")) openCustomer(x.dataset.pcard); });
   el.querySelectorAll("[data-ok]").forEach(x => x.onclick = () => {

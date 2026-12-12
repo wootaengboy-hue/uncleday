@@ -301,7 +301,7 @@ function drawDash() {
 const BKF0 = { st: "all", shop: "", q: "", from: "", to: "", todo: "" };
 let bkF = { ...BKF0 };
 // 예약관리의 걸러 보기 (확정된 적이 있는 예약 안에서)
-const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b.status === "confirmed"], ["changed", "변경됨", b => b.status === "confirmed" && wasChanged(b)],
+const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b.status === "confirmed"], ["changed", "확정 후 변경", b => b.status === "confirmed" && wasChanged(b)],
   ["visited", "방문완료·정산 전", b => b.status === "visited"], ["settled", "정산완료", b => b.status === "settled"],
   ["closed", "확정 후 취소", b => b.status === "cancelled"], ["noshow", "노쇼", b => b.status === "noshow"]];
 function filteredBookings() {

@@ -105,8 +105,9 @@ async function loadInq() {
   });
   // 📌 반영 기록 (문의중 · 예약) — '예약'이면 아직 예약 번호가 없어도 '예약함'
   const lg = await sb.from("customer_logs").select("*").eq("kind", "crm").order("id", { ascending: false }).limit(1000);
-  const mark = {}; (lg.data || []).forEach(l => [l.thread_id, l.inquiry_id].forEach(k => { if (k && !mark[k]) mark[k] = l.status; }));
-  INQ.rows.forEach(r => { r.mark = mark[r.th.id] || ""; if (r.mark === "booked" && !["book", "later"].includes(r.res) && !(r.note && r.note.result)) r.res = "book"; });
+  const mark = {}, linked = {}; (lg.data || []).forEach(l => [l.thread_id, l.inquiry_id].forEach(k => { if (k && !mark[k]) mark[k] = l; if (k && l.booking_id && !linked[k]) linked[k] = l.booking_id; }));
+  await loadHolds();
+  INQ.rows.forEach(r => { r.log = mark[r.th.id] || null; r.mark = r.log ? r.log.status : ""; r.linked = linked[r.th.id] || ""; if (r.mark === "booked" && !["book", "later"].includes(r.res) && !(r.note && r.note.result)) r.res = "book"; });
   // 🙈 숨긴 문의 (universe98)
   const hd = await sb.from("inq_hidden").select("*").limit(1000); INQ.hideOk = !hd.error;
   const hid = new Set((hd.data || []).map(x => x.ref));
@@ -135,14 +136,15 @@ function inqFilter() {
     && (!INQ.topic || r.topics.includes(INQ.topic)) && (!INQ.res || r.res === INQ.res) && (!INQ.kind || r.kind === INQ.kind) && (!INQ.ch || (INQ.ch === "site" ? r.ch === "site" : INQ.ch === "out" ? r.ch !== "site" : r.ch === INQ.ch))
     && (!q || [r.th.name, r.th.contact, r.first, r.note && r.note.note, r.manual && r.manual.memo, ...r.shops.map(id => (shopById(id) || { name: {} }).name.ko || id)].join(" ").toLowerCase().includes(q)));
 }
-// 예약한 뒤에 달라진 것 (행 옆 배지)
-function inqAfter(r) {
-  const b = r.bk, out = [];
-  if (b && typeof cxAfter === "function" && cxAfter(b)) out.push(`<span class="inq-b cx">예약 후 취소</span>`);
-  else if (b && b.status === "cancelled") out.push(`<span class="inq-b cx">예약 취소</span>`);
-  else if (b && typeof wasChanged === "function" && wasChanged(b)) out.push(`<span class="inq-b chg">예약 후 변경</span>`);
-  if (r.mark === "inquiry" && !b) out.push(`<span class="inq-b">문의중</span>`);
-  return out.join("");
+// 행 옆 최신 상태 배지 하나 (예약관련고객 탭과 같은 함수) + '나중에 예약' · '답장 안 함'
+function inqState(r) {
+  let b = r.bk || (r.linked && BOOKINGS.find(x => x.id === r.linked)) || null, s = null;
+  // 지난 예약이 끝난 뒤 같은 대화에서 새로 반영했으면 새 기록이 최신이에요
+  if (b && r.log && !r.log.booking_id && ["inquiry", "booked"].includes(r.mark) && ["cancelled", "noshow", "visited", "settled", "rejected"].includes(b.status) && r.log.at > (b.created_at || "")) b = null;
+  if (b) s = bkState(b); else if (r.log) s = logState(r.log);
+  const badge = s ? rsBadge(s.k, s.k === "ask" && r.mark === "booked" ? "예약함" : "") : "";
+  const res = !s || r.res === "later" || r.res === "wait" ? `<span class="inq-r ${r.res}">${INQ_RES[r.res]}</span>` : "";
+  return badge + res;
 }
 const inqShopNm = id => { const s = shopById(id); return s ? (s.name.ko || s.name.en) : id; };
 const inqTop = (rows, f, n = 3) => { const c = {}; rows.forEach(r => [].concat(f(r)).filter(Boolean).forEach(k => c[k] = (c[k] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n); };
@@ -193,7 +195,7 @@ async function drawInq(el) {
         <div class="inq-what">${r.kind !== "guest" ? `<div class="inq-kind k-${r.kind}">${INQ_KIND[r.kind] || r.kind}</div>` : ""}${r.shops.length ? `<div class="inq-shops">${r.shops.slice(0, 3).map((id, i) => `<span class="${i ? "inq-s2" : "inq-s1"}">🏪 ${esc(inqShopNm(id))}${!i && (r.pick || r.manual) ? ` <small class="inq-pick">✍️ 지정</small>` : ""}</span>`).join("")}${r.shops.length > 3 ? ` <small class="hint">+${r.shops.length - 3}</small>` : ""}</div>` : r.pick === "-" ? `<div class="hint"><small>✍️ 업체 없는 일반 문의</small></div>` : r.manual ? `<div class="hint"><small>업체 안 정함</small></div>` : `<div class="hint"><small>업체 화면 없이 문의 (${esc(typeof chatPageName === "function" && r.land ? chatPageName(r.land) : "첫 화면")})</small></div>`}
           <div class="inq-topics">${r.topics.map(k => `<span class="chip">${tName(k)}</span>`).join("")}</div>
           ${String(r.first || "").trim() ? `<div class="inq-first">“${esc(String(r.first).slice(0, 110))}${String(r.first).length > 110 ? "…" : ""}”</div>` : `<div class="hint"><small>(사진 · 예약 알림만 있음)</small></div>`}${r.note && r.note.note ? `<div class="inq-note">📝 ${esc(r.note.note.slice(0, 140))}${r.note.note.length > 140 ? "…" : ""}</div>` : ""}</div>
-        <div class="inq-res"><span class="inq-r ${r.res}">${INQ_RES[r.res]}</span>${inqAfter(r)}${r.bk ? `<small>${esc(r.bk.code || "")}${r.bk.visit_date ? ` · ${esc(r.bk.visit_date.slice(5).replace("-", "/"))} 방문` : ""}</small>` : ""}
+        <div class="inq-res">${inqState(r)}${r.bk ? `<small>${esc(r.bk.code || "")}${r.bk.visit_date ? ` · ${esc(r.bk.visit_date.slice(5).replace("-", "/"))} 방문` : ""}</small>` : ""}
           ${r.manual ? `<small class="hint">✍️ 직접 입력${r.manual.memo ? " · 메모 있음" : ""} · 눌러서 고치기</small>` : `<small class="hint">손님 ${r.nG} · 답장 ${r.nA}${r.repMin != null ? ` · ${mm(r.repMin)} 만에` : ""}</small>`}<span class="inq-btns">${CRM_V96 ? `<button type="button" class="btn sm" data-inqref="${esc(r.th.id)}">👤 예약관련고객으로 반영</button>` : ""}${INQ.hideOk ? `<button type="button" class="btn sm" data-inqhide="${esc(r.th.id)}">${r.hidden ? "👁 다시 보이기" : "숨김"}</button>` : ""}${r.manual ? "" : `<button type="button" class="btn sm" data-inqset="${esc(r.th.id)}">📝 ${r.note ? "상담 기록 고치기" : "상담 기록 추가"}</button>`}${r.cust ? `<button type="button" class="btn sm" data-inqcust="${esc(r.cust)}">👤 손님 카드</button>` : ""}</span></div>
       </a>`; }).join("") || `<div class="todo"><div class="empty">조건에 맞는 문의가 없어요.</div></div>`}</div>
     ${list.length > 400 ? `<p class="hint">앞의 400건만 보여요. 조건으로 좁혀 주세요.</p>` : ""}

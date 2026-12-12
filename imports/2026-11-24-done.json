@@ -1914,6 +1914,14 @@
       "title": "[12/11] 📅 문의기록 정리 · 예약관련고객 · 예약관리(변경·취소·월별 보기) · 손님 이력 (universe98 · 실행 완료)",
       "note": "반영 창은 문의중·예약 두 개. 예약관련고객에서 확정하면 예약관리에 올라가고 행은 남아요. 안내만 보낸 대화는 문의기록에서 빼고, 문의는 숨길 수 있어요. 손님 상세에 날짜순 이력이 보여요.",
       "memo": "supabase/universe98.sql · admin-resv.js · admin-inq.js · admin-crm.js"
+    },
+    {
+      "group": "예약",
+      "priority": "medium",
+      "status": "done",
+      "title": "[12/11] 📅 예약관련고객 상태 6가지 · 예약 보류 · 상태 필터 · 문의기록 최신 상태 배지 (universe99 · 실행 완료)",
+      "note": "'문의중'도 예약관련고객에 올라가요. 상태는 문의중 · 예약 보류 · 예약 확정 · 확정 후 변경 · 확정 후 취소 · 방문 완료. 취소돼도 줄이 남아요.",
+      "memo": "supabase/universe99.sql · admin-resv.js · admin-inq.js · admin-crm.js"
     }
   ]
 }

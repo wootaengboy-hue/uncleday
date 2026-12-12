@@ -141,7 +141,7 @@ async function openCustomer(cid) {
   const hr = await sb.rpc("customer_history_list", { p_customer: cid }), hist = (!hr.error && hr.data) || [];
   const actorKo = a => typeof who === "function" ? who(String(a || "").replace(/^관리자 /, "")) : a || "";
   const HIST = `<div class="box cu-hist"><h3>📜 손님 이력 <small class="hint">날짜 순서</small></h3>${hr.error ? `<p class="hint">이력을 보려면 <code>supabase/universe98.sql</code> 을 한 번 실행해 주세요.</p>`
-    : hist.length ? `<p class="hist-flow">${hist.map(h => esc(h.action)).filter((x, i, a) => x !== a[i - 1]).join(" → ")}</p><ol class="hist">${hist.map(h => `<li><time>${dt(h.at)}</time><div><b>${esc(h.action)}</b> <small class="hint">${esc(actorKo(h.actor))}</small>${h.body ? `<br><small>${esc(h.body)}</small>` : ""}</div></li>`).join("")}</ol>` : `<p class="hint">이력이 없어요</p>`}</div>`;
+    : hist.length ? `<p class="hist-flow">${hist.map(h => esc(histKo(h.action))).filter((x, i, a) => x !== a[i - 1]).join(" → ")}</p><ol class="hist">${hist.map(h => `<li><time>${dt(h.at)}</time><div><b>${esc(histKo(h.action))}</b> <small class="hint">${esc(actorKo(h.actor))}</small>${h.body ? `<br><small>${esc(h.body)}</small>` : ""}</div></li>`).join("")}</ol>` : `<p class="hint">이력이 없어요</p>`}</div>`;
   // 📒 시술 기록 (universe42 · 가게가 남긴 손님용 / 가게 전용 메모)
   const vnR = s.bs.length ? await sb.from("visit_notes").select("*").in("booking_id", s.bs.map(b => b.id)) : { data: [] };
   const VN = {}; (vnR.data || []).forEach(v => VN[v.booking_id] = v);
@@ -275,8 +275,11 @@ function drawTrash(el) {
   if (trashSel.size) { $("trRestore").onclick = () => crmRestore([...trashSel], drawCrm); }
 }
 
+// 이력 표에 적힌 말을 화면 말로
+const histKo = a => ({ "문의중": "예약관련고객 등록(문의중)", "예약함": "예약관련고객 등록(예약함)", "예약 변경": "확정 후 변경" })[a] || a;
+
 /* ----- 📌 예약관련고객으로 반영 (채팅 대화 · 문의 기록) ----- */
-// '문의중'은 문의 기록에만 · '예약'은 예약관련고객 탭에도 나와요. 취소 · 방문 처리는 예약관리에서 해요
+// '문의중' · '예약' 둘 다 예약관련고객 탭에 등록해요. 취소 · 방문 처리는 예약관리에서 해요
 const CRM_ST = { inquiry: "문의중", booked: "예약", cancelled: "예약 취소", visited: "방문 완료" };
 function crmReflect({ threadId = null, inquiryId = null, name = "", after = null }) {
   const th = threadId ? THREADS.find(x => x.id === threadId) : null;
@@ -285,7 +288,7 @@ function crmReflect({ threadId = null, inquiryId = null, name = "", after = null
   d.innerHTML = `<div class="modal crm-reflect" style="width:min(440px,calc(100% - 32px))"><h2>👤 예약관련고객으로 반영</h2>
     <p class="hint"><b>${esc((b && b.customer_name) || (th && th.name) || name || "손님")}</b>${th ? ` · 채팅 대화 · 문의 #${inqNo(th.id)}` : inquiryId ? ` · 문의 #${inqNo(inquiryId)}` : ""}</p>
     <div class="crm-stpick">${["inquiry", "booked"].map(k => `<button type="button" class="btn ${k === "booked" ? "main" : ""}" data-st="${k}">${CRM_ST[k]}</button>`).join("")}</div>
-    <p class="hint"><b>문의중</b>은 문의 기록에만 남아요. <b>예약</b>은 📅 예약관련고객 탭에 올라가고 문의 기록에 '예약함'이 붙어요. 손님 · 업체에 알림은 가지 않아요.</p>
+    <p class="hint">예약을 하지 않아도 고객 기록으로 남아요. 예약 상태는 바뀌지 않아요.</p>
     <p class="crm-done" role="status" hidden></p>
     <div class="btns"><button class="btn" data-no>닫기</button><button class="btn" data-card hidden>👤 손님 카드 열기</button></div></div>`;
   document.body.appendChild(d);
