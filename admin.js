@@ -55,7 +55,7 @@ async function updBooking(id, patch, what) {
 /* ===== 불러오기 ===== */
 /* 예약은 두 번에 나눠 받아요: ① 지난달 1일부터 (첫 화면에 필요 · 먼저) ② 그 전 예약 (뒤에서 · loadHistory).
    둘을 합치면 예전과 똑같이 전부예요. 1분 새로고침은 ①과, ②중 아직 처리 중인 것(BK_OPEN)만 다시 받아요. */
-const BK_OPEN = ["requested", "shop_ok", "reschedule", "rejected", "confirmed"];
+const BK_OPEN = ["requested", "shop_ok", "reschedule", "rejected", "confirmed", "visited"];   // 아직 바뀔 수 있는 상태
 let BK_HIST = false;   // 지난달 이전 예약을 불러왔는지
 const bkCut = () => { const d = new Date(Date.now() + 7 * 36e5); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 10); };
 const bkDesc = x => x.order("created_at", { ascending: false }).limit(5000);
@@ -152,7 +152,7 @@ document.addEventListener("pointerout", e => { if (e.pointerType !== "mouse") re
 document.addEventListener("focusin", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); });
 document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); else document.querySelectorAll(".day-chart").forEach(dayTipHide); });
 const statSum = (m, kind, shop, day) => (STATS[m] || []).filter(r => r.kind === kind && (shop === undefined || r.shop_id === shop) && (!day || r.day === day)).reduce((t, r) => t + r.n, 0);
-async function loadAll() { await Promise.all([loadShops(), loadBookings(), loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {})]); if (!BK_HIST) await loadHistory(); }
+async function loadAll() { BK_HIST = false;   /* 전체 다시 불러오기: 지난 예약도 새로 받아요 */ await Promise.all([loadShops(), loadBookings(), loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {})]); if (!BK_HIST) await loadHistory(); }
 /* 첫 화면에는 업체 + 최근 예약만 기다려요. 나머지(정산 · 후기 · 할 일 · 채팅 · 지난 예약)는 화면이 뜬 뒤 뒤에서 받아요.
    그 데이터가 필요한 탭은 다 올 때까지 '불러오는 중…'을 보이다가 그려요 (BG_TABS). */
 let BG_BUSY = false, BG = Promise.resolve();
@@ -1562,7 +1562,12 @@ async function afterLogin(session) {
     } finally { liveBusy = false; }
   };
   setInterval(refreshLive, 60000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLive > 30000) refreshLive(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || Date.now() - lastLive <= 30000) return;
+    refreshLive();
+    if (!IS_FIELD() && typeof loadNotis === "function") loadNotis(false);   // 알림 · 채팅 숫자도 한 번 바로
+    if (!BG_BUSY && !IS_FIELD()) loadThreads().then(() => { if (typeof chatCount === "function") chatCount(); }).catch(() => {});
+  });
 }
 
 (async () => {
