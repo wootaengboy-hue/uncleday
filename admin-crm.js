@@ -56,8 +56,8 @@ const SEGS = [
   ["new", "🆕 이번 달 처음", c => (c.first_at || "").slice(0, 7) === vnToday().slice(0, 7)],
   ["test", "🧪 테스트", c => crmLooksTest(c)]];
 
-let crmView = "cust";   // cust 전체 손님 · resv 예약 고객 · inq 문의 기록 · trash 숨긴 손님
-const crmViewBar = () => `<div class="crm-views"><button class="chip ${crmView === "cust" ? "on" : ""}" data-crmv="cust">👥 전체 손님</button><button class="chip ${crmView === "resv" ? "on" : ""}" data-crmv="resv">📅 예약관련고객</button><button class="chip ${crmView === "inq" ? "on" : ""}" data-crmv="inq">💬 문의 기록 <small>채팅 자동 기록</small></button>${CRM_V96 ? `<button class="chip ${crmView === "trash" ? "on" : ""}" data-crmv="trash">🙈 숨긴 손님 <small>${CUSTOMERS.filter(c => c.hidden_at).length}</small></button>` : ""}</div>`;
+let crmView = "inq";   // inq 문의 기록 · resv 예약 고객 · cust 전체 손님 · trash 숨긴 손님
+const crmViewBar = () => `<div class="crm-views"><button class="chip ${crmView === "inq" ? "on" : ""}" data-crmv="inq">💬 문의 기록 <small>채팅 자동 기록</small></button><button class="chip ${crmView === "resv" ? "on" : ""}" data-crmv="resv">📅 예약관련고객</button><button class="chip ${crmView === "cust" ? "on" : ""}" data-crmv="cust">👥 전체 손님</button>${CRM_V96 ? `<button class="chip ${crmView === "trash" ? "on" : ""}" data-crmv="trash">🙈 숨긴 손님 <small>${CUSTOMERS.filter(c => c.hidden_at).length}</small></button>` : ""}</div>`;
 function crmViewBind(el) { el.querySelectorAll("[data-crmv]").forEach(b => b.onclick = () => { if (crmView === b.dataset.crmv) return; crmView = b.dataset.crmv; if (typeof resvTodo !== "undefined") resvTodo = ""; if (typeof INQ !== "undefined") INQ.rows = null; NAV_QUIET = false; navSync(); drawCrm(); }); }
 async function drawCrm() {
   const el = $("tab-crm");

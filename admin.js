@@ -194,13 +194,13 @@ const TODO = [
 let TAB = "home";
 // 브라우저 '뒤로 가기'가 관리자 페이지 안에서 움직이게: 탭 · 포털 앱마다 주소(#bk, #home/price …)를 남겨요
 let NAV_QUIET = true;   // 처음 열 때 · 뒤로 가기로 움직일 때는 기록을 새로 쌓지 않아요
-function navHash() { if (TAB === "chat" && typeof CHAT_CUR !== "undefined" && CHAT_CUR) return "chat/" + CHAT_CUR; if (TAB === "crm" && typeof crmView !== "undefined" && (crmView === "inq" || crmView === "resv")) return "crm/" + crmView; return TAB === "home" && typeof PORTAL !== "undefined" && PORTAL.view && PORTAL.view !== "home" ? "home/" + PORTAL.view : TAB; }
+function navHash() { if (TAB === "chat" && typeof CHAT_CUR !== "undefined" && CHAT_CUR) return "chat/" + CHAT_CUR; if (TAB === "crm" && typeof crmView !== "undefined" && crmView !== "inq") return "crm/" + crmView; return TAB === "home" && typeof PORTAL !== "undefined" && PORTAL.view && PORTAL.view !== "home" ? "home/" + PORTAL.view : TAB; }
 function navSync() { const h = navHash(); if (location.hash.slice(1) === h) return; if (NAV_QUIET) history.replaceState(null, "", "#" + h); else history.pushState(null, "", "#" + h); }
 window.addEventListener("popstate", () => {
   if (typeof TAB === "undefined" || $("app").hidden) return;
   const [t, v] = location.hash.slice(1).split("/"); if (!t || /=/.test(t)) return;
   NAV_QUIET = true;
-  try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = v === "inq" || v === "resv" ? v : "cust"; showTab(t); } }
+  try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = ["resv", "cust", "trash"].includes(v) ? v : "inq"; showTab(t); } }
   finally { NAV_QUIET = false; }
 });
 const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "shops", "syn", "rv", "uni", "acc"];
@@ -1545,7 +1545,7 @@ async function afterLogin(session) {
   $("logoHome").onclick = e => { e.preventDefault(); PORTAL.view = "home"; try { sessionStorage.setItem("ptView", "home"); } catch (er) {} showTab("home"); window.scrollTo(0, 0); };
   const [h, hv] = location.hash.slice(1).split("/");
   if (h === "home" && hv) PORTAL.view = hv;
-  if (h === "crm" && hv === "inq" && typeof crmView !== "undefined") crmView = "inq";
+  if (h === "crm" && ["inq", "resv", "cust", "trash"].includes(hv) && typeof crmView !== "undefined") crmView = hv;
   NAV_QUIET = true; showTab(TABS_ALL.includes(h) ? h : "home"); NAV_QUIET = false;
   // 슬랙 알림의 링크(#chat/대화번호)로 들어오면 그 손님 대화를 바로 열어요
   if (h === "chat" && hv) BG.then(() => { if (TAB === "chat") openThread(hv).then(() => setTimeout(() => $("tab-chat").scrollIntoView({ block: "start" }), 300)); });
