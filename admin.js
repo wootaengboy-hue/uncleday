@@ -53,9 +53,35 @@ async function updBooking(id, patch, what) {
 }
 
 /* ===== 불러오기 ===== */
+/* 예약은 두 번에 나눠 받아요: ① 지난달 1일부터 (첫 화면에 필요 · 먼저) ② 그 전 예약 (뒤에서 · loadHistory).
+   둘을 합치면 예전과 똑같이 전부예요. 1분 새로고침은 ①과, ②중 아직 처리 중인 것(BK_OPEN)만 다시 받아요. */
+const BK_OPEN = ["requested", "shop_ok", "reschedule", "rejected", "confirmed"];
+let BK_HIST = false;   // 지난달 이전 예약을 불러왔는지
+const bkCut = () => { const d = new Date(Date.now() + 7 * 36e5); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 10); };
+const bkDesc = x => x.order("created_at", { ascending: false }).limit(5000);
 async function loadBookings() {
-  BOOKINGS = await q(sb.from("bookings").select("*").order("created_at", { ascending: false }).limit(5000), "예약 불러오기");
+  const cut = bkCut();
+  const recent = await q(bkDesc(sb.from("bookings").select("*").gte("created_at", cut)), "예약 불러오기");
+  let old = BK_HIST ? BOOKINGS.filter(b => (b.created_at || "") < cut) : [];
+  if (BK_HIST) {
+    const openOld = await q(bkDesc(sb.from("bookings").select("*").lt("created_at", cut).in("status", BK_OPEN)), "예약 불러오기");
+    const got = new Set(openOld.map(b => b.id));
+    const stale = old.filter(b => BK_OPEN.includes(b.status) && !got.has(b.id)).map(b => b.id);   // 그 사이 다른 상태로 바뀐 것
+    const fresh = stale.length ? await q(sb.from("bookings").select("*").in("id", stale), "예약 불러오기") : [];
+    const upd = new Map(openOld.concat(fresh).map(b => [b.id, b]));
+    old = old.map(b => upd.get(b.id) || b);
+    openOld.forEach(b => { if (!old.some(o => o.id === b.id)) old.push(b); });
+  }
+  BOOKINGS = recent.concat(old);
   window.BOOKINGS = BOOKINGS;
+  if (typeof loadFlags === "function") await loadFlags();
+}
+async function loadHistory() {
+  const cut = bkCut();
+  const old = await q(bkDesc(sb.from("bookings").select("*").lt("created_at", cut)), "지난 예약 불러오기");
+  const have = new Set(BOOKINGS.map(b => b.id));
+  BOOKINGS = BOOKINGS.concat(old.filter(b => !have.has(b.id)));
+  window.BOOKINGS = BOOKINGS; BK_HIST = true;
   if (typeof loadFlags === "function") await loadFlags();
 }
 async function loadSettles() { SETTLES = await q(sb.from("settlements").select("*").order("billed_at", { ascending: false }), "정산 불러오기"); }
@@ -126,7 +152,28 @@ document.addEventListener("pointerout", e => { if (e.pointerType !== "mouse") re
 document.addEventListener("focusin", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); });
 document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); else document.querySelectorAll(".day-chart").forEach(dayTipHide); });
 const statSum = (m, kind, shop, day) => (STATS[m] || []).filter(r => r.kind === kind && (shop === undefined || r.shop_id === shop) && (!day || r.day === day)).reduce((t, r) => t + r.n, 0);
-async function loadAll() { await Promise.all([loadShops(), loadBookings(), loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {})]); }
+async function loadAll() { await Promise.all([loadShops(), loadBookings(), loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {})]); if (!BK_HIST) await loadHistory(); }
+/* 첫 화면에는 업체 + 최근 예약만 기다려요. 나머지(정산 · 후기 · 할 일 · 채팅 · 지난 예약)는 화면이 뜬 뒤 뒤에서 받아요.
+   그 데이터가 필요한 탭은 다 올 때까지 '불러오는 중…'을 보이다가 그려요 (BG_TABS). */
+let BG_BUSY = false, BG = Promise.resolve();
+// 홈 · 업무 탭에 들어올 때, 할 일 목록이 1분 넘게 안 새로고쳐졌으면 뒤에서 한 번 다시 받아요 (1분 새로고침은 이 탭들에서만 할 일을 받아서)
+let WORK_AT = Date.now();
+function staleWork() {
+  if (BG_BUSY || IS_FIELD() || Date.now() - WORK_AT < 60000) return;
+  WORK_AT = Date.now();
+  loadWork().then(() => { const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select"); if (TAB === "work" && !typing && !document.querySelector(".overlay")) drawWork(); else drawCounts(); }).catch(() => {});
+}
+const BG_TABS = ["dash", "work", "bk", "chat", "crm", "settle", "rv"];
+function loadRest() {
+  BG_BUSY = true;
+  BG = (async () => {
+    try { await Promise.all([loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {}), loadHistory()]); await loadTold(); }
+    catch (e) { toast("일부 데이터를 못 불러왔어요 · 새로고침해 주세요", 5000); }
+    BG_BUSY = false;
+    if (typeof chatCount === "function") chatCount();
+    if (TAB === "home" && typeof drawPortal === "function") { const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select"); if (!typing) drawPortal(true); } else drawCounts();
+  })();
+}
 
 /* ===== 할 일 (놓치면 안 되는 것) ===== */
 const TODO = [
@@ -157,13 +204,52 @@ window.addEventListener("popstate", () => {
   finally { NAV_QUIET = false; }
 });
 const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "shops", "syn", "rv", "uni", "acc"];
+/* ===== 탭 · 앱 스크립트 처음 열 때 불러오기 (admin.html 의 UD_V 에 파일별 버전) =====
+   - 파일은 한 번만 붙여요 (같은 파일을 두 번 붙이면 'already declared' 오류가 나요)
+   - 한 묶음 안의 파일은 적힌 순서대로 실행돼요 (예전 admin.html 순서와 같게)
+   - 새 파일을 이 묶음에 넣으면 admin.html 의 UD_V 에도 버전을 적기 */
+const UD_LAZY = (() => {
+  const G = {
+    seo: ["admin-seo"], payback: ["admin-payback"], i18n: ["admin-i18n"], price: ["admin-price"],
+    fill: ["admin-price", "admin-fill"], verify: ["admin-verify", "admin-imgshrink"],
+    guide: ["admin-seo", "admin-guide"], brand: ["admin-brand"], udlib: ["admin-udlib"],
+    con: ["admin-seo", "admin-console"], crawl: ["admin-crawl", "admin-blog"], blog: ["admin-crawl", "admin-blog"],
+    field: ["admin-field"], links: ["vendor/qrcode-generator-1.4.4", "admin-links"], syn: ["admin-syn"],
+    uni: ["owner-board", "admin-universe"], shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-contract", "admin-owner"]
+  };
+  const F = {}, D = new Set();   // 파일 → Promise (한 번만) · 다 불러온 파일
+  const file = f => F[f] || (F[f] = new Promise((ok, no) => {
+    const s = document.createElement("script"); s.async = false;   // 붙인 순서대로 실행
+    const v = (window.UD_V || {})[f]; s.src = f + ".js" + (v ? "?v=" + v : "");
+    s.onload = () => { D.add(f); ok(); }; s.onerror = () => { delete F[f]; s.remove(); no(new Error(f)); };
+    document.head.appendChild(s);
+  }));
+  const ensure = name => { const l = G[name]; if (!l) return Promise.resolve(); return Promise.all(l.map(file)).then(() => {}); };
+  const ready = name => (G[name] || []).every(f => D.has(f));
+  return { ensure, ready, G, F };
+})();
+// 포털 홈의 숫자(검색 유입 · 페이백 · 번역 · 가게 정보 · 검수)를 만드는 스크립트는, 첫 화면이 뜬 뒤 쉴 때 미리 받아 둬요
+function udIdlePrefetch() {
+  const go = async () => {
+    for (const g of ["seo", "payback", "i18n", "fill", "verify"]) { try { await udEnsure(g); } catch (e) { return; } await new Promise(r => setTimeout(r, 50)); }
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select");
+    if (TAB === "home" && PORTAL.view === "home" && !typing && !$("layer").innerHTML && !document.querySelector(".overlay")) drawPortal(true);
+  };
+  setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 0)))(go, { timeout: 4000 }), 1500);
+}
+const udEnsure = n => UD_LAZY.ensure(n).catch(e => { toast("기능을 불러오지 못했어요 · 새로고침해 주세요"); throw e; });
+// 업체 편집 화면은 계약서 · 사장님 계정 · 검수 · 가격 기능이 필요해서, 처음 열 때 그것들을 먼저 불러와요
+{ const _oe = openEditor; openEditor = function (...a) { if (UD_LAZY.ready("shopsx")) return _oe.apply(this, a); udEnsure("shopsx").then(() => _oe.apply(this, a)).catch(() => {}); }; }
 function showTab(t) {
   if (IS_FIELD() && !FIELD_TABS.includes(t)) t = "home";
   TAB = t;
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== t);
   navSync();
-  ({ home: drawPortal, dash: drawDash, work: drawWork, bk: drawBookings, chat: drawChat, crm: drawCrm, settle: drawSettle, shops: drawList, syn: drawSyn, rv: drawReviews, uni: drawUniverse, acc: drawAccount })[t]();
+  const lazyDraw = (g, fn) => () => { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; udEnsure(g).then(() => { if (TAB === t) fn(); }).catch(() => {}); };
+  if (t === "home" || t === "work") staleWork();
+  if (BG_BUSY && BG_TABS.includes(t)) { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; BG.then(() => { if (TAB === t) showTab(t); }); drawCounts(); return; }
+  ({ home: drawPortal, dash: drawDash, work: drawWork, bk: drawBookings, chat: drawChat, crm: drawCrm, settle: drawSettle, shops: drawList, syn: lazyDraw("syn", () => drawSyn()), rv: drawReviews, uni: lazyDraw("uni", () => drawUniverse()), acc: drawAccount })[t]();
   drawCounts();
 }
 function drawCounts() {
@@ -1440,7 +1526,7 @@ async function afterLogin(session) {
     // 👷 현장 직원은 ⚙️ 계정 화면을 못 보니 로그아웃 버튼도 위에 둬요
     const o = document.createElement("button"); o.id = "myOut"; o.className = "btn sm"; o.type = "button"; o.textContent = "로그아웃"; o.onclick = async () => { await sb.auth.signOut(); location.reload(); }; b.after(o); }
   gate(`<h1>불러오는 중…</h1>`);
-  try { if (IS_FIELD()) { await Promise.all([loadShops(), loadWork(), loadThreads().catch(() => {})]); } else { await loadAll(); await loadTold(); } }
+  try { if (IS_FIELD()) { await Promise.all([loadShops(), loadWork(), loadThreads().catch(() => {})]); } else { await Promise.all([loadShops(), loadBookings()]); await loadTold(); loadRest(); } }
   catch (e) { gate(`<h1>불러오지 못했어요</h1><p class="hint" style="text-align:center">${esc(e.message || "")}<br>데이터베이스 설정(schema.sql)을 실행했는지 확인해 주세요.</p>`); started = false; return; }
   $("gate").hidden = true; $("app").hidden = false; $("tabs").hidden = false;
   $("me").textContent = ME.email;
@@ -1453,19 +1539,30 @@ async function afterLogin(session) {
   if (h === "crm" && hv === "inq" && typeof crmView !== "undefined") crmView = "inq";
   NAV_QUIET = true; showTab(TABS_ALL.includes(h) ? h : "home"); NAV_QUIET = false;
   // 슬랙 알림의 링크(#chat/대화번호)로 들어오면 그 손님 대화를 바로 열어요
-  if (h === "chat" && hv && TAB === "chat") openThread(hv).then(() => setTimeout(() => $("tab-chat").scrollIntoView({ block: "start" }), 300));
+  if (h === "chat" && hv) BG.then(() => { if (TAB === "chat") openThread(hv).then(() => setTimeout(() => $("tab-chat").scrollIntoView({ block: "start" }), 300)); });
   if (!IS_FIELD()) { offerMigration(); checkImports(); initNotis(); }
-  // 1분마다 새 예약·후기 확인
-  setInterval(async () => {
-    if (document.hidden || $("layer").innerHTML) return;
-    const before = BOOKINGS.length, rvBefore = RVS.length;
-    if (IS_FIELD()) { try { await Promise.all([loadWork(), loadThreads().catch(() => {})]); } catch (e) {} if (typeof chatCount === "function") chatCount(); if (TAB === "work" && !document.querySelector(".overlay")) showTab(TAB); else if (TAB === "chat" && !CHAT_CUR && !document.querySelector(".overlay")) drawChat(); return; }
-    try { await Promise.all([loadBookings(), loadReviews(), loadStats(vnMonth(), true), loadWork()]); await loadTold(); } catch (e) { return; }
-    if (BOOKINGS.length > before) toast(`🔔 새 예약 ${BOOKINGS.length - before}건이 들어왔어요`, 5000);
-    if (RVS.length > rvBefore) toast(`⭐ 새 후기가 들어왔어요`, 4000);
-    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select");
-    if (["dash", "bk", "rv", "work"].includes(TAB) && !typing && !document.querySelector(".overlay")) showTab(TAB); else drawCounts();
-  }, 60000);
+  udIdlePrefetch();
+  // 1분마다 새 예약·후기 확인 (창이 숨겨져 있으면 쉬고, 다시 보이면 한 번 바로 확인해요)
+  // 지금 탭에 필요한 것만 다시 받아요: 예약 · 후기는 항상(숫자 배지) · 할 일은 홈 · 업무 탭만 · 방문 통계는 대시보드만
+  let lastLive = Date.now(), liveBusy = false;
+  const refreshLive = async () => {
+    if (document.hidden || $("layer").innerHTML || BG_BUSY || liveBusy) return;
+    liveBusy = true; lastLive = Date.now();
+    try {
+      const before = BOOKINGS.length, rvBefore = RVS.length;
+      if (IS_FIELD()) { try { await Promise.all([loadWork(), loadThreads().catch(() => {})]); } catch (e) {} if (typeof chatCount === "function") chatCount(); if (TAB === "work" && !document.querySelector(".overlay")) showTab(TAB); else if (TAB === "chat" && !CHAT_CUR && !document.querySelector(".overlay")) drawChat(); return; }
+      const jobs = [loadBookings(), loadReviews()];
+      if (TAB === "dash") jobs.push(loadStats(vnMonth(), true));
+      if (TAB === "home" || TAB === "work") { jobs.push(loadWork()); WORK_AT = Date.now(); }
+      try { await Promise.all(jobs); await loadTold(); } catch (e) { return; }
+      if (BOOKINGS.length > before) toast(`🔔 새 예약 ${BOOKINGS.length - before}건이 들어왔어요`, 5000);
+      if (RVS.length > rvBefore) toast(`⭐ 새 후기가 들어왔어요`, 4000);
+      const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select");
+      if (["dash", "bk", "rv", "work"].includes(TAB) && !typing && !document.querySelector(".overlay")) showTab(TAB); else drawCounts();
+    } finally { liveBusy = false; }
+  };
+  setInterval(refreshLive, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastLive > 30000) refreshLive(); });
 }
 
 (async () => {

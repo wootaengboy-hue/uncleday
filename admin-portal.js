@@ -36,7 +36,7 @@ function portalTodos() {
   const etc = [
     ["💬", "답 안 한 채팅", typeof chatCount === "function" ? chatCount() : 0, () => showTab("chat")],
     ["⭐", "게시를 기다리는 손님 후기", RVS.filter(x => x.status === "pending").length, () => showTab("rv")],
-    ["💌", "승인할 테라피스트 보너스", +B.pending || 0, () => { UNI.seg = "bonus"; UNI.bst = "pending"; UNI.bonus = null; showTab("uni"); }],
+    ["💌", "승인할 테라피스트 보너스", +B.pending || 0, () => { udEnsure("uni").then(() => { UNI.seg = "bonus"; UNI.bst = "pending"; UNI.bonus = null; showTab("uni"); }).catch(() => {}); }],
     ["💸", "결제 금액이 달라 확인할 페이백", typeof pbCount === "function" ? pbCount() : 0, () => portalGo("payback")],
     ["📨", "검색 문의 · 입점 신청 (새 것)", typeof SEO !== "undefined" && SEO.leads ? SEO.leads.filter(x => x.status === "new").length : 0, () => portalGo("seo")],
     ["🙋", "사장님 승인 기다리는 직원 요청 (매장 카드에서 보기)", shops.reduce((a, s) => a + (+s.pending_req || 0), 0), null],
@@ -82,6 +82,18 @@ function portalApps() {
 function portalNav() {
   return `<button data-pgo="home"><span>🏠</span>포털 홈</button>` + portalAppsFor().map(([g, A]) => `<small>${g}</small>${A.map(([k, ic, nm]) => { const n = portalBadge(k); return `<button data-pgo="${k}"><span>${ic}</span>${esc(nm)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("")}`).join("");
 }
+// 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY) · 불러온 뒤 그 앱 칸만 다시 그려요
+const PORTAL_GROUP = { seo: "seo", payback: "payback", i18n: "i18n", price: "price", fill: "fill", verify: "verify", imgqa: "verify", guide: "guide", brand: "brand", udlib: "udlib", con: "con", crawl: "crawl", comp: "crawl", blog: "blog", field: "field", links: "links" };
+const PORTAL_DRAW = { seo: ["seoDraw"], payback: ["pbDraw"], i18n: ["i18nDraw"], price: ["priceDraw"], fill: ["fillDraw"], verify: ["vfDraw", "mqDraw"], brand: ["brandDraw"], udlib: ["udlDraw"], con: ["conDraw"], crawl: ["crawlDraw", "blogDraw"], blog: ["crawlDraw", "blogDraw"], field: ["fieldDraw"], links: ["linksDraw"] };
+function portalEnsure(k) {
+  const g = PORTAL_GROUP[k]; if (!g) return Promise.resolve();
+  return udEnsure(g).then(() => {
+    if (TAB !== "home" || !$("tab-home")) return;
+    if (g === "guide") { if (PORTAL.view === "guide" && !PORTAL.faqDone) { PORTAL.faqDone = true; drawPortal(true); } return; }   // 질문 목록(GUIDE)은 한 번만 다시 그려요
+    if (g === "i18n" && PORTAL.view !== "i18n") return;   // 다국어 번역은 열었을 때만 그려요
+    (PORTAL_DRAW[g] || []).forEach(fn => { if (typeof window[fn] === "function") { try { window[fn](); } catch (e) { console.error(e); } } });
+  }).catch(() => {});
+}
 // 화면 바꾸기: 섹션은 모두 그려 두고 지금 고른 것만 보여요 (입력 중인 내용이 안 날아가요)
 function portalGo(k, quiet) {
   const el = $("tab-home"); if (!el) return;
@@ -93,6 +105,7 @@ function portalGo(k, quiet) {
   // 같은 묶음의 다른 앱으로 바로 가는 칩 (휴대폰에서 왼쪽 메뉴 대신)
   const g = portalAppsFor().find(x => x[1].some(a => a[0] === k)), cur = el.querySelector("#ptCur");
   if (cur) { cur.innerHTML = g ? g[1].map(([id, ic, nm]) => `<button class="${id === k ? "on" : ""}" data-pgo="${id}">${ic} ${esc(nm)}</button>`).join("") : ""; cur.querySelectorAll("[data-pgo]").forEach(x => x.onclick = () => portalGo(x.dataset.pgo)); }
+  portalEnsure(k);
   // 처음 열 때 그려야 하는 앱 (다국어 번역은 열어야 불러와요 — 안 그러면 빈 화면이라 새로고침이 필요했어요)
   if (k === "i18n" && typeof i18nDraw === "function") { const b = document.getElementById("ptI18n"); if (b && !b.innerHTML.trim()) i18nDraw(); }
   if (!quiet) { const m = el.querySelector(".pt-main"); if (m) window.scrollTo({ top: Math.max(0, m.getBoundingClientRect().top + window.scrollY - 70), behavior: "smooth" }); }
@@ -117,7 +130,7 @@ function drawPortal(skip) {
     <div class="pt-hero" data-pv="home"><div><h2>🏠 엉클데이 사내 포털</h2><p>오늘 처리할 일, 공간 바로가기, 매장 관리, 운영 가이드를 한곳에 모았어요.</p></div><button class="btn sm" data-pact="reload">↻ 새로고침</button></div>
     ${PORTAL.err ? `<div class="uni-err">${esc(PORTAL.err)}</div>` : ""}
     <section class="pt-sec" data-pv="home"><h3>🧩 사내 앱 <span class="hint">눌러서 들어가요 · 큰 화면은 왼쪽 메뉴로도 이동</span></h3>${portalApps()}</section>
-    <section class="pt-sec" data-pv="home" id="ptTodo"><h3>✅ 오늘 할 일 <span class="hint">${todoN ? `${todoN}건` : "모두 처리했어요 🎉"}</span></h3>
+    <section class="pt-sec" data-pv="home" id="ptTodo"><h3>✅ 오늘 할 일 <span class="hint">${typeof BG_BUSY !== "undefined" && BG_BUSY ? (todoN ? `${todoN}건 · 더 불러오는 중…` : "불러오는 중…") : todoN ? `${todoN}건` : "모두 처리했어요 🎉"}</span></h3>
       ${(() => { let k = -1; return G.map(([gn, items]) => `<h4 class="pt-gh">${gn} <span class="hint">${items.reduce((a, x) => a + (x[2] || 0), 0)}건</span></h4><div class="pt-todos">${items.map(([ic, l, n, go]) => { k++; return `<button class="pt-todo ${n ? "" : "zero"}" data-ptodo="${k}" ${go && n ? "" : "disabled"}><span class="ic">${ic}</span><span class="l">${esc(l)}</span><b>${n || 0}</b></button>`; }).join("")}</div>`).join(""); })()}</section>
     <section class="pt-sec" data-pv="spaces"><h3>🧭 공간 바로가기</h3>
       <div class="pt-spaces">${PORTAL_SPACES.map(s => `<div class="pt-space"><div class="h"><span class="ic">${s.ic}</span><b>${esc(s.nm)}</b></div>
@@ -178,7 +191,7 @@ function drawPortal(skip) {
   if (typeof aiDraw === "function") aiDraw();
   if (typeof blogDraw === "function") blogDraw();
   if (typeof conDraw === "function") conDraw();
-  if (PORTAL.guide && $("ptGuideBox")) drawGuide($("ptGuideBox"));
+  if (PORTAL.guide && $("ptGuideBox") && typeof drawGuide === "function") drawGuide($("ptGuideBox"));
 }
 // 포털 요약에 보여 줄 질문: 📘 사용 안내의 '🌌 유니버스 · 포털' 묶음에서 가져와요 (따로 쓰지 않아요)
 function portalFaq() {
@@ -193,17 +206,17 @@ function portalBind(el) {
   el.querySelectorAll("[data-pgo]").forEach(b => b.onclick = () => portalGo(b.dataset.pgo));
   el.querySelectorAll("[data-pcopy]").forEach(b => b.onclick = () => portalCopy(b.dataset.pcopy));
   el.querySelectorAll("[data-pmsg]").forEach(b => b.onclick = () => portalCopy(PORTAL_MSG[b.dataset.pmsg][b.dataset.l]));
-  el.querySelectorAll("[data-pboard]").forEach(b => b.onclick = () => uniOpenBoard(b.dataset.pboard, b.dataset.nm));
-  el.querySelectorAll("[data-pedit]").forEach(b => b.onclick = () => uniOpenBoard(b.dataset.pedit, b.dataset.nm, true));
+  el.querySelectorAll("[data-pboard]").forEach(b => b.onclick = () => udEnsure("uni").then(() => uniOpenBoard(b.dataset.pboard, b.dataset.nm)).catch(() => {}));
+  el.querySelectorAll("[data-pedit]").forEach(b => b.onclick = () => udEnsure("uni").then(() => uniOpenBoard(b.dataset.pedit, b.dataset.nm, true)).catch(() => {}));
   el.querySelectorAll("[data-pstaff]").forEach(b => b.onclick = () => portalStaff(b.dataset.pstaff, b.dataset.nm));
-  el.querySelectorAll("[data-plinks]").forEach(b => b.onclick = () => { if (typeof LNK === "undefined") return; LNK.id = b.dataset.plinks; LNK.q = ""; linksDraw(); portalGo("links"); });
+  el.querySelectorAll("[data-plinks]").forEach(b => b.onclick = () => udEnsure("links").then(() => { LNK.id = b.dataset.plinks; LNK.q = ""; linksDraw(); portalGo("links"); }).catch(() => {}));
   el.querySelectorAll("[data-pacc]").forEach(b => b.onclick = () => { if (typeof openEditor === "function") openEditor(b.dataset.pacc); });
   el.querySelectorAll("[data-pact]").forEach(b => b.onclick = () => {
     const a = b.dataset.pact;
     if (a === "reload") { PORTAL.shops = null; return drawPortal(); }
     if (a === "guide") { PORTAL.guide = true; drawPortal(true); return; }
     if (a === "guideclose") { PORTAL.guide = false; return drawPortal(true); }
-    if (a === "start") { const s = el.querySelector("#ptOther"); if (!s) return; uniOpenBoard(s.value, s.options[s.selectedIndex].text, true); }
+    if (a === "start") { const s = el.querySelector("#ptOther"); if (!s) return; const v = s.value, nm = s.options[s.selectedIndex].text; udEnsure("uni").then(() => uniOpenBoard(v, nm, true)).catch(() => {}); }
   });
 }
 async function portalCopy(txt) {

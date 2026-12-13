@@ -16,7 +16,7 @@
 const VF = { src: null, err: "", f: "todo", q: "", open: null };
 const MQ = { list: null, err: "", shop: "", f: "todo", busy: {}, keep: new Set(), mode: "file", src: "", pasted: [] };   // keep: 방금 판정한 사진은 목록에서 바로 사라지지 않게
 try { MQ.mode = sessionStorage.getItem("mqMode") || "file"; } catch (e) {}
-try { const p = location.hash.slice(1).split("/"); if (p[0] === "home" && (p[1] === "verify" || p[1] === "imgqa") && p[2]) { if (p[1] === "verify") VF.open = decodeURIComponent(p[2]); else MQ.shop = decodeURIComponent(p[2]); } } catch (e) {}
+try { const p = (window.UD_HASH0 ?? location.hash).slice(1).split("/"); if (p[0] === "home" && (p[1] === "verify" || p[1] === "imgqa") && p[2]) { if (p[1] === "verify") VF.open = decodeURIComponent(p[2]); else MQ.shop = decodeURIComponent(p[2]); } } catch (e) {}
 
 const vfTx = n => n && typeof n === "object" ? (n.ko || n.en || n.vi || "") : String(n || "");
 const vfMoney = v => (+v || 0).toLocaleString("ko-KR") + "동";

@@ -1071,7 +1071,7 @@ function initShops() {
   fillFilters(); drawList();
   $("addBtn").onclick = () => openEditor(null);
   $("catImgBtn").onclick = openCatImgs;
-  $("ctTplBtn").onclick = openContractTpl;
+  $("ctTplBtn").onclick = () => udEnsure("shopsx").then(() => openContractTpl()).catch(() => {});
   $("csvBtn").onclick = () => $("csvFile").click();
   $("csvFile").onchange = () => { const f = $("csvFile").files[0]; if (f) importCSV(f); $("csvFile").value = ""; };
   $("tplBtn").onclick = () => { const ex = { ...blankShop(), id: "sample-spa", name: { ko: "샘플 스파", en: "Sample Spa", vi: "Sample Spa" }, tags: [{ ko: "한국어 가능", en: "Korean OK" }, { ko: "픽업", en: "Pickup" }],

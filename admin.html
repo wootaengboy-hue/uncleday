@@ -8,7 +8,10 @@
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
 <link rel="stylesheet" href="owner-board.css?v=20261113e">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Poppins 는 예약번호(700)에만 써서 첫 화면을 막지 않고 나중에 붙여요 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap"></noscript>
 <style>
 :root{--main:#116241;--main-d:#0c4a31;--bg:#FFF8E8;--card:#fff;--text:#0E2843;--sub:#5f6b78;--line:#EEE2CB;--warn:#e67e22;--warn-bg:#fff4e5;--ok:#2a9d8f;--ok-bg:#e6f6f3;--danger:#d64545;
   --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
@@ -1079,39 +1082,21 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="catimgs.js?v=20261111b"></script>
 <script src="admin-notes.js?v=20261111b"></script>
 <script src="md-lite.js?v=20261202a"></script>
-<script src="admin-shops.js?v=20261203b"></script>
+<script src="admin-shops.js?v=20261213a"></script>
 <script src="admin-editor.js?v=20261111b"></script>
-<script src="admin-guide.js?v=20261211a"></script>
 <script src="admin-work.js?v=20261118d"></script>
 <script src="admin-crm.js?v=20261211b"></script>
 <script src="admin-inq.js?v=20261211b"></script>
 <script src="admin-resv.js?v=20261212a"></script>
-<script src="admin-syn.js?v=20261125b"></script>
-<script src="admin-imgshrink.js?v=20261203a"></script>
-<script src="admin-verify.js?v=20261203d"></script>
 <script src="admin-ai.js?v=20261126c"></script>
 <script src="admin-chat.js?v=20261211a"></script>
-<script src="admin-contract-default.js?v=20261119a"></script>
-<script src="admin-contract.js?v=20261119a"></script>
-<script src="admin-owner.js?v=20261119a"></script>
-<script src="owner-board.js?v=20261119a"></script>
-<script src="admin-universe.js?v=20261112b"></script>
-<script src="admin-portal.js?v=20261211a"></script>
-<script src="vendor/qrcode-generator-1.4.4.js"></script>
-<script src="admin-links.js?v=20261115a"></script>
-<script src="admin-price.js?v=20261118c"></script>
-<script src="admin-fill.js?v=20261118c"></script>
-<script src="admin-field.js?v=20261119d"></script>
+<script src="admin-portal.js?v=20261213a"></script>
 <script src="admin-vi.js?v=20261203a"></script>
-<script src="admin-crawl.js?v=20261118f"></script>
-<script src="admin-console.js?v=20261113d"></script>
-<script src="admin-blog.js?v=20261119a"></script>
-<script src="admin-seo.js?v=20261204a"></script>
-<script src="admin-payback.js?v=20261119a"></script>
-<script src="admin-i18n.js?v=20261206k"></script>
-<script src="admin-brand.js?v=20261112a"></script>
-<script src="admin-udlib.js?v=20261128s"></script>
-<script src="admin.js?v=20261211b"></script>
+<script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */
+window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
+window.UD_V = {"admin-guide": "20261211a", "admin-syn": "20261125b", "admin-imgshrink": "20261203a", "admin-verify": "20261213a", "admin-contract-default": "20261119a", "admin-contract": "20261119a", "admin-owner": "20261119a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261119d", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261119a", "admin-seo": "20261204a", "admin-payback": "20261119a", "admin-i18n": "20261206k", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
+</script>
+<script src="admin.js?v=20261213a"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>
