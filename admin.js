@@ -708,9 +708,15 @@ async function openBooking(id) {
         <div class="off-list">${offer.map((o, i) => `<div class="off-row"><b>${fdk(o.date)} ${esc(o.time)}</b><button class="btn sm main" data-pick="${i}">손님이 이 시간 골랐어요</button></div>`).join("")}</div>
         <div class="btn-row"><button class="btn sm" data-nx="resend">🔁 안내 다시 보내기</button><button class="btn sm" data-nx="reoffer">시간 다시 고르기</button></div>`;
     }
+    // ⭐ 후기 안내: 방문한 뒤에는 언제든 채팅에 보내거나 문구만 복사할 수 있어요
+    const after = st === "visited" || st === "settled" || (st === "confirmed" && visitEnd(b) && Date.now() > visitEnd(b));
+    const rvTools = () => `<pre class="msg-prev">${esc(followMsg(b))}</pre><div class="btn-row"><button class="btn main" data-nx="follow">💌 채팅에 보내고 복사</button><button class="btn" data-nx="followCopy">📋 문구만 복사</button></div>`;
     if (needFollow(b)) {
       h = `<h3>👉 지금 할 일 · 안부(별점) 메시지</h3><p>방문 시간이 지났어요. ${b.customer_visit_at ? "손님이 체크인했지만 아직 별점·후기가 없어요." : "손님이 아직 체크인·방문 확인을 안 했어요."} 별 한 번만 눌러 달라고 부탁해요. 별을 누르면 방문 확인도 같이 기록돼요.</p>
-        <div class="btn-row"><button class="btn main" data-nx="follow">💌 안부 메시지 보내기</button></div>`;
+        ${rvTools()}`;
+    } else if (after) {
+      h = `<h3>⭐ 후기 안내</h3><p class="hint">${RVS.some(r => r.booking_id === b.id) ? "이 예약은 손님 후기가 이미 있어요." : FOLLOWED.has(b.id) ? "후기 안내를 보냈거나 복사한 예약이에요. 필요하면 다시 보낼 수 있어요." : "다녀간 손님에게 별점·후기를 부탁하는 문구예요."}</p>
+        ${rvTools()}`;
     } else if (st === "confirmed") {
       h = b._custTold || TOLD.has(b.id) ? `<h3>✅ 확정 · 손님 안내 완료</h3><p class="hint">손님이 다녀가면 업체가 링크에서 결제 금액을 넣어요. (안 넣으면 아래에서 직접 방문 완료 처리)</p>`
         : `<h3>👉 지금 할 일 · 손님에게 확정 안내</h3><div class="btn-row"><button class="btn main" data-nx="tell">📣 손님에게 확정 메시지 보내기</button></div>`;
@@ -728,9 +734,12 @@ async function openBooking(id) {
       const a = x.dataset.nx;
       if (a === "shop") return sendShop();
       if (a === "tell" || a === "resend") return sendCust(a);
-      if (a === "follow") {
-        await sendTo(followMsg(b), "안부 메시지", false);
-        await logEvent(b.id, "sent_followup", { lang: b.lang, via }); FOLLOWED.add(b.id); drawTop(); loadEvents(); return;
+      if (a === "follow" || a === "followCopy") {
+        const msg = followMsg(b), chat = a === "follow", only = chat && via === "site";
+        if (!chat || only) await copy(msg, "후기 안내 문구를 복사했어요.");   // 누른 순간에 먼저 복사 (카톡 · 문자를 고르면 아래 sendTo 가 복사해요)
+        if (chat) await sendTo(msg, "안부 메시지", false);
+        if (only) toast("💬 사이트 채팅에 남기고 문구도 복사했어요", 3500);
+        await logEvent(b.id, "sent_followup", { lang: b.lang, via: chat ? via : "copy" }); FOLLOWED.add(b.id); drawTop(); loadEvents(); return;
       }
       if (a === "confirm") { try { b = await updBooking(b.id, { status: "confirmed" }, "예약 확정"); } catch (e) { return; } return sendCust("confirm"); }
       if (a === "addOff") { const r = rows(); if (r.length >= 3) { toast("최대 3개까지예요"); return; } r.push({ date: (r[r.length - 1] || {}).date || b.visit_date || "", time: "" }); editRows = r; drawNext(); return; }
