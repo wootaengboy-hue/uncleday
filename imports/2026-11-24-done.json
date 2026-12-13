@@ -1938,6 +1938,14 @@
       "title": "[12/13] ⭐ 방문 뒤 후기 안내: 채팅에 보내고 복사 · 문구만 복사",
       "note": "방문 완료 예약 상세에 후기 안내 칸이 생겼어요. 자동 발송은 아니고 버튼을 눌러야 채팅에 들어가요. main 반영은 '올려' 뒤에.",
       "memo": "admin.js · admin-guide.js · admin.html"
+    },
+    {
+      "group": "예약",
+      "priority": "medium",
+      "status": "done",
+      "title": "[12/13] 📅 예약관련고객: 기록일 칸 · 표 첫 줄에서 방문 · 기록일 · 업체 · 상태 필터",
+      "note": "휴대폰에서는 표 위에 고르기 칸 4개로 보여요. main 반영은 '올려' 뒤에.",
+      "memo": "admin-resv.js · admin.html"
     }
   ]
 }

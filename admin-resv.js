@@ -188,6 +188,20 @@ function resvEdit(b, after) {
 /* ----- 예약관련고객 상태 (탭과 문의 기록 배지가 같은 함수를 써요) ----- */
 const RS = { ask: "문의중", hold: "예약 보류", ok: "예약 확정", chg: "확정 후 변경", cx: "확정 후 취소", done: "방문 완료" };
 let HOLD = {}, resvF = "";
+/* 표 첫 줄(제목 줄) 필터: 방문 날짜 · 기록 날짜 · 업체 (상태는 위 칩과 같은 resvF) */
+let resvCol = { visit: "", rec: "", shop: "" };
+const ymdLocal = ts => { if (!ts) return ""; const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const dayShift = (ymd, n) => new Date(Date.parse(ymd + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+function colMatch(k, v, day, today) {
+  if (!v) return true;
+  if (v.startsWith("m:")) return (day || "").startsWith(v.slice(2));
+  if (v === "today") return day === today;
+  if (k === "visit") return v === "none" ? !day : v === "tmr" ? day === dayShift(today, 1) : v === "next" ? !!day && day >= today : v === "past" ? !!day && day < today : true;
+  return !!day && day >= dayShift(today, v === "d7" ? -6 : -29);   // 최근 7일 · 30일 (오늘 포함)
+}
+const monthOpts = (days, cur) => [...new Set(days.filter(Boolean).map(d => d.slice(0, 7)).concat(cur.startsWith("m:") ? [cur.slice(2)] : []))].sort().reverse()
+  .map(m => ["m:" + m, `${m.slice(0, 4)}년 ${+m.slice(5)}월`]);
+const colSelect = (k, label, opts, cur, off) => `<label class="th-f ${cur ? "on" : ""}"><span>${label}</span><select data-col="${k}" aria-label="${label} 필터" ${off ? "disabled" : ""}>${[["", "전체"], ...opts].map(([v, n]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
 const holdKey = (cust, book) => book ? "b:" + book : "c:" + cust;
 async function loadHolds() {
   const r = await sb.from("customer_history").select("action,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 보류"]).order("id", { ascending: false }).limit(2000);
@@ -254,9 +268,23 @@ async function drawResv(el) {
   };
   const allP = td0 ? [] : pending.map(pend);
   const allB = (td0 ? live.filter(td0[3]) : [...pre, ...rest]).map(b => ({ b, s: bkState(b) }));
-  const count = {}; [...allP, ...allB].forEach(x => count[x.s.k] = (count[x.s.k] || 0) + 1);
+  // 줄마다 필터에 쓸 값 (방문 날짜 · 기록 날짜 · 업체)
+  allP.forEach(x => { x.visit = ""; x.rec = ymdLocal(x.l.at); x.shopKey = x.shop || "none"; });
+  allB.forEach(x => { x.visit = x.b.visit_date || ""; x.rec = ymdLocal(x.b.created_at); x.shopKey = x.b.shop_id || x.b.shop_name || "none"; });
+  const today = vnToday(), every = [...allP, ...allB];
+  const colOk = x => colMatch("visit", resvCol.visit, x.visit, today) && colMatch("rec", resvCol.rec, x.rec, ymdLocal(Date.now())) && (!resvCol.shop || x.shopKey === resvCol.shop);
+  const count = {}; every.filter(colOk).forEach(x => count[x.s.k] = (count[x.s.k] || 0) + 1);
   const f = td0 ? "" : resvF;
-  const P = allP.filter(x => !f || x.s.k === f), B = allB.filter(x => !f || x.s.k === f).slice(0, 300);
+  const P = allP.filter(x => colOk(x) && (!f || x.s.k === f)), B = allB.filter(x => colOk(x) && (!f || x.s.k === f)).slice(0, 300);
+  const filtered = !!(resvCol.visit || resvCol.rec || resvCol.shop);
+  const shopNames = {}; every.forEach(x => shopNames[x.shopKey] = x.shopKey === "none" ? "아직 안 정함" : x.b ? shopName(x.b) : (shopById(x.shop) ? shopById(x.shop).name.ko : x.shop));
+  if (resvCol.shop && !shopNames[resvCol.shop]) shopNames[resvCol.shop] = resvCol.shop;
+  const heads = [
+    colSelect("visit", "방문", [["today", "오늘"], ["tmr", "내일"], ["next", "오늘 이후"], ["past", "지난 날짜"], ["none", "날짜 입력 전"], ...monthOpts(every.map(x => x.visit), resvCol.visit)], resvCol.visit),
+    colSelect("rec", "기록일", [["today", "오늘"], ["d7", "최근 7일"], ["d30", "최근 30일"], ...monthOpts(every.map(x => x.rec), resvCol.rec)], resvCol.rec),
+    "손님",
+    colSelect("shop", "업체 · 메뉴", Object.entries(shopNames).sort((a, b) => a[1].localeCompare(b[1], "ko")), resvCol.shop),
+    colSelect("status", "상태", Object.entries(RS), f, !!td0), ""];
   const td = (label, html) => `<td data-l="${label}"><div>${html}</div></td>`;
   const cardBtn = attr => `<button class="btn sm" ${attr}>👤 고객 기록 열기</button>`;
   // 상태별 버튼: 문의중 = 확정 · 보류 / 예약 보류 = 확정 / 확정 · 확정 후 변경 = 확정 후 취소(변경은 예약관리) / 그 밖 = 고객 기록
@@ -266,11 +294,11 @@ async function drawResv(el) {
     return h ? `<div class="btn-row">${h}</div>` : "";
   };
   const small = (...a) => `<br><small class="hint">${a.filter(Boolean).join(" · ")}</small>`;
-  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("방문", `<span class="chip today">날짜 입력 전</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
+  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("방문", `<span class="chip today">날짜 입력 전</span>`)}${td("기록일", esc(dt(p.l.at)))}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체 · 메뉴", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
-    ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && p.s.k === "ask" ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "", dt(p.l.at))}`)}
+    ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && p.s.k === "ask" ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}`)}
     ${td("", btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="" data-cust="${esc(p.l.customer_id)}">⏸ 예약 보류로 바꾸기</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`)))}</tr>`;
-  const rowB = ({ b, s }) => `<tr class="click" data-open="${b.id}">${td("방문", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
+  const rowB = ({ b, s }) => `<tr class="click" data-open="${b.id}">${td("방문", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}`)}${td("기록일", esc(dt(b.created_at)))}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
     ${td("업체 · 메뉴", `${esc(shopName(b))}${small(esc(b.menu_name || "-"))}`)}
     ${td("상태", `${rsBadge(s.k)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, esc(b.code), noOf[b.id] ? "문의 #" + noOf[b.id] : "")}`)}
     ${td("", btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="${b.id}" data-cust="${esc(b.customer_id || "")}">⏸ 예약 보류로 바꾸기</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", `<button class="btn sm danger" data-cxbk="${b.id}">확정 후 취소</button>`))}</tr>`;
@@ -281,12 +309,15 @@ async function drawResv(el) {
     ${td0 ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow">${td0[1]} <b>${td0[2]}</b> 만 보는 중</span><button class="btn sm" id="rvTodoOff">전체 보기</button></div>`
       : `<div class="crm-segs rv-filter">${chip("", "전체", allP.length + allB.length)}${Object.entries(RS).map(([k, v]) => chip(k, v, count[k] || 0)).join("")}</div>`}
     ${V97 ? "" : `<p class="notice warn">예약 확정을 쓰려면 <code>${RESV_NEED}</code></p>`}
-    <div class="tscroll"><table class="t rv-tbl"><thead><tr><th>방문</th><th>손님</th><th>업체 · 메뉴</th><th>상태</th><th></th></tr></thead>
-    <tbody>${P.map(rowP).join("")}${B.map(rowB).join("") || (P.length ? "" : `<tr><td colspan="5" class="hint" style="padding:24px;text-align:center">${resvF ? RS[resvF] + " 손님이 없어요" : "예약관련고객이 없어요"}</td></tr>`)}</tbody></table></div>`;
+    ${filtered ? `<p class="hint" style="margin:0 0 8px">표 첫 줄 필터로 <b>${P.length + B.length}건</b>만 보는 중 <button type="button" class="btn sm" id="rvColOff">필터 지우기</button></p>` : ""}
+    <div class="tscroll"><table class="t rv-tbl rv-flt"><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+    <tbody>${P.map(rowP).join("")}${B.map(rowB).join("") || (P.length ? "" : `<tr><td colspan="6" class="hint" style="padding:24px;text-align:center">${filtered ? "조건에 맞는 손님이 없어요" : resvF ? RS[resvF] + " 손님이 없어요" : "예약관련고객이 없어요"}</td></tr>`)}</tbody></table></div>`;
   el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el);
   const by = id => BOOKINGS.find(b => b.id === id), again = () => drawCrm();
   const off = $("rvTodoOff"); if (off) off.onclick = () => { resvTodo = ""; drawCrm(); };
   el.querySelectorAll("[data-rvf]").forEach(x => x.onclick = () => { resvF = x.dataset.rvf; drawCrm(); });
+  el.querySelectorAll("[data-col]").forEach(x => x.onchange = () => { if (x.dataset.col === "status") resvF = x.value; else resvCol[x.dataset.col] = x.value; drawCrm(); });
+  const colOff = $("rvColOff"); if (colOff) colOff.onclick = () => { resvCol = { visit: "", rec: "", shop: "" }; drawCrm(); };
   el.querySelectorAll("[data-card]").forEach(x => x.onclick = () => openCustomer(x.dataset.card));
   el.querySelectorAll("[data-cxbk]").forEach(x => x.onclick = () => { const b = by(x.dataset.cxbk); if (b) cancelOk(b, () => { if (typeof INQ !== "undefined") INQ.rows = null; again(); }); });
   el.querySelectorAll("[data-hold]").forEach(x => x.onclick = async () => {
