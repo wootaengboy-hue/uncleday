@@ -1,6 +1,6 @@
 # 엉클데이 Uncle Day — 작업 인계 메모 (CLAUDE.md)
 
-마지막 정리: 2026-12-04 (Claude Code · SEO · 첫 화면 속도 · 사장님 소개 페이지까지)
+마지막 정리: 2026-12-14 (Claude Code · 네이버 로그인 공개까지)
 
 > **Claude Code · Claude 앱에서 이어서 하기**: 이 파일만 읽으면 돼요. 지침(1) → 지금까지 한 일(2 · 2-2 · 4) → 남은 일(3) 순서예요. "CLAUDE.md 읽고 이어서 하자"라고 말하면 돼요.
 > 시작할 때 `git pull` 로 main 최신을 받고, 끝나면 main 에 바로 푸시해요.
@@ -187,6 +187,7 @@
 73. **업체 카톡 · 잘로 버튼은 '직원만 보여요' 줄 안에** (12/14 대표님 요청 · `shop.js` `staffContact`): 따로 만든 상자 `admin-shopct.js` 는 없앰 (71번) · 로그인 표는 `account.js` 의 `UD_TOKEN`(자동 갱신)을 써서 1시간 뒤 사라지던 것 고침 · 관리자(full)만 버튼이 보여요 · 휴대폰은 **같은 브라우저에서 관리자 로그인**해야 보임 (카카오톡 안 브라우저는 따로)
 74. **'직원만 보여요' 줄이 휴대폰에서 안 보이던 것** (12/14 · `shop.js ?v=20261214g`): 첫 화면 주소(`/#/shop/…`)로 다시 방문하면 저장해 둔 업체 자료로 `account.js` 보다 먼저 그려져 로그인 알림을 못 받던 원래 버그 · 페이지를 다 불러온 뒤 한 번 더 붙여요 · 화면 확인은 **재방문(새로고침)** 으로도 하기
 75. **제이 스파 엉클데이 가격표** `universe101` (12/14 대표님 요청 · `images/boards/j-spa-2612.webp` · `tools/price-card.py` · 지금 메뉴 15줄 + 팁 안내 · '가격표' 맨 앞 · 가게 가격표 사진은 뒤에 그대로 · 20% 할인 문구 없음 · 업체 연락처 없음 · universe101 실행은 대표님 확인 필요)
+76. **네이버 로그인 버튼 공개** (검수 통과 · 12/14) · 올리기 전 미확인
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
@@ -202,6 +203,7 @@
 ## 3. 남은 일
 
 ### 대표님이 할 일
+- **네이버 로그인 실제 테스트 + Supabase 설정 확인** (휴대폰 · PC 에서 한 번씩 · `custom:naver` 설정 · Callback URL · `naver-userinfo` Verify JWT 끔)
 - **지도 하루 불러오기 한도** 설정 (Google Cloud · 지금 사이트는 첫 화면마다 1회 · 36번을 올린 뒤에는 '지도로 보기'를 누른 방문만 세어져요)
 - 아이폰 사파리에서 지도 · 지역찾기 확인
 - Supabase → Edge Functions → **gsc** 다시 올리기 (raw: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/functions/gsc/index.ts` · 비밀값 · Verify JWT 그대로) — 안 올리면 검색어 표가 100개에서 잘림
@@ -254,11 +256,10 @@
 ### 네이버 로그인 (손님 로그인)
 - 목적: 손님이 네이버로 로그인해 예약 · 상담 기록을 여러 기기에서 이어 보기 (회원 식별용만 · 제3자 제공 · 광고 없음)
 - 코드: `account.js` (로그인 버튼 목록 · `custom:naver`) · Edge Function `naver-userinfo`
-- 승인 전이라 손님 화면에선 숨겨 둠 → 주소에 `?naver=1` 을 붙이면 보임 (검수 담당자 · 테스트용)
-- 네이버 개발자센터 애플리케이션 이름 '엉클데이' · **사전 검수 요청 2026-11-25** · 12-03 현재 '검수진행중'
-  - 공식 기간은 2~3 영업일 (12-03 기준 6 영업일째 → 네이버 고객센터에 진행 상황 문의하기로 함)
-  - 승인되면 '네이버 로그인 검수 상태' 탭이 사라짐 → `account.js` 에서 네이버 버튼 숨김 풀기
-  - 반려되면 탭 상태가 '승인거부' + 메일로 사유 → 고쳐서 재검수 (재검수도 2~3 영업일)
+- **검수 통과 (2026-12-14 대표님 확인)** → `account.js` 에서 네이버 버튼 공개
+- 네이버 개발자센터 애플리케이션 이름 '엉클데이' · 사전 검수 요청 2026-11-25
+- 남은 확인: Supabase Auth 의 `custom:naver` 설정 · Callback URL · `naver-userinfo` Verify JWT 끔 (대표님 확인)
+- 실제 로그인 테스트는 대표님이 휴대폰 · PC 에서 한 번씩
 - 검수 소명 자료: 서비스 소개서 (네이버 로그인 검수용) https://claude.ai/artifact/Q1tBKsVPBDYDxzKzQuiqNk
 - 공식 안내: https://developers.naver.com/docs/login/verify/verify.md
 

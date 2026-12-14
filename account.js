@@ -12,11 +12,11 @@ const ACCT = (() => {
 
   const PROVIDERS = [
     { id: "kakao", cls: "kakao", n: "p_kakao", mark: "K" },
-    { id: "custom:naver", off: "naver", cls: "naver", n: "p_naver", mark: "N" },
+    { id: "custom:naver", cls: "naver", n: "p_naver", mark: "N" },
     { id: "google", cls: "google", n: "p_google", mark: "G" },
     { id: "facebook", off: true, cls: "facebook", n: "p_facebook", mark: "f" }];
 
-  // 승인 전이라 숨긴 로그인(네이버)은 주소에 ?naver=1 을 붙여 들어오면 보여요 (검수 담당자·테스트용, 이 브라우저에 기억)
+  // 네이버는 검수 통과 후 공개 (2026-12-14). off 에 이름(글자)을 넣은 로그인은 숨기고, 주소에 ?이름=1 을 붙이면 보여요 (테스트용, 이 브라우저에 기억)
   const unlocked = id => { try { if (new URLSearchParams(location.search).get(id) === "1") localStorage.setItem("ud-show-" + id, "1"); return localStorage.getItem("ud-show-" + id) === "1"; } catch (e) { return false; } };
   const stored = () => { try { return !!localStorage.getItem(SKEY); } catch (e) { return false; } };
   function set(s) { user = s ? s.user : null; window.UD_TOKEN = s ? s.access_token : null; drawBtn(); subs.forEach(f => { try { f(user); } catch (e) {} }); }
