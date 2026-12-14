@@ -47,7 +47,8 @@ async function logEvent(id, action, detail = {}) {
 }
 async function updBooking(id, patch, what) {
   const row = await q(sb.from("bookings").update(patch).eq("id", id).select().single(), what);
-  const i = BOOKINGS.findIndex(b => b.id === id); if (i >= 0) BOOKINGS[i] = row; else BOOKINGS.unshift(row);
+  const list = TEST_IDS.has(id) ? TEST_BK : BOOKINGS;
+  const i = list.findIndex(b => b.id === id); if (i >= 0) list[i] = row; else list.unshift(row);
   if (typeof loadFlags === "function" && ["status", "visit_date", "visit_time", "people"].some(k => k in patch)) await loadFlags();
   return row;
 }
@@ -59,10 +60,39 @@ const BK_OPEN = ["requested", "shop_ok", "reschedule", "rejected", "confirmed", 
 let BK_HIST = false;   // 지난달 이전 예약을 불러왔는지
 const bkCut = () => { const d = new Date(Date.now() + 7 * 36e5); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 10); };
 const bkDesc = x => x.order("created_at", { ascending: false }).limit(5000);
+/* 🧪 테스트 예약: 지우지 않고 따로 담아요. booking_events 의 test_on / test_off 중 가장 나중 것이 지금 상태예요.
+   BOOKINGS 에서 빠지니 대시보드 · 정산 · 할 일 · 고객 · 월별 보기에 섞이지 않아요. */
+const TEST_IDS = new Set();
+let TEST_BK = [];
+async function loadTests() {
+  const r = await sb.from("booking_events").select("booking_id,action").in("action", ["test_on", "test_off"]).order("id", { ascending: false }).limit(1000);
+  if (r.error) return console.error(r.error);
+  const seen = new Set(); TEST_IDS.clear();
+  r.data.forEach(x => { if (seen.has(x.booking_id)) return; seen.add(x.booking_id); if (x.action === "test_on") TEST_IDS.add(x.booking_id); });
+}
+function splitTests(all) {
+  BOOKINGS = all.filter(b => !TEST_IDS.has(b.id)); TEST_BK = all.filter(b => TEST_IDS.has(b.id));
+  window.BOOKINGS = BOOKINGS;
+}
+async function setTest(ids, on) {
+  const all = BOOKINGS.concat(TEST_BK);
+  const ok = ids.filter(id => { const b = all.find(x => x.id === id); return b && (!on || (b.status !== "settled" && !b.settlement_id)); });
+  if (ok.length < ids.length) toast("정산에 들어간 예약은 옮기지 않았어요", 3500);
+  if (!ok.length) return false;
+  const r = await sb.from("booking_events").insert(ok.map(id => ({ booking_id: id, action: on ? "test_on" : "test_off", detail: {} })));
+  if (r.error) { dbErr(r.error, "테스트 표시"); return false; }
+  ok.forEach(id => on ? TEST_IDS.add(id) : TEST_IDS.delete(id));
+  splitTests(all);
+  if (typeof loadFlags === "function") await loadFlags();
+  drawCounts();
+  toast(on ? `${ok.length}건을 🧪 테스트 보관함으로 옮겼어요` : `${ok.length}건을 예약 목록으로 되돌렸어요`);
+  return true;
+}
 async function loadBookings() {
   const cut = bkCut();
+  await loadTests();
   const recent = await q(bkDesc(sb.from("bookings").select("*").gte("created_at", cut)), "예약 불러오기");
-  let old = BK_HIST ? BOOKINGS.filter(b => (b.created_at || "") < cut) : [];
+  let old = BK_HIST ? BOOKINGS.concat(TEST_BK).filter(b => (b.created_at || "") < cut) : [];
   if (BK_HIST) {
     const openOld = await q(bkDesc(sb.from("bookings").select("*").lt("created_at", cut).in("status", BK_OPEN)), "예약 불러오기");
     const got = new Set(openOld.map(b => b.id));
@@ -72,16 +102,14 @@ async function loadBookings() {
     old = old.map(b => upd.get(b.id) || b);
     openOld.forEach(b => { if (!old.some(o => o.id === b.id)) old.push(b); });
   }
-  BOOKINGS = recent.concat(old);
-  window.BOOKINGS = BOOKINGS;
+  splitTests(recent.concat(old));
   if (typeof loadFlags === "function") await loadFlags();
 }
 async function loadHistory() {
   const cut = bkCut();
   const old = await q(bkDesc(sb.from("bookings").select("*").lt("created_at", cut)), "지난 예약 불러오기");
-  const have = new Set(BOOKINGS.map(b => b.id));
-  BOOKINGS = BOOKINGS.concat(old.filter(b => !have.has(b.id)));
-  window.BOOKINGS = BOOKINGS; BK_HIST = true;
+  const all = BOOKINGS.concat(TEST_BK), have = new Set(all.map(b => b.id));
+  splitTests(all.concat(old.filter(b => !have.has(b.id)))); BK_HIST = true;
   if (typeof loadFlags === "function") await loadFlags();
 }
 async function loadSettles() { SETTLES = await q(sb.from("settlements").select("*").order("billed_at", { ascending: false }), "정산 불러오기"); }
@@ -384,7 +412,8 @@ function drawDash() {
 }
 
 /* ===== 예약 목록 ===== */
-const BKF0 = { st: "all", shop: "", q: "", from: "", to: "", todo: "" };
+const BKF0 = { st: "all", shop: "", q: "", from: "", to: "", todo: "", visit: "", rec: "" };
+const BK_SEL = new Set();   // 테스트로 옮기려고 고른 예약
 let bkF = { ...BKF0 };
 // 예약관리의 걸러 보기 (확정된 적이 있는 예약 안에서)
 const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b.status === "confirmed"], ["changed", "확정 후 변경", b => b.status === "confirmed" && wasChanged(b)],
@@ -394,32 +423,36 @@ function filteredBookings() {
   const g = ST_GROUPS.find(x => x[0] === bkF.st) || ST_GROUPS[0];
   const qq = bkF.q.trim().toLowerCase().replace(/\s/g, "");
   const td = bkF.todo ? TODO.find(t => t[0] === bkF.todo) : null;
+  const today = vnToday();
   return BOOKINGS.filter(b => (td ? td[3](b) : managed(b) && g[2](b)) && (!bkF.shop || b.shop_id === bkF.shop) &&
+    colMatch("visit", bkF.visit, b.visit_date || "", today) && colMatch("rec", bkF.rec, ymdLocal(b.created_at), ymdLocal(Date.now())) &&
     (!bkF.from || (b.visit_date || "") >= bkF.from) && (!bkF.to || (b.visit_date || "") <= bkF.to) &&
     (!qq || [b.code, b.customer_name, b.contact, shopName(b), b.menu_name].join(" ").toLowerCase().replace(/\s/g, "").includes(qq)));
 }
 function drawBookings() {
   if (typeof drawMonth === "function" && bkView === "month") return drawMonth($("tab-bk"));
+  if (typeof drawTestBk === "function" && bkView === "test") return drawTestBk($("tab-bk"));
   const list = filteredBookings();
   const sortKey = b => (isOpenSt(b.status) ? "0" : "1") + (b.visit_date || "9999") + (b.visit_time || "");
   // 앞으로 올 확정 예약이 가까운 순으로 먼저, 그다음 나머지는 최근 방문일부터
   const up = b => b.status === "confirmed" && (b.visit_date || "9999") >= vnToday();
   list.sort((a, b) => up(a) !== up(b) ? (up(a) ? -1 : 1) : up(a) ? sortKey(a).localeCompare(sortKey(b)) : sortKey(b).localeCompare(sortKey(a)));
   const td = bkF.todo ? TODO.find(t => t[0] === bkF.todo) : null;
+  const mine = BOOKINGS.filter(managed);
   const shopOpts = [...new Set(BOOKINGS.map(b => b.shop_id).filter(Boolean))].map(id => [id, shopName({ shop_id: id })]).sort((a, b) => a[1].localeCompare(b[1]));
   $("tab-bk").innerHTML = (typeof resvBkHead === "function" ? resvBkHead() : "") + `
     <div class="pill-filter">${ST_GROUPS.map(([k, n, f]) => `<button data-st="${k}" class="${bkF.st === k && !bkF.todo ? "on" : ""}">${n}<em>${BOOKINGS.filter(b => managed(b) && f(b)).length}</em></button>`).join("")}</div>
     ${td ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow">${td[1]} <b>${td[2]}</b> 만 보는 중</span><button class="btn sm" id="tdOff">전체 보기</button></div>` : ""}
     <div class="toolbar" style="margin-top:6px">
       <input type="search" id="bkQ" placeholder="예약번호, 손님 이름, 연락처, 업체" value="${esc(bkF.q)}">
-      <select id="bkShop"><option value="">업체 전체</option>${shopOpts.map(([id, n]) => `<option value="${esc(id)}" ${bkF.shop === id ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
       <label class="hint">방문일 <input type="date" id="bkFrom" value="${bkF.from}"> ~ <input type="date" id="bkTo" value="${bkF.to}"></label>
       <button class="btn main" id="bkNew">＋ 예약 직접 등록</button>
       <button class="btn" id="bkExp">⬇ 엑셀(CSV)</button>
     </div>
-    <div class="tscroll"><table class="t rv-tbl bk-tbl"><thead><tr><th>예약번호</th><th>방문</th><th>업체 · 메뉴</th><th>손님</th><th>상태</th><th title="📨 업체에 알림 · 🏪 업체 답 · 📣 손님 안내 · 🙋 손님 방문 확인 · ⭐ 후기">흔적</th><th class="num">결제 / 수수료</th><th></th></tr></thead><tbody>
+    <div class="bk-selbar"><span class="hint">테스트한 예약은 왼쪽 네모를 골라 옮겨요</span><button type="button" class="btn sm" id="bkSelAll">보이는 것 전부 고르기</button><button type="button" class="btn sm main" id="bkToTest" ${BK_SEL.size ? "" : "disabled"}><span>🧪 고른 <b>${BK_SEL.size}</b>건 테스트로 옮기기</span></button>${bkF.visit || bkF.rec || bkF.shop || bkF.st !== "all" ? `<button type="button" class="btn sm" id="bkColOff">필터 지우기 (${list.length}건 보는 중)</button>` : ""}</div>
+    <div class="tscroll"><table class="t rv-tbl rv-flt bk-tbl"><thead><tr><th>${colSelect("rec", "접수일", [["today", "오늘"], ["d7", "최근 7일"], ["d30", "최근 30일"], ...monthOpts(mine.map(b => ymdLocal(b.created_at)), bkF.rec)], bkF.rec)}</th><th>${colSelect("visit", "방문", [["today", "오늘"], ["tmr", "내일"], ["next", "오늘 이후"], ["past", "지난 날짜"], ...monthOpts(mine.map(b => b.visit_date), bkF.visit)], bkF.visit)}</th><th>${colSelect("shop", "업체 · 메뉴", shopOpts, bkF.shop)}</th><th>손님</th><th>${colSelect("status", "상태", ST_GROUPS.slice(1).map(([k, n]) => [k, n]), bkF.st === "all" ? "" : bkF.st, !!td)}</th><th title="📨 업체에 알림 · 🏪 업체 답 · 📣 손님 안내 · 🙋 손님 방문 확인 · ⭐ 후기">흔적</th><th class="num">결제 / 수수료</th><th></th></tr></thead><tbody>
     ${list.map(b => `<tr class="click" data-b="${b.id}">
-      <td data-l="번호"><div><span class="bk-code">${esc(b.code)}</span><br><span class="src">${SRC[b.source] || b.source} · ${dt(b.created_at)}</span></div></td>
+      <td data-l="번호"><div><label class="bk-pick"><input type="checkbox" data-sel="${b.id}" aria-label="${esc(b.code)} 고르기" ${BK_SEL.has(b.id) ? "checked" : ""}></label><span class="bk-code">${esc(b.code)}</span><br><span class="src">${SRC[b.source] || b.source} · ${dt(b.created_at)}</span></div></td>
       <td data-l="방문"><div><b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}</div></td>
       <td data-l="업체"><div>${esc(shopName(b))}<br><span class="hint">${esc(b.menu_name || "-")} × ${b.people}</span></div></td>
       <td data-l="손님"><div>${esc(b.customer_name || "")}<br><span class="hint">${esc(b.contact || "")}</span></div></td>
@@ -434,7 +467,13 @@ function drawBookings() {
   if (typeof resvBkBind === "function") resvBkBind($("tab-bk"));
   if ($("tdOff")) $("tdOff").onclick = () => { bkF.todo = ""; drawBookings(); };
   let t; $("bkQ").oninput = e => { clearTimeout(t); t = setTimeout(() => { bkF.q = e.target.value; const pos = e.target.selectionStart; drawBookings(); $("bkQ").focus(); $("bkQ").setSelectionRange(pos, pos); }, 250); };
-  $("bkShop").onchange = e => { bkF.shop = e.target.value; drawBookings(); };
+  $("tab-bk").querySelectorAll("[data-col]").forEach(x => x.onchange = () => { const k = x.dataset.col; if (k === "status") { bkF.st = x.value || "all"; bkF.todo = ""; } else bkF[k] = x.value; drawBookings(); });
+  if ($("bkColOff")) $("bkColOff").onclick = () => { bkF = { ...bkF, st: "all", shop: "", visit: "", rec: "" }; drawBookings(); };
+  const selBtn = () => { $("bkToTest").disabled = !BK_SEL.size; $("bkToTest").querySelector("b").textContent = BK_SEL.size; };
+  $("tab-bk").querySelectorAll(".bk-pick").forEach(x => x.onclick = e => e.stopPropagation());
+  $("tab-bk").querySelectorAll("[data-sel]").forEach(x => x.onchange = () => { x.checked ? BK_SEL.add(x.dataset.sel) : BK_SEL.delete(x.dataset.sel); selBtn(); });
+  $("bkSelAll").onclick = () => { const all = list.every(b => BK_SEL.has(b.id)); list.forEach(b => all ? BK_SEL.delete(b.id) : BK_SEL.add(b.id)); drawBookings(); };
+  $("bkToTest").onclick = () => confirmBox(`고른 ${BK_SEL.size}건을 테스트 보관함으로 옮길까요?`, async () => { if (await setTest([...BK_SEL], true)) { BK_SEL.clear(); drawBookings(); } }, "지우는 게 아니에요. 대시보드 · 정산 · 목록에서만 빠지고, '🧪 테스트' 에서 언제든 되돌릴 수 있어요.", "옮기기", false);
   $("bkFrom").onchange = e => { bkF.from = e.target.value; drawBookings(); };
   $("bkTo").onchange = e => { bkF.to = e.target.value; drawBookings(); };
   $("bkNew").onclick = () => newBooking();
@@ -553,7 +592,7 @@ const zaloLink = v => { const d = String(v || "").replace(/[^\d]/g, ""); return 
 
 /* ===== 예약 상세 ===== */
 async function openBooking(id) {
-  let b = BOOKINGS.find(x => x.id === id); if (!b) return;
+  let b = BOOKINGS.find(x => x.id === id) || TEST_BK.find(x => x.id === id); if (!b) return;
   let evs = [];
   const pv = PRIV[b.shop_id] || { contract: {} };
   const ct = pv.contract || {};
@@ -565,6 +604,7 @@ async function openBooking(id) {
       <div class="box next-box" id="nextBox"></div>
       <div class="box"><h3>진행 상태</h3>
         <div class="btn-row" id="stBtns"></div>
+        <div class="btn-row" style="margin-top:8px"><button type="button" class="btn sm" id="testBtn"></button></div>
         <div class="calc">
           <label class="f"><span>손님이 업체에 낸 금액 (₫)</span><input id="paid" inputmode="numeric" placeholder="${b.list_price ? Number(b.list_price).toLocaleString("en-US") : "0"}"></label>
           <label class="f"><span>수수료율 (%)</span><input id="rate" type="number" min="0" max="100" step="0.5"></label>
@@ -629,7 +669,8 @@ async function openBooking(id) {
         <ul class="tl" id="tl"><li>불러오는 중…</li></ul>
       </div>
     </div></div></div>`;
-  const close = () => { $("layer").innerHTML = ""; if (TAB === "bk") drawBookings(); else if (TAB === "dash") drawDash(); else if (TAB === "crm") drawCrm(); drawCounts(); };
+  const behind = () => { if (TAB === "bk") drawBookings(); else if (TAB === "dash") drawDash(); else if (TAB === "crm") drawCrm(); drawCounts(); };
+  const close = () => { $("layer").innerHTML = ""; behind(); };
   $("pCancel").onclick = close;
   $("ov").onclick = e => { if (e.target.id === "ov") close(); };
 
@@ -647,6 +688,9 @@ async function openBooking(id) {
     $("paid").disabled = $("rate").disabled = $("saveAmt").disabled = locked;
     calc();
     $("amtHint").textContent = b.settlement_id ? "정산서에 들어간 예약이에요." : "";
+    $("testBtn").hidden = locked || !!b.settlement_id;
+    $("testBtn").textContent = TEST_IDS.has(b.id) ? "↩ 테스트에서 꺼내기" : "🧪 테스트 예약으로 옮기기";
+    $("testBtn").onclick = async () => { $("testBtn").disabled = true; if (await setTest([b.id], !TEST_IDS.has(b.id))) behind(); $("testBtn").disabled = false; drawTop(); };
     $("stBtns").querySelectorAll("[data-st]").forEach(x => x.onclick = () => setStatus(x.dataset.st));
     $("shopMsg").textContent = shopMsg(b, msgLang);
     $("custMsg").textContent = custMsg(b);
@@ -759,15 +803,24 @@ async function openBooking(id) {
   }
   $("paid").oninput = () => { const v = num($("paid").value); $("paid").value = v == null ? "" : v.toLocaleString("en-US"); calc(); };
   $("rate").oninput = calc;
+  let saving = false;   // 상태 저장 중 (두 번 눌러도 한 번만)
   async function setStatus(st) {
-    if (st === b.status) return;
+    if (saving || st === b.status) return;
     const patch = { status: st };
     if (st === "visited") {
       const p = num($("paid").value);
       if (p == null) { toast("손님이 낸 금액을 먼저 넣어 주세요. (모르면 0)", 3500); $("paid").focus(); return; }
       patch.paid_amount = p; patch.commission_rate = +$("rate").value || 0;
     }
-    try { b = await updBooking(b.id, patch, "상태 변경"); toast(`${ST[st]}(으)로 바꿨어요`); drawTop(); loadEvents(); } catch (e) {}
+    // 누른 순간에 먼저 보여 주고, 저장에 실패하면 원래대로 돌려요
+    saving = true;
+    $("pSt").innerHTML = stBadge(st);
+    $("stBtns").querySelectorAll("[data-st]").forEach(x => { x.classList.toggle("cur", x.dataset.st === st); x.disabled = true; if (x.dataset.st === st) x.textContent = "저장 중…"; });
+    try {
+      b = await updBooking(b.id, patch, "상태 변경");
+      toast(managed(b) || TEST_IDS.has(b.id) ? `${ST[st]}(으)로 바꿨어요` : `${ST[st]}(으)로 바꿨어요 · 확정 전 예약은 👥 고객 → 📅 예약관련고객에 보여요`, 3500);
+    } catch (e) {}
+    saving = false; drawTop(); behind(); loadEvents();
   }
   $("saveAmt").onclick = async () => {
     try { b = await updBooking(b.id, { paid_amount: num($("paid").value), commission_rate: +$("rate").value || 0 }, "금액 저장"); toast("금액을 저장했어요"); drawTop(); loadEvents(); } catch (e) {}

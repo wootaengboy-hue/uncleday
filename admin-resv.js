@@ -108,7 +108,7 @@ const cancelNo = (b, after) => confirmBox("취소 요청을 거절할까요?", (
 /* ----- 예약 탭: 취소 요청 목록 + 보기 전환 ----- */
 function resvBkHead() {
   const list = cancelReqs();
-  return `<div class="bk-views" role="tablist">${[["list", "📋 목록"], ["month", "📅 월별 보기"]].map(([k, n]) => `<button class="chip ${bkView === k ? "on" : ""}" data-bkv="${k}">${n}</button>`).join("")}</div>
+  return `<div class="bk-views" role="tablist">${[["list", "📋 목록"], ["month", "📅 월별 보기"], ["test", `🧪 테스트 ${TEST_BK.length}`]].map(([k, n]) => `<button class="chip ${bkView === k ? "on" : ""}" data-bkv="${k}">${n}</button>`).join("")}</div>
     ${list.length ? `<div class="box cx-box"><h3>🙏 취소 요청 ${list.length}건 <small>확정 또는 거절을 눌러 주세요</small></h3>${list.map(b => `<div class="cx-row">
       <div><b>${dayKo(b.visit_date)} ${esc(b.visit_time || "")}</b> · ${esc(shopName(b))}<br><span class="hint">${esc(b.code)} · ${esc(b.customer_name || "")} · 요청 ${dt(b.cancel_req_at)}</span></div>
       <div class="btn-row"><button class="btn sm" data-cxopen="${b.id}">예약 열기</button><button class="btn sm" data-cxno="${b.id}">취소 거절</button><button class="btn sm danger" data-cxok="${b.id}">취소 확정</button></div></div>`).join("")}</div>` : ""}`;
@@ -119,6 +119,28 @@ function resvBkBind(el) {
   el.querySelectorAll("[data-cxopen]").forEach(x => x.onclick = () => openBooking(x.dataset.cxopen));
   el.querySelectorAll("[data-cxok]").forEach(x => x.onclick = () => cancelOk(by(x.dataset.cxok), drawBookings));
   el.querySelectorAll("[data-cxno]").forEach(x => x.onclick = () => cancelNo(by(x.dataset.cxno), drawBookings));
+}
+
+/* ----- 예약 탭: 🧪 테스트 보관함 ----- */
+function drawTestBk(el) {
+  const list = TEST_BK.slice().sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+  el.innerHTML = resvBkHead() + `
+    <p class="hint" style="margin:12px 0">테스트로 옮긴 예약이에요. 대시보드 · 정산 · 예약 목록 · 할 일에 들어가지 않아요. 지운 게 아니라서 언제든 되돌릴 수 있어요.</p>
+    ${list.length ? `<div class="btn-row" style="margin-bottom:8px"><button type="button" class="btn sm" id="testBackAll">전부 되돌리기</button></div>` : ""}
+    <div class="tscroll"><table class="t rv-tbl bk-tbl"><thead><tr><th>예약번호</th><th>방문</th><th>업체 · 메뉴</th><th>손님</th><th>상태</th><th></th></tr></thead><tbody>
+    ${list.map(b => `<tr class="click" data-b="${b.id}">
+      <td data-l="번호"><div><span class="bk-code">${esc(b.code)}</span><br><span class="src">${dt(b.created_at)}</span></div></td>
+      <td data-l="방문"><div><b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}</div></td>
+      <td data-l="업체"><div>${esc(shopName(b))}<br><span class="hint">${esc(b.menu_name || "-")} × ${b.people}</span></div></td>
+      <td data-l="손님"><div>${esc(b.customer_name || "")}<br><span class="hint">${esc(b.contact || "")}</span></div></td>
+      <td data-l="상태"><div>${stBadge(b.status)}</div></td>
+      <td data-l=""><div class="btn-row"><button type="button" class="btn sm" data-back="${b.id}">↩ 되돌리기</button></div></td></tr>`).join("") || `<tr><td colspan="6" data-l=""><div class="empty">테스트로 옮긴 예약이 없어요.</div></td></tr>`}
+    </tbody></table></div>`;
+  resvBkBind(el);
+  const back = async ids => { if (await setTest(ids, false)) drawBookings(); };
+  el.querySelectorAll("[data-b]").forEach(r => r.onclick = () => openBooking(r.dataset.b));
+  el.querySelectorAll("[data-back]").forEach(x => x.onclick = e => { e.stopPropagation(); x.disabled = true; back([x.dataset.back]); });
+  if ($("testBackAll")) $("testBackAll").onclick = () => confirmBox(`${list.length}건을 모두 되돌릴까요?`, () => back(list.map(b => b.id)), "예약 목록 · 대시보드에 다시 들어가요.", "되돌리기", false);
 }
 
 /* ----- 월별 예약 보기 (달력) ----- */

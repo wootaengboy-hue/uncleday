@@ -1962,6 +1962,14 @@
       "title": "[12/14] 예약확인증: 버튼 높이 맞춤 · 카카오톡 문의는 노란 카톡 버튼 · 포인트 받기 상자 숨김",
       "note": "포인트를 시작할 때 다시 켜요. main 반영은 '올려' 뒤에.",
       "memo": "booking.js · booking.html · style.css"
+    },
+    {
+      "group": "예약",
+      "priority": "medium",
+      "status": "done",
+      "title": "[12/14] 📅 예약관리: 상태 버튼 누르면 바로 표시 · 🧪 테스트 보관함 · 표 첫 줄 필터",
+      "note": "테스트 예약은 지우지 않고 따로 담아요. 언제든 되돌릴 수 있어요. DB 변경 없음. main 반영은 '올려' 뒤에.",
+      "memo": "admin.js · admin-resv.js · admin.html"
     }
   ]
 }
