@@ -10944,10 +10944,9 @@ grant execute on function public.resv_hold(uuid, uuid) to authenticated;
 -- 백업이 더 필요 없으면: drop table public.backup_u99;
 
 -- ===============================================================
--- universe100: 제이 스파 메뉴판 · 카카오톡 예약 20% 안내 (2026-12-14)
+-- universe100: 제이 스파 메뉴판 (2026-12-14)
 --  출처: 대표님이 사이트에 올린 가격표 사진 (관리 7종 · 시간별 15줄)
 --  · 메뉴 · 가격표 사진을 바꿔요 (가격표 사진은 아래 연락처 줄을 지운 것)
---  · 🎁 '엉클데이 카카오톡으로 예약하면 20% 할인'은 안내 문구예요 (가격 계산은 그대로)
 --  · 팁 안내는 방문 전 참고가 비어 있을 때만 넣어요 · 소개 · 태그 · 사진은 그대로
 --  · 백업 settings.backup_u100 · 실행 뒤 관리자 새로고침(F5)
 -- ===============================================================
@@ -11192,29 +11191,6 @@ update public.shops
        updated_at = now()
  where id = 'j-spa';
 
--- 같은 안내가 이미 있으면 다시 넣지 않아요
-update public.shops
-   set data = jsonb_set(data, '{promos}', coalesce(data->'promos', '[]'::jsonb) || $j$[
- {
-  "id": "ud-kakao20",
-  "on": true,
-  "kind": "text",
-  "t": {
-   "ko": "엉클데이 카카오톡으로 예약하면 20% 할인",
-   "en": "20% off when you book through Uncle Day on KakaoTalk",
-   "vi": "Giảm 20% khi đặt lịch qua KakaoTalk của Uncle Day"
-  },
-  "b": {
-   "ko": "카톡 예약 20%",
-   "en": "KakaoTalk 20% off",
-   "vi": "Đặt qua KakaoTalk -20%"
-  }
- }
-]$j$::jsonb),
-       updated_at = now()
- where id = 'j-spa'
-   and not coalesce(data->'promos', '[]'::jsonb) @> '[{"id":"ud-kakao20"}]'::jsonb;
-
 update public.shops
    set data = jsonb_set(data, '{notice}', $j${
  "ko": "팁은 별도예요. 계산할 때 함께 내 주세요.\n팁: 60분 $2 · 90분 $3 · 120분 $4",
@@ -11225,7 +11201,7 @@ update public.shops
  where id = 'j-spa'
    and coalesce(btrim(data->'notice'->>'ko'), '') = '';
 
-select id, jsonb_array_length(data->'menu') as menu_rows, data->'promos' is not null as has_promo
+select id, jsonb_array_length(data->'menu') as menu_rows
   from public.shops where id = 'j-spa';
 
 -- 되돌리기
