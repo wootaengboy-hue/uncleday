@@ -9,8 +9,8 @@
     try { const ref = new URL(SUPA.url).hostname.split(".")[0], j = JSON.parse(localStorage.getItem(`sb-${ref}-auth-token`) || "null");
       return !j || (j.expires_at && j.expires_at * 1000 < Date.now()) ? "" : j.access_token || ""; } catch (e) { return ""; }
   };
-  // 카톡 칸의 채널 주소 → 채널 첫 화면 (채팅창을 바로 열지 않아요) · 오픈채팅 주소는 그대로
-  const kakao = v => { const s = String(v || ""), ch = s.match(/pf\.kakao\.com\/(_[A-Za-z0-9]+)/), op = s.match(/open\.kakao\.com\/o\/[A-Za-z0-9]+/); return ch ? "https://pf.kakao.com/" + ch[1] : op ? "https://" + op[0] : ""; };
+  // 카톡 칸의 채널 주소 → 그 채널의 채팅창 (열기만 하고 아무것도 보내지 않아요) · 오픈채팅 주소는 그대로
+  const kakao = v => { const s = String(v || ""), ch = s.match(/pf\.kakao\.com\/(_[A-Za-z0-9]+)/), op = s.match(/open\.kakao\.com\/o\/[A-Za-z0-9]+/); return ch ? "https://pf.kakao.com/" + ch[1] + "/chat" : op ? "https://" + op[0] : ""; };
   const zalo = v => { const s = String(v || ""), u = s.match(/zalo\.me\/[A-Za-z0-9/_-]+/); if (u) return "https://" + u[0];
     const d = s.split(/[,/·]/)[0].replace(/\D/g, "").replace(/^84/, "0"); return d.length >= 9 ? "https://zalo.me/" + d : ""; };
   window.udShopCt = async function (id) {
@@ -26,7 +26,7 @@
     const box = document.createElement("div"); box.className = "ud-shopct"; box.lang = "ko";
     box.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;padding:10px 12px;border:1.5px dashed #0E2843;border-radius:14px;background:#fff;color:#0E2843;font-size:13px";
     box.innerHTML = `<b style="width:100%">🔒 관리자만 보여요 · 업체 연락</b>`
-      + (k ? a(k, "💬 업체 카톡 채널", "#FEE500", "#191600") : "") + (z ? a(z, "잘로 열기", "#0068FF", "#fff") : "")
+      + (k ? a(k, "💬 업체 카톡 채팅", "#FEE500", "#191600") : "") + (z ? a(z, "잘로 열기", "#0068FF", "#fff") : "")
       + (k ? "" : `<span>카톡 채널 주소가 없어요 · 업체 수정 → 계약·정산</span>`);
     h.insertAdjacentElement("afterend", box);
   };

@@ -71,7 +71,7 @@ function shopConfirmMsg(b, l) {
 // 카톡 칸에 채널 · 오픈채팅 주소가 있으면 바로 여는 주소로 (없으면 "")
 function kakaoLink(v) {
   const s = String(v || ""), ch = s.match(/pf\.kakao\.com\/(_[A-Za-z0-9]+)/), op = s.match(/open\.kakao\.com\/o\/[A-Za-z0-9]+/);
-  return ch ? "https://pf.kakao.com/" + ch[1] : op ? "https://" + op[0] : "";
+  return ch ? "https://pf.kakao.com/" + ch[1] + "/chat" : op ? "https://" + op[0] : "";
 }
 // 계약 정보의 연락 수단을 여는 버튼 (관리자 전용 값)
 function shopOpenBtns(ct) {
