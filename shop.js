@@ -52,7 +52,7 @@ document.addEventListener("click", e => {
     <textarea class="ask-text" readonly rows="6">${esc(text)}</textarea>
     <p class="ask-st" id="askSt"></p>
     <div class="ask-btns"><button type="button" class="btn ask-copy">${ui("askCopyBtn")}</button>
-      <a class="btn ask-open" href="${SITE.kakao}" target="_blank" rel="noopener">${ui("askOpen")}</a></div>
+      <a class="btn ask-open" href="${a.dataset.own ? a.href : SITE.kakao}" target="_blank" rel="noopener">${ui("askOpen")}</a></div>
     <button type="button" class="ask-close" aria-label="close">✕</button></div>`;
   document.body.appendChild(d);
   const st = ok => { const el = d.querySelector("#askSt"); el.textContent = ok ? "✅ " + ui("askCopiedShort") : ui("askCopyFail"); el.className = "ask-st " + (ok ? "ok" : "no"); };
@@ -337,7 +337,9 @@ if (!shop) {
   // 사이트 채팅이 켜져 있으면 채팅창이 열리고(chat.js), 아니면 카톡 채널로 이동
   const askHtml = `<a class="btn cta-ask" href="${SITE.kakao}" target="_blank" rel="noopener" data-chat>💬 ${ui(pending ? "ctaAskFull" : "ctaAsk")}</a>`;
   // 상담은 이 바 한 곳으로: 사이트 채팅 + 엉클데이 카톡 채널 (업체 페이지에서는 머리글의 상담 버튼을 숨겨요 · style.css)
-  const kkHtml = `<a class="btn cta-kk kakao-link" href="${SITE.kakao}" target="_blank" rel="noopener" title="${esc(ui("kkTalkFull"))}" aria-label="${esc(ui("kkTalkFull"))}"><img src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span>${esc(ui("kkTalk"))}</span></a>`;
+  // 업체가 자기 카카오톡 채널을 쓰면(shop.kakaoCh) 이 버튼만 그 채널로 — 예약 요청 · 사이트 채팅은 엉클데이 그대로
+  const own = /^https:\/\/pf\.kakao\.com\/_[A-Za-z0-9]+$/.test(shop.kakaoCh || "") ? shop.kakaoCh + "/chat" : "";
+  const kkHtml = `<a class="btn cta-kk kakao-link"${own ? " data-own=\"1\"" : ""} href="${own || SITE.kakao}" target="_blank" rel="noopener" title="${esc(ui("kkTalkFull"))}" aria-label="${esc(ui("kkTalkFull"))}"><img src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span>${esc(ui("kkTalk"))}</span></a>`;
   document.body.insertAdjacentHTML("beforeend", `<div class="cta-bar ${pending ? "solo" : ""}">${pending ? "" : `<button type="button" class="btn cta-book">📅 ${ui("ctaBook")}</button>`}${askHtml}${kkHtml}</div>`);
   document.body.classList.add("has-cta");
   const bar = document.querySelector(".cta-bar");

@@ -458,6 +458,8 @@ def en_shop_page(x):
     """업체 영어 페이지 en/s/<id>/ — 영어로 가게 이름을 검색하는 외국인 · AI 용 (업체 데이터의 영어 값만 사용)"""
     sid = x["id"]; cid = x.get("city"); cen = ecity(cid); nm = ename(x); kind = SUB_EN.get(x.get("cat"), "beauty business"); kind2 = SUB_EN2.get(x.get("cat"), "Beauty")
     url = f"{SITE}/en/s/{sid}/"; ko = f"{SITE}/s/{sid}/"; img = OGIMG.get(sid)
+    own_kk = x.get("kakaoCh") or ""   # 업체 자체 카카오톡 채널 (관리자 업체 편집)
+    shop_kk = own_kk + "/chat" if re.match(r"^https://pf\.kakao\.com/_[A-Za-z0-9]+$", own_kk) else KAKAO
     desc_en = re.sub(r"\s+", " ", lang(x.get("desc"), "en")).strip(); rec = lang(x.get("recommend"), "en")
     tags = [lang(t, "en") for t in (x.get("tags") or []) if lang(t, "en")]
     menu = [m for m in (x.get("menu") or []) if lang(m.get("name"), "en") or tx(m.get("name"))]
@@ -505,7 +507,7 @@ def en_shop_page(x):
 {f'<p>{esc(desc_en)}</p>' if desc_en else ''}
 {f'<p><b>Great for:</b> {esc(rec)}</p>' if rec else ''}
 <div class="box"><ul>{f'<li>📍 <b>Address:</b> {esc(addr)}</li>' if addr_ok else ''}{f'<li>🕒 <b>Hours:</b> {esc(hours)}</li>' if hours else ''}{f'<li>🗣️ <b>Staff languages:</b> {esc(", ".join(langs))}</li>' if langs else ''}<li>💳 <b>Payment:</b> pay the shop directly after your treatment — no booking fee</li>{f'<li>🗺️ <a data-cta="map" href="{esc(gmap)}" target="_blank" rel="noopener">Open in Google Maps</a></li>' if gmap else ''}</ul></div>
-<p><a class="cta" data-cta="book" href="/s/{sid}/?lang=en">Check availability &amp; book</a> <a class="cta" style="background:var(--green)" data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">💬 Ask us</a></p>
+<p><a class="cta" data-cta="book" href="/s/{sid}/?lang=en">Check availability &amp; book</a> <a class="cta" style="background:var(--green)" data-cta="kakao" href="{shop_kk}" target="_blank" rel="noopener">💬 Ask us</a></p>
 {('<h2>Menu &amp; prices</h2><table class="tb"><tr><th>Treatment</th><th>Price</th></tr>' + ''.join(f'<tr><td>{esc(lang(m["name"], "en") or tx(m["name"]))}</td><td>{vnd(int(m["price"])) if isinstance(m.get("price"), (int, float)) and m["price"] > 0 else "Ask us"}</td></tr>' for m in menu) + '</table><p class="muted">Reference prices compiled by Uncle Day. Booking through Uncle Day costs the same as the shop price.</p>') if menu else ''}
 {(f'<h2>Guest reviews ({len(rv)}) · ★ {avg}</h2><p class="muted">Posted on Uncle Day and published after a check (original language, mostly Korean).</p>' + ''.join(f'<div class="box" style="margin:8px 0"><b>{"★" * int(r.get("stars", 5))}</b> <small class="muted">{esc(r.get("name") or "Guest")}</small><p style="margin:4px 0 0" lang="ko">{esc(r["text"][:400])}</p></div>' for r in rv[:5])) if rv else ''}
 <h2>FAQ</h2><dl>{''.join(f'<dt>{esc(q)}</dt><dd>{esc(a)}</dd>' for q, a in faq)}</dl>
