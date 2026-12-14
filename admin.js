@@ -636,7 +636,7 @@ async function openBooking(id) {
           <pre class="msg-prev" id="shopMsg"></pre>
           <div class="btn-row">
             <button class="btn main" id="copyShop">📋 메시지 복사</button>
-            ${zaloLink(ct.zalo || ct.phone) ? `<a class="btn" href="${esc(zaloLink(ct.zalo || ct.phone))}" target="_blank" rel="noopener">잘로 열기</a>` : ""}
+            ${zaloLink(ct.zalo || ct.phone) ? `<a class="btn" href="${esc(zaloLink(ct.zalo || ct.phone))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">잘로 열기</a>` : ""}
             ${typeof shopOpenBtns === "function" ? shopOpenBtns(ct) : ""}
             <a class="btn sm" href="partner.html#${esc(b.shop_token)}" target="_blank" rel="noopener">업체 화면 미리보기</a>
           </div>
@@ -715,7 +715,7 @@ async function openBooking(id) {
   const fdk = x => x ? dayKo(x) : "-";
   async function sendShop() {
     await copy(shopMsg(b, msgLang), shopZalo ? "업체 메시지를 복사했어요. 잘로 대화창에 붙여넣기만 하세요." : "업체 메시지를 복사했어요. 잘로·카톡에 붙여 넣어 보내 주세요.");
-    if (shopZalo) window.open(shopZalo, "_blank");
+    if (shopZalo) window.open(shopZalo, "_blank", "noopener,noreferrer");
     b = await updBooking(b.id, { sent_to_shop_at: new Date().toISOString() }).catch(() => b);
     await logEvent(b.id, "sent_to_shop", { lang: msgLang, change: b.change_count || 0 }); drawTop(); loadEvents();
   }

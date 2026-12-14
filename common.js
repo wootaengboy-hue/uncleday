@@ -201,7 +201,7 @@ function drawCommon() {
   try { const ref = new URL(SUPA.url).hostname.split(".")[0];
     if (ref && localStorage.getItem(`sb-${ref}-auth-token`) && !window.UDL_BAR && !document.querySelector('script[src^="admin-quick.js"]')) { const sc = document.createElement("script"); sc.src = "admin-quick.js?v=20261128s"; sc.defer = true; document.body.appendChild(sc); }
     // 🔒 업체 상세 페이지의 업체 연락 버튼 (관리자에게만 · 관리자 화면에서는 안 불러와요)
-    if (ref && localStorage.getItem(`sb-${ref}-auth-token`) && !document.getElementById("tab-dash") && !document.querySelector('script[src^="admin-shopct.js"]')) { const sc = document.createElement("script"); sc.src = "/admin-shopct.js?v=20261214a"; sc.defer = true; document.body.appendChild(sc); } } catch (e) {}
+    if (ref && localStorage.getItem(`sb-${ref}-auth-token`) && !document.getElementById("tab-dash") && !document.querySelector('script[src^="admin-shopct.js"]')) { const sc = document.createElement("script"); sc.src = "/admin-shopct.js?v=20261214b"; sc.defer = true; document.body.appendChild(sc); } } catch (e) {}
   // 언어 고르기: 13개라 버튼 대신 펼침 목록 (국기 + 그 나라 말 이름)
   const cur = LANGS.find(l => l.id === lang) || LANGS[0];
   $("langs").innerHTML = `<button type="button" class="lang-btn" aria-haspopup="listbox" aria-expanded="false" title="${esc(ui("langPick"))}"><span class="lg-flag">${langFlag(cur)}</span><span class="lg-full">${cur.label}</span><span class="lg-short">${cur.id.toUpperCase()}</span><span class="lg-caret">▾</span></button>

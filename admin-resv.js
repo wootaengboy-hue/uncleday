@@ -75,7 +75,7 @@ function kakaoLink(v) {
 }
 // 계약 정보의 연락 수단을 여는 버튼 (관리자 전용 값)
 function shopOpenBtns(ct) {
-  const a = (href, label) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
+  const a = (href, label) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${label}</a>`;
   const ph = String(ct.phone || "").split(/[,/·]/)[0].replace(/[^\d+]/g, "");
   const wa = ph.replace(/\D/g, "").replace(/^0/, "84");
   return (ph ? a("tel:" + ph, "📞 전화") + a("https://wa.me/" + wa, "왓츠앱 열기") : "")

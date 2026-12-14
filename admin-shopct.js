@@ -22,7 +22,7 @@
     const h = document.querySelector("h1"); if (!h || window.UD_CUR_SHOP !== id) return;   // 그사이 다른 업체로 넘어갔으면 그리지 않아요
     document.querySelectorAll(".ud-shopct").forEach(x => x.remove());
     const k = kakao(ct.kakao), z = zalo(ct.zalo);
-    const a = (href, label, bg, fg) => `<a href="${href.replace(/"/g, "%22")}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-weight:800;font-size:14px;text-decoration:none;background:${bg};color:${fg}">${label}</a>`;
+    const a = (href, label, bg, fg) => `<a href="${href.replace(/"/g, "%22")}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-weight:800;font-size:14px;text-decoration:none;background:${bg};color:${fg}">${label}</a>`;
     const box = document.createElement("div"); box.className = "ud-shopct"; box.lang = "ko";
     box.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px;padding:10px 12px;border:1.5px dashed #0E2843;border-radius:14px;background:#fff;color:#0E2843;font-size:13px";
     box.innerHTML = `<b style="width:100%">🔒 관리자만 보여요 · 업체 연락</b>`
