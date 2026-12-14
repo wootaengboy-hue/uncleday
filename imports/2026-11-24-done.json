@@ -1991,6 +1991,7 @@
     {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 업체 카톡은 중개용: 손님 버튼 연결 되돌림 · 예약 상세에 [업체 카톡 열기]", "note": "업체 수정 → 계약·정산의 카카오톡 칸에 채널 주소를 넣어 두면 열려요. main 반영은 '올려' 뒤에.", "memo": "admin-resv.js · admin-shops.js · shop.js · common.js"},
     {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 업체 상세 페이지에 관리자 전용 [업체 카톡 채널] 버튼", "note": "관리자로 로그인한 브라우저에서만 보여요. 업체 수정 → 계약·정산에 채널 주소가 있어야 해요. main 반영은 '올려' 뒤에.", "memo": "admin-shopct.js · shop.js · common.js · admin-resv.js"},
     {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 업체 연락 버튼이 엉클데이 주소를 넘기지 않게 고침", "note": "업체 카톡 · 잘로를 열 때 어느 페이지에서 왔는지 안 보내요. main 반영은 '올려' 뒤에.", "memo": "admin-shopct.js · admin-resv.js · admin.js"},
-    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 업체 카톡 · 잘로 버튼을 '직원만 보여요' 줄로 옮김 (휴대폰에서 사라지던 것 고침)", "note": "휴대폰에서도 같은 브라우저에 관리자 로그인이 돼 있어야 보여요. main 반영은 '올려' 뒤에.", "memo": "shop.js · common.js · style.css"}
+    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 업체 카톡 · 잘로 버튼을 '직원만 보여요' 줄로 옮김 (휴대폰에서 사라지던 것 고침)", "note": "휴대폰에서도 같은 브라우저에 관리자 로그인이 돼 있어야 보여요. main 반영은 '올려' 뒤에.", "memo": "shop.js · common.js · style.css"},
+    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 휴대폰에서 '직원만 보여요' 줄이 안 보이던 것 고침", "note": "첫 화면에서 연 업체를 다시 방문할 때 안 보였어요. main 반영은 '올려' 뒤에.", "memo": "shop.js"}
   ]
 }

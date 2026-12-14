@@ -36,7 +36,10 @@ async function staffLinks(shop) {
     staffContact(box, shop.id);
   };
   STAFF_LK._cur = fill; fill();
-  if (typeof ACCT !== "undefined" && ACCT.onUser && !STAFF_LK._sub) { STAFF_LK._sub = 1; ACCT.onUser(() => { Object.keys(STAFF_LK).forEach(k => { if (k[0] !== "_") delete STAFF_LK[k]; }); STAFF_LK._cur && STAFF_LK._cur(); }); }
+  // 첫 화면(index.html)은 account.js 가 이 파일보다 나중에 와요. 저장해 둔 업체 자료로 먼저 그려지면 그때는 ACCT 가 없어서,
+  // 다 불러온 뒤(load)에 한 번 더 붙여요 — 안 그러면 다시 방문한 직원에게 이 줄이 계속 안 보였어요
+  const sub = () => { if (STAFF_LK._sub || typeof ACCT === "undefined" || !ACCT.onUser) return; STAFF_LK._sub = 1; ACCT.onUser(() => { Object.keys(STAFF_LK).forEach(k => { if (k[0] !== "_") delete STAFF_LK[k]; }); STAFF_LK._cur && STAFF_LK._cur(); }); };
+  sub(); if (!STAFF_LK._sub && document.readyState !== "complete") addEventListener("load", sub, { once: true });
 }
 // 🔎 해시태그: 관리자 검색어 탭에서 '👁 보이기'를 켠 동의어 (universe46) — 한국어 화면에서만
 function hashOf(shop) {
