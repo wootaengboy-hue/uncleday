@@ -82,6 +82,7 @@ async function load() {
   if (typeof ACCT !== "undefined" && ACCT.on) { let done = false; ACCT.onUser(u => { if (u && !done) { done = true; LIVE.rpc("claim_booking", { t }).catch(() => {}); } }); }
 }
 
+const PAYBACK_ON = false;   // 포인트 받기는 시작 전이라 숨겨요 (시작할 때 true)
 function draw(b) {
   const t = token();
   const s = b.shop || {};
@@ -101,7 +102,7 @@ function draw(b) {
   const tps = Array.isArray(b.therapists) ? b.therapists : [], tpOpts = tps.length ? tps : (Array.isArray(b.tp_options) ? b.tp_options : []);
   const tpDone = Array.isArray(b.tp_reviewed) ? b.tp_reviewed : [], tpLeft = tpOpts.filter(x => !tpDone.includes(x.id));
   // 💰 결제 확인 페이백: 다녀온 뒤(방문 시간이 지났거나 다녀왔어요를 누른 뒤) 받은 시술 · 결제 금액을 알려 주면 3% 포인트
-  const pbCan = !["cancelled", "rejected", "requested", "reschedule"].includes(b.status) && (past || !!b.customer_visit_at || (end && now >= end));
+  const pbCan = PAYBACK_ON && !["cancelled", "rejected", "requested", "reschedule"].includes(b.status) && (past || !!b.customer_visit_at || (end && now >= end));
   const tpCan = !!b.tp_window && ["confirmed", "visited", "settled"].includes(b.status) && tpLeft.length > 0 && (past || (end && now >= end));
   // 📋 시술 전 질문: 확정된 예약 · 방문일 전까지 · 가게가 켜 둔 경우 (universe37)
   const vnToday = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
@@ -138,8 +139,8 @@ function draw(b) {
       ${!b.reviewed && !rate && (past || (b.customer_visit_at && !inside)) ? `<button class="btn" id="vRv">${ui("vReview")}</button>` : ""}
       ${b.reviewed ? `<p class="v-ok">${ui("vReviewed")}</p>` : ""}
       ${tpDone.length ? `<p class="v-ok">💌 ${ui("tpRvSent")}: ${esc(tpOpts.concat(tps).filter((x, i, a) => tpDone.includes(x.id) && a.findIndex(y => y.id === x.id) === i).map(x => x.name).join(", "))}</p>` : ""}
-      <button class="btn" type="button" id="vChat">💬 ${ui("vChat")}</button>
-      <a class="btn kakao-link" href="${SITE.kakao}" target="_blank">${ui("vAsk")}</a>
+      <button class="btn" type="button" id="vChat"><span>💬 ${ui("vChat")}</span></button>
+      <a class="btn kakao-link v-kk" href="${SITE.kakao}" target="_blank" rel="noopener"><img class="kk-ic" src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span>${ui("vAsk")}</span></a>
       <button class="btn" id="vLink">${ui("vCopyLink")}</button>
       ${open ? `<button class="btn v-cancel" id="vCancel">${ui("cx_btn")}</button>` : ""}
     </div>
