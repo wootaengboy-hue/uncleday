@@ -1986,6 +1986,7 @@
       "title": "[12/14] 📅 예약관련고객: '직접 예약으로 종료' 상태 추가 (업체에 직접 예약한 손님)",
       "note": "대기 손님 · 할 일 · 고객 탭 숫자에서 빠지고 되돌릴 수 있어요. 손님 알림 없음. DB 변경 없음. main 반영은 '올려' 뒤에.",
       "memo": "admin-resv.js · admin.js · admin.html"
-    }
+    },
+    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 제이 스파 메뉴 반영 · 카카오톡 예약 20% 안내 (universe100)", "note": "universe100 실행 전에는 화면에 안 바뀌어요. 가격표 사진의 업체 연락처 줄은 지웠어요.", "memo": "supabase/universe100.sql · images/boards/j-spa-menu-2612.jpg"}
   ]
 }
