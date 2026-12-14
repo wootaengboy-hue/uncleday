@@ -340,6 +340,7 @@ if (!shop) {
   const kkHtml = `<a class="btn cta-kk kakao-link" href="${SITE.kakao}" target="_blank" rel="noopener" title="${esc(ui("kkTalkFull"))}" aria-label="${esc(ui("kkTalkFull"))}"><img src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span>${esc(ui("kkTalk"))}</span></a>`;
   document.body.insertAdjacentHTML("beforeend", `<div class="cta-bar ${pending ? "solo" : ""}">${pending ? "" : `<button type="button" class="btn cta-book">📅 ${ui("ctaBook")}</button>`}${askHtml}${kkHtml}</div>`);
   document.body.classList.add("has-cta");
+  window.UD_CUR_SHOP = shop.id; if (window.udShopCt) udShopCt(shop.id);   // 🔒 관리자에게만 업체 연락 버튼 (admin-shopct.js)
   const bar = document.querySelector(".cta-bar");
   const cb = bar.querySelector(".cta-book"); if (cb) cb.onclick = () => { $("bookTitle").scrollIntoView({ behavior: "smooth" }); };
   if (!pending && "IntersectionObserver" in window) {
