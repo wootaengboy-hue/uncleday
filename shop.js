@@ -6,6 +6,23 @@ const shopLink = id => `/s/${encodeURIComponent(id)}/`;
 // 🔧 직원 전용: 업체 홈페이지 · 페이스북 버튼 (캐시바이 관리자 '홈페이지' 버튼처럼) — 들어간 내용을 원문과 비교하며 검수 (universe48)
 //    손님에게는 안 보여요: 로그인한 사람이 엉클데이 직원일 때만 서버가 링크를 돌려줘요
 const STAFF_LK = {};
+// 🔒 같은 줄에 업체 카톡 채팅 · 잘로 (중개용) — 연락처는 관리자(full)만 읽는 shop_private 에서 그때 읽어요 (그 밖에는 빈 목록 → 버튼 없음)
+//    열기만 하고 보내지 않아요 · noreferrer 라 엉클데이 주소도 안 넘어가요
+async function staffContact(box, id) {
+  let ct = STAFF_LK["ct:" + id];
+  if (ct === undefined) {
+    try { const r = await fetch(`${SUPA.url}/rest/v1/shop_private?shop_id=eq.${encodeURIComponent(id)}&select=contract`, { headers: { apikey: SUPA.key, Authorization: "Bearer " + window.UD_TOKEN } });
+      ct = r.ok ? ((await r.json())[0] || {}).contract || null : null; } catch (e) { ct = null; }
+    STAFF_LK["ct:" + id] = ct;
+  }
+  if (!ct || $("staffLinks") !== box || box.querySelector(".sl-kk, .sl-zl")) return;
+  const k = String(ct.kakao || ""), ch = k.match(/pf\.kakao\.com\/(_[A-Za-z0-9]+)/), op = k.match(/open\.kakao\.com\/o\/[A-Za-z0-9]+/);
+  const kk = ch ? "https://pf.kakao.com/" + ch[1] + "/chat" : op ? "https://" + op[0] : "";
+  const z = String(ct.zalo || ""), zu = z.match(/zalo\.me\/[A-Za-z0-9/_-]+/), zd = z.split(/[,/·]/)[0].replace(/\D/g, "").replace(/^84/, "0");
+  const zl = zu ? "https://" + zu[0] : zd.length >= 9 ? "https://zalo.me/" + zd : "";
+  const a = (href, cls, label) => `<a class="sl-b ${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${label}</a>`;
+  box.querySelector(".sl-k").insertAdjacentHTML("afterend", (kk ? a(kk, "sl-kk", "💬 업체 카톡 채팅") : "") + (zl ? a(zl, "sl-zl", "잘로 열기") : ""));
+}
 async function staffLinks(shop) {
   const fill = async () => {
     const box = $("staffLinks"); if (!box || typeof LIVE === "undefined" || !LIVE.on || !window.UD_TOKEN) return;
@@ -16,6 +33,7 @@ async function staffLinks(shop) {
     box.innerHTML = `<span class="sl-k">🔧 직원만 보여요</span>${r.web ? `<a class="sl-b" href="${esc(r.web)}" target="_blank" rel="noopener">🌐 홈페이지</a>` : ""}${r.fb ? `<a class="sl-b fb" href="${esc(r.fb)}" target="_blank" rel="noopener">📘 페이스북</a>` : ""}
       ${!r.web && !r.fb ? `<span class="sl-none">등록된 링크 없음</span>` : ""}<span class="sl-st">${RV[r.review] || ""} · 사진 ${r.photo_ok ? "허락 ✓" : "허락 전"}</span><a class="sl-adm" href="admin.html#verify:${encodeURIComponent(shop.id)}">관리자에서 검수 →</a>`;
     box.hidden = false;
+    staffContact(box, shop.id);
   };
   STAFF_LK._cur = fill; fill();
   if (typeof ACCT !== "undefined" && ACCT.onUser && !STAFF_LK._sub) { STAFF_LK._sub = 1; ACCT.onUser(() => { Object.keys(STAFF_LK).forEach(k => { if (k[0] !== "_") delete STAFF_LK[k]; }); STAFF_LK._cur && STAFF_LK._cur(); }); }
@@ -340,7 +358,6 @@ if (!shop) {
   const kkHtml = `<a class="btn cta-kk kakao-link" href="${SITE.kakao}" target="_blank" rel="noopener" title="${esc(ui("kkTalkFull"))}" aria-label="${esc(ui("kkTalkFull"))}"><img src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span>${esc(ui("kkTalk"))}</span></a>`;
   document.body.insertAdjacentHTML("beforeend", `<div class="cta-bar ${pending ? "solo" : ""}">${pending ? "" : `<button type="button" class="btn cta-book">📅 ${ui("ctaBook")}</button>`}${askHtml}${kkHtml}</div>`);
   document.body.classList.add("has-cta");
-  window.UD_CUR_SHOP = shop.id; if (window.udShopCt) udShopCt(shop.id);   // 🔒 관리자에게만 업체 연락 버튼 (admin-shopct.js)
   const bar = document.querySelector(".cta-bar");
   const cb = bar.querySelector(".cta-book"); if (cb) cb.onclick = () => { $("bookTitle").scrollIntoView({ behavior: "smooth" }); };
   if (!pending && "IntersectionObserver" in window) {
