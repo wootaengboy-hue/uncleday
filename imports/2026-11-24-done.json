@@ -1978,6 +1978,14 @@
       "title": "[12/14] 표 첫 줄 깔때기 필터(검색·건수·여러 개) · 채팅 목록에 상담 기록 이름 표시",
       "note": "채팅 이름은 관리자 화면에만 보여요. main 반영은 '올려' 뒤에.",
       "memo": "admin.js · admin-resv.js · admin-chat.js · admin-inq.js · admin.html"
+    },
+    {
+      "group": "예약",
+      "priority": "medium",
+      "status": "done",
+      "title": "[12/14] 📅 예약관련고객: '직접 예약으로 종료' 상태 추가 (업체에 직접 예약한 손님)",
+      "note": "대기 손님 · 할 일 · 고객 탭 숫자에서 빠지고 되돌릴 수 있어요. 손님 알림 없음. DB 변경 없음. main 반영은 '올려' 뒤에.",
+      "memo": "admin-resv.js · admin.js · admin.html"
     }
   ]
 }

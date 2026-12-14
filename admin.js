@@ -90,7 +90,7 @@ async function setTest(ids, on) {
 }
 async function loadBookings() {
   const cut = bkCut();
-  await loadTests();
+  await Promise.all([loadTests(), loadDirect()]);
   const recent = await q(bkDesc(sb.from("bookings").select("*").gte("created_at", cut)), "예약 불러오기");
   let old = BK_HIST ? BOOKINGS.concat(TEST_BK).filter(b => (b.created_at || "") < cut) : [];
   if (BK_HIST) {
@@ -217,6 +217,8 @@ const TODO = [
   ["follow", "💌", "방문 시간이 지난 손님 · 안부(별점) 메시지 보내기", b => needFollow(b)],
   ["cancelReq", "🙏", "손님이 취소를 요청한 예약 · 확정 또는 거절", b => b.cancel_req_at && b.status !== "cancelled"]
 ];
+// 직접 예약으로 끝낸 손님은 할 일에서 빼요
+TODO.forEach(t => { const f = t[3]; t[3] = b => !isDirectBk(b) && f(b); });
 
 /* ===== 탭 ===== */
 let TAB = "home";
@@ -281,7 +283,7 @@ function showTab(t) {
   drawCounts();
 }
 function drawCounts() {
-  const n = BOOKINGS.filter(b => b.status === "requested").length;
+  const n = BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length;
   $("cntCrm").textContent = n || "";                                                        // 확정 전 새 예약 → 고객 탭 · 예약관련고객
   $("cntBk").textContent = (typeof cancelReqs === "function" ? cancelReqs().length : 0) || "";   // 취소 요청 → 예약관리
   const r = RVS.filter(x => x.status === "pending").length;
@@ -336,7 +338,7 @@ function drawDash() {
   $("tab-dash").innerHTML = `
     <h2 class="sec">오늘 <small>${dayKo(today)} · 베트남 시간 기준</small></h2>
     <div class="kpis">
-      <div class="kpi click ${BOOKINGS.filter(b => b.status === "requested").length ? "alert" : ""}" data-go="requested"><small>새 예약 (업체 확인 전)</small><b>${BOOKINGS.filter(b => b.status === "requested").length}</b><em>눌러서 보기</em></div>
+      <div class="kpi click ${BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length ? "alert" : ""}" data-go="requested"><small>새 예약 (업체 확인 전)</small><b>${BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length}</b><em>눌러서 보기</em></div>
       <div class="kpi"><small>오늘 사이트 방문</small><b>${STATS[vnMonth()] ? statSum(vnMonth(), "hit", undefined, today).toLocaleString() : "…"}회</b><em>방문자 ${STATS[vnMonth()] ? statSum(vnMonth(), "visit", undefined, today).toLocaleString() : "…"}명 · 업체 조회 ${STATS[vnMonth()] ? statSum(vnMonth(), "view", undefined, today).toLocaleString() : "…"}회</em></div>
       <div class="kpi click" data-go="today"><small>오늘 방문 예정</small><b>${todays.length}</b><em>${todays.reduce((t, b) => t + b.people, 0)}명</em></div>
       <div class="kpi money"><small>받을 수수료 (정산서 전)</small><b>${vnd(owed)}</b><em>${krw(owed)}</em></div>
