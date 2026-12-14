@@ -2,10 +2,33 @@
 let THREADS = [], CHAT_CUR = null, CHAT_MSGS = [], CHAT_TIMER = null, CHAT_READY = true;
 const chatUnread = th => th.last_from === "guest" && (!th.admin_seen_at || th.admin_seen_at < th.last_at);
 const chatPhone = c => { c = String(c || ""); if (/[a-z]/i.test(c)) return ""; const n = c.replace(/[^\d+]/g, ""); return n.replace("+", "").length >= 9 ? n : ""; };
+/* 채팅에 보이는 이름 (관리자 화면에만 · chat_threads 는 손님에게 돌아가는 표라 건드리지 않아요)
+   상담 기록에 적은 이름 → 예약관련고객으로 반영한 손님 이름 → 예약자 이름 → 손님이 적은 이름 */
+let CHAT_NAMES = {};
+async function loadChatNames() {
+  const ids = THREADS.map(t => t.id), map = {};
+  try {
+    const lg = await sb.from("customer_logs").select("thread_id,customer_id").eq("kind", "crm").order("id", { ascending: false }).limit(1000);
+    const own = {}; (lg.data || []).forEach(l => { if (l.thread_id && l.customer_id && !own[l.thread_id] && ids.includes(l.thread_id)) own[l.thread_id] = l.customer_id; });
+    const cids = [...new Set(Object.values(own))];
+    if (cids.length) { const cu = await sb.from("customers").select("id,name").in("id", cids); const by = {}; (cu.data || []).forEach(x => by[x.id] = x.name); Object.entries(own).forEach(([t, id]) => { if (by[id]) map[t] = by[id]; }); }
+    for (let i = 0; i < ids.length; i += 150) {
+      const r = await sb.from("chat_notes").select("thread_id,name").in("thread_id", ids.slice(i, i + 150));
+      if (r.error) break;
+      r.data.forEach(n => { if (n.name) map[n.thread_id] = n.name; });
+    }
+    CHAT_NAMES = map;
+  } catch (e) { console.warn(e); }
+}
+function chatName(th) {
+  const bk = th.booking_id && (BOOKINGS.find(x => x.id === th.booking_id) || TEST_BK.find(x => x.id === th.booking_id));
+  return CHAT_NAMES[th.id] || (bk && bk.customer_name) || th.name || "손님";
+}
 async function loadThreads() {
   const r = await sb.from("chat_threads").select("*").order("last_at", { ascending: false }).limit(300);
   if (r.error) { CHAT_READY = false; THREADS = []; return; }
   CHAT_READY = true; THREADS = r.data;
+  await loadChatNames();
 }
 function chatCount() { const n = THREADS.filter(chatUnread).length; const el = $("cntChat"); if (el) el.textContent = n || ""; return n; }
 async function chatLink(th) {
@@ -33,7 +56,7 @@ async function drawChat() {
     <div class="chat-side"><div class="chat-flt">${[["unread", "안 읽음"], ["open", "진행 중"], ["all", "전체"], ["closed", "종료"]].map(([k, n]) => `<button class="pill ${f === k ? "on" : ""}" data-cf="${k}">${n}${cnt[k] ? ` ${cnt[k]}` : ""}</button>`).join("")}</div>
       <button class="btn sm chat-greet-btn" id="chatGreetBtn" type="button">🤖 자동 인사 설정</button><div class="chat-threads">${list.map(th => { const b = th.booking_id && BOOKINGS.find(x => x.id === th.booking_id);
         return `<button class="ct-row ${CHAT_CUR === th.id ? "on" : ""} ${chatUnread(th) ? "new" : ""}" data-th="${th.id}">
-          <span class="ct-n">${th.status === "closed" && f !== "closed" ? `<small class="badge hid" style="margin:0 4px 0 0">종료</small>` : ""}${esc(th.name || "손님")}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
+          <span class="ct-n">${th.status === "closed" && f !== "closed" ? `<small class="badge hid" style="margin:0 4px 0 0">종료</small>` : ""}${esc(chatName(th))}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
           <span class="ct-t">${esc(rel(th.last_at))}</span>
           <span class="ct-b">${th.last_from === "admin" ? "↪ " : ""}${esc(th.last_body || "")}</span></button>`; }).join("") || `<p class="hint" style="padding:14px">${f === "closed" ? "끝낸 대화가 없어요." : "대화가 없어요."}</p>`}</div></div>
     <div class="chat-main" id="chatMain">${CHAT_CUR ? "" : `<div class="hint chat-empty">왼쪽에서 대화를 고르세요.<br>손님이 사이트나 예약확인증에서 💬로 보낸 메시지가 여기 모여요.</div>`}</div></div>`;
@@ -178,7 +201,7 @@ function drawThread() {
   const read = lastAdmin && th.guest_seen_at && th.guest_seen_at >= lastAdmin.created_at;
   const typed = box.querySelector("textarea") ? box.querySelector("textarea").value : "";
   box.innerHTML = `<div class="cm-head"><button class="btn sm cm-back" type="button">‹ 목록</button>
-      <div><b>${esc(th.name || "손님")}</b> <span class="hint">${esc(th.contact || "")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</span></div>${chatSrcHtml(th.page, th)}
+      <div><b>${esc(chatName(th))}</b> <span class="hint">${esc(th.contact || "")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</span></div>${chatSrcHtml(th.page, th)}
       <div class="cm-acts">${(() => { const au = (b && b.shop_id) || (typeof inqShops === "function" ? inqShops(th.page)[0] : ""), nm = id => { const x = shopById(id); return x ? (x.name.ko || x.name.en) : id; };
         const k = th.kind && typeof INQ_KIND !== "undefined" ? INQ_KIND[th.kind] + " · " : "";
         return `<button type="button" class="cm-shop${th.shop_id || th.kind ? " set" : ""}" data-cshop title="문의 종류 · 업체 · 나라 정리 (문의 기록에 쌓여요)">${esc(k)}${th.shop_id === "-" ? "📝 일반 문의" : th.shop_id ? "🏪 " + esc(nm(th.shop_id)) : au ? "🏪 자동: " + esc(nm(au)) : "🏪 문의 업체 고르기"} ▾</button>`; })()}
@@ -317,7 +340,7 @@ setInterval(async () => {
   try { await loadThreads(); } catch (e) { return; }
   const fresh = THREADS.filter(chatUnread).filter(x => !before.has(x.id + x.last_at));
   chatCount();
-  if (fresh.length && before.size + fresh.length > 0) toast(`💬 새 채팅: ${fresh[0].name || "손님"} — ${String(fresh[0].last_body || "").slice(0, 30)}`, 5000);
+  if (fresh.length && before.size + fresh.length > 0) toast(`💬 새 채팅: ${chatName(fresh[0])} — ${String(fresh[0].last_body || "").slice(0, 30)}`, 5000);
   if (TAB === "chat" && !CHAT_CUR) drawChat();
 }, 15000);
 

@@ -408,24 +408,34 @@ function drawDash() {
     if (r.dataset.go !== "today") { resvTodo = ""; crmView = "resv"; return showTab("crm"); }
     bkF = { ...BKF0, from: today, to: today }; bkView = "list"; showTab("bk"); });
   $("tab-dash").querySelectorAll("[data-rep]").forEach(b => b.onclick = e => { e.stopPropagation(); shopReport(b.dataset.rep, dashMonth); });
-  $("tab-dash").querySelectorAll("[data-shop]").forEach(r => r.onclick = () => { bkF = { ...BKF0, st: "all", shop: r.dataset.shop === "-" ? "" : r.dataset.shop, from: dashMonth + "-01", to: dashMonth + "-31" }; showTab("bk"); });
+  $("tab-dash").querySelectorAll("[data-shop]").forEach(r => r.onclick = () => { bkF = { ...BKF0, st: "all", col: r.dataset.shop === "-" ? {} : { shop: [r.dataset.shop] }, from: dashMonth + "-01", to: dashMonth + "-31" }; showTab("bk"); });
 }
 
 /* ===== 예약 목록 ===== */
-const BKF0 = { st: "all", shop: "", q: "", from: "", to: "", todo: "", visit: "", rec: "" };
+const BKF0 = { st: "all", q: "", from: "", to: "", todo: "", col: {} };   // col: 표 첫 줄에서 고른 값 (바꿀 때는 새 객체로)
 const BK_SEL = new Set();   // 테스트로 옮기려고 고른 예약
 let bkF = { ...BKF0 };
 // 예약관리의 걸러 보기 (확정된 적이 있는 예약 안에서)
 const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b.status === "confirmed"], ["changed", "확정 후 변경", b => b.status === "confirmed" && wasChanged(b)],
   ["visited", "방문완료·정산 전", b => b.status === "visited"], ["settled", "정산완료", b => b.status === "settled"],
   ["closed", "확정 후 취소", b => b.status === "cancelled"], ["noshow", "노쇼", b => b.status === "noshow"]];
+// 표 첫 줄 깔때기 필터에 쓰는 값들
+function bkDefs(rows) {
+  return {
+    rec: fnDateDef("접수일", rows, b => ymdLocal(b.created_at), ["today", "d7", "d30"]),
+    visit: fnDateDef("방문", rows, b => b.visit_date || "", ["today", "tmr", "next", "past"]),
+    shop: fnValueDef("업체", rows, b => b.shop_id || "none", b => shopName(b)),
+    cust: fnValueDef("손님", rows, b => b.customer_name || "", b => b.customer_name || "(이름 없음)"),
+    status: { label: "상태", opts: ST_GROUPS.slice(1).map(([v, label, match]) => ({ v, label, match })) },
+  };
+}
+const bkStatusSel = () => fnOn(bkF.col, "status") ? bkF.col.status : bkF.st !== "all" && !bkF.todo ? [bkF.st] : [];
 function filteredBookings() {
   const g = ST_GROUPS.find(x => x[0] === bkF.st) || ST_GROUPS[0];
   const qq = bkF.q.trim().toLowerCase().replace(/\s/g, "");
   const td = bkF.todo ? TODO.find(t => t[0] === bkF.todo) : null;
-  const today = vnToday();
-  return BOOKINGS.filter(b => (td ? td[3](b) : managed(b) && g[2](b)) && (!bkF.shop || b.shop_id === bkF.shop) &&
-    colMatch("visit", bkF.visit, b.visit_date || "", today) && colMatch("rec", bkF.rec, ymdLocal(b.created_at), ymdLocal(Date.now())) &&
+  const defs = fnAny(bkF.col) ? bkDefs(BOOKINGS) : {};
+  return BOOKINGS.filter(b => (td ? td[3](b) : managed(b) && g[2](b)) && fnPass(defs, bkF.col, b) &&
     (!bkF.from || (b.visit_date || "") >= bkF.from) && (!bkF.to || (b.visit_date || "") <= bkF.to) &&
     (!qq || [b.code, b.customer_name, b.contact, shopName(b), b.menu_name].join(" ").toLowerCase().replace(/\s/g, "").includes(qq)));
 }
@@ -439,9 +449,9 @@ function drawBookings() {
   list.sort((a, b) => up(a) !== up(b) ? (up(a) ? -1 : 1) : up(a) ? sortKey(a).localeCompare(sortKey(b)) : sortKey(b).localeCompare(sortKey(a)));
   const td = bkF.todo ? TODO.find(t => t[0] === bkF.todo) : null;
   const mine = BOOKINGS.filter(managed);
-  const shopOpts = [...new Set(BOOKINGS.map(b => b.shop_id).filter(Boolean))].map(id => [id, shopName({ shop_id: id })]).sort((a, b) => a[1].localeCompare(b[1]));
+  const defs = bkDefs(mine), fsel = { ...bkF.col, status: bkStatusSel() };
   $("tab-bk").innerHTML = (typeof resvBkHead === "function" ? resvBkHead() : "") + `
-    <div class="pill-filter">${ST_GROUPS.map(([k, n, f]) => `<button data-st="${k}" class="${bkF.st === k && !bkF.todo ? "on" : ""}">${n}<em>${BOOKINGS.filter(b => managed(b) && f(b)).length}</em></button>`).join("")}</div>
+    <div class="pill-filter">${ST_GROUPS.map(([k, n, f]) => `<button data-st="${k}" class="${!bkF.todo && (fnOn(bkF.col, "status") ? bkF.col.status.join() === k : bkF.st === k) ? "on" : ""}">${n}<em>${BOOKINGS.filter(b => managed(b) && f(b)).length}</em></button>`).join("")}</div>
     ${td ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow">${td[1]} <b>${td[2]}</b> 만 보는 중</span><button class="btn sm" id="tdOff">전체 보기</button></div>` : ""}
     <div class="toolbar" style="margin-top:6px">
       <input type="search" id="bkQ" placeholder="예약번호, 손님 이름, 연락처, 업체" value="${esc(bkF.q)}">
@@ -449,8 +459,8 @@ function drawBookings() {
       <button class="btn main" id="bkNew">＋ 예약 직접 등록</button>
       <button class="btn" id="bkExp">⬇ 엑셀(CSV)</button>
     </div>
-    <div class="bk-selbar"><span class="hint">테스트한 예약은 왼쪽 네모를 골라 옮겨요</span><button type="button" class="btn sm" id="bkSelAll">보이는 것 전부 고르기</button><button type="button" class="btn sm main" id="bkToTest" ${BK_SEL.size ? "" : "disabled"}><span>🧪 고른 <b>${BK_SEL.size}</b>건 테스트로 옮기기</span></button>${bkF.visit || bkF.rec || bkF.shop || bkF.st !== "all" ? `<button type="button" class="btn sm" id="bkColOff">필터 지우기 (${list.length}건 보는 중)</button>` : ""}</div>
-    <div class="tscroll"><table class="t rv-tbl rv-flt bk-tbl"><thead><tr><th>${colSelect("rec", "접수일", [["today", "오늘"], ["d7", "최근 7일"], ["d30", "최근 30일"], ...monthOpts(mine.map(b => ymdLocal(b.created_at)), bkF.rec)], bkF.rec)}</th><th>${colSelect("visit", "방문", [["today", "오늘"], ["tmr", "내일"], ["next", "오늘 이후"], ["past", "지난 날짜"], ...monthOpts(mine.map(b => b.visit_date), bkF.visit)], bkF.visit)}</th><th>${colSelect("shop", "업체 · 메뉴", shopOpts, bkF.shop)}</th><th>손님</th><th>${colSelect("status", "상태", ST_GROUPS.slice(1).map(([k, n]) => [k, n]), bkF.st === "all" ? "" : bkF.st, !!td)}</th><th title="📨 업체에 알림 · 🏪 업체 답 · 📣 손님 안내 · 🙋 손님 방문 확인 · ⭐ 후기">흔적</th><th class="num">결제 / 수수료</th><th></th></tr></thead><tbody>
+    <div class="bk-selbar"><span class="hint">테스트한 예약은 왼쪽 네모를 골라 옮겨요</span><button type="button" class="btn sm" id="bkSelAll">보이는 것 전부 고르기</button><button type="button" class="btn sm main" id="bkToTest" ${BK_SEL.size ? "" : "disabled"}><span>🧪 고른 <b>${BK_SEL.size}</b>건 테스트로 옮기기</span></button>${fnAny(bkF.col) || bkF.st !== "all" ? `<button type="button" class="btn sm" id="bkColOff">필터 지우기 (${list.length}건 보는 중)</button>` : ""}</div>
+    <div class="tscroll"><table class="t rv-tbl fn-tbl bk-tbl"><thead><tr><th>${fnHead("rec", "접수일", fsel)}</th><th>${fnHead("visit", "방문", fsel)}</th><th>${fnHead("shop", "업체 · 메뉴", fsel)}</th><th>${fnHead("cust", "손님", fsel)}</th><th>${fnHead("status", "상태", fsel)}</th><th title="📨 업체에 알림 · 🏪 업체 답 · 📣 손님 안내 · 🙋 손님 방문 확인 · ⭐ 후기">흔적</th><th class="num">결제 / 수수료</th><th></th></tr></thead><tbody>
     ${list.map(b => `<tr class="click" data-b="${b.id}">
       <td data-l="번호"><div><label class="bk-pick"><input type="checkbox" data-sel="${b.id}" aria-label="${esc(b.code)} 고르기" ${BK_SEL.has(b.id) ? "checked" : ""}></label><span class="bk-code">${esc(b.code)}</span><br><span class="src">${SRC[b.source] || b.source} · ${dt(b.created_at)}</span></div></td>
       <td data-l="방문"><div><b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}</div></td>
@@ -463,12 +473,12 @@ function drawBookings() {
     </tr>`).join("") || `<tr><td colspan="8" data-l=""><div class="empty">조건에 맞는 예약이 없어요.</div></td></tr>`}
     </tbody></table></div>
     <p class="hint" style="margin:12px 0 40px">확정된 예약만 보여요. 확정 전 예약은 👥 고객 → 📅 예약관련고객에 있어요. 흔적: 📨 업체에 알림 · 🏪 업체가 링크로 답함 · 📣 손님에게 안내 · 🙋 손님이 방문 확인 · ⭐ 후기.</p>`;
-  $("tab-bk").querySelectorAll("[data-st]").forEach(b => b.onclick = () => { bkF.st = b.dataset.st; bkF.todo = ""; drawBookings(); });
+  $("tab-bk").querySelectorAll("[data-st]").forEach(b => b.onclick = () => { bkF.st = b.dataset.st; bkF.todo = ""; bkF.col = { ...bkF.col, status: [] }; drawBookings(); });
   if (typeof resvBkBind === "function") resvBkBind($("tab-bk"));
   if ($("tdOff")) $("tdOff").onclick = () => { bkF.todo = ""; drawBookings(); };
   let t; $("bkQ").oninput = e => { clearTimeout(t); t = setTimeout(() => { bkF.q = e.target.value; const pos = e.target.selectionStart; drawBookings(); $("bkQ").focus(); $("bkQ").setSelectionRange(pos, pos); }, 250); };
-  $("tab-bk").querySelectorAll("[data-col]").forEach(x => x.onchange = () => { const k = x.dataset.col; if (k === "status") { bkF.st = x.value || "all"; bkF.todo = ""; } else bkF[k] = x.value; drawBookings(); });
-  if ($("bkColOff")) $("bkColOff").onclick = () => { bkF = { ...bkF, st: "all", shop: "", visit: "", rec: "" }; drawBookings(); };
+  $("tab-bk").querySelectorAll("[data-fn]").forEach(x => x.onclick = () => { const k = x.dataset.fn; fnOpen(x, defs[k], mine, k === "status" ? bkStatusSel() : bkF.col[k] || [], v => { bkF.col = { ...bkF.col, [k]: v }; if (k === "status") { bkF.st = "all"; bkF.todo = ""; } drawBookings(); }); });
+  if ($("bkColOff")) $("bkColOff").onclick = () => { fnClose(); bkF = { ...bkF, st: "all", col: {} }; drawBookings(); };
   const selBtn = () => { $("bkToTest").disabled = !BK_SEL.size; $("bkToTest").querySelector("b").textContent = BK_SEL.size; };
   $("tab-bk").querySelectorAll(".bk-pick").forEach(x => x.onclick = e => e.stopPropagation());
   $("tab-bk").querySelectorAll("[data-sel]").forEach(x => x.onchange = () => { x.checked ? BK_SEL.add(x.dataset.sel) : BK_SEL.delete(x.dataset.sel); selBtn(); });

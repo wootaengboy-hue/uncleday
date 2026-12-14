@@ -351,6 +351,7 @@ async function inqSetChat(th, first, bk) {
     }
     Object.assign(th, row); const T = (typeof THREADS !== "undefined" ? THREADS : []).find(t => t.id === th.id); if (T) Object.assign(T, row);
     d.remove(); toast("저장했어요"); INQ.rows = null;
-    if (TAB === "chat" && typeof drawThread === "function") drawThread(); else drawCrm();
+    if (typeof loadChatNames === "function") await loadChatNames();
+    if (TAB === "chat" && typeof drawChat === "function") drawChat(); else drawCrm();
   };
 }
