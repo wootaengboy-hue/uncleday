@@ -25,7 +25,7 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe100** (다음은 universe101)
+- 마지막 번호: **universe101** (다음은 universe102)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
@@ -186,6 +186,7 @@
 72. **업체 연락 버튼은 엉클데이 주소를 넘기지 않기** (12/14 대표님: 업체 카톡을 열면 엉클데이 링크가 같이 전송됨): 관리자용 업체 연락 버튼(업체 페이지 `admin-shopct.js` · 예약 상세 `admin-resv.js` `admin.js`)은 `rel="noopener noreferrer"` · 새 업체 연락 버튼도 같게 · 손님용 엉클데이 채널 링크는 그대로 · 12/14 대표님 '올려' 로 main 반영 · 같은 날 대표님 요청으로 업체 카톡 버튼은 **채널 채팅창(`/chat`)** 으로 바로 열어요 (71번의 '채널 첫 화면'은 이걸로 바뀜 · 열기만 하고 보내지 않음)
 73. **업체 카톡 · 잘로 버튼은 '직원만 보여요' 줄 안에** (12/14 대표님 요청 · `shop.js` `staffContact`): 따로 만든 상자 `admin-shopct.js` 는 없앰 (71번) · 로그인 표는 `account.js` 의 `UD_TOKEN`(자동 갱신)을 써서 1시간 뒤 사라지던 것 고침 · 관리자(full)만 버튼이 보여요 · 휴대폰은 **같은 브라우저에서 관리자 로그인**해야 보임 (카카오톡 안 브라우저는 따로)
 74. **'직원만 보여요' 줄이 휴대폰에서 안 보이던 것** (12/14 · `shop.js ?v=20261214g`): 첫 화면 주소(`/#/shop/…`)로 다시 방문하면 저장해 둔 업체 자료로 `account.js` 보다 먼저 그려져 로그인 알림을 못 받던 원래 버그 · 페이지를 다 불러온 뒤 한 번 더 붙여요 · 화면 확인은 **재방문(새로고침)** 으로도 하기
+75. **제이 스파 엉클데이 가격표** `universe101` (12/14 대표님 요청 · `images/boards/j-spa-2612.webp` · `tools/price-card.py` · 지금 메뉴 15줄 + 팁 안내 · '가격표' 맨 앞 · 가게 가격표 사진은 뒤에 그대로 · 20% 할인 문구 없음 · 업체 연락처 없음 · universe101 실행은 대표님 확인 필요)
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
