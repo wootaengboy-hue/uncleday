@@ -68,6 +68,11 @@ function shopConfirmMsg(b, l) {
   if (b.status === "cancelled") return out.slice(0, 5).join("\n");
   return out.join("\n") + "\n" + link;
 }
+// 카톡 칸에 채널 · 오픈채팅 주소가 있으면 바로 여는 주소로 (없으면 "")
+function kakaoLink(v) {
+  const s = String(v || ""), ch = s.match(/pf\.kakao\.com\/(_[A-Za-z0-9]+)/), op = s.match(/open\.kakao\.com\/o\/[A-Za-z0-9]+/);
+  return ch ? "https://pf.kakao.com/" + ch[1] + "/chat" : op ? "https://" + op[0] : "";
+}
 // 계약 정보의 연락 수단을 여는 버튼 (관리자 전용 값)
 function shopOpenBtns(ct) {
   const a = (href, label) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
@@ -75,6 +80,7 @@ function shopOpenBtns(ct) {
   const wa = ph.replace(/\D/g, "").replace(/^0/, "84");
   return (ph ? a("tel:" + ph, "📞 전화") + a("https://wa.me/" + wa, "왓츠앱 열기") : "")
     + (ct.email ? a("mailto:" + String(ct.email).split(/[,\s]+/)[0], "✉️ 이메일") : "")
+    + (kakaoLink(ct.kakao) ? a(kakaoLink(ct.kakao), "💬 업체 카톡 열기") : "")
     + (ct.kakao ? `<span class="hint">카톡 · 기타: ${esc(ct.kakao)}</span>` : "");
 }
 // 예약 상세를 열고 '업체에 알리기' 칸으로

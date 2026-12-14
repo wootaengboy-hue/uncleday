@@ -242,7 +242,7 @@ function openEditor(id, preset, opts = {}) {
         <div class="three">
           <label class="f"><span>전화</span><input data-c="phone" value="${esc(pv.contract.phone || "")}" placeholder="+84 …"></label>
           <label class="f"><span>잘로(Zalo)</span><input data-c="zalo" value="${esc(pv.contract.zalo || "")}" placeholder="전화번호 또는 링크"></label>
-          <label class="f"><span>카카오톡 / 기타 메신저</span><input data-c="kakao" value="${esc(pv.contract.kakao || "")}"></label>
+          <label class="f"><span>카카오톡 / 기타 메신저</span><input data-c="kakao" value="${esc(pv.contract.kakao || "")}" placeholder="채널 주소(pf.kakao.com/_…)를 넣으면 예약 화면에서 바로 열려요"></label>
         </div>
         <div class="two">
           <label class="f"><span>업체 예약 알림 언어</span><select data-c="msgLang">${[["vi", "베트남어"], ["en", "영어"], ["ko", "한국어"]].map(([k, n]) => `<option value="${k}" ${(pv.contract.msgLang || "vi") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -325,8 +325,6 @@ function openEditor(id, preset, opts = {}) {
             <button type="button" class="btn sm main" id="gpFind">🔎 구글에서 찾기</button>
             <button type="button" class="btn sm" id="gpClear" ${s.gplace ? "" : "hidden"}>연결 끊기</button>
           </div><div id="gpRes"></div></div>` : ""}
-        ${typeof IS_FIELD === "function" && IS_FIELD() ? "" : `<label class="f"><span>손님 '카톡 상담' 버튼 연결 <small style="font-weight:400;color:var(--sub)">업체 카카오톡 채널 주소 · 비워 두면 엉클데이 채널</small></span><input data-k="kakaoCh" value="${esc(s.kakaoCh || "")}" placeholder="https://pf.kakao.com/_xxxx"></label>
-        <div class="hint">넣으면 이 업체 페이지의 '카톡 상담'이 <b>업체에 바로</b> 연결돼요. 그 대화는 엉클데이 채팅 · 문의 기록에 안 남아요.</div>`}
         <div class="two">
           <label class="f"><span>여는 시간</span><input type="time" data-k="open" value="${esc(s.open)}"></label>
           <label class="f"><span>닫는 시간</span><input type="time" data-k="close" value="${esc(s.close)}"></label>
@@ -683,9 +681,6 @@ function openEditor(id, preset, opts = {}) {
     if (!newId) { $("idErr").textContent = "아이디를 적어 주세요. (영어 소문자, 숫자, -)"; return; }
     if (shops.some(x => x.id === newId && x !== orig)) { $("idErr").textContent = `"${newId}" 아이디는 이미 있어요. 다른 아이디를 써 주세요.`; return; }
     s.id = newId;
-    { const k = String(s.kakaoCh || "").trim(), m = k.match(/^(?:https?:\/\/)?pf\.kakao\.com\/(_[A-Za-z0-9]+)(?:\/chat)?\/?$/);
-      if (k && !m) return toast("카카오톡 채널 주소는 https://pf.kakao.com/_ 로 시작해야 해요");
-      if (m) s.kakaoCh = "https://pf.kakao.com/" + m[1]; else delete s.kakaoCh; }
     s.tags = s.tags.filter(t => t.ko.trim() || t.en.trim() || (t.vi || "").trim());
     s.menu = s.menu.filter(m => m.name.ko.trim() || m.name.en.trim());
     delete s._mprev;

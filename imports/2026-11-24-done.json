@@ -1988,6 +1988,6 @@
       "memo": "admin-resv.js · admin.js · admin.html"
     },
     {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 제이 스파 메뉴 반영 (universe100)", "note": "universe100 실행 전에는 화면에 안 바뀌어요. 가격표 사진의 업체 연락처 줄은 지웠어요.", "memo": "supabase/universe100.sql · images/boards/j-spa-menu-2612.jpg"},
-    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 업체별 카카오톡 채널 연결 칸 (업체 편집 → 위치·영업)", "note": "채널 주소를 넣은 업체만 업체 페이지의 '카톡 상담'이 그 채널로 가요. main 반영은 '올려' 뒤에.", "memo": "admin-shops.js · shop.js · common.js · tools/share-build.py"}
+    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/14] 업체 카톡은 중개용: 손님 버튼 연결 되돌림 · 예약 상세에 [업체 카톡 열기]", "note": "업체 수정 → 계약·정산의 카카오톡 칸에 채널 주소를 넣어 두면 열려요. main 반영은 '올려' 뒤에.", "memo": "admin-resv.js · admin-shops.js · shop.js · common.js"}
   ]
 }
