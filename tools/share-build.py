@@ -133,6 +133,16 @@ MASSAGE_RX = re.compile(r"마사지|스파|스크럽|사우나|찜질|패키지|
 NOT_MASSAGE_RX = re.compile(r"네일|페디|nail|pedi|왁싱", re.I)
 def is_massage(m): n = tx(m.get("name")); return bool(MASSAGE_RX.search(n)) and not NOT_MASSAGE_RX.search(n)
 def mprices(shop): return sorted({int(m["price"]) for m in (shop.get("menu") or []) if is_massage(m) and isinstance(m.get("price"), (int, float)) and m["price"] > 0})
+def smart_cut(t, n=155):
+    """검색 결과 설명용: n자 안에서 문장 · 쉼표 끝에서 자르고, 낱말 가운데는 자르지 않아요"""
+    t = re.sub(r"\s+", " ", t or "").strip()
+    if len(t) <= n: return t
+    cut = t[:n]
+    k = max([m.start() for m in re.finditer(r"[。．!?！？]|[.](?=\s|$)", cut)] or [-1])
+    if k >= n * 0.55: return cut[:k + 1]
+    k = max(cut.rfind(c) for c in "、，,;；· ")
+    if k >= n * 0.55: return cut[:k].rstrip(" ,，、;；·") + "…"
+    return cut.rstrip() + "…"
 def facts(shop):
     """한 줄 요약 · 영어 요약 · 자주 묻는 질문 (모두 업체 데이터에서만)"""
     city = cities.get(shop.get("city"), {}); cko = tx(city.get("name")); cen = CITY_EN.get(shop.get("city"), lang(city.get("name"), "en"))
@@ -472,6 +482,10 @@ def en_shop_page(x):
     what = ("prices, reviews" if pr and rv else "prices" if pr else "reviews" if rv else "info")   # 페이지에 있는 것만 제목에
     title = f"{nm}{'' if city_in_name(nm, cid) else ' ' + cen} — {kind2} {what} & booking | Uncle Day"
     meta = f"{nm} in {cen}, Vietnam: " + (f"prices from {vnd(pr[0])}, " if pr else "") + (f"{len(rv)} guest review{'s' if len(rv) > 1 else ''}, " if rv else "") + "opening hours, location and booking with no extra fee."
+    # 검색 결과 설명: 영업시간 + 이 업체만의 특징을 붙이고 155자 안에서 문장 끝에서 자름 (12/16)
+    meta0 = (meta + (f" Open {x['open']}–{x['close']}." if x.get("open") and x.get("close") else "")).strip()
+    tail = desc_en or (("Highlights: " + ", ".join(tags[:3]) + ".") if tags else "")
+    meta = (meta0 + " " + smart_cut(tail, 155 - len(meta0) - 1)).strip() if tail and 155 - len(meta0) > 30 else smart_cut(meta0, 155)
     ld = {"@context": "https://schema.org", "@type": SCHEMA_TYPE.get(x.get("cat"), "HealthAndBeautyBusiness"), "@id": url + "#shop", "name": nm, "url": url, "description": desc_en or summary}
     if img: ld["image"] = img
     if tx(x.get("name")) != nm: ld["alternateName"] = tx(x.get("name"))
@@ -1288,16 +1302,6 @@ def m_facts(L, x):
     if pr: s_ += (" " if S_["sep"] == ", " else "") + mf(S_["f_price"], p=vnd(pr[0]))
     if tags: s_ += (" " if S_["sep"] == ", " else "") + mf(S_["f_tags"], t=S_["sep"].join(tags[:3]))
     return s_ + (" " if S_["sep"] == ", " else "") + S_["f_book"]
-def smart_cut(t, n=155):
-    """검색 결과 설명용: n자 안에서 문장 · 쉼표 끝에서 자르고, 낱말 가운데는 자르지 않아요"""
-    t = re.sub(r"\s+", " ", t or "").strip()
-    if len(t) <= n: return t
-    cut = t[:n]
-    k = max([m.start() for m in re.finditer(r"[。．!?！？]|[.](?=\s|$)", cut)] or [-1])
-    if k >= n * 0.55: return cut[:k + 1]
-    k = max(cut.rfind(c) for c in "、，,;；· ")
-    if k >= n * 0.55: return cut[:k].rstrip(" ,，、;；·") + "…"
-    return cut.rstrip() + "…"
 def ml_shell(L, title, desc, url, alts, cid, lds, body, kind="website", upd=BUILT, img=None, cta=None):
     S_ = MLT[L]; js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     nav = "".join(f'<a href="/{mdir(L)}/c/{k}/" class="{"on" if k == cid else ""}">{esc(m_city(L, k))}</a>' for k in ML_C[L])
