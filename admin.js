@@ -495,6 +495,8 @@ function drawBookings() {
   act("[data-chg]", "chg", b => resvEdit(b, drawBookings));
   act("[data-cx]", "cx", b => cancelOk(b, drawBookings));
   act("[data-tell]", "tell", b => openShopTell(b.id));
+  act("[data-remcp]", "remcp", b => remCopy(b));
+  act("[data-remmk]", "remmk", b => remMark(b, drawBookings));
 }
 const TOLD = new Set();   // 손님 안내 기록이 있는 예약 (이벤트에서)
 const FOLLOWED = new Set();   // 방문 뒤 안부(별점) 메시지를 보낸 예약
@@ -1642,6 +1644,15 @@ async function afterLogin(session) {
     } finally { liveBusy = false; }
   };
   setInterval(refreshLive, 60000);
+  // ⏰ 보조 장치: pg_cron 이 안 돌아도 관리자 화면이 열려 있으면 1분마다 '보낼 때가 된 2시간 전 알림'을 보내요 (관리자만 · 같은 예약은 두 번 안 나가요 · universe106)
+  let remOff = false;
+  const remTick = async () => {
+    if (remOff || document.hidden || IS_FIELD()) return;
+    const r = await sb.rpc("reminder_tick");
+    if (r.error) { remOff = true; return; }
+    if (r.data > 0 && typeof loadRem === "function") { await loadRem(); if (TAB === "bk" && !document.querySelector(".overlay")) showTab(TAB); }
+  };
+  if (!IS_FIELD()) { setTimeout(remTick, 4000); setInterval(remTick, 60000); }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden || Date.now() - lastLive <= 30000) return;
     refreshLive();

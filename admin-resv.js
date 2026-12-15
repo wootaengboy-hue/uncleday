@@ -23,28 +23,49 @@ async function loadFlags() {
   V98 = !r.error; FLAGS = (!r.error && r.data) || {};
   await loadRem();
 }
-/* ⏰ 방문 2시간 전 알림 (universe103 · booking_reminders) — 예약마다 예정 · 보냄 · 건너뜀을 한 줄로 */
-let REM = {}, REM_OK = false;
+/* ⏰ 방문 2시간 전 알림 (universe103 · 106 · booking_reminders) — 예약마다 예정 · 지연 · 보냄 · 건너뜀 · 실패를 한 줄로 */
+let REM = {}, REM_OK = false, REM106 = false;
 async function loadRem() {
-  const r = await sb.from("booking_reminders").select("booking_id,remind_at,sent_at,skipped_reason").eq("kind", "visit_2h").limit(5000);
+  let r = await sb.from("booking_reminders").select("booking_id,remind_at,sent_at,skipped_reason,failed_at,manual_at").eq("kind", "visit_2h").limit(5000);
+  REM106 = !r.error;
+  if (r.error) r = await sb.from("booking_reminders").select("booking_id,remind_at,sent_at,skipped_reason").eq("kind", "visit_2h").limit(5000);
   REM_OK = !r.error; REM = {};
   (r.data || []).forEach(x => { REM[x.booking_id] = x; });
 }
 const remAt = ts => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ts)).map(x => [x.type, x.value])); return `${p.month}/${p.day} ${p.hour}:${p.minute}`; };
-// [글자, 빨강인지, 보냈는지]
+// [글자, 빨강인지, 보냈는지]  · 예정(회색) · 지연(빨강 굵게) · 보냄(초록) · 건너뜀(회색) · 발송 실패(빨강)
 function remInfo(b) {
   if (!REM_OK || b.status !== "confirmed") return null;
   const r = REM[b.id]; if (!r) return null;
   const w = r.skipped_reason;
+  if (r.manual_at) return [`보냄 ${remAt(r.manual_at)} · 카톡으로 직접`, false, true];
   if (w === "bad_time") return ["방문 시간을 읽을 수 없어 알림을 못 보내요 (시간을 고쳐 주세요)", true, false];
-  if (w === "error") return ["알림을 보내지 못했어요", true, false];
-  if (w === "no_chat") return [`보냄 ${remAt(r.sent_at)} · 슬랙만 (손님 채팅방이 없어요)`, true, true];
-  if (w === "too_late") return ["건너뜀 (방문 2시간 안에 확정돼서)", false, false];
-  if (w === "passed") return ["건너뜀 (이미 방문 시간이 지났어요)", false, false];
+  if (w === "error") return [`발송 실패${r.failed_at ? " · " + remAt(r.failed_at) : ""} (슬랙에서 확인하고 문구를 복사해 보내 주세요)`, true, false];
+  if (w === "no_chat") return [`보냄 ${remAt(r.sent_at)} · 슬랙만 (채팅방 없음 — 카톡으로 문구를 보내 주세요)`, true, true];
+  if (w === "visit_passed" || w === "passed") return ["건너뜀 (이미 방문 시간이 지났어요)", false, false, "skip"];
+  if (w === "too_late") return ["건너뜀 (방문 2시간 안에 확정돼서 · universe106 을 실행하면 바로 보내요)", false, false, "skip"];
   if (r.sent_at) return [`보냄 ${remAt(r.sent_at)}`, false, true];
+  if (r.remind_at && Date.parse(r.remind_at) < Date.now() - 120000) return [`지연 · 예정 ${remAt(r.remind_at)}이 지났는데 아직 안 보냈어요`, true, false, "late"];
   return [`예정 ${remAt(r.remind_at)} (베트남 시간)`, false, false];
 }
-const remLine = b => { const i = remInfo(b); return i ? `<br><small class="${i[1] ? "rem-bad" : i[2] ? "ok-t" : "hint"}" ${i[1] ? 'style="color:var(--danger);font-weight:700"' : ""}>⏰ 2시간 전 알림: ${esc(i[0])}</small>` : ""; };
+const remLine = b => {
+  const i = remInfo(b); if (!i) return "";
+  const cls = i[1] ? "rem-bad" : i[2] ? "ok-t" : "hint";
+  const btn = b.status === "confirmed" && REM106 ? `<span class="btn-row rem-btns"><button type="button" class="btn sm" data-remcp="${b.id}">📋 손님 문구 복사</button>${REM[b.id] && REM[b.id].manual_at ? "" : `<button type="button" class="btn sm" data-remmk="${b.id}">📨 카톡으로 보냄 표시</button>`}</span>` : "";
+  return `<br><small class="${cls}" ${i[1] ? 'style="color:var(--danger);font-weight:700"' : ""}>⏰ 2시간 전 알림: ${esc(i[0])}</small>${btn}`;
+};
+async function remCopy(b) {
+  const r = await sb.rpc("reminder_guest_text", { bid: b.id });
+  if (r.error || !r.data) { toast("손님 문구를 못 가져왔어요 · supabase/universe106.sql 을 한 번 실행해 주세요"); return; }
+  await copy(r.data, "손님 문구를 복사했어요 · 카톡에 붙여 넣어 보내 주세요");
+}
+function remMark(b, redraw) {
+  confirmBox("카톡으로 직접 보냈다고 표시할까요?", async () => {
+    const r = await sb.rpc("reminder_mark_manual", { bid: b.id });
+    if (r.error) { toast("표시하지 못했어요 · supabase/universe106.sql 을 한 번 실행해 주세요"); return; }
+    await loadRem(); toast("카톡으로 보냈다고 표시했어요 (자동 알림은 다시 안 나가요)"); if (redraw) redraw();
+  }, "표시하면 이 예약의 자동 알림은 더 나가지 않고, 이력에 기록돼요.");
+}
 // 예약관리에 보이는 예약: 확정 · 방문 · 정산 · 노쇼 + 확정한 뒤에 취소한 것 (98 전에는 취소 전부)
 const managed = b => DONE_BK.includes(b.status) || (b.status === "cancelled" && (!V98 || !!FLAGS[b.id]));
 const cxAfter = b => b.status === "cancelled" && !!FLAGS[b.id];
