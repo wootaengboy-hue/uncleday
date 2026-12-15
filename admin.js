@@ -574,15 +574,19 @@ function custMsg(b) {
   const T = {
     ko: { ok: "예약이 확정됐어요 ✅", req: "예약 요청을 받았어요. 업체에 확인하고 다시 연락드릴게요.", no: "요청하신 시간은 업체 사정으로 예약이 어려워요 🙏 다른 시간이나 비슷한 업체를 안내해 드릴게요.",
       code: "예약번호", shop: "업체", at: "일시", menu: "메뉴", ppl: n => n + "명", vo: "예약확인증", tail: "도착하면 예약확인증을 업체에 보여 주고 📍 체크인을 눌러 주세요. 결제는 업체에서 직접 하시면 돼요.",
-      res: "요청하신 시간은 업체 사정으로 어려워요 🙏 아래 시간 중 괜찮은 시간이 있을까요?", resTail: "예약확인증 링크에서 원하는 시간을 누르시거나, 이 채팅으로 답해 주세요. 다른 시간이 좋으면 편하게 말씀해 주세요.", was: "요청하신 시간" },
+      res: "요청하신 시간은 업체 사정으로 어려워요 🙏 아래 시간 중 괜찮은 시간이 있을까요?", resTail: "예약확인증 링크에서 원하는 시간을 누르시거나, 이 채팅으로 답해 주세요. 다른 시간이 좋으면 편하게 말씀해 주세요.", was: "요청하신 시간",
+      chg: "예약 변경이 확정됐어요 ✅", chgLine: "변경된 시간으로 확정됐어요.", chgAt: "변경된 일시" },
     en: { ok: "Your booking is confirmed ✅", req: "We received your request and are checking with the shop.", no: "Sorry, the shop can't take that time 🙏 We'll suggest another time or a similar shop.",
       code: "Booking no.", shop: "Shop", at: "Date", menu: "Service", ppl: n => n + (n > 1 ? " guests" : " guest"), vo: "Voucher", tail: "When you arrive, show the voucher and tap 📍 Check in. You pay the shop directly.",
-      res: "Sorry, the shop can't take the time you asked for 🙏 Would one of these times work?", resTail: "Tap the time you want on your voucher link, or reply here. If another time suits you better, just let us know.", was: "Your requested time" },
+      res: "Sorry, the shop can't take the time you asked for 🙏 Would one of these times work?", resTail: "Tap the time you want on your voucher link, or reply here. If another time suits you better, just let us know.", was: "Your requested time",
+      chg: "Your booking change is confirmed ✅", chgLine: "Your booking is now confirmed with the new details below.", chgAt: "New date" },
     vi: { ok: "Lịch hẹn đã được xác nhận ✅", req: "Chúng tôi đã nhận yêu cầu và đang kiểm tra với cơ sở.", no: "Xin lỗi, cơ sở không nhận được khung giờ này 🙏 Chúng tôi sẽ đề xuất giờ khác.",
       code: "Mã đặt lịch", shop: "Cơ sở", at: "Thời gian", menu: "Dịch vụ", ppl: n => n + " người", vo: "Phiếu đặt lịch", tail: "Khi đến, đưa phiếu cho cơ sở và bấm 📍 Check-in. Thanh toán trực tiếp tại cơ sở.",
-      res: "Xin lỗi, cơ sở không nhận được giờ bạn chọn 🙏 Bạn có thể đến vào một trong các giờ sau không?", resTail: "Bấm chọn giờ trong phiếu đặt lịch hoặc trả lời tại đây. Nếu muốn giờ khác, cứ nhắn cho chúng tôi.", was: "Giờ bạn đã chọn" }
+      res: "Xin lỗi, cơ sở không nhận được giờ bạn chọn 🙏 Bạn có thể đến vào một trong các giờ sau không?", resTail: "Bấm chọn giờ trong phiếu đặt lịch hoặc trả lời tại đây. Nếu muốn giờ khác, cứ nhắn cho chúng tôi.", was: "Giờ bạn đã chọn",
+      chg: "Lịch hẹn mới đã được xác nhận ✅", chgLine: "Lịch của bạn đã được xác nhận theo thông tin mới dưới đây.", chgAt: "Thời gian mới" }
   }[l];
-  const head = b.status === "confirmed" ? T.ok : b.status === "rejected" ? T.no : T.req;
+  const changed = b.status === "confirmed" && typeof wasChanged === "function" && wasChanged(b);   // 확정한 뒤에 날짜 · 시간 · 인원을 바꾼 예약
+  const head = changed ? `${T.chg}\n${T.chgLine}` : b.status === "confirmed" ? T.ok : b.status === "rejected" ? T.no : T.req;
   const fd = x => x ? (l === "ko" ? dayKo(x) : x.split("-").reverse().join("/")) : "-";
   if (b.status === "reschedule") return `[Uncle Day] ${T.res}
 ${T.code}: ${b.code} · ${sn}
@@ -595,7 +599,7 @@ ${T.resTail}`;
   return `[Uncle Day] ${head}
 ${T.code}: ${b.code}
 ${T.shop}: ${sn}${ad ? `\n📍 ${ad}` : ""}
-${T.at}: ${d} ${b.visit_time || ""}
+${changed ? T.chgAt : T.at}: ${d} ${b.visit_time || ""}
 ${T.menu}: ${(() => { const m = s && s.menu.find(x => x.name.ko === b.menu_name); return m ? (m.name[l] || m.name.en || m.name.ko) : b.menu_name; })()} · ${T.ppl(b.people)}
 ${T.vo}: ${link}
 ${b.status === "confirmed" ? T.tail : ""}`.trim();
@@ -775,7 +779,7 @@ async function openBooking(id) {
         ${rvTools()}`;
     } else if (st === "confirmed") {
       h = b._custTold || TOLD.has(b.id) ? `<h3>✅ 확정 · 손님 안내 완료</h3><p class="hint">손님이 다녀가면 업체가 링크에서 결제 금액을 넣어요. (안 넣으면 아래에서 직접 방문 완료 처리)</p>`
-        : `<h3>👉 지금 할 일 · 손님에게 확정 안내</h3><div class="btn-row"><button class="btn main" data-nx="tell">📣 손님에게 확정 메시지 보내기</button></div>`;
+        : `<h3>👉 지금 할 일 · 손님에게 ${typeof wasChanged === "function" && wasChanged(b) ? "변경 " : ""}확정 안내</h3><div class="btn-row"><button class="btn main" data-nx="tell">📣 손님에게 ${typeof wasChanged === "function" && wasChanged(b) ? "변경 " : ""}확정 메시지 보내기</button></div>`;
     }
     const toCust = /data-nx="(confirm|offer|tell|follow|resend)"/.test(h);
     nb.innerHTML = h + (toCust ? viaHtml() : ""); nb.hidden = !h;
