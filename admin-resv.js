@@ -21,7 +21,30 @@ const PRE_TODO = ["notSent", "shopOk", "noReply", "rejected", "resWait"];   // �
 async function loadFlags() {
   const r = await sb.rpc("booking_flags");
   V98 = !r.error; FLAGS = (!r.error && r.data) || {};
+  await loadRem();
 }
+/* ⏰ 방문 2시간 전 알림 (universe103 · booking_reminders) — 예약마다 예정 · 보냄 · 건너뜀을 한 줄로 */
+let REM = {}, REM_OK = false;
+async function loadRem() {
+  const r = await sb.from("booking_reminders").select("booking_id,remind_at,sent_at,skipped_reason").eq("kind", "visit_2h").limit(5000);
+  REM_OK = !r.error; REM = {};
+  (r.data || []).forEach(x => { REM[x.booking_id] = x; });
+}
+const remAt = ts => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ts)).map(x => [x.type, x.value])); return `${p.month}/${p.day} ${p.hour}:${p.minute}`; };
+// [글자, 빨강인지, 보냈는지]
+function remInfo(b) {
+  if (!REM_OK || b.status !== "confirmed") return null;
+  const r = REM[b.id]; if (!r) return null;
+  const w = r.skipped_reason;
+  if (w === "bad_time") return ["방문 시간을 읽을 수 없어 알림을 못 보내요 (시간을 고쳐 주세요)", true, false];
+  if (w === "error") return ["알림을 보내지 못했어요", true, false];
+  if (w === "no_chat") return [`보냄 ${remAt(r.sent_at)} · 슬랙만 (손님 채팅방이 없어요)`, true, true];
+  if (w === "too_late") return ["건너뜀 (방문 2시간 안에 확정돼서)", false, false];
+  if (w === "passed") return ["건너뜀 (이미 방문 시간이 지났어요)", false, false];
+  if (r.sent_at) return [`보냄 ${remAt(r.sent_at)}`, false, true];
+  return [`예정 ${remAt(r.remind_at)} (베트남 시간)`, false, false];
+}
+const remLine = b => { const i = remInfo(b); return i ? `<br><small class="${i[1] ? "rem-bad" : i[2] ? "ok-t" : "hint"}" ${i[1] ? 'style="color:var(--danger);font-weight:700"' : ""}>⏰ 2시간 전 알림: ${esc(i[0])}</small>` : ""; };
 // 예약관리에 보이는 예약: 확정 · 방문 · 정산 · 노쇼 + 확정한 뒤에 취소한 것 (98 전에는 취소 전부)
 const managed = b => DONE_BK.includes(b.status) || (b.status === "cancelled" && (!V98 || !!FLAGS[b.id]));
 const cxAfter = b => b.status === "cancelled" && !!FLAGS[b.id];

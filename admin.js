@@ -468,7 +468,7 @@ function drawBookings() {
       <td data-l="방문"><div><b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}</div></td>
       <td data-l="업체"><div>${esc(shopName(b))}<br><span class="hint">${esc(b.menu_name || "-")} × ${b.people}</span></div></td>
       <td data-l="손님"><div>${esc(b.customer_name || "")}<br><span class="hint">${esc(b.contact || "")}</span></div></td>
-      <td data-l="상태"><div>${resvBadge(b)}${toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}</div></td>
+      <td data-l="상태"><div>${resvBadge(b)}${toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof remLine === "function" ? remLine(b) : ""}</div></td>
       <td data-l="흔적"><div>${marks(b)}</div></td>
       <td class="num" data-l="금액"><div>${b.paid_amount != null ? vnd(b.paid_amount) + `<br><b style="color:var(--main)">${vnd(b.commission)}</b>` : `<span class="hint">${b.list_price ? "예상 " + vnd(b.list_price) : "-"}</span>`}</div></td>
       <td data-l=""><div class="btn-row">${b.status === "confirmed" ? `<button type="button" class="btn sm" data-chg="${b.id}">변경</button><button type="button" class="btn sm danger" data-cx="${b.id}">취소</button>` : ""}${needTell(b) ? `<button type="button" class="btn sm" data-tell="${b.id}">업체에 알리기</button>` : ""}</div></td>
@@ -885,6 +885,7 @@ async function openBooking(id) {
       [!!told, told ? `손님에게 안내 · ${dt(told.at)}` : "손님에게 안내 (아직)"],
       [!!b.customer_visit_at, b.customer_visit_at ? `손님이 직접 '다녀왔어요' · ${dt(b.customer_visit_at)}` : "손님이 직접 방문 확인 (선택)"],
       [!!rv, rv ? `손님 후기 ${"★".repeat(rv.stars)}` : "손님 후기 (선택)"],
+      ...(typeof remInfo === "function" && remInfo(b) ? [[remInfo(b)[2], `⏰ 2시간 전 알림 — ${remInfo(b)[0]}`]] : []),
       [!!st, st ? `정산서 ${monthKo(st.month)} · ${st.status === "paid" ? "입금 완료" : "청구됨"}` : "정산 (방문 완료 후)"]
     ];
     bkSurvey(b, shop); bkVisitNote(b);
@@ -1186,7 +1187,8 @@ const SLACK_EVS = [["booking", "📅 새 예약", "사이트·카톡으로 들�
   ["customer", "🙋 손님 행동", "손님이 '다녀왔어요'·취소를 눌렀을 때"], ["review", "⭐ 새 후기", "게시를 기다리는 후기"],
   ["team", "💬 팀 알림", "낙서장 @언급·담당 지정·참조·댓글 (🔔와 같은 내용)"], ["lead", "🤝 영업 단계", "영업 업체 추가·단계 변경"],
   ["chat", "💬 사이트 채팅", "손님이 사이트·예약확인증 채팅으로 보낸 메시지 — 하나도 빠짐없이 · 그 손님 대화로 바로 가는 링크 포함 (universe29)"],
-  ["seo", "📨 검색 문의 · 입점 신청", "미입점 가게 페이지에서 손님 예약 문의 · 사장님 입점 신청 (연락처는 포털에서만)"]];
+  ["seo", "📨 검색 문의 · 입점 신청", "미입점 가게 페이지에서 손님 예약 문의 · 사장님 입점 신청 (연락처는 포털에서만)"],
+  ["reminder", "⏰ 예약 알림", "확정된 예약의 방문 2시간 전 알림 카드 (universe103) · 채널을 따로 만들면 여기에 주소를 넣어요"]];
 async function drawSlack() {
   const box = $("slackBox"); if (!box) return;
   const r = await sb.from("slack_cfg").select("*").eq("id", 1).maybeSingle();
