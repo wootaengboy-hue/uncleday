@@ -201,6 +201,7 @@ const cancelNo = (b, after) => confirmBox("취소 요청을 거절할까요?", (
 /* ----- 예약 탭: 취소 요청 목록 + 보기 전환 ----- */
 /* ----- 예약관리 맨 위 숫자 요약 (KPI) · 방문일 기준 ----- */
 let KPI_P = "month";
+let KPI_OPEN = false; try { KPI_OPEN = localStorage.getItem("ud_kpi_open") === "1"; } catch (e) {}
 const KPI_PER = [["today", "오늘"], ["week", "이번 주"], ["month", "이번 달"], ["lastm", "지난달"], ["all", "전체"]];
 function kpiRange(p) {
   const t = vnToday(), d = new Date(t + "T00:00:00Z"), f = x => x.toISOString().slice(0, 10);
@@ -223,7 +224,10 @@ function kpiHtml() {
   const by = {}; A.forEach(b => { const k = shopName(b); (by[k] = by[k] || { n: 0, p: 0 }); by[k].n++; by[k].p += +b.people || 0; });
   const top = Object.entries(by).sort((x, y) => y[1].n - x[1].n || y[1].p - x[1].p).slice(0, 3);
   const k = (t, b, e, c) => `<div class="kpi ${c || ""}"><small>${t}</small><b>${b}</b><em>${e}</em></div>`;
-  return `<div class="kpi-bar"><div class="bk-views kpi-per">${KPI_PER.map(([v, n]) => `<button type="button" class="chip ${KPI_P === v ? "on" : ""}" data-kpip="${v}">${n}</button>`).join("")}</div><span class="hint">방문일 기준 · 🧪 테스트 제외 · 취소 · 노쇼 · 업체 불가는 건수에서 뺐어요</span></div>
+  const per = (KPI_PER.find(x => x[0] === KPI_P) || [])[1] || "";
+  const head = `<button type="button" class="kpi-tg ${KPI_OPEN ? "on" : ""}" id="kpiTg" aria-expanded="${KPI_OPEN}"><span>📊 예약 숫자 요약 <small>${per} · 예약 ${A.length}건 · ${ppl(A)}명${bad ? ` · 취소·노쇼 ${bad}` : ""}${need ? ` · 방문 확인 ${need}` : ""}</small></span><i>${KPI_OPEN ? "접기 ▴" : "펼치기 ▾"}</i></button>`;
+  if (!KPI_OPEN) return `<div class="kpi-wrap">${head}</div>`;
+  return `<div class="kpi-wrap">${head}<div class="kpi-body"><div class="kpi-bar"><div class="bk-views kpi-per">${KPI_PER.map(([v, n]) => `<button type="button" class="chip ${KPI_P === v ? "on" : ""}" data-kpip="${v}">${n}</button>`).join("")}</div><span class="hint">방문일 기준 · 🧪 테스트 제외 · 취소 · 노쇼 · 업체 불가는 건수에서 뺐어요</span></div>
     <div class="kpis kpi-row">
       ${k("예약 건수", A.length + "건", `전체 ${L.length}건 중 취소 · 노쇼 · 불가 빼고`)}
       ${k("총 예약 인원", ppl(A) + "명", A.length ? `건당 평균 ${(ppl(A) / A.length).toFixed(1)}명` : "-")}
@@ -232,9 +236,9 @@ function kpiHtml() {
       ${k("취소 · 노쇼", bad + "건", `취소 ${cx.length} · 노쇼 ${ns.length} · ${rate}%`, bad ? "alert" : "")}
       ${k("방문 확인 필요", need + "건", "손님에게 '다녀왔어요'를 물어볼 예약", need ? "alert" : "")}
       <div class="kpi kpi-top"><small>예약 많은 업체</small>${top.length ? top.map(([n, v], i) => `<div class="kt"><span>${i + 1}. ${esc(n)}</span><b>${v.n}건 · ${v.p}명</b></div>`).join("") : `<em>-</em>`}</div>
-    </div>`;
+    </div></div></div>`;
 }
-document.addEventListener("click", e => { const c = e.target.closest && e.target.closest("[data-kpip]"); if (c) { KPI_P = c.dataset.kpip; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); } });
+document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("#kpiTg"); if (g) { KPI_OPEN = !KPI_OPEN; try { localStorage.setItem("ud_kpi_open", KPI_OPEN ? "1" : "0"); } catch (x) {} if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); return; } const c = e.target.closest && e.target.closest("[data-kpip]"); if (c) { KPI_P = c.dataset.kpip; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); } });
 function resvBkHead() {
   const list = cancelReqs();
   return `<div class="bk-views" role="tablist">${[["list", "📋 목록"], ["month", "📅 월별 보기"], ["test", `🧪 테스트 ${TEST_BK.length}`]].map(([k, n]) => `<button class="chip ${bkView === k ? "on" : ""}" data-bkv="${k}">${n}</button>`).join("")}</div>
