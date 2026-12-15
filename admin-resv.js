@@ -115,9 +115,12 @@ const cxAfter = b => b.status === "cancelled" && !!FLAGS[b.id];
 const wasChanged = b => !!(FLAGS[b.id] && FLAGS[b.id].ch);
 const needTell = b => b.status === "confirmed" || cxAfter(b);
 const toldStale = b => { const f = FLAGS[b.id]; if (!f) return false; const c = b.status === "cancelled" ? f.cx : f.ch; return !!c && (!SHOPTOLD[b.id] || Date.parse(SHOPTOLD[b.id]) < Date.parse(c)); };
-const resvBadge = b => (cxAfter(b) ? `<span class="st cancelled">확정 후 취소</span>` : stBadge(b.status))
-  + (b.status !== "cancelled" && wasChanged(b) ? ` <span class="chip chg">확정 후 변경</span>` : "")
+const resvBadge = b => {
+  const now = b.status === "confirmed" && wasChanged(b);   // 지금 상태가 '확정 후 변경'이면 그쪽을 굵게, '확정'은 흐리게
+  return (cxAfter(b) ? `<span class="st cancelled">확정 후 취소</span>` : now ? `<span class="st-dim">${stBadge(b.status)}</span>` : stBadge(b.status))
+  + (b.status !== "cancelled" && wasChanged(b) ? ` <span class="chip chg${now ? " now" : ""}">확정 후 변경</span>` : "")
   + (b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : "");
+}
 function goTodo(k) {
   if (PRE_TODO.includes(k)) { resvTodo = k; crmView = "resv"; showTab("crm"); }
   else { bkF = { ...BKF0, todo: k }; bkView = "list"; showTab("bk"); }
