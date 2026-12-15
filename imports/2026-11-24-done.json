@@ -1999,6 +1999,7 @@
     {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/15] 빌라 드 스파 메뉴 · 가격표 2장 (universe102)", "note": "SQL 은 '올려' 뒤에 실행해요.", "memo": "supabase/universe102.sql · images/boards"},
     {"group": "관리자", "priority": "medium", "status": "done", "title": "[12/15] 확정 뒤 시간이 바뀐 예약의 손님 안내 문구 (예약 변경 확정)", "note": "예약 상세 '손님에게 안내'. SQL 없음.", "memo": "admin.js"},
     {"group": "관리자", "priority": "medium", "status": "done", "title": "[12/15] 예약 2시간 전 알림 (슬랙 카드 + 손님 채팅 · universe103)", "note": "SQL 은 '올려' 뒤에 실행해요. pg_cron 이 켜져 있어야 5분마다 돌아요.", "memo": "supabase/universe103.sql · admin-resv.js · admin.js"},
-    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/15] 예약 알림 점검 · 미티 가격 메뉴판 기준 점검 (universe104)", "note": "SQL 은 '올려' 뒤에 실행해요.", "memo": "supabase/universe104.sql · images/boards/miti-nail-spa-2612.webp"}
+    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/15] 예약 알림 점검 · 미티 가격 메뉴판 기준 점검 (universe104)", "note": "SQL 은 '올려' 뒤에 실행해요.", "memo": "supabase/universe104.sql · images/boards/miti-nail-spa-2612.webp"},
+    {"group": "업체 정보", "priority": "medium", "status": "done", "title": "[12/15] 소울 스킨 스파 메뉴 · 가격표를 업체 메뉴판 기준으로 (universe105)", "note": "SQL 은 '올려' 뒤에 실행해요.", "memo": "supabase/universe105.sql · images/boards/soul-skin-spa-2612.webp"}
   ]
 }
