@@ -468,7 +468,7 @@ function drawBookings() {
       <td data-l="방문"><div><b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}</div></td>
       <td data-l="업체"><div>${esc(shopName(b))}<br><span class="hint">${esc(b.menu_name || "-")} × ${b.people}</span></div></td>
       <td data-l="손님"><div>${esc(b.customer_name || "")}<br><span class="hint">${esc(b.contact || "")}</span></div></td>
-      <td data-l="상태"><div>${resvBadge(b)}${toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof remLine === "function" ? remLine(b) : ""}</div></td>
+      <td data-l="상태"><div>${resvBadge(b)}${toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}</div></td>
       <td data-l="흔적"><div>${marks(b)}</div></td>
       <td class="num" data-l="금액"><div>${b.paid_amount != null ? vnd(b.paid_amount) + `<br><b style="color:var(--main)">${vnd(b.commission)}</b>` : `<span class="hint">${b.list_price ? "예상 " + vnd(b.list_price) : "-"}</span>`}</div></td>
       <td data-l=""><div class="btn-row">${b.status === "confirmed" ? `<button type="button" class="btn sm" data-chg="${b.id}">변경</button><button type="button" class="btn sm danger" data-cx="${b.id}">취소</button>` : ""}${needTell(b) ? `<button type="button" class="btn sm" data-tell="${b.id}">업체에 알리기</button>` : ""}</div></td>
@@ -497,6 +497,9 @@ function drawBookings() {
   act("[data-tell]", "tell", b => openShopTell(b.id));
   act("[data-remcp]", "remcp", b => remCopy(b));
   act("[data-remmk]", "remmk", b => remMark(b, drawBookings));
+  act("[data-vccp]", "vccp", b => vcCopy(b));
+  act("[data-vcmk]", "vcmk", b => vcMark(b, drawBookings));
+  act("[data-vcch]", "vcch", b => vcChat(b, drawBookings));
 }
 const TOLD = new Set();   // 손님 안내 기록이 있는 예약 (이벤트에서)
 const FOLLOWED = new Set();   // 방문 뒤 안부(별점) 메시지를 보낸 예약
@@ -893,7 +896,7 @@ async function openBooking(id) {
     bkSurvey(b, shop); bkVisitNote(b);
     $("trace").innerHTML = rows.map(([ok, t]) => `<div><span class="${ok ? "y" : "n"}">${ok ? "✓" : "○"}</span><span>${esc(t)}</span></div>`).join("");
   }
-  const EVN = { created: "예약 접수", status: "상태 변경", edit: "정보 수정", sent_to_shop: "업체에 메시지 보냄", sent_to_customer: "손님에게 안내 보냄", customer_visited: "손님이 체크인·방문 확인", sent_followup: "안부(별점) 메시지 보냄", customer_kakao: "손님이 '카톡으로 확정 받기' 누름", cancel_requested: "손님이 취소 요청", cancel_denied: "취소 요청 거절", shop_memo: "업체 메모", memo: "메모" };
+  const EVN = { customer_not_visited: "손님이 '가지 못했어요'를 누름", visit_check_sent: "방문 확인 문구를 보냄", created: "예약 접수", status: "상태 변경", edit: "정보 수정", sent_to_shop: "업체에 메시지 보냄", sent_to_customer: "손님에게 안내 보냄", customer_visited: "손님이 체크인·방문 확인", sent_followup: "안부(별점) 메시지 보냄", customer_kakao: "손님이 '카톡으로 확정 받기' 누름", cancel_requested: "손님이 취소 요청", cancel_denied: "취소 요청 거절", shop_memo: "업체 메모", memo: "메모" };
   const FN = { status: "상태", paid_amount: "결제 금액", commission_rate: "수수료율", visit_date: "방문일", visit_time: "시간", people: "인원", menu_name: "메뉴", shop_id: "업체", customer_name: "이름", contact: "연락처", settlement_id: "정산서", source: "경로" };
   const fv = (k, v) => v == null ? "없음" : k === "status" ? ST_SHORT[v] || v : k === "paid_amount" ? vnd(v) : k === "commission_rate" ? v + "%" : k === "settlement_id" ? "연결됨" : k === "source" ? SRC[v] || v : String(v);
   async function loadEvents() {

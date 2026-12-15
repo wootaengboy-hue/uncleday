@@ -563,6 +563,14 @@ h1, h2, h3, .head h1, .cat-title, .partner h2 { font-weight: 800; }
 .ci-box b, .rate-box b { display: block; font-size: 18px; margin-bottom: 4px; }
 .ci-box p { margin: 0 0 12px; font-size: 14px; color: #36574a; }
 .ci-box .big-btn { width: 100%; }
+/* 🙋 방문 확인 질문 (universe108) */
+.vq-box { margin: 12px 0; padding: 16px; border-radius: 14px; text-align: center; background: #fff7e6; border: 2px solid #f0a53a; }
+.vq-box b { display: block; font-size: 18px; margin-bottom: 10px; }
+.vq-btns { display: flex; gap: 8px; }
+.vq-btns .btn { flex: 1 1 0; min-width: 0; font-size: 16px; line-height: 1.3; padding: 12px 8px; white-space: normal; }
+.vq-btns .vq-no { background: #fff; color: #2a2a2a; border: 2px solid #c9cdd2; }
+.vq-btns .btn:disabled { opacity: .6; cursor: default; }
+@media (max-width: 600px) { .vq-btns { flex-direction: column; } .vq-btns .btn { flex: none; width: 100%; } }
 .rate-box { background: #fff8e6; border: 2px solid #f5b84c; }
 .rate-stars { display: flex; justify-content: center; gap: 6px; margin: 8px 0; }
 .rate-stars button { border: 0; background: none; font-size: 40px; line-height: 1; color: #e3d5b0; cursor: pointer; padding: 0 2px; transition: transform .1s, color .1s; }

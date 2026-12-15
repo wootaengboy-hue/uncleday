@@ -22,6 +22,7 @@ async function loadFlags() {
   const r = await sb.rpc("booking_flags");
   V98 = !r.error; FLAGS = (!r.error && r.data) || {};
   await loadRem();
+  await loadVc();
 }
 /* ⏰ 방문 2시간 전 알림 (universe103 · 106 · booking_reminders) — 예약마다 예정 · 지연 · 보냄 · 건너뜀 · 실패를 한 줄로 */
 let REM = {}, REM_OK = false, REM106 = false;
@@ -65,6 +66,48 @@ function remMark(b, redraw) {
     if (r.error) { toast("표시하지 못했어요 · supabase/universe106.sql 을 한 번 실행해 주세요"); return; }
     await loadRem(); toast("카톡으로 보냈다고 표시했어요 (자동 알림은 다시 안 나가요)"); if (redraw) redraw();
   }, "표시하면 이 예약의 자동 알림은 더 나가지 않고, 이력에 기록돼요.");
+}
+/* 🙋 방문 확인 질문 (universe108) — 방문 시각 + 30분이 지난 확정 예약: 손님 응답이 없으면 '방문 확인 필요', 손님이 누르면 초록/빨강 · 예약 상태는 자동으로 안 바뀌어요 */
+let VC = {}, VC_OK = false;
+async function loadVc() {
+  const r = await sb.rpc("booking_visit_check");
+  VC_OK = !r.error; VC = (!r.error && r.data) || {};
+}
+const vcStart = b => b.visit_date && /^\d{1,2}:\d{2}$/.test(b.visit_time || "") ? Date.parse(`${b.visit_date}T${b.visit_time.padStart(5, "0")}:00+07:00`) : null;
+// [글자, 종류(need 노랑 · ok 초록 · no 빨강)]
+function vcInfo(b) {
+  if (b.status !== "confirmed") return null;
+  if (b.customer_visit_at) return ["손님이 방문 확인", "ok"];
+  const s = vcStart(b); if (!s || Date.now() < s + 30 * 60000) return null;
+  const v = VC[b.id];
+  if (v && v.state === "not_visited") return [`손님: 못 갔어요${v.at ? " · " + remAt(v.at) : ""} (확인하고 처리해 주세요)`, "no"];
+  return ["방문 확인 필요" + (v && v.sent_at ? ` · 문구 보냄 ${remAt(v.sent_at)}` : ""), "need"];
+}
+const vcLine = b => {
+  const i = vcInfo(b); if (!i) return "";
+  const v = VC[b.id] || {};
+  const btns = i[1] === "need" && VC_OK ? `<span class="btn-row rem-btns vc-btns"><button type="button" class="btn sm" data-vccp="${b.id}">📋 방문 확인 문구 복사</button>${v.sent_at ? "" : `<button type="button" class="btn sm" data-vcmk="${b.id}">📨 보냄 표시</button>`}${v.has_chat ? `<button type="button" class="btn sm" data-vcch="${b.id}">💬 채팅으로 보내기</button>` : ""}</span>` : "";
+  return `<br><span class="vc-chip vc-${i[1]}">${i[1] === "ok" ? "🙋" : "❓"} ${esc(i[0])}</span>${btns}`;
+};
+async function vcCopy(b) {
+  const r = await sb.rpc("visit_check_text", { bid: b.id });
+  if (r.error || !r.data) { toast("문구를 못 가져왔어요 · supabase/universe108.sql 을 한 번 실행해 주세요"); return; }
+  await copy(r.data, "방문 확인 문구를 복사했어요 · 카톡에 붙여 넣어 보내 주세요");
+}
+function vcMark(b, redraw) {
+  confirmBox("방문 확인 문구를 보냈다고 표시할까요?", async () => {
+    const r = await sb.rpc("visit_check_mark", { bid: b.id, via: "manual" });
+    if (r.error) { toast("표시하지 못했어요 · supabase/universe108.sql 을 한 번 실행해 주세요"); return; }
+    await loadVc(); toast("보냄으로 표시했어요"); if (redraw) redraw();
+  }, "표시만 해요. 실제 발송은 카톡으로 직접 보내 주세요.");
+}
+function vcChat(b, redraw) {
+  const sent = VC[b.id] && VC[b.id].sent_at;
+  confirmBox(sent ? "이미 문구를 보냈다고 표시돼 있어요. 채팅으로 한 번 더 보낼까요?" : "손님 사이트 채팅방에 방문 확인 문구를 보낼까요?", async () => {
+    const r = await sb.rpc("visit_check_chat", { bid: b.id });
+    if (r.error) { toast(/no_chat/.test(r.error.message || "") ? "이 예약은 채팅방이 없어요 · 문구를 복사해 카톡으로 보내 주세요" : "보내지 못했어요 · supabase/universe108.sql 을 한 번 실행해 주세요"); return; }
+    await loadVc(); toast("채팅으로 보냈어요"); if (redraw) redraw();
+  }, "누를 때만 보내요. 자동으로 보내지 않아요.");
 }
 // 예약관리에 보이는 예약: 확정 · 방문 · 정산 · 노쇼 + 확정한 뒤에 취소한 것 (98 전에는 취소 전부)
 const managed = b => DONE_BK.includes(b.status) || (b.status === "cancelled" && (!V98 || !!FLAGS[b.id]));

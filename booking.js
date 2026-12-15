@@ -70,6 +70,8 @@ async function cxInit(t) {
   } else el.innerHTML = s.denied && $("vCancel") ? `<p class="v-ok cx-no">${ui("cx_denied")}</p>` : "";
 }
 
+// 🙋 방문 확인 질문 (universe108): 손님이 '가지 못했어요'를 눌렀는지 · 이 예약이 테스트 예약인지 · 이번에 눌러서 답했는지
+let NV = null, NV_TEST = false, VQ_ANS = false;
 async function load() {
   if (!LIVE.on) { box.innerHTML = `<p class="empty">${ui("vNotFound")}</p>`; return; }
   const t = token();
@@ -77,6 +79,7 @@ async function load() {
   let b = null;
   try { b = await LIVE.rpc("booking_for_customer", { t }); } catch (e) {}
   if (!b) { findForm(ui("vNotFound")); return; }
+  try { const vs = await LIVE.rpc("booking_visit_state", { t }); NV = (vs && vs.novisit_at) || null; NV_TEST = !!(vs && vs.test); } catch (e) {}
   draw(b);
   // 로그인한 상태면 이 예약을 내 예약 목록에 연결
   if (typeof ACCT !== "undefined" && ACCT.on) { let done = false; ACCT.onUser(u => { if (u && !done) { done = true; LIVE.rpc("claim_booking", { t }).catch(() => {}); } }); }
@@ -95,7 +98,11 @@ function draw(b) {
   // 방문 당일엔 '도착 체크인', 방문 뒤엔 '별점 한 번' (베트남 시간 기준)
   const start = b.visit_date && b.visit_time ? Date.parse(`${b.visit_date}T${b.visit_time}:00+07:00`) : null;
   const end = start ? start + (b.menu_min || 60) * 60000 : null, now = Date.now();
-  const checkin = start && b.status === "confirmed" && !b.customer_visit_at && now >= start - 2 * 3600e3 && now < end;
+  // 방문 시각 + 30분이 지난 확정 예약 · 아직 다녀왔다고 안 눌렀으면 '방문하셨나요?' (테스트 예약은 안 보여요)
+  const vqDue = !!start && b.status === "confirmed" && !NV_TEST && now >= start + 30 * 60000;
+  const ask = vqDue && !b.customer_visit_at && !NV && !VQ_ANS;
+  const asked = vqDue && (NV || VQ_ANS);
+  const checkin = start && b.status === "confirmed" && !b.customer_visit_at && !vqDue && now >= start - 2 * 3600e3 && now < end;
   const inside = start && b.customer_visit_at && now < end;
   const rate = !b.reviewed && (past || (end && now >= end)) && ["confirmed", "visited", "settled", "noshow"].includes(b.status);
   // 담당 테라피스트 (매장 기록) · 고를 수 있는 사람 (기록이 없을 때 그날 출근한 테라피스트)
@@ -112,6 +119,7 @@ function draw(b) {
     <div class="v-head"><small>${ui("vTitle")}</small><b class="v-code">${esc(b.code)}</b>
       <span class="v-st st-${esc(b.status)}">${ui("st_" + b.status)}</span></div>
     <div class="vh-box" id="vhBox" hidden></div>
+    ${ask ? `<div class="vq-box"><b>${ui("vqTitle")}</b><div class="vq-btns"><button class="btn big-btn" type="button" id="vqYes">${ui("vqYes")}</button><button class="btn big-btn vq-no" type="button" id="vqNo">${ui("vqNo")}</button></div></div>` : asked ? `<p class="v-ok vq-thanks">${ui("vqThanks")}</p>` : ""}
     ${checkin ? `<div class="ci-box"><b>📍 ${ui("ciTitle")}</b><p>${ui("ciDesc")}</p><button class="btn big-btn" id="vCheckin">${ui("ciBtn")}</button></div>` : ""}
     ${inside ? `<p class="v-ok">✅ ${ui("ciDone")}</p>` : ""}
     ${rate ? `<div class="rate-box"><b>${ui("rateTitle")}</b><div class="rate-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-rate="${n}" aria-label="${n}">★</button>`).join("")}</div><small>${ui("rateHint")}</small></div>` : ""}
@@ -135,7 +143,7 @@ function draw(b) {
     ${svCan ? `<div class="sv-box" id="svBox"></div>` : ""}
     <div class="v-btns">
       ${canVisit && !start && (past || b.status === "confirmed" || b.status === "noshow") ? `<button class="btn big-btn" id="vVisit">${ui("vVisited")}</button>` : ""}
-      ${b.customer_visit_at && !inside ? `<p class="v-ok">${ui("vVisitedDone")}</p>` : ""}
+      ${b.customer_visit_at && !inside && !asked ? `<p class="v-ok">${ui("vVisitedDone")}</p>` : ""}
       ${!b.reviewed && !rate && (past || (b.customer_visit_at && !inside)) ? `<button class="btn" id="vRv">${ui("vReview")}</button>` : ""}
       ${b.reviewed ? `<p class="v-ok">${ui("vReviewed")}</p>` : ""}
       ${tpDone.length ? `<p class="v-ok">💌 ${ui("tpRvSent")}: ${esc(tpOpts.concat(tps).filter((x, i, a) => tpDone.includes(x.id) && a.findIndex(y => y.id === x.id) === i).map(x => x.name).join(", "))}</p>` : ""}
@@ -158,6 +166,10 @@ function draw(b) {
     document.body.appendChild(d); d.querySelector("[data-n]").onclick = () => d.remove(); d.querySelector("[data-y]").onclick = () => { d.remove(); act("pick", +x.dataset.pick); };
   });
   if ($("vVisit")) $("vVisit").onclick = () => act("visited");
+  // 방문 확인 질문: 둘 중 하나를 누르면 '응답 감사합니다' 한 줄로 바뀌고 다시 못 눌러요 (가지 못했어요는 예약 상태를 바꾸지 않고 기록만 해요)
+  const vqSend = async a => { if (VQ_ANS) return; VQ_ANS = true; box.querySelectorAll(".vq-box button").forEach(x => x.disabled = true); try { const nb = await LIVE.rpc("customer_action", { t, action: a }); if (a === "not_visited") NV = new Date().toISOString(); draw(nb); } catch (e) { VQ_ANS = false; box.querySelectorAll(".vq-box button").forEach(x => x.disabled = false); toastV(e.message); } };
+  if ($("vqYes")) $("vqYes").onclick = () => vqSend("visited");
+  if ($("vqNo")) $("vqNo").onclick = () => vqSend("not_visited");
   if ($("vChat")) $("vChat").onclick = () => { if (typeof CHAT !== "undefined" && CHAT) CHAT.open(); };
   if ($("vCheckin")) $("vCheckin").onclick = () => act("visited");
   box.querySelectorAll("[data-rate]").forEach(x => x.onclick = async () => {

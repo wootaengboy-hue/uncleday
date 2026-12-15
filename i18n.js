@@ -445,3 +445,19 @@ Object.entries({
   "id": { mb_title: "Reservasi saya", mb_sub: "Hanya reservasi yang sudah dikonfirmasi yang ditampilkan.", mb_empty: "Belum ada reservasi yang dikonfirmasi.", mb_find: "Cari dengan nomor reservasi", cx_btn: "Minta pembatalan", cx_ask: "Minta pembatalan reservasi ini? Kami cek lalu konfirmasi.", cx_yes: "Ya, minta", cx_wait: "Pembatalan diminta", cx_denied: "Permintaan pembatalan tidak diterima. Reservasi tetap berlaku. Hubungi kami bila ada pertanyaan." },
   "hi": { mb_title: "मेरी बुकिंग", mb_sub: "सिर्फ़ पक्की हो चुकी बुकिंग दिखती हैं।", mb_empty: "अभी कोई पक्की बुकिंग नहीं है।", mb_find: "बुकिंग नंबर से खोजें", cx_btn: "रद्द करने का अनुरोध", cx_ask: "क्या इस बुकिंग को रद्द करने का अनुरोध भेजें? जाँच कर हम पुष्टि करेंगे।", cx_yes: "हाँ, भेजें", cx_wait: "रद्द करने का अनुरोध भेजा गया", cx_denied: "रद्द करने का अनुरोध स्वीकार नहीं हुआ। बुकिंग वैसी ही है। सवाल हो तो हमें लिखें।" }
 }).forEach(([l, d]) => { Object.assign(UI[l] = UI[l] || {}, d); UI_FIXED[l] = Object.assign(UI_FIXED[l] || {}, d); });
+// 🙋 방문 확인 질문 문구 — 13개 언어 (UI_FIXED 에도 넣어 저장해 둔 AI 번역이 덮지 않아요 · universe108)
+Object.entries({
+  "ko": { vqTitle: "방문하셨나요?", vqYes: "✅ 다녀왔어요", vqNo: "❌ 가지 못했어요", vqThanks: "응답 감사합니다" },
+  "en": { vqTitle: "Did you visit?", vqYes: "✅ I visited", vqNo: "❌ I couldn't go", vqThanks: "Thank you for your reply" },
+  "vi": { vqTitle: "Bạn đã ghé chưa?", vqYes: "✅ Tôi đã ghé", vqNo: "❌ Tôi không đến được", vqThanks: "Cảm ơn bạn đã phản hồi" },
+  "ja": { vqTitle: "ご利用されましたか？", vqYes: "✅ 行きました", vqNo: "❌ 行けませんでした", vqThanks: "ご回答ありがとうございます" },
+  "zh": { vqTitle: "您已经到店了吗？", vqYes: "✅ 已到店", vqNo: "❌ 没能去", vqThanks: "感谢您的回复" },
+  "zh-TW": { vqTitle: "您已經到店了嗎？", vqYes: "✅ 已到店", vqNo: "❌ 沒能去", vqThanks: "感謝您的回覆" },
+  "ru": { vqTitle: "Вы уже были?", vqYes: "✅ Был(а)", vqNo: "❌ Не смог(ла)", vqThanks: "Спасибо за ответ" },
+  "fr": { vqTitle: "Y êtes-vous allé ?", vqYes: "✅ J’y suis allé", vqNo: "❌ Je n’ai pas pu", vqThanks: "Merci de votre réponse" },
+  "de": { vqTitle: "Waren Sie dort?", vqYes: "✅ War dort", vqNo: "❌ Konnte nicht", vqThanks: "Danke für Ihre Antwort" },
+  "es": { vqTitle: "¿Fue a su cita?", vqYes: "✅ Sí, fui", vqNo: "❌ No pude ir", vqThanks: "Gracias por su respuesta" },
+  "hi": { vqTitle: "क्या आप गए थे?", vqYes: "✅ मैं गया/गई", vqNo: "❌ नहीं जा सका", vqThanks: "जवाब के लिए धन्यवाद" },
+  "th": { vqTitle: "คุณไปใช้บริการแล้วหรือยัง", vqYes: "✅ ไปแล้ว", vqNo: "❌ ไปไม่ได้", vqThanks: "ขอบคุณสำหรับคำตอบ" },
+  "id": { vqTitle: "Apakah Anda sudah datang?", vqYes: "✅ Sudah datang", vqNo: "❌ Tidak bisa datang", vqThanks: "Terima kasih atas jawaban Anda" },
+}).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
