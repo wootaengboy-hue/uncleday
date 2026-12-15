@@ -1288,6 +1288,16 @@ def m_facts(L, x):
     if pr: s_ += (" " if S_["sep"] == ", " else "") + mf(S_["f_price"], p=vnd(pr[0]))
     if tags: s_ += (" " if S_["sep"] == ", " else "") + mf(S_["f_tags"], t=S_["sep"].join(tags[:3]))
     return s_ + (" " if S_["sep"] == ", " else "") + S_["f_book"]
+def smart_cut(t, n=155):
+    """검색 결과 설명용: n자 안에서 문장 · 쉼표 끝에서 자르고, 낱말 가운데는 자르지 않아요"""
+    t = re.sub(r"\s+", " ", t or "").strip()
+    if len(t) <= n: return t
+    cut = t[:n]
+    k = max([m.start() for m in re.finditer(r"[。．!?！？]|[.](?=\s|$)", cut)] or [-1])
+    if k >= n * 0.55: return cut[:k + 1]
+    k = max(cut.rfind(c) for c in "、，,;；· ")
+    if k >= n * 0.55: return cut[:k].rstrip(" ,，、;；·") + "…"
+    return cut.rstrip() + "…"
 def ml_shell(L, title, desc, url, alts, cid, lds, body, kind="website", upd=BUILT, img=None, cta=None):
     S_ = MLT[L]; js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     nav = "".join(f'<a href="/{mdir(L)}/c/{k}/" class="{"on" if k == cid else ""}">{esc(m_city(L, k))}</a>' for k in ML_C[L])
@@ -1332,7 +1342,11 @@ def ml_shop_page(L, x0):
     title = re.sub(r" {2,}", " ", title.replace("（）", "").replace(", —", " —").replace(",  —", " —")).replace("  ", " ")
     bits = (mf(S_["m_price"], p=vnd(pr[0])) if pr else "") + (mf(S_["m_rv"], n=len(rv)) if rv else "")
     meta = mf(S_["meta"], nm=nm, city=cn, bits=bits)
-    if len(meta) < 110: meta = (meta + " " + (desc_l or summary))[:150].rstrip() + ("…" if len(meta + " " + (desc_l or summary)) > 150 else "")
+    # 검색 결과 설명: 기본 문장 뒤에 영업시간 · 이 업체만의 특징(소개 · 태그)을 붙이고, 155자 안에서 문장 끝에서 자름 (12/16)
+    hrs_m = f"{x['open']}–{x['close']}" if x.get("open") and x.get("close") else ""
+    meta0 = (meta + (" " + hrs_m + "." if hrs_m else "")).strip()
+    tail = desc_l or (", ".join(tags[:3]) if tags else (summary if len(meta) < 110 else ""))
+    meta = (meta0 + " " + smart_cut(tail, 155 - len(meta0) - 1)).strip() if tail and 155 - len(meta0) > 30 else smart_cut(meta0, 155)
     ld = {"@context": "https://schema.org", "@type": SCHEMA_TYPE.get(x.get("cat"), "HealthAndBeautyBusiness"), "@id": url + "#shop", "name": nm, "url": url, "description": desc_l or summary, "inLanguage": mhl(L)}
     if img: ld["image"] = img
     alts_n = [v for v in {tx(x0.get("name")), lang(x0.get("name"), "en")} if v and v != nm]
