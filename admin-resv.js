@@ -199,9 +199,46 @@ const cancelOk = (b, after) => askCancel(`예약 ${esc(b.code)} ${b.status === "
 const cancelNo = (b, after) => confirmBox("취소 요청을 거절할까요?", () => cancelDecide(b.id, false, null, after), "예약은 그대로 남아요. 손님에게는 '내 예약 내역'에서 거절로 보여요. 이유는 상담 채팅으로 알려 주세요.", "거절", false);
 
 /* ----- 예약 탭: 취소 요청 목록 + 보기 전환 ----- */
+/* ----- 예약관리 맨 위 숫자 요약 (KPI) · 방문일 기준 ----- */
+let KPI_P = "month";
+const KPI_PER = [["today", "오늘"], ["week", "이번 주"], ["month", "이번 달"], ["lastm", "지난달"], ["all", "전체"]];
+function kpiRange(p) {
+  const t = vnToday(), d = new Date(t + "T00:00:00Z"), f = x => x.toISOString().slice(0, 10);
+  if (p === "today") return [t, t];
+  if (p === "week") { const k = (d.getUTCDay() + 6) % 7, s = new Date(d), e = new Date(d); s.setUTCDate(d.getUTCDate() - k); e.setUTCDate(s.getUTCDate() + 6); return [f(s), f(e)]; }
+  if (p === "month") { const m = t.slice(0, 7); return [m + "-01", m + "-31"]; }
+  if (p === "lastm") { const e = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0)); const m = f(e).slice(0, 7); return [m + "-01", m + "-31"]; }
+  return ["", "9999-12-31"];
+}
+function kpiHtml() {
+  const [from, to] = kpiRange(KPI_P), today = vnToday();
+  const L = BOOKINGS.filter(b => managed(b) && (b.visit_date || "") >= from && (b.visit_date || "") <= to);
+  const dead = b => ["cancelled", "noshow", "rejected"].includes(b.status);
+  const A = L.filter(b => !dead(b)), ppl = r => r.reduce((t, b) => t + (+b.people || 0), 0);
+  const up = A.filter(b => b.status === "confirmed" && (b.visit_date || "") >= today);
+  const done = A.filter(b => b.status === "visited" || b.status === "settled");
+  const cx = L.filter(b => b.status === "cancelled"), ns = L.filter(b => b.status === "noshow");
+  const need = A.filter(b => VC_OK && VC[b.id] && VC[b.id].state === "need").length;
+  const bad = cx.length + ns.length, rate = L.length ? Math.round(bad / L.length * 100) : 0;
+  const by = {}; A.forEach(b => { const k = shopName(b); (by[k] = by[k] || { n: 0, p: 0 }); by[k].n++; by[k].p += +b.people || 0; });
+  const top = Object.entries(by).sort((x, y) => y[1].n - x[1].n || y[1].p - x[1].p).slice(0, 3);
+  const k = (t, b, e, c) => `<div class="kpi ${c || ""}"><small>${t}</small><b>${b}</b><em>${e}</em></div>`;
+  return `<div class="kpi-bar"><div class="bk-views kpi-per">${KPI_PER.map(([v, n]) => `<button type="button" class="chip ${KPI_P === v ? "on" : ""}" data-kpip="${v}">${n}</button>`).join("")}</div><span class="hint">방문일 기준 · 🧪 테스트 제외 · 취소 · 노쇼 · 업체 불가는 건수에서 뺐어요</span></div>
+    <div class="kpis kpi-row">
+      ${k("예약 건수", A.length + "건", `전체 ${L.length}건 중 취소 · 노쇼 · 불가 빼고`)}
+      ${k("총 예약 인원", ppl(A) + "명", A.length ? `건당 평균 ${(ppl(A) / A.length).toFixed(1)}명` : "-")}
+      ${k("앞으로 올 예약", up.length + "건", `${ppl(up)}명`)}
+      ${k("방문 완료", done.length + "건", `${ppl(done)}명 · ${A.length ? Math.round(done.length / A.length * 100) : 0}%`)}
+      ${k("취소 · 노쇼", bad + "건", `취소 ${cx.length} · 노쇼 ${ns.length} · ${rate}%`, bad ? "alert" : "")}
+      ${k("방문 확인 필요", need + "건", "손님에게 '다녀왔어요'를 물어볼 예약", need ? "alert" : "")}
+      <div class="kpi kpi-top"><small>예약 많은 업체</small>${top.length ? top.map(([n, v], i) => `<div class="kt"><span>${i + 1}. ${esc(n)}</span><b>${v.n}건 · ${v.p}명</b></div>`).join("") : `<em>-</em>`}</div>
+    </div>`;
+}
+document.addEventListener("click", e => { const c = e.target.closest && e.target.closest("[data-kpip]"); if (c) { KPI_P = c.dataset.kpip; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); } });
 function resvBkHead() {
   const list = cancelReqs();
   return `<div class="bk-views" role="tablist">${[["list", "📋 목록"], ["month", "📅 월별 보기"], ["test", `🧪 테스트 ${TEST_BK.length}`]].map(([k, n]) => `<button class="chip ${bkView === k ? "on" : ""}" data-bkv="${k}">${n}</button>`).join("")}</div>
+    ${bkView === "test" ? "" : kpiHtml()}
     ${list.length ? `<div class="box cx-box"><h3>🙏 취소 요청 ${list.length}건 <small>확정 또는 거절을 눌러 주세요</small></h3>${list.map(b => `<div class="cx-row">
       <div><b>${dayKo(b.visit_date)} ${esc(b.visit_time || "")}</b> · ${esc(shopName(b))}<br><span class="hint">${esc(b.code)} · ${esc(b.customer_name || "")} · 요청 ${dt(b.cancel_req_at)}</span></div>
       <div class="btn-row"><button class="btn sm" data-cxopen="${b.id}">예약 열기</button><button class="btn sm" data-cxno="${b.id}">취소 거절</button><button class="btn sm danger" data-cxok="${b.id}">취소 확정</button></div></div>`).join("")}</div>` : ""}`;
