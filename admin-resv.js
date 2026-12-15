@@ -53,7 +53,7 @@ const remLine = b => {
   const i = remInfo(b); if (!i) return "";
   const cls = i[1] ? "rem-bad" : i[2] ? "ok-t" : "hint";
   const btn = b.status === "confirmed" && REM106 ? `<span class="btn-row rem-btns"><button type="button" class="btn sm" data-remcp="${b.id}">📋 손님 문구 복사</button>${REM[b.id] && REM[b.id].manual_at ? "" : `<button type="button" class="btn sm" data-remmk="${b.id}">📨 카톡으로 보냄 표시</button>`}</span>` : "";
-  return `<br><small class="${cls}" ${i[1] ? 'style="color:var(--danger);font-weight:700"' : ""}>⏰ 2시간 전 알림: ${esc(i[0])}</small>${btn}`;
+  return `<div class="bk-sec"><small class="${cls}" ${i[1] ? 'style="color:var(--danger);font-weight:700"' : ""}>⏰ 2시간 전 알림: ${esc(i[0])}</small>${btn}</div>`;
 };
 async function remCopy(b) {
   const r = await sb.rpc("reminder_guest_text", { bid: b.id });
@@ -87,7 +87,7 @@ const vcLine = b => {
   const i = vcInfo(b); if (!i) return "";
   const v = VC[b.id] || {};
   const btns = i[1] === "need" && VC_OK ? `<span class="btn-row rem-btns vc-btns"><button type="button" class="btn sm" data-vccp="${b.id}">📋 방문 확인 문구 복사</button>${v.sent_at ? "" : `<button type="button" class="btn sm" data-vcmk="${b.id}">📨 보냄 표시</button>`}${v.has_chat ? `<button type="button" class="btn sm" data-vcch="${b.id}">💬 채팅으로 보내기</button>` : ""}</span>` : "";
-  return `<br><span class="vc-chip vc-${i[1]}">${i[1] === "ok" ? "🙋" : "❓"} ${esc(i[0])}</span>${btns}`;
+  return `<div class="bk-sec"><span class="vc-chip vc-${i[1]}">${i[1] === "ok" ? "🙋" : "❓"} ${esc(i[0])}</span>${btns}</div>`;
 };
 async function vcCopy(b) {
   const r = await sb.rpc("visit_check_text", { bid: b.id });
