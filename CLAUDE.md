@@ -25,7 +25,7 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe101** (다음은 universe102)
+- 마지막 번호: **universe102** (다음은 universe103)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
@@ -189,6 +189,7 @@
 75. **제이 스파 엉클데이 가격표** `universe101` (12/14 대표님 요청 · `images/boards/j-spa-2612.webp` · `tools/price-card.py` · 지금 메뉴 15줄 + 팁 안내 · '가격표' 맨 앞 · 가게 가격표 사진은 뒤에 그대로 · 20% 할인 문구 없음 · 업체 연락처 없음 · universe101 실행은 대표님 확인 필요)
 76. **네이버 로그인 버튼 공개** (검수 통과 · 12/14) · 올리기 전 미확인
 77. **로그인 버튼에 카카오 · 네이버 · 구글 로고** (12/14 대표님 요청 · `account.js` 안 SVG · `style.css` `.acct-m` · `?v=20261214b` / `g`) · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
+78. **빌라 드 스파 메뉴 · 엉클데이 가격표 2장** `universe102` (12/15 대표님 요청 · 마사지 19줄 + 네일 11줄 · `images/boards/villa-de-spa-massage-2612.webp` `-nail-2612.webp` · 네일 개당 추가 항목은 가격표 · 방문 전 참고에만 (메뉴에 넣으면 카드 최저가가 ₫20K~ 가 됨) · 예전 10% 세일 전단은 가격이 달라 '가격표'에서 뺌 · 효능 과장 표현은 순하게 · 할인 · 픽업 · 짐 보관 안내는 universe63 에 이미 있어 그대로 · universe102 실행은 대표님 확인 필요)
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
