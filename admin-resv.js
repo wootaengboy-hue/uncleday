@@ -128,9 +128,9 @@ function goTodo(k) {
 
 async function loadV97() {
   V97 = !(await sb.from("bookings").select("cancel_req_at").limit(1)).error;
-  const r = await sb.from("booking_events").select("booking_id,at,detail").eq("action", "sent_to_shop").order("at", { ascending: true }).limit(10000);
+  const r = await sb.from("booking_events").select("booking_id,at,detail->>kind").eq("action", "sent_to_shop").order("at", { ascending: true }).limit(10000);
   SHOPTOLD = {};
-  (r.data || []).forEach(e => { if (e.detail && e.detail.kind === "confirmed") SHOPTOLD[e.booking_id] = e.at; });
+  (r.data || []).forEach(e => { if (e.kind === "confirmed") SHOPTOLD[e.booking_id] = e.at; });
   await loadFlags();
 }
 const toldTxt = id => {

@@ -26,7 +26,10 @@ function richClean(html) {
 }
 // 예전 글(그냥 텍스트)도 그대로 보이게
 const richFrom = v => !v ? "" : /<\/?(p|h2|h3|ul|ol|li|div|hr|br|b|blockquote|img)\b/i.test(v) ? richClean(v) : v.split("\n").map(l => `<p>${esc(l) || "<br>"}</p>`).join("");
-const richText = v => { const d = document.createElement("div"); d.innerHTML = richFrom(v); d.querySelectorAll("p,li,h2,h3,div,br").forEach(e => e.append(" ")); return d.textContent.replace(/\s+/g, " ").trim(); };
+/* 화면에 넣을 때 메모 속 사진은 보일 때만 받아요 (저장할 때 richClean 이 loading 을 다시 지워서 저장 내용은 그대로) */
+const richLazy = v => richFrom(v).replace(/<img /g, '<img loading="lazy" decoding="async" ');
+// 글자만 뽑을 때는 DOMParser 로: 그냥 div 에 넣으면 메모 속 사진을 전부 내려받아요
+const richText = v => { const d = new DOMParser().parseFromString(richFrom(v), "text/html").body; d.querySelectorAll("p,li,h2,h3,div,br").forEach(e => e.append(" ")); return d.textContent.replace(/\s+/g, " ").trim(); };
 
 const BLOCKS = [
   ["text", "본문", "Aa", "일반 글"], ["h2", "큰 제목", "H1", "섹션 제목"], ["h3", "작은 제목", "H2", "소제목"],
@@ -60,7 +63,7 @@ function richEditor(host, html, opts = {}) {
     <div class="re-doc" contenteditable="true" spellcheck="false" data-ph="${esc(opts.placeholder || "내용을 적어요. '/'를 누르면 제목·체크리스트·토글 메뉴가 나와요")}"></div>
     <div class="re-menu" hidden></div>`;
   const doc = host.querySelector(".re-doc"), menu = host.querySelector(".re-menu");
-  doc.innerHTML = richFrom(html) || "<p><br></p>";
+  doc.innerHTML = richLazy(html) || "<p><br></p>";
   const ph = () => doc.classList.toggle("empty", !doc.textContent.trim() && !doc.querySelector("ul,ol,hr,.toggle,.callout,h2,h3"));
   ph(); doc.addEventListener("input", ph); doc.addEventListener("focus", ph);
   try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
@@ -255,7 +258,7 @@ function richEditor(host, html, opts = {}) {
 
 // 읽기 전용으로 보여 줄 때 (체크·토글은 눌러서 바꿀 수 있고, 바꾸면 onChange로 알려 줘요)
 function richView(el, html, onChange) {
-  el.classList.add("re-doc", "view"); el.innerHTML = richFrom(html) || `<p class="hint">내용 없음</p>`;
+  el.classList.add("re-doc", "view"); el.innerHTML = richLazy(html) || `<p class="hint">내용 없음</p>`;
   el.onclick = e => {
     const li = e.target.closest("ul.check > li"); if (li && e.target === li && e.offsetX < 24) { li.toggleAttribute("data-done"); if (onChange) onChange(richClean(el.innerHTML)); return; }
     const h = e.target.closest(".tg-head"); if (h) h.parentNode.classList.toggle("open");

@@ -16,6 +16,14 @@ const cityOf = id => CITIES.find(c => c.id === id);
 const catName = id => catOf(id) ? catOf(id).name.ko : id || "-";
 const cityName = id => cityOf(id) ? cityOf(id).name.ko : id || "-";
 const imgSrc = p => p || "";
+/* 목록 썸네일: 지도 핀용 작은 사진(images/pins/ · 96px · tools/pin-thumbs.py 가 매시간 만듦 · 이름 규칙은 map.js pinFile 과 같음).
+   방금 올린 사진은 다음 자동 갱신 전까지 파일이 없어서 원본을 받아요 (drawList 의 onerror). */
+function thumbSrc(s) {
+  if (!s.img || s.img.startsWith("data:")) return s.img || "";
+  const t = s.img + "|" + (s.imgPos || ""); let h = 0;
+  for (let i = 0; i < t.length; i++) h = (Math.imul(h, 31) + t.charCodeAt(i)) >>> 0;
+  return `images/pins/${String(s.id).toLowerCase().replace(/[^a-z0-9-]/g, "")}-${("0000000" + h.toString(16)).slice(-8)}.webp`;
+}
 const isOk = s => s.verified !== false;
 const isPub = s => !META[s.id] || META[s.id].published !== false;
 const rateOf = id => +((PRIV[id] || {}).commission_rate || 0);
@@ -112,7 +120,7 @@ function drawList() {
   $("list").innerHTML = head + list.map(s => {
     const c = catOf(s.cat);
     return `<div class="row">
-      <div class="thumb">${s.img ? `<img src="${esc(imgSrc(s.img))}" alt="" style="object-position:${s.imgPos || "50% 50%"}">` : (c ? c.icon : "✨")}</div>
+      <div class="thumb">${s.img ? `<img src="${esc(thumbSrc(s))}" data-full="${esc(imgSrc(s.img))}" data-pos="${esc(s.imgPos || "50% 50%")}" alt="" width="52" height="40" loading="lazy" decoding="async">` : (c ? c.icon : "✨")}</div>
       <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(s.name) : s.name.ko || s.name.en) || "(이름 없음)")}${s.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${needsReview(s) ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${!isPub(s) ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc(s.name.en || "")} · ${esc(s.id)}</small>${needsReview(s) ? `<ul class="rv-list">${s.review.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</div>
       <span class="c-cat">${c ? c.icon + " " : ""}${esc(catName(s.cat))}</span>
       <span class="c-city">${esc(cityName(s.city))}</span>
@@ -121,6 +129,8 @@ function drawList() {
     </div>`;
   }).join("");
   $("list").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEditor(b.dataset.edit));
+  /* 작은 사진이 아직 없으면 원본으로 (핀은 이미 imgPos 에 맞춰 잘려 있고, 원본은 여기서 위치를 맞춰요) */
+  $("list").querySelectorAll(".thumb img").forEach(i => i.onerror = () => { i.onerror = null; i.style.objectPosition = i.dataset.pos; i.src = i.dataset.full; });
 }
 
 /* ===== 편집 창 ===== */
@@ -623,7 +633,7 @@ function openEditor(id, preset, opts = {}) {
   s.menuImgs = s.menuImgs || [];
   function drawBoards() {
     $("mbList").innerHTML = s.menuImgs.map((m, i) => `<div class="mb-item">
-      <div class="mb-img"><img src="${esc(imgSrc(m.src))}" alt=""></div>
+      <div class="mb-img"><img src="${esc(imgSrc(m.src))}" alt="" loading="lazy" decoding="async"></div>
       <input placeholder="이름 (예: 마사지 코스)" data-mb="${i}" value="${esc(m.cap || "")}">
       <div class="mb-btns">
         <button class="btn sm" data-mbl="${i}" type="button" ${i === 0 ? "disabled" : ""}>◀</button>

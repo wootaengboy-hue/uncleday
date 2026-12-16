@@ -169,7 +169,8 @@ function seoDraw() {
   el.querySelectorAll("[data-gko]").forEach(b => b.onclick = () => { GSC.ko = b.dataset.gko === "1"; GSC.qp = 1; seoDraw(); });
   el.querySelectorAll("[data-skwmore]").forEach(b => b.onclick = () => { SEO.kwn = 500; seoDraw(); });
   el.querySelectorAll("[data-gday]").forEach(b => b.onclick = () => { SEO.gday = !SEO.gday; seoDraw(); });
-  if (!GSC.data && !GSC.loading) gscLoad();
+  // 구글 검색 표는 '검색 유입 · 리드' 화면을 열었을 때만 불러요 (포털 첫 화면도 이 함수를 불러요)
+  if (TAB === "home" && PORTAL.view === "seo" && !GSC.data && !GSC.loading) gscLoad();
   el.querySelectorAll("[data-sact=gsc]").forEach(b => b.onclick = () => { GSC.data = null; seoDraw(); });
   el.querySelectorAll("[data-gpg]").forEach(b => b.onclick = () => { const [k, n] = b.dataset.gpg.split(":"); if (k === "query") GSC.qp = +n; else GSC.pp = +n; seoDraw(); });
   el.querySelectorAll("[data-gsize]").forEach(x => x.onchange = () => { GSC.size = +x.value; GSC.qp = GSC.pp = 1; seoDraw(); });

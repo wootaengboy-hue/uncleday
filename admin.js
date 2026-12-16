@@ -516,8 +516,12 @@ function marks(b) {
 }
 async function loadTold() {
   // "확정 안내"를 보낸 예약만 (시간 변경 안내는 확정 안내가 아니에요)
-  const r = await sb.from("booking_events").select("booking_id,action,detail").in("action", ["sent_to_customer", "sent_followup", "customer_kakao"]);
-  if (!r.error) { TOLD.clear(); FOLLOWED.clear(); KAKAO.clear(); r.data.forEach(x => { if (x.action === "sent_followup") { FOLLOWED.add(x.booking_id); return; } if (x.action === "customer_kakao") { KAKAO.add(x.booking_id); return; } const st = x.detail && x.detail.status; if (!st || st === "confirmed") TOLD.add(x.booking_id); }); }
+  // 필요한 칸만 (안내 문구 본문은 안 받음) · 기간은 지금 화면에 있는 예약 중 가장 오래된 접수일부터 (그 전에는 흔적이 없어요)
+  const made = BOOKINGS.concat(TEST_BK).map(b => Date.parse(b.created_at)).filter(Boolean);
+  let q = sb.from("booking_events").select("booking_id,action,detail->>status").in("action", ["sent_to_customer", "sent_followup", "customer_kakao"]);
+  if (made.length) q = q.gte("at", new Date(made.reduce((m, t) => Math.min(m, t)) - 86400e3).toISOString());
+  const r = await q;
+  if (!r.error) { TOLD.clear(); FOLLOWED.clear(); KAKAO.clear(); r.data.forEach(x => { if (x.action === "sent_followup") { FOLLOWED.add(x.booking_id); return; } if (x.action === "customer_kakao") { KAKAO.add(x.booking_id); return; } if (!x.status || x.status === "confirmed") TOLD.add(x.booking_id); }); }
   BOOKINGS.forEach(b => b._custTold = TOLD.has(b.id));
 }
 function exportBookings(list) {
