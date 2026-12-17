@@ -30,7 +30,8 @@ async function loadThreads() {
   CHAT_READY = true; THREADS = r.data;
   await loadChatNames();
 }
-function chatCount() { const n = THREADS.filter(chatUnread).length; const el = $("cntChat"); if (el) el.textContent = n || ""; return n; }
+const chatMarkedTest = th => typeof TEST_REF !== "undefined" && (TEST_REF.th.has(th.id) || TEST_REF.inq.has(th.id) || TEST_IDS.has(th.booking_id));   // 🧪 표시한 대화는 안 읽음 숫자에서 빼요
+function chatCount() { const n = THREADS.filter(th => chatUnread(th) && !chatMarkedTest(th)).length; const el = $("cntChat"); if (el) el.textContent = n || ""; return n; }
 async function chatLink(th) {
   if (th.booking_id) {
     const b = BOOKINGS.find(x => x.id === th.booking_id);
@@ -401,7 +402,7 @@ function ccFlag(c) { if (c === "ZZ") return "🧪"; if (c === "?" || !c) return 
 const CC_PICK = ["GB", "IE", "FR", "DE", "NL", "BE", "CH", "AT", "IT", "ES", "PT", "SE", "NO", "DK", "FI", "PL", "CZ", "RU", "KR", "JP", "CN", "TW", "HK", "SG", "MY", "TH", "PH", "IN", "VN", "US", "CA", "AU", "NZ"];
 function ccArea(c) { return !c ? "알 수 없음" : CC_EU.includes(c) ? "유럽" : CC_AS.includes(c) ? "아시아" : CC_AM.includes(c) ? "미주" : CC_OC.includes(c) ? "오세아니아" : "기타"; }
 // 🧪 테스트 채팅 — 이름·연락처에 test / 테스트 / example.com, 또는 관리자가 '테스트'로 지정 (country = ZZ)
-function chatIsTest(th) { return th.country === "ZZ" || /test|테스트|テスト|测试|тест|example\.(com|org)/i.test((th.name || "") + " " + (th.contact || "")); }
+function chatIsTest(th) { return (typeof TEST_REF !== "undefined" && (TEST_REF.th.has(th.id) || TEST_REF.inq.has(th.id) || TEST_IDS.has(th.booking_id))) || th.country === "ZZ" || /test|테스트|テスト|测试|тест|example\.(com|org)/i.test((th.name || "") + " " + (th.contact || "")); }
 function chatGeo(th) {
   const parts = String(th.page || "").split("|"); const g = parts.length >= 5 ? parts[parts.length - 1] : ""; const [tz, bl, dv] = g.split("~");
   const here = CC_TZ[tz] || (tz && /^Europe\//.test(tz) ? "EU" : "");

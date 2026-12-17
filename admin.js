@@ -64,7 +64,62 @@ const bkDesc = x => x.order("created_at", { ascending: false }).limit(5000);
    BOOKINGS 에서 빠지니 대시보드 · 정산 · 할 일 · 고객 · 월별 보기에 섞이지 않아요. */
 const TEST_IDS = new Set();
 let TEST_BK = [];
+/* 🧪 테스트 문의 · 손님 (universe112 · 손님은 universe96) — 하나라도 걸리면 테스트로 봐요: 문의의 표시 · 손님의 표시 · 테스트 예약 */
+const TEST_REF = { th: new Set(), inq: new Set(), cust: new Set() };
+let TEST_V112 = false;
+const NEED112 = "supabase/universe112.sql 실행 필요";
+async function loadTestRefs() {
+  const [n, i, c] = await Promise.all([sb.from("chat_notes").select("thread_id").eq("is_test", true), sb.from("inquiries").select("id").eq("is_test", true), sb.from("customers").select("id").eq("is_test", true)]);
+  TEST_V112 = !n.error && !i.error;
+  const fill = (set, r, k) => { if (r.error) return; set.clear(); (r.data || []).forEach(x => set.add(x[k])); };
+  fill(TEST_REF.th, n, "thread_id"); fill(TEST_REF.inq, i, "id"); fill(TEST_REF.cust, c, "id");
+}
+const refTest = (th, inq, cust) => !!(th && TEST_REF.th.has(th)) || !!(inq && TEST_REF.inq.has(inq)) || !!(cust && TEST_REF.cust.has(cust));
+const uniqIds = a => [...new Set(a.filter(Boolean))];
+// 문의(대화 · 직접 입력) · 손님의 표시를 저장. 해제는 표시돼 있던 것만 건드려요
+async function writeTestRefs({ threads = [], inquiries = [], customers = [] }, on) {
+  const th = uniqIds(threads).filter(x => on || TEST_REF.th.has(x)), inq = uniqIds(inquiries).filter(x => on || TEST_REF.inq.has(x)), cu = uniqIds(customers).filter(x => on || TEST_REF.cust.has(x));
+  const jobs = [];
+  if (th.length) jobs.push(["th", th, await sb.from("chat_notes").upsert(th.map(t => ({ thread_id: t, is_test: on, updated_at: new Date().toISOString() })), { onConflict: "thread_id" })]);
+  if (inq.length) jobs.push(["inq", inq, await sb.from("inquiries").update({ is_test: on }).in("id", inq)]);
+  if (cu.length) jobs.push(["cust", cu, await sb.from("customers").update({ is_test: on }).in("id", cu)]);
+  let ok = true;
+  jobs.forEach(([k, ids, r]) => {
+    if (r.error) { ok = false; return dbErr(r.error, k === "cust" ? "테스트 표시" : "테스트 표시 (" + NEED112 + ")"); }
+    ids.forEach(id => on ? TEST_REF[k].add(id) : TEST_REF[k].delete(id));
+    if (k === "cust" && typeof CUSTOMERS !== "undefined") CUSTOMERS.forEach(c => { if (ids.includes(c.id)) c.is_test = on; });
+  });
+  return ok;
+}
+// 테스트 예약을 옮기거나 되돌리면 그 예약의 문의 표시도 같이 맞춰요 (해제는 손님 표시까지)
+async function syncTestRefs(bids, on) {
+  const [l, t] = await Promise.all([sb.from("customer_logs").select("thread_id,inquiry_id,customer_id").eq("kind", "crm").in("booking_id", bids), sb.from("chat_threads").select("id").in("booking_id", bids)]);
+  const logs = l.data || [];
+  return writeTestRefs({ threads: TEST_V112 ? [...logs.map(x => x.thread_id), ...(t.data || []).map(x => x.id)] : [], inquiries: TEST_V112 ? logs.map(x => x.inquiry_id) : [], customers: on ? [] : logs.map(x => x.customer_id) }, on);
+}
+// 문의 · 예약 한 건을 표시할 때, 다른 실제 기록이 없는 손님은 손님 표시도 같이 (실제 손님은 남겨요)
+async function soloTestCustomers(src) {
+  const ids = uniqIds(src.customers || []); if (!ids.length) return [];
+  const l = await sb.from("customer_logs").select("thread_id,inquiry_id,booking_id,customer_id").eq("kind", "crm").in("customer_id", ids);
+  if (l.error) return [];
+  const isT = x => src.threads.includes(x.thread_id) || src.inquiries.includes(x.inquiry_id) || src.bookings.includes(x.booking_id) || TEST_REF.th.has(x.thread_id) || TEST_REF.inq.has(x.inquiry_id) || TEST_IDS.has(x.booking_id);
+  return ids.filter(c => (l.data || []).filter(x => x.customer_id === c).every(isT) && !BOOKINGS.some(b => b.customer_id === c && !src.bookings.includes(b.id)));
+}
+// 문의 줄 · 손님 줄의 [🧪 테스트로 표시] · [해제]
+async function markTest({ threads = [], inquiries = [], customers = [], bookings = [] }, on) {
+  if (!TEST_V112 && (threads.length || inquiries.length)) { toast("테스트 표시를 쓰려면 " + NEED112, 6000); return false; }
+  if (!on && customers.length) {   // 손님을 해제하면 그 손님의 문의 표시도 풀어요
+    const l = await sb.from("customer_logs").select("thread_id,inquiry_id").eq("kind", "crm").in("customer_id", uniqIds(customers));
+    threads = [...threads, ...(l.data || []).map(x => x.thread_id)]; inquiries = [...inquiries, ...(l.data || []).map(x => x.inquiry_id)];
+  }
+  const have = BOOKINGS.concat(TEST_BK), bids = uniqIds(bookings).filter(id => have.some(x => x.id === id) && TEST_IDS.has(id) !== on);
+  if (bids.length) await setTest(bids, on);
+  if (!await writeTestRefs({ threads, inquiries, customers }, on)) return false;
+  drawCounts(); toast(on ? "🧪 테스트로 표시했어요 · 숫자에서 뺐어요" : "테스트 표시를 풀었어요 · 다시 세어요");
+  return true;
+}
 async function loadTests() {
+  await loadTestRefs();
   const r = await sb.from("booking_events").select("booking_id,action").in("action", ["test_on", "test_off"]).order("id", { ascending: false }).limit(1000);
   if (r.error) return console.error(r.error);
   const seen = new Set(); TEST_IDS.clear();
@@ -83,6 +138,7 @@ async function setTest(ids, on) {
   if (r.error) { dbErr(r.error, "테스트 표시"); return false; }
   ok.forEach(id => on ? TEST_IDS.add(id) : TEST_IDS.delete(id));
   splitTests(all);
+  await syncTestRefs(ok, on);
   if (typeof loadFlags === "function") await loadFlags();
   drawCounts();
   toast(on ? `${ok.length}건을 🧪 테스트 보관함으로 옮겼어요` : `${ok.length}건을 예약 목록으로 되돌렸어요`);

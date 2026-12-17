@@ -33,6 +33,7 @@ const DONE_ST = ["visited", "settled"];
 const daysAgo = d => d ? Math.floor((Date.now() - new Date(d)) / 864e5) : null;
 const maskContact = c => { c = String(c || ""); const d = c.replace(/\D/g, ""); return d.length >= 8 && !/[A-Za-z@]/.test(c) ? c.replace(/\d(?=\d{4})/g, (x, i) => i < c.length - 8 ? x : "•") : c; };
 
+const custBookingIds = ids => BOOKINGS.concat(TEST_BK).filter(b => ids.includes(b.customer_id)).map(b => b.id);
 // 손님별 이용 통계 (예약 목록에서 계산)
 function custStats(cid) {
   const bs = BOOKINGS.filter(b => b.customer_id === cid);
@@ -69,15 +70,15 @@ async function drawCrm() {
   }
   if (crmView === "trash") return drawTrash(el);
   if (crmView === "resv" && typeof drawResv === "function") return drawResv(el);
-  const live = crmLive();
-  crmSel.forEach(id => { if (!live.some(c => c.id === id)) crmSel.delete(id); });
-  const rows = live.map(c => ({ c, s: custStats(c.id) }));
+  const everyC = crmLive(), live = everyC.filter(c => !c.is_test), testSeg = crmSeg === "test";   // 테스트 손님은 '🧪 테스트'에서만
+  crmSel.forEach(id => { if (!(testSeg ? everyC : live).some(c => c.id === id)) crmSel.delete(id); });
+  const rows = live.map(c => ({ c, s: custStats(c.id) })), everyRows = everyC.map(c => ({ c, s: custStats(c.id) }));
   const segFn = (SEGS.find(x => x[0] === crmSeg) || SEGS[0])[2];
   const q = crmQ.trim().toLowerCase();
-  const list = rows.filter(({ c, s }) => segFn(c, s) && (!crmTag || (c.tags || []).includes(crmTag))
+  const list = (testSeg ? everyRows : rows).filter(({ c, s }) => segFn(c, s) && (!crmTag || (c.tags || []).includes(crmTag))
     && (!q || [c.name, c.contact, (c.tags || []).join(" "), c.memo].join(" ").toLowerCase().includes(q)));
   const tagsAll = [...new Set(live.flatMap(c => c.tags || []))].sort();
-  const sum = k => rows.filter(({ c, s }) => SEGS.find(x => x[0] === k)[2](c, s)).length;
+  const sum = k => (k === "test" ? everyRows : rows).filter(({ c, s }) => SEGS.find(x => x[0] === k)[2](c, s)).length;
   const totalPaid = rows.reduce((t, r) => t + r.s.paid, 0), repeat = sum("repeat"), visited = rows.filter(r => r.s.done > 0).length;
   el.innerHTML = `
     <div class="kpis" style="margin-top:14px">
@@ -105,7 +106,7 @@ async function drawCrm() {
       <td class="num">${s.paid ? vnd(s.paid) : `<span class="hint">-</span>`}</td>
       <td>${s.lastVisit ? `${s.lastVisit.slice(5).replace("-", "/")} <small class="hint">${daysAgo(s.lastVisit)}일 전</small>` : `<small class="hint">-</small>`}</td>
       <td>${s.fav ? `${esc((shopById(s.fav) || {}).name ? shopById(s.fav).name.ko : s.fav)} <small class="hint">${s.favN}회</small>` : `<span class="hint">-</span>`}</td>
-      <td class="c">${c.marketing_ok ? "✅" : `<span class="hint">—</span>`}${s.coupons ? ` 🎟${s.coupons}` : ""}</td>${CRM_V96 ? `<td class="nw"><button class="btn sm" data-hide="${c.id}">숨김</button></td>` : ""}</tr>`).join("")
+      <td class="c">${c.marketing_ok ? "✅" : `<span class="hint">—</span>`}${s.coupons ? ` 🎟${s.coupons}` : ""}</td>${CRM_V96 ? `<td class="nw"><button class="btn sm" data-hide="${c.id}">숨김</button>${c.is_test ? ` <button class="btn sm" data-untest="${c.id}">해제</button>` : ""}</td>` : ""}</tr>`).join("")
       || `<tr><td colspan="9" class="hint" style="padding:24px;text-align:center">${live.length ? "조건에 맞는 손님이 없어요" : "아직 손님이 없어요. 예약이 들어오면 연락처별로 자동으로 생겨요."}</td></tr>`}</tbody></table></div>
     ${list.length > 500 ? `<p class="hint">앞의 500명만 보여요. 검색이나 조건으로 좁혀 주세요.</p>` : ""}
     <p class="hint" style="margin-top:10px">💡 같은 <b>연락처</b>로 들어온 예약은 한 손님으로 자동으로 묶여요 (010-1234-5678 = +82 10 1234 5678, 카톡 ID는 대소문자·띄어쓰기 무시). 연락처가 없는 예약은 묶이지 않아요.</p>`;
@@ -116,6 +117,7 @@ async function drawCrm() {
   $("crmCoupons").onclick = openCouponList;
   el.querySelectorAll("tr[data-cid]").forEach(tr => tr.onclick = e => { if (e.target.closest("input,button")) return; openCustomer(tr.dataset.cid); });
   el.querySelectorAll("[data-hide]").forEach(b => b.onclick = e => { e.stopPropagation(); crmHide([b.dataset.hide], () => drawCrm()); });
+  el.querySelectorAll("[data-untest]").forEach(b => b.onclick = async e => { e.stopPropagation(); b.disabled = true; if (await markTest({ customers: [b.dataset.untest], bookings: custBookingIds([b.dataset.untest]) }, false)) drawCrm(); else b.disabled = false; });
   el.querySelectorAll("[data-sel]").forEach(x => x.onchange = () => { x.checked ? crmSel.add(x.dataset.sel) : crmSel.delete(x.dataset.sel); drawCrm(); });
   $("crmAll").onchange = e => { list.slice(0, 500).forEach(({ c }) => e.target.checked ? crmSel.add(c.id) : crmSel.delete(c.id)); drawCrm(); };
   if ($("crmBulkClear")) {
@@ -125,8 +127,8 @@ async function drawCrm() {
     if ($("crmBulkHide")) {
       $("crmBulkHide").onclick = () => crmHide([...crmSel], () => drawCrm());
       $("crmBulkTest").onclick = async () => {
-        const ids = [...crmSel], res = await sb.from("customers").update({ is_test: true }).in("id", ids); if (res.error) return dbErr(res.error, "테스트 표시");
-        CUSTOMERS.forEach(c => { if (ids.includes(c.id)) c.is_test = true; }); crmSel.clear(); toast(`${ids.length}명에 🧪 테스트 표시를 했어요`); drawCrm();
+        const ids = [...crmSel]; if (!await markTest({ customers: ids, bookings: custBookingIds(ids) }, true)) return;
+        crmSel.clear(); drawCrm();
       };
     }
   }
@@ -218,7 +220,7 @@ async function openCustomer(cid) {
   d.querySelector("#cuSave").onclick = async () => {
     const ok = d.querySelector("#cuOk"), upd = { name: d.querySelector("#cuName").value.trim() || null, tags, memo: d.querySelector("#cuMemo").value.trim() || null, updated_at: new Date().toISOString() };
     const logsAdd = [];
-    if (d.querySelector("#cuTest")) upd.is_test = d.querySelector("#cuTest").checked;
+    const testTo = d.querySelector("#cuTest") ? d.querySelector("#cuTest").checked : !!c.is_test;
     if (ok.checked !== !!c.marketing_ok) {
       upd.marketing_ok = ok.checked;
       if (ok.checked) { upd.marketing_at = new Date().toISOString(); upd.marketing_src = ok.dataset.src || "관리자 입력"; logsAdd.push({ customer_id: cid, kind: "consent", body: `안내 받기 동의 기록: ${upd.marketing_src}` }); }
@@ -226,7 +228,8 @@ async function openCustomer(cid) {
     }
     const r = await sb.from("customers").update(upd).eq("id", cid); if (r.error) return dbErr(r.error);
     if (logsAdd.length) await sb.from("customer_logs").insert(logsAdd);
-    Object.assign(c, upd); d.remove(); toast("저장했어요"); if (TAB === "crm") drawCrm();
+    Object.assign(c, upd); d.remove(); toast("저장했어요");
+    if (testTo !== !!c.is_test) await markTest({ customers: [cid], bookings: custBookingIds([cid]) }, testTo); if (TAB === "crm") drawCrm();
   };
 }
 
@@ -294,6 +297,7 @@ function wishOpen(w, shopId) {
   return { open, md: open.slice(5).replace("-", "/"), left: Math.round((Date.parse(open) - Date.parse(today)) / 864e5), waiting: Date.now() < Date.parse(open + "T09:00:00+07:00") };
 }
 function wishOpenChip(w, shopId) {
+  if (!w || !w.wish_notify) return "";   // '📅 오픈 알림 받기'를 켠 건만 D-n · 오늘 오픈 · 오픈 지남 칩
   const o = wishOpen(w, shopId); if (!o) return "";
   const { left, md } = o;
   if (o.waiting) return `<span class="chip">📅 D-${left} · ${md}${left ? "" : " 9시"} 오픈</span>`;
@@ -309,22 +313,27 @@ function wishForBooking(logs, b) {
 const wishFields = w => `<div class="wish-f"><label class="f"><span>희망 날짜</span><input type="date" data-wish="date" value="${esc((w && w.wish_date) || "")}"></label>
   <label class="f"><span>인원</span><input type="number" min="1" max="30" inputmode="numeric" data-wish="people" value="${esc(String((w && w.wish_people) || ""))}"></label>
   <label class="f"><span>희망 메뉴</span><input data-wish="menu" maxlength="200" value="${esc((w && w.wish_menu) || "")}" placeholder="예: 아로마 90분"></label></div>
+  <label class="sl-ck wish-nt"><input type="checkbox" data-wish="notify" ${w && w.wish_notify ? "checked" : ""}><span><b>📅 오픈 알림 받기</b><small>켠 건만 예약 오픈일 오전 9시에 슬랙으로 알려요</small></span></label>
   <p class="hint">날짜가 '1월 중순'처럼 대략이면 날짜 칸은 비우고 메모에 적어 주세요.</p>`;
 // 창에서 읽기 · 인원이 1~30 밖이면 null 대신 false
 function wishRead(d) {
   const v = k => d.querySelector(`[data-wish="${k}"]`).value.trim(), p = v("people");
   if (p && !(/^\d+$/.test(p) && +p >= 1 && +p <= 30)) return false;
-  return { wish_date: v("date") || null, wish_people: p ? +p : null, wish_menu: v("menu") || null };
+  return { wish_date: v("date") || null, wish_people: p ? +p : null, wish_menu: v("menu") || null, wish_notify: d.querySelector('[data-wish="notify"]').checked };
 }
 const NEED109 = "희망 날짜는 저장되지 않았어요 · supabase/universe109.sql 을 실행해 주세요";
 // universe109 전에도 나머지는 저장돼요: 칸이 없다는 오류면 희망 칸을 빼고 한 번 더
 async function wishSave(row, send) {
-  let r = await send(row);
+  let r = await send(row), noNotify = false;
+  if (r.error && /wish_notify/.test(r.error.message || "")) {   // universe112 전: 체크 칸만 빼고 저장
+    noNotify = !!row.wish_notify; row = { ...row }; delete row.wish_notify; r = await send(row);
+  }
   if (r.error && /wish_/.test(r.error.message || "")) {
-    const rest = { ...row }; delete rest.wish_date; delete rest.wish_people; delete rest.wish_menu;
+    const rest = { ...row }; delete rest.wish_date; delete rest.wish_people; delete rest.wish_menu; delete rest.wish_notify;
     r = await send(rest);
     if (!r.error && wishHas(row)) r.wishSkipped = true;
   }
+  if (!r.error && noNotify) r.notifySkipped = true;
   return r;
 }
 
