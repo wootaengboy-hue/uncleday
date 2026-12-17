@@ -114,7 +114,9 @@ const managed = b => DONE_BK.includes(b.status) || (b.status === "cancelled" && 
 const cxAfter = b => b.status === "cancelled" && !!FLAGS[b.id];
 const wasChanged = b => !!(FLAGS[b.id] && FLAGS[b.id].ch);
 const needTell = b => b.status === "confirmed" || cxAfter(b);
-const toldStale = b => { const f = FLAGS[b.id]; if (!f) return false; const c = b.status === "cancelled" ? f.cx : f.ch; return !!c && (!SHOPTOLD[b.id] || Date.parse(SHOPTOLD[b.id]) < Date.parse(c)); };
+// 방문 완료 · 정산 · 노쇼는 업체에 다시 알릴 일이 없어요 (버튼도 없음) · toldOld = 알린 뒤에 바뀜
+const toldStale = b => needTell(b) && toldOld(b);
+const toldOld = b => { const f = FLAGS[b.id]; if (!f) return false; const c = b.status === "cancelled" ? f.cx : f.ch; return !!c && (!SHOPTOLD[b.id] || Date.parse(SHOPTOLD[b.id]) < Date.parse(c)); };
 const resvBadge = b => {
   const now = b.status === "confirmed" && wasChanged(b);   // 지금 상태가 '확정 후 변경'이면 그쪽을 굵게, '확정'은 흐리게
   return (cxAfter(b) ? `<span class="st cancelled">확정 후 취소</span>` : now ? `<span class="st-dim">${stBadge(b.status)}</span>` : stBadge(b.status))
@@ -136,7 +138,7 @@ async function loadV97() {
 const toldTxt = id => {
   const b = BOOKINGS.find(x => x.id === id);
   if (b && toldStale(b)) return `⚠ ${b.status === "cancelled" ? "취소를" : "변경을"} 업체에 다시 알려 주세요`;
-  return SHOPTOLD[id] ? `업체 알림 완료 · ${dt(SHOPTOLD[id])}` : "";
+  return SHOPTOLD[id] && !(b && toldOld(b)) ? `업체 알림 완료 · ${dt(SHOPTOLD[id])}` : "";
 };
 
 /* ----- 업체에 보내는 '확정 · 변경 · 취소 안내' 문구 (손님 연락처 · 요청사항은 넣지 않아요) ----- */
