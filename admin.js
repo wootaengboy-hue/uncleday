@@ -476,7 +476,7 @@ function drawDash() {
 const BKF0 = { st: "all", q: "", from: "", to: "", todo: "", col: {}, chip: "" };   // chip: 위 상태 칩 · col: 표 첫 줄에서 고른 값 (바꿀 때는 새 객체로)
 let bkF = { ...BKF0 };
 // 정산 화면에서 넘어올 때 쓰는 조건 (bkF.st)
-const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b.status === "confirmed"], ["changed", "확정 후 변경", b => b.status === "confirmed" && wasChanged(b)],
+const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b.status === "confirmed"],
   ["visited", "방문완료·정산 전", b => b.status === "visited"], ["settled", "정산완료", b => b.status === "settled"],
   ["closed", "확정 후 취소", b => b.status === "cancelled"], ["noshow", "노쇼", b => b.status === "noshow"]];
 // 목록은 admin-resv.js 의 drawResv (확정 전 손님 + 모든 예약 한 표)
@@ -687,7 +687,7 @@ async function openBooking(id) {
   fillMenus(); $("eShop").onchange = fillMenus;
 
   function drawTop() {
-    $("pSt").innerHTML = stBadge(b.status);
+    $("pSt").innerHTML = stBadge(b.status) + (typeof chgBadge === "function" ? chgBadge(b) : "");
     const locked = b.status === "settled";
     const btns = [["requested", "접수로"], ["shop_ok", "업체 가능"], ["confirmed", "✅ 예약 확정"], ["rejected", "업체 불가"], ["visited", "🙌 방문 완료"], ["noshow", "노쇼"], ["cancelled", "취소"]];
     $("stBtns").innerHTML = locked ? `<span class="hint">정산이 끝난 예약이라 상태와 금액을 바꿀 수 없어요. (정산 탭에서 입금 확인을 취소하면 바꿀 수 있어요)</span>`
@@ -823,7 +823,7 @@ async function openBooking(id) {
     }
     // 누른 순간에 먼저 보여 주고, 저장에 실패하면 원래대로 돌려요
     saving = true;
-    $("pSt").innerHTML = stBadge(st);
+    $("pSt").innerHTML = stBadge(st) + (typeof chgBadge === "function" ? chgBadge(b) : "");
     $("stBtns").querySelectorAll("[data-st]").forEach(x => { x.classList.toggle("cur", x.dataset.st === st); x.disabled = true; if (x.dataset.st === st) x.textContent = "저장 중…"; });
     try {
       b = await updBooking(b.id, patch, "상태 변경");

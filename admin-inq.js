@@ -152,7 +152,7 @@ function inqFilter() {
 const inqWish = r => r.manual || r.note || null;
 const inqWishHtml = r => { const w = inqWish(r) || {}, st = inqCur(r).s;
   const chip = (text, cls = "", tip = "") => `<button type="button" class="wchip${cls}" data-inqwish="${esc(r.th.id)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(text)}</button>`;
-  const off = r.hidden || r.test || (st && ["ok", "chg", "cx", "cxb", "done", "direct"].includes(st.k)) || wishBooked(r.cust || (r.bk && r.bk.customer_id) || (r.log && r.log.customer_id), w.wish_date);
+  const off = r.hidden || r.test || (st && ["ok", "cx", "cxb", "done", "direct"].includes(st.k)) || wishBooked(r.cust || (r.bk && r.bk.customer_id) || (r.log && r.log.customer_id), w.wish_date);
   return `<div class="inq-wish">${w.wish_date ? chip("📅 " + wishDay(w.wish_date)) : chip("📅 희망 날짜 추가", " add")}${w.wish_people ? chip(`👥 ${w.wish_people}명`) : ""}${w.wish_menu ? chip("🍽 " + w.wish_menu, "", w.wish_menu) : ""}${off ? "" : wishOpenChip(w, r.shops[0])}</div>`; };
 // 행 옆 최신 상태 배지 하나 (예약관리와 같은 함수) + '나중에 예약' · '답장 안 함'
 function inqCur(r) {
