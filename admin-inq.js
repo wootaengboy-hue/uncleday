@@ -138,14 +138,20 @@ function inqFilter() {
 }
 // 문의 한 줄의 희망 날짜: 카톡 · 전화는 문의 줄, 채팅은 상담 기록
 const inqWish = r => r.manual || r.note || null;
-const inqWishHtml = r => { const w = inqWish(r);
-  return `<div class="inq-wish">${wishLine(w)}${w && w.wish_date ? "" : `<button type="button" class="wish-add" data-inqwish="${esc(r.th.id)}">희망 날짜 입력</button>`}</div>`; };
+const inqWishHtml = r => { const w = inqWish(r) || {}, st = inqCur(r).s;
+  const chip = (text, cls = "", tip = "") => `<button type="button" class="wchip${cls}" data-inqwish="${esc(r.th.id)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(text)}</button>`;
+  const off = r.hidden || r.test || (st && (["ok", "chg", "cx", "done", "direct"].includes(st.k) || st.closed)) || wishBooked(r.cust || (r.bk && r.bk.customer_id) || (r.log && r.log.customer_id), w.wish_date);
+  return `<div class="inq-wish">${w.wish_date ? chip("📅 " + wishDay(w.wish_date)) : chip("📅 희망 날짜 추가", " add")}${w.wish_people ? chip(`👥 ${w.wish_people}명`) : ""}${w.wish_menu ? chip("🍽 " + w.wish_menu, "", w.wish_menu) : ""}${off ? "" : wishOpenChip(w, r.shops[0])}</div>`; };
 // 행 옆 최신 상태 배지 하나 (예약관련고객 탭과 같은 함수) + '나중에 예약' · '답장 안 함'
-function inqState(r) {
+function inqCur(r) {
   let b = r.bk || (r.linked && BOOKINGS.find(x => x.id === r.linked)) || null, s = null;
   // 지난 예약이 끝난 뒤 같은 대화에서 새로 반영했으면 새 기록이 최신이에요
   if (b && r.log && !r.log.booking_id && ["inquiry", "booked"].includes(r.mark) && ["cancelled", "noshow", "visited", "settled", "rejected"].includes(b.status) && r.log.at > (b.created_at || "")) b = null;
   if (b) s = bkState(b); else if (r.log) s = logState(r.log);
+  return { b, s };
+}
+function inqState(r) {
+  const { s } = inqCur(r);
   const badge = s ? rsBadge(s.k, s.k === "ask" && r.mark === "booked" ? "예약함" : "") : "";
   const res = !s || r.res === "later" || r.res === "wait" ? `<span class="inq-r ${r.res}">${INQ_RES[r.res]}</span>` : "";
   return badge + res;

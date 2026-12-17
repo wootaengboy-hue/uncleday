@@ -284,6 +284,18 @@ const wishDay = v => { const d = new Date(v + "T00:00:00Z"); return `${v.slice(5
 const wishTxt = w => !wishHas(w) ? "" : [w.wish_date ? wishDay(w.wish_date) : "날짜 미정", w.wish_people ? w.wish_people + "명" : "", w.wish_menu || ""].filter(Boolean).join(" · ");
 const wishLine = w => wishHas(w) ? `<span class="wish">📅 희망 ${esc(wishTxt(w))}</span>` : "";
 // 예약에 붙은 희망 날짜: 그 예약에 연결된 반영 기록 → 없으면 같은 손님의 연결 안 된 기록(확정 전이거나 희망 날짜가 방문일과 같을 때)
+// 예약 오픈일 칩: 희망 날짜 - 업체의 예약 가능 기간(일, 없으면 7) · 방문일이 지났으면 안 보여요
+function wishOpenChip(w, shopId) {
+  if (!w || !w.wish_date) return "";
+  const today = vnToday(); if (w.wish_date < today) return "";
+  const s = shopId ? shopById(shopId) : null, n = (s && +s.booking_window_days) || 7;
+  const open = new Date(Date.parse(w.wish_date + "T00:00:00Z") - n * 864e5).toISOString().slice(0, 10);
+  const left = Math.round((Date.parse(open) - Date.parse(today)) / 864e5);
+  if (left > 0) return `<span class="chip">📅 D-${left} · ${open.slice(5).replace("-", "/")} 오픈</span>`;
+  return left === 0 ? `<span class="chip today">오늘 오픈 · 업체에 예약</span>` : `<span class="chip late">오픈 지남 · 확인 필요</span>`;
+}
+// 같은 손님의 그 날짜 예약이 이미 확정 · 취소 · 방문 쪽이면 칩을 숨겨요
+const wishBooked = (cust, date) => !!cust && BOOKINGS.some(b => b.customer_id === cust && b.visit_date === date && ["confirmed", "cancelled", "noshow", "visited", "settled"].includes(b.status));
 function wishForBooking(logs, b) {
   const has = logs.filter(wishHas);
   return has.find(l => l.booking_id === b.id) || has.find(l => !l.booking_id && b.customer_id && l.customer_id === b.customer_id

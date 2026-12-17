@@ -340,6 +340,7 @@ function openEditor(id, preset, opts = {}) {
           <label class="f"><span>닫는 시간</span><input type="time" data-k="close" value="${esc(s.close)}"></label>
         </div>
         <div class="f"><span>쉬는 요일</span><div class="checks">${DAYS.map((d, i) => `<label><input type="checkbox" data-day="${i}" ${s.closed.includes(i) ? "checked" : ""}>${d}</label>`).join("")}</div></div>
+        <label class="f"><span>예약 가능 기간(일) <small class="hint">업체가 방문 며칠 전부터 예약을 받는지 · 비우면 7일 · 오픈일에 관리자 슬랙으로 알려요</small></span><input type="number" min="1" max="365" inputmode="numeric" data-k="booking_window_days" value="${esc(s.booking_window_days || "")}" placeholder="7"></label>
         <div class="f"><label class="hw-on"><input type="checkbox" id="hwOn" ${s.hours ? "checked" : ""}> 🕒 요일마다 시간이 다르거나 점심시간(쉬는 시간)이 있어요 <small class="hint">병원처럼 · 켜면 위 여는 · 닫는 시간 · 쉬는 요일 대신 아래 표를 써요</small></label>
           <div id="hwBox" ${s.hours ? "" : "hidden"}></div></div>
         <div class="f"><span>응대 가능 언어</span><div class="checks">${STAFF.map(([k, v]) => `<label><input type="checkbox" data-lang="${k}" ${s.staffLangs.includes(k) ? "checked" : ""}>${v}</label>`).join("")}</div></div>
@@ -384,6 +385,7 @@ function openEditor(id, preset, opts = {}) {
     const [a, b] = el.dataset.k.split(".");
     let v = el.value;
     if (a === "rating" || a === "reviews") v = +v || 0;
+    if (a === "booking_window_days") { const n = parseInt(v, 10); if (n >= 1) s[a] = Math.min(365, n); else delete s[a]; return; }
     if (b) s[a][b] = v; else s[a] = v;
     if (a === "name") {
       title();
