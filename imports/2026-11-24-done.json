@@ -2014,6 +2014,6 @@
     {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 예약 대기 상태 (오픈 전 희망 날짜) 구분 · 보류 풀기 (universe111)", "note": "universe111 실행은 대표님 확인 필요 · 12/17 main 반영.", "memo": "admin-crm.js · admin-inq.js · admin-resv.js · admin.html · supabase/universe111.sql"},
     {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 예약 상태 기준 정리 · 취소 확정 전/후 구분 (universe111 새로 작성)", "note": "universe111 실행은 대표님 확인 필요 · 12/17 main 반영.", "memo": "admin-resv.js · admin-inq.js · admin-crm.js · admin.html · supabase/universe111.sql"},
     {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 테스트 건 제외 · 취소 칩 묶기 · 오픈 알림 체크박스 (universe112)", "note": "universe112 대표님 실행 · 12/17 main 반영.", "memo": "admin.js · admin-chat.js · admin-crm.js · admin-inq.js · admin-resv.js · admin.html · supabase/universe112.sql"},
-    {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 예약관련고객 테스트 표시를 체크박스 선택 방식으로", "note": "main 에는 아직 안 올림.", "memo": "admin-resv.js · admin.html"}
+    {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 예약관련고객 테스트 표시를 체크박스 선택 방식으로", "note": "12/17 main 반영.", "memo": "admin-resv.js · admin.html"}
   ]
 }
