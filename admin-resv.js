@@ -230,7 +230,7 @@ function kpiHtml() {
   const top = Object.entries(by).sort((x, y) => y[1].n - x[1].n || y[1].p - x[1].p).slice(0, 3);
   const k = (t, b, e, c) => `<div class="kpi ${c || ""}"><small>${t}</small><b>${b}</b><em>${e}</em></div>`;
   const per = (KPI_PER.find(x => x[0] === KPI_P) || [])[1] || "";
-  const head = `<button type="button" class="kpi-tg ${KPI_OPEN ? "on" : ""}" id="kpiTg" aria-expanded="${KPI_OPEN}"><span>📊 예약 숫자 요약 <small>${per} · 예약 ${A.length}건 · ${ppl(A)}명${bad ? ` · 취소·노쇼 ${bad}` : ""}${need ? ` · 방문 확인 ${need}` : ""}</small></span><i>${KPI_OPEN ? "접기 ▴" : "펼치기 ▾"}</i></button>`;
+  const head = `<button type="button" class="kpi-tg ${KPI_OPEN ? "on" : ""}" id="kpiTg" aria-expanded="${KPI_OPEN}"><span>📊 예약 숫자 요약 <small>${per} · 예약 ${A.length}건 · ${ppl(A)}명${bad ? ` · 취소·노쇼 ${bad}건 ${ppl(cx) + ppl(ns)}명` : ""}${need ? ` · 방문 확인 ${need}` : ""}</small></span><i>${KPI_OPEN ? "접기 ▴" : "펼치기 ▾"}</i></button>`;
   if (!KPI_OPEN) return `<div class="kpi-wrap">${head}</div>`;
   return `<div class="kpi-wrap">${head}<div class="kpi-body"><div class="kpi-bar"><div class="bk-views kpi-per">${KPI_PER.map(([v, n]) => `<button type="button" class="chip ${KPI_P === v ? "on" : ""}" data-kpip="${v}">${n}</button>`).join("")}</div><span class="hint">방문일 기준 · 🧪 테스트 제외 · 취소 · 노쇼 · 업체 불가는 건수에서 뺐어요</span></div>
     <div class="kpis kpi-row">
@@ -238,7 +238,7 @@ function kpiHtml() {
       ${k("총 예약 인원", ppl(A) + "명", A.length ? `건당 평균 ${(ppl(A) / A.length).toFixed(1)}명` : "-")}
       ${k("앞으로 올 예약", up.length + "건", `${ppl(up)}명`)}
       ${k("방문 완료", done.length + "건", `${ppl(done)}명 · ${A.length ? Math.round(done.length / A.length * 100) : 0}%`)}
-      ${k("취소 · 노쇼", bad + "건", `취소 ${cx.length} · 노쇼 ${ns.length} · ${rate}%`, bad ? "alert" : "")}
+      ${k("취소 · 노쇼", `${bad}건 · ${ppl(cx) + ppl(ns)}명`, `취소 ${cx.length}건 ${ppl(cx)}명 · 노쇼 ${ns.length}건 ${ppl(ns)}명 · ${rate}%`, bad ? "alert" : "")}
       ${k("방문 확인 필요", need + "건", "손님에게 '다녀왔어요'를 물어볼 예약", need ? "alert" : "")}
       <div class="kpi kpi-top"><small>예약 많은 업체</small>${top.length ? top.map(([n, v], i) => `<div class="kt"><span>${i + 1}. ${esc(n)}</span><b>${v.n}건 · ${v.p}명</b></div>`).join("") : `<em>-</em>`}</div>
     </div></div></div>`;
