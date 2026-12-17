@@ -175,6 +175,13 @@ function shopOpenBtns(ct) {
     + (kakaoLink(ct.kakao) ? a(kakaoLink(ct.kakao), "💬 업체 카톡 열기") : "")
     + (ct.kakao ? `<span class="hint">카톡 · 기타: ${esc(ct.kakao)}</span>` : "");
 }
+// 예약 상세에 희망 날짜 한 줄
+async function loadBkWish(b) {
+  const get = (col, v) => sb.from("customer_logs").select("*").eq("kind", "crm").eq(col, v).order("id", { ascending: false }).limit(50);
+  const r = await Promise.all([get("booking_id", b.id), b.customer_id ? get("customer_id", b.customer_id) : Promise.resolve({ data: [] })]);
+  const w = wishForBooking([...(r[0].data || []), ...(r[1].data || [])], b), el = document.getElementById("bkWish");
+  if (el && w) { el.innerHTML = wishLine(w); el.hidden = false; }
+}
 // 예약 상세를 열고 '업체에 알리기' 칸으로
 async function openShopTell(id) {
   await openBooking(id);
@@ -521,11 +528,11 @@ async function drawResv(el) {
   };
   const small = (...a) => `<br><small class="hint">${a.filter(Boolean).join(" · ")}</small>`;
   const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("방문", `<span class="chip today">날짜 입력 전</span>`)}${td("기록일", esc(dt(p.l.at)))}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
-    ${td("업체 · 메뉴", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
+    ${td("업체 · 메뉴", (p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`) + `<br>${wishLine(p.l) || `<small class="hint">희망 날짜 미입력</small>`}`)}
     ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && p.s.k === "ask" ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}`)}
     ${td("", btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="" data-cust="${esc(p.l.customer_id)}">⏸ 예약 보류로 바꾸기</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`), "", p.l.customer_id))}</tr>`;
   const rowB = ({ b, s }) => `<tr class="click" data-open="${b.id}">${td("방문", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}`)}${td("기록일", esc(dt(b.created_at)))}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
-    ${td("업체 · 메뉴", `${esc(shopName(b))}${small(esc(b.menu_name || "-"))}`)}
+    ${td("업체 · 메뉴", `${esc(shopName(b))}${small(esc(b.menu_name || "-"))}${wishForBooking(logs, b) ? `<br>${wishLine(wishForBooking(logs, b))}` : ""}`)}
     ${td("상태", `${rsBadge(s.k)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, esc(b.code), noOf[b.id] ? "문의 #" + noOf[b.id] : "")}`)}
     ${td("", btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="${b.id}" data-cust="${esc(b.customer_id || "")}">⏸ 예약 보류로 바꾸기</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", `<button class="btn sm danger" data-cxbk="${b.id}">확정 후 취소</button>`, b.customer_id || "", b.id))}</tr>`;
   if (crmView !== "resv") return;

@@ -627,6 +627,7 @@ async function openBooking(id) {
     <div class="panel-head"><h2><span class="bk-code">${esc(b.code)}</span> · ${esc(b.customer_name || "")}</h2><span id="pSt"></span><button class="btn" id="pCancel">닫기</button></div>
     <div class="panel-body">
       <div class="box next-box" id="nextBox"></div>
+      <div class="box" id="bkWish" hidden></div>
       <div class="box"><h3>진행 상태</h3>
         <div class="btn-row" id="stBtns"></div>
         <div class="btn-row" style="margin-top:8px"><button type="button" class="btn sm" id="testBtn"></button></div>
@@ -917,7 +918,7 @@ async function openBooking(id) {
     }).join("") || `<li>기록이 없어요</li>`;
     drawTrace();
   }
-  drawTop(); loadEvents();
+  drawTop(); loadEvents(); if (typeof loadBkWish === "function") loadBkWish(b);
   const tc = document.getElementById("toCust"); if (tc) tc.onclick = async e => { e.preventDefault(); if (CRM_READY === null) await loadCrm(); if (CRM_READY) openCustomer(b.customer_id); else toast("고객 관리 준비(crm.sql)가 아직이에요"); };
 }
 

@@ -154,7 +154,7 @@ async function openCustomer(cid) {
   const d = document.createElement("div"); d.className = "overlay center";
   d.innerHTML = `<div class="modal crm-modal" style="width:min(1040px,calc(100% - 32px))">
     <div class="crm-head"><div>${c.hidden_at ? `<div class="notice warn">🙈 숨긴 손님이에요 (${dt(c.hidden_at)} 에 숨김)</div>` : ""}<h2 style="margin:0">👤 <input id="cuName" class="cu-name" value="${esc(c.name || "")}" placeholder="이름"></h2>
-      <div class="hint">${esc(c.contact || "")} · ${LANG_KO[c.lang] || c.lang || ""} · 처음 ${dt(c.first_at)} · 최근 ${dt(c.last_at)}</div></div>
+      <div class="hint">${esc(c.contact || "")} · ${LANG_KO[c.lang] || c.lang || ""} · 처음 ${dt(c.first_at)} · 최근 ${dt(c.last_at)}</div>${wishLine((logs.data || []).find(l => l.kind === "crm" && wishHas(l)))}</div>
       <div class="btn-row" style="margin:0"><button class="btn main" id="cuMsg">💬 메시지</button><button class="btn" id="cuCoupon">🎟 쿠폰 발급</button>${!CRM_V96 ? "" : c.hidden_at ? `<button class="btn" id="cuRestore">👁 다시 보이기</button>` : `<button class="btn" id="cuHide">🙈 숨기기</button>`}</div></div>
     <div class="crm-body">
     <div class="kpis crm-kpis">
@@ -277,6 +277,39 @@ function drawTrash(el) {
 
 // 이력 표에 적힌 말을 화면 말로
 const histKo = a => ({ "문의중": "예약관련고객 등록(문의중)", "예약함": "예약관련고객 등록(예약함)", "예약 변경": "확정 후 변경" })[a] || a;
+
+/* ----- 📅 희망 날짜 · 인원 · 메뉴 (universe109) · 채팅 상담 기록 · 카톡/전화 문의 · 반영 기록이 같은 칸 이름을 써요 ----- */
+const wishHas = w => !!(w && (w.wish_date || w.wish_people || w.wish_menu));
+const wishDay = v => { const d = new Date(v + "T00:00:00Z"); return `${v.slice(5, 7)}/${v.slice(8, 10)}(${"일월화수목금토"[d.getUTCDay()]})`; };
+const wishTxt = w => !wishHas(w) ? "" : [w.wish_date ? wishDay(w.wish_date) : "날짜 미정", w.wish_people ? w.wish_people + "명" : "", w.wish_menu || ""].filter(Boolean).join(" · ");
+const wishLine = w => wishHas(w) ? `<span class="wish">📅 희망 ${esc(wishTxt(w))}</span>` : "";
+// 예약에 붙은 희망 날짜: 그 예약에 연결된 반영 기록 → 없으면 같은 손님의 연결 안 된 기록(확정 전이거나 희망 날짜가 방문일과 같을 때)
+function wishForBooking(logs, b) {
+  const has = logs.filter(wishHas);
+  return has.find(l => l.booking_id === b.id) || has.find(l => !l.booking_id && b.customer_id && l.customer_id === b.customer_id
+    && (["requested", "shop_ok", "reschedule"].includes(b.status) || l.wish_date === b.visit_date)) || null;
+}
+const wishFields = w => `<div class="wish-f"><label class="f"><span>희망 날짜</span><input type="date" data-wish="date" value="${esc((w && w.wish_date) || "")}"></label>
+  <label class="f"><span>인원</span><input type="number" min="1" max="30" inputmode="numeric" data-wish="people" value="${esc(String((w && w.wish_people) || ""))}"></label>
+  <label class="f"><span>희망 메뉴</span><input data-wish="menu" maxlength="200" value="${esc((w && w.wish_menu) || "")}" placeholder="예: 아로마 90분"></label></div>
+  <p class="hint">날짜가 '1월 중순'처럼 대략이면 날짜 칸은 비우고 메모에 적어 주세요.</p>`;
+// 창에서 읽기 · 인원이 1~30 밖이면 null 대신 false
+function wishRead(d) {
+  const v = k => d.querySelector(`[data-wish="${k}"]`).value.trim(), p = v("people");
+  if (p && !(/^\d+$/.test(p) && +p >= 1 && +p <= 30)) return false;
+  return { wish_date: v("date") || null, wish_people: p ? +p : null, wish_menu: v("menu") || null };
+}
+const NEED109 = "희망 날짜는 저장되지 않았어요 · supabase/universe109.sql 을 실행해 주세요";
+// universe109 전에도 나머지는 저장돼요: 칸이 없다는 오류면 희망 칸을 빼고 한 번 더
+async function wishSave(row, send) {
+  let r = await send(row);
+  if (r.error && /wish_/.test(r.error.message || "")) {
+    const rest = { ...row }; delete rest.wish_date; delete rest.wish_people; delete rest.wish_menu;
+    r = await send(rest);
+    if (!r.error && wishHas(row)) r.wishSkipped = true;
+  }
+  return r;
+}
 
 /* ----- 📌 예약관련고객으로 반영 (채팅 대화 · 문의 기록) ----- */
 // '문의중' · '예약' 둘 다 예약관련고객 탭에 등록해요. 취소 · 방문 처리는 예약관리에서 해요

@@ -3,7 +3,7 @@
    - 언제 · 누구 · 어느 나라 · 어느 업체 · 무엇을 · 어디서 왔나 · 결과(예약했나)
    - 따로 적을 필요 없음: 채팅 기록(chat_threads · chat_messages)에서 매번 새로 계산
    ========================================================= */
-const INQ = { days: 30, q: "", cty: "", shop: "", topic: "", res: "", ch: "", kind: "", test: false, hid: false, rows: null, key: "" };
+const INQ = { wish: "",  days: 30, q: "", cty: "", shop: "", topic: "", res: "", ch: "", kind: "", test: false, hid: false, rows: null, key: "" };
 const AUTO_AUTHORS = ["🤖 자동 인사", "엉클데이 (자동 안내)"];   // 사람이 답한 것이 아니에요
 // 문의 종류 (universe58) — 손님 문의가 아닌 입점 · 사업 협의 등도 따로 기록
 const INQ_KIND = { guest: "🙋 손님 문의", partner: "🏪 입점·제휴", biz: "🤝 사업 협의", job: "👔 채용·구직", other: "📝 기타" };
@@ -133,9 +133,13 @@ function inqApplyNote(r, n, bkBy) {
 function inqFilter() {
   const q = INQ.q.trim().toLowerCase();
   return INQ.rows.filter(r => !!r.hidden === INQ.hid && (INQ.test || !r.test) && (!INQ.cty || (r.geo.home || "?") === INQ.cty) && (!INQ.shop || r.shops.includes(INQ.shop))
-    && (!INQ.topic || r.topics.includes(INQ.topic)) && (!INQ.res || r.res === INQ.res) && (!INQ.kind || r.kind === INQ.kind) && (!INQ.ch || (INQ.ch === "site" ? r.ch === "site" : INQ.ch === "out" ? r.ch !== "site" : r.ch === INQ.ch))
+    && (!INQ.topic || r.topics.includes(INQ.topic)) && (!INQ.res || r.res === INQ.res) && (!INQ.wish || (INQ.wish === "y") === !!(inqWish(r) || {}).wish_date) && (!INQ.kind || r.kind === INQ.kind) && (!INQ.ch || (INQ.ch === "site" ? r.ch === "site" : INQ.ch === "out" ? r.ch !== "site" : r.ch === INQ.ch))
     && (!q || [r.th.name, r.th.contact, r.first, r.note && r.note.note, r.manual && r.manual.memo, ...r.shops.map(id => (shopById(id) || { name: {} }).name.ko || id)].join(" ").toLowerCase().includes(q)));
 }
+// 문의 한 줄의 희망 날짜: 카톡 · 전화는 문의 줄, 채팅은 상담 기록
+const inqWish = r => r.manual || r.note || null;
+const inqWishHtml = r => { const w = inqWish(r);
+  return `<div class="inq-wish">${wishLine(w)}${w && w.wish_date ? "" : `<button type="button" class="wish-add" data-inqwish="${esc(r.th.id)}">희망 날짜 입력</button>`}</div>`; };
 // 행 옆 최신 상태 배지 하나 (예약관련고객 탭과 같은 함수) + '나중에 예약' · '답장 안 함'
 function inqState(r) {
   let b = r.bk || (r.linked && BOOKINGS.find(x => x.id === r.linked)) || null, s = null;
@@ -176,6 +180,7 @@ async function drawInq(el) {
       <div class="inq-fr"><span class="inq-lb">경로</span><div class="crm-segs"><button class="chip ${!INQ.ch ? "on" : ""}" data-inq="ch" data-v="">전부</button><button class="chip ${INQ.ch === "site" ? "on" : ""}" data-inq="ch" data-v="${INQ.ch === "site" ? "" : "site"}">🌐 사이트 채팅 <small>${base.filter(r => r.ch === "site").length}</small></button>${Object.entries(INQ_CH).map(([k, v]) => { const c = base.filter(r => r.ch === k).length; return c ? `<button class="chip ${INQ.ch === k ? "on" : ""}" data-inq="ch" data-v="${INQ.ch === k ? "" : k}">${v} <small>${c}</small></button>` : ""; }).join("")}
         <button class="btn main sm inq-add" id="inqAdd">＋ 카톡 · 전화 문의 입력</button></div></div>
       <div class="inq-fr"><span class="inq-lb">결과</span><div class="crm-segs"><button class="chip ${!INQ.res ? "on" : ""}" data-inq="res" data-v="">전부</button>${Object.entries(INQ_RES).map(([k, v]) => `<button class="chip ${INQ.res === k ? "on" : ""}" data-inq="res" data-v="${INQ.res === k ? "" : k}">${v} <small>${base.filter(r => r.res === k).length}</small></button>`).join("")}</div></div>
+      <div class="inq-fr"><span class="inq-lb">희망 날짜</span><div class="crm-segs">${[["", "전부"], ["y", "있음"], ["n", "없음"]].map(([v, l]) => `<button class="chip ${INQ.wish === v ? "on" : ""}" data-inq="wish" data-v="${v}">${l}${v ? ` <small>${base.filter(r => (v === "y") === !!(inqWish(r) || {}).wish_date).length}</small>` : ""}</button>`).join("")}</div></div>
       <div class="inq-fr"><span class="inq-lb">물어본 것</span><div class="crm-segs"><button class="chip ${!INQ.topic ? "on" : ""}" data-inq="topic" data-v="">전부</button>${INQ_TOPICS.map(([k, v]) => { const c = base.filter(r => r.topics.includes(k)).length; return c ? `<button class="chip ${INQ.topic === k ? "on" : ""}" data-inq="topic" data-v="${INQ.topic === k ? "" : k}">${v} <small>${c}</small></button>` : ""; }).join("")}</div></div>
       <div class="crm-filters"><input id="inqQ" placeholder="🔎 이름 · 연락처 · 문의 내용 · 업체 검색" value="${esc(INQ.q)}">
         <select id="inqCty"><option value="">나라 전체</option>${ctys.map(([k, c]) => `<option value="${k}" ${INQ.cty === k ? "selected" : ""}>${k === "?" ? "알 수 없음" : esc(ccName(k))} (${c})</option>`).join("")}</select>
@@ -184,7 +189,7 @@ async function drawInq(el) {
         ${nHid ? `<button class="chip ${INQ.hid ? "on" : ""}" id="inqHid">🙈 숨긴 문의 <small>${nHid}</small></button>` : ""}
         <button class="btn sm" id="inqCsv">⬇️ 엑셀(CSV)</button><button class="btn sm" id="inqReload">↻ 새로고침</button></div>
     </div>
-    ${(() => { const on = [INQ.res && ["res", INQ_RES[INQ.res]], INQ.topic && ["topic", tName(INQ.topic)], INQ.kind && ["kind", INQ_KIND[INQ.kind]], INQ.ch && ["ch", INQ.ch === "site" ? "🌐 사이트 채팅" : INQ_CH[INQ.ch]], INQ.cty && ["cty", INQ.cty === "?" ? "나라 모름" : ccName(INQ.cty)], INQ.shop && ["shop", inqShopNm(INQ.shop)], INQ.q && ["q", `"${INQ.q}"`]].filter(Boolean);
+    ${(() => { const on = [INQ.res && ["res", INQ_RES[INQ.res]], INQ.topic && ["topic", tName(INQ.topic)], INQ.kind && ["kind", INQ_KIND[INQ.kind]], INQ.ch && ["ch", INQ.ch === "site" ? "🌐 사이트 채팅" : INQ_CH[INQ.ch]], INQ.cty && ["cty", INQ.cty === "?" ? "나라 모름" : ccName(INQ.cty)], INQ.shop && ["shop", inqShopNm(INQ.shop)], INQ.q && ["q", `"${INQ.q}"`], INQ.wish && ["wish", INQ.wish === "y" ? "희망 날짜 있음" : "희망 날짜 없음"]].filter(Boolean);
       return `<div class="inq-on"><b>${INQ.days ? `최근 ${INQ.days}일` : "전체 기간"} · ${list.length}건</b>${on.length ? ` 보는 중: ${on.map(([k, v]) => `<button class="inq-x" data-inqx="${k}">${esc(v)} ✕</button>`).join("")}<button class="inq-x all" data-inqx="all">모두 풀기</button>` : ` <span class="hint">· 필터 없이 전부 보는 중</span>`}</div>`; })()}
     ${INQ.err ? `<p class="err-text">불러오기 실패: ${esc(INQ.err)}</p>` : ""}
     <div class="inq-list">${list.slice(0, 400).map(r => { const th = r.th, g = r.geo;
@@ -193,6 +198,7 @@ async function drawInq(el) {
         <div class="inq-who"><b>${esc(th.name || "손님")}</b>${r.test ? ` <span class="ctag">🧪 테스트</span>` : ""}<br><small class="hint">${esc(inqMask(th.contact) || "연락처 없음")}</small>
           <div class="inq-meta"><span class="inq-ch ${r.ch === "site" ? "site" : ""}">${r.ch === "site" ? "🌐 사이트 채팅" : INQ_CH[r.ch] || r.ch}</span> ${g.home ? `${ccFlag(g.home)} ${esc(ccName(g.home))}` : "❔ 나라 모름"}${g.here ? ` · ${g.here === "VN" ? "베트남 현지" : "여행 전"}` : ""}${g.dv ? ` · ${INQ_DEV[g.dv] || ""}` : ""}${r.src ? ` · ${esc(INQ_SRC[r.src] || r.src)}` : ""}</div></div>
         <div class="inq-what">${r.kind !== "guest" ? `<div class="inq-kind k-${r.kind}">${INQ_KIND[r.kind] || r.kind}</div>` : ""}${r.shops.length ? `<div class="inq-shops">${r.shops.slice(0, 3).map((id, i) => `<span class="${i ? "inq-s2" : "inq-s1"}">🏪 ${esc(inqShopNm(id))}${!i && (r.pick || r.manual) ? ` <small class="inq-pick">✍️ 지정</small>` : ""}</span>`).join("")}${r.shops.length > 3 ? ` <small class="hint">+${r.shops.length - 3}</small>` : ""}</div>` : r.pick === "-" ? `<div class="hint"><small>✍️ 업체 없는 일반 문의</small></div>` : r.manual ? `<div class="hint"><small>업체 안 정함</small></div>` : `<div class="hint"><small>업체 화면 없이 문의 (${esc(typeof chatPageName === "function" && r.land ? chatPageName(r.land) : "첫 화면")})</small></div>`}
+          ${inqWishHtml(r)}
           <div class="inq-topics">${r.topics.map(k => `<span class="chip">${tName(k)}</span>`).join("")}</div>
           ${String(r.first || "").trim() ? `<div class="inq-first">“${esc(String(r.first).slice(0, 110))}${String(r.first).length > 110 ? "…" : ""}”</div>` : `<div class="hint"><small>(사진 · 예약 알림만 있음)</small></div>`}${r.note && r.note.note ? `<div class="inq-note">📝 ${esc(r.note.note.slice(0, 140))}${r.note.note.length > 140 ? "…" : ""}</div>` : ""}</div>
         <div class="inq-res">${inqState(r)}${r.bk ? `<small>${esc(r.bk.code || "")}${r.bk.visit_date ? ` · ${esc(r.bk.visit_date.slice(5).replace("-", "/"))} 방문` : ""}</small>` : ""}
@@ -204,10 +210,10 @@ async function drawInq(el) {
       카톡 · 잘로 · 전화로 온 문의는 <b>＋ 카톡 · 전화 문의 입력</b>으로 넣으면 같은 목록 · 숫자에 함께 들어가요. 사이트 채팅의 업체는 채팅 화면 위 <b>🏪 문의 업체</b>에서 직접 고를 수 있어요.</p>`;
   el.querySelectorAll("[data-inq]").forEach(b => b.onclick = () => { const k = b.dataset.inq, v = b.dataset.v; INQ[k] = k === "days" ? +v : v; drawCrm(); });
   const qi = $("inqQ"); qi.oninput = () => { INQ.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { drawCrm().then(() => { const x = $("inqQ"); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }); }, 250); };
-  el.querySelectorAll("[data-inqx]").forEach(b => b.onclick = () => { const k = b.dataset.inqx; if (k === "all") Object.assign(INQ, { res: "", topic: "", cty: "", shop: "", q: "", ch: "", kind: "" }); else INQ[k] = ""; drawCrm(); });
+  el.querySelectorAll("[data-inqx]").forEach(b => b.onclick = () => { const k = b.dataset.inqx; if (k === "all") Object.assign(INQ, { wish: "", res: "", topic: "", cty: "", shop: "", q: "", ch: "", kind: "" }); else INQ[k] = ""; drawCrm(); });
   $("inqAdd").onclick = () => inqEdit(null);
   el.querySelectorAll("[data-inqset]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); { const r = INQ.rows.find(r => !r.manual && r.th.id === b.dataset.inqset); if (r) inqSetChat(r.th, r.first, r.bk); } });
-  el.querySelectorAll("[data-inqedit]").forEach(a => a.onclick = e => { if (e.target.closest("[data-inqcust],[data-inqref],[data-inqhide]")) return; e.preventDefault(); inqEdit((INQ.rows.find(r => r.manual && r.manual.id === a.dataset.inqedit) || {}).manual); });
+  el.querySelectorAll("[data-inqedit]").forEach(a => a.onclick = e => { if (e.target.closest("[data-inqcust],[data-inqref],[data-inqhide],[data-inqwish]")) return; e.preventDefault(); inqEdit((INQ.rows.find(r => r.manual && r.manual.id === a.dataset.inqedit) || {}).manual); });
   $("inqCty").onchange = e => { INQ.cty = e.target.value; drawCrm(); };
   $("inqShop").onchange = e => { INQ.shop = e.target.value; drawCrm(); };
   $("inqTest").onchange = e => { INQ.test = e.target.checked; drawCrm(); };
@@ -223,6 +229,8 @@ async function drawInq(el) {
     if (r.manual) return crmReflect({ inquiryId: r.manual.id, name: r.manual.name || "", after: () => { INQ.rows = null; } });
     if (!THREADS.some(t => t.id === r.th.id)) THREADS.push(r.th);
     crmReflect({ threadId: r.th.id }); });
+  el.querySelectorAll("[data-inqwish]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const r = INQ.rows.find(x => x.th.id === b.dataset.inqwish); if (!r) return;
+    if (r.manual) inqEdit(r.manual, "wish"); else inqSetChat(r.th, r.first, r.bk, "wish"); });
   el.querySelectorAll("[data-inqcust]").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); openCustomer(b.dataset.inqcust); });
   $("inqCsv").onclick = () => {
     const H = ["문의 시각(베트남)", "종류", "경로", "이름", "연락처(가림)", "나라", "나라 근거", "위치", "기기", "브라우저 언어", "들어온 곳", "문의 업체", "함께 본 업체", "주제", "첫 문의", "손님 메시지 수", "답장 수", "첫 답장(분)", "결과", "예약 번호", "상담 기록 · 메모"];
@@ -234,7 +242,7 @@ async function drawInq(el) {
 }
 
 // ✍️ 카톡 · 전화 등 사이트 밖 문의 입력 / 고치기
-function inqEdit(q) {
+function inqEdit(q, focus) {
   if (INQ.manualOk === false) return toast("먼저 supabase/universe57.sql 을 실행해 주세요", 5000);
   q = q || {}; const isNew = !q.id;
   const pad = n => String(n).padStart(2, "0"), dt = new Date(q.asked_at || Date.now());
@@ -249,6 +257,7 @@ function inqEdit(q) {
       <label class="f"><span>나라</span><select id="iqCty"><option value="">모름</option>${CC_PICK.map(c => `<option value="${c}" ${q.country === c ? "selected" : ""}>${esc(ccName(c))}</option>`).join("")}</select></label></div>
     <div class="f"><span>무슨 문의?</span><div class="inq-chs">${Object.entries(INQ_KIND).map(([k, v]) => `<label><input type="radio" name="iqKind" value="${k}" ${(q.kind || "guest") === k ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></div>
     <div class="f"><span>어느 업체 문의?</span>${spHtml(q.shop_id || "", "업체 안 정함")}</div>
+    ${wishFields(q)}
     <label class="f"><span>문의 내용 <small class="hint">— 카톡 대화를 그대로 붙여 넣어도 돼요. 물어본 것은 자동으로 체크돼요</small></span><textarea id="iqBody" rows="4" placeholder="예: 내일 오후 3시 2명 90분 마사지 가능한가요? 가격은요?">${esc(q.body || "")}</textarea></label>
     <div class="f"><span>물어본 것</span><div class="inq-tps">${INQ_TOPICS.map(([k, v]) => `<label><input type="checkbox" value="${k}" ${(q.topics || []).includes(k) ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></div>
     <div class="two"><label class="f"><span>결과</span><select id="iqRes">${Object.entries(INQ_RES).map(([k, v]) => `<option value="${k}" ${(q.result || "only") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
@@ -256,6 +265,7 @@ function inqEdit(q) {
     <label class="f"><span>메모 (팀만 봐요)</span><input id="iqMemo" value="${esc(q.memo || "")}" placeholder="예: 가격 비싸다고 고민 중 · 다음 주에 다시 연락"></label>
     <div class="btns"><button class="btn" data-no>취소</button><button class="btn main" data-yes>${isNew ? "저장" : "고친 것 저장"}</button></div></div>`;
   document.body.appendChild(d);
+  if (focus === "wish") d.querySelector('[data-wish="date"]').focus();
   const getShop = spBind(d);
   const touched = new Set(), body = d.querySelector("#iqBody");
   d.querySelectorAll(".inq-tps input").forEach(x => x.onchange = () => touched.add(x.value));
@@ -269,10 +279,13 @@ function inqEdit(q) {
       name: v("#iqName") || null, contact: v("#iqContact") || null, country: v("#iqCty") || null, shop_id: (s0 => s0 && s0 !== "-" ? s0 : null)(getShop()), kind: (d.querySelector('[name="iqKind"]:checked') || {}).value || "guest", body: v("#iqBody") || null,
       topics: [...d.querySelectorAll(".inq-tps input:checked")].map(x => x.value), result: v("#iqRes"), booking_code: v("#iqCode") || null, memo: v("#iqMemo") || null, updated_at: new Date().toISOString() };
     if (!row.name && !row.contact && !row.body) return toast("이름 · 연락처 · 문의 내용 중 하나는 적어 주세요");
-    let r = isNew ? await sb.from("inquiries").insert(row) : await sb.from("inquiries").update(row).eq("id", q.id);
-    if (r.error && /kind/.test(r.error.message || "")) { if (row.kind !== "guest") return dbErr(r.error, "문의 종류 저장 (supabase/universe58.sql 실행 필요)"); delete row.kind; r = isNew ? await sb.from("inquiries").insert(row) : await sb.from("inquiries").update(row).eq("id", q.id); }
+    const wish = wishRead(d); if (!wish) return toast("인원은 1~30 사이로 적어 주세요");
+    Object.assign(row, wish);
+    const send = x => isNew ? sb.from("inquiries").insert(x) : sb.from("inquiries").update(x).eq("id", q.id);
+    let r = await wishSave(row, send);
+    if (r.error && /kind/.test(r.error.message || "")) { if (row.kind !== "guest") return dbErr(r.error, "문의 종류 저장 (supabase/universe58.sql 실행 필요)"); delete row.kind; r = await wishSave(row, send); }
     if (r.error) return dbErr(r.error, "문의 저장");
-    d.remove(); toast(isNew ? "문의를 기록했어요" : "고쳤어요"); INQ.rows = null; drawCrm();
+    d.remove(); toast(r.wishSkipped ? NEED109 : isNew ? "문의를 기록했어요" : "고쳤어요", r.wishSkipped ? 6000 : undefined); INQ.rows = null; drawCrm();
   };
 }
 
@@ -308,7 +321,7 @@ function spBind(root) {
 }
 
 // ✏️ 사이트 채팅 문의를 정리 (종류 · 문의 업체 · 나라) — 문의 기록과 채팅창 둘 다에서 열려요
-async function inqSetChat(th, first, bk) {
+async function inqSetChat(th, first, bk, focus) {
   if (!th || document.querySelector(".inq-chatset")) return;
   const nr = await sb.from("chat_notes").select("*").eq("thread_id", th.id).maybeSingle();
   const noteOk = !nr.error, n = nr.data || {};
@@ -318,7 +331,7 @@ async function inqSetChat(th, first, bk) {
   const d = document.createElement("div"); d.className = "overlay center";
   d.innerHTML = `<div class="modal inq-modal inq-chatset" style="width:min(640px,calc(100% - 32px))"><h2>📝 상담 기록 · 문의 정리</h2>
     <p class="hint"><b>${esc(th.name || "손님")}</b> · ${esc(inqTime(th.created_at))}${first ? `<br>“${esc(String(first).slice(0, 140))}”` : ""}</p>
-    ${noteOk ? `<label class="f"><span>상담 내용 <small class="hint">— 통화 · 카톡으로 더 나눈 이야기, 다음에 할 일 (팀만 봐요)</small></span><textarea id="isNote" rows="5" placeholder="예: 내일 3시 2명 희망 · 가격 안내함 · 저녁에 다시 연락">${esc(n.note || "")}</textarea></label>
+    ${noteOk ? `${wishFields(n)}<label class="f"><span>상담 내용 <small class="hint">— 통화 · 카톡으로 더 나눈 이야기, 다음에 할 일 (팀만 봐요)</small></span><textarea id="isNote" rows="5" placeholder="예: 내일 3시 2명 희망 · 가격 안내함 · 저녁에 다시 연락">${esc(n.note || "")}</textarea></label>
     <button type="button" class="btn sm" data-stamp>＋ 오늘 날짜로 한 줄 더 적기</button>
     <div class="two"><label class="f"><span>손님 이름 · 닉네임</span><input id="isName" maxlength="100" value="${esc(n.name || "")}" placeholder="${esc(th.name || "채팅에 적힌 이름 없음")}"></label>
       <label class="f"><span>연락처 · 카톡 ID</span><input id="isContact" maxlength="200" value="${esc(n.contact || "")}" placeholder="${esc(th.contact || "채팅에 적힌 연락처 없음")}"></label></div>
@@ -331,6 +344,7 @@ async function inqSetChat(th, first, bk) {
       ${CC_PICK.map(c => `<option value="${c}" ${th.country === c ? "selected" : ""}>${esc(ccName(c))}</option>`).join("")}</select></label>
     <div class="btns">${TAB === "chat" ? "" : `<button class="btn" data-open>💬 채팅 열기</button>`}<span style="flex:1"></span><button class="btn" data-no>취소</button><button class="btn main" data-yes>저장</button></div></div>`;
   document.body.appendChild(d);
+  if (focus === "wish" && noteOk) d.querySelector('[data-wish="date"]').focus();
   const getShop = spBind(d);
   const stamp = d.querySelector("[data-stamp]"); if (stamp) stamp.onclick = () => { const t = d.querySelector("#isNote"), now = new Date();
     t.value = (t.value.trim() ? t.value.replace(/\s+$/, "") + "\n" : "") + `[${now.getMonth() + 1}/${now.getDate()}] `; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; };
@@ -339,18 +353,24 @@ async function inqSetChat(th, first, bk) {
   d.querySelector("[data-yes]").onclick = async () => {
     const kind = (d.querySelector('[name="isKind"]:checked') || {}).value || "guest";
     const row = { shop_id: getShop() || null, country: d.querySelector("#isCty").value || null, kind: kind === "guest" ? null : kind };
+    const wish = noteOk ? wishRead(d) : null; if (noteOk && !wish) return toast("인원은 1~30 사이로 적어 주세요");
+    let skipped = false;
     let x = await sb.from("chat_threads").update(row).eq("id", th.id);
     if (x.error && /kind/.test(x.error.message || "")) { if (row.kind) return dbErr(x.error, "문의 종류 저장 (supabase/universe58.sql 실행 필요)"); delete row.kind; x = await sb.from("chat_threads").update(row).eq("id", th.id); }
     if (x.error) return dbErr(x.error, /shop_id|country/.test(x.error.message || "") ? "저장 (supabase/universe56 · 57.sql 실행 필요)" : "저장");
     if (noteOk) {
       const v = id => d.querySelector(id).value.trim(), tp = [...d.querySelectorAll(".inq-tps input:checked")].map(i => i.value);
       const note = { name: v("#isName") || null, contact: v("#isContact") || null, note: v("#isNote") || null, topics: tp.length ? tp : null, result: v("#isRes") || null, booking_code: v("#isCode") || null };
-      const w = Object.values(note).some(Boolean) ? await sb.from("chat_notes").upsert({ thread_id: th.id, ...note, updated_at: new Date().toISOString() }, { onConflict: "thread_id" })
-        : n.thread_id ? await sb.from("chat_notes").delete().eq("thread_id", th.id) : {};
+      Object.assign(note, wish);
+      const send = z => { const { thread_id, updated_at, ...body } = z;
+        return Object.values(body).some(Boolean) ? sb.from("chat_notes").upsert(z, { onConflict: "thread_id" })
+          : n.thread_id ? sb.from("chat_notes").delete().eq("thread_id", th.id) : Promise.resolve({}); };
+      const w = await wishSave({ thread_id: th.id, ...note, updated_at: new Date().toISOString() }, send);
       if (w.error) return dbErr(w.error, "상담 기록 저장");
+      skipped = !!w.wishSkipped;
     }
     Object.assign(th, row); const T = (typeof THREADS !== "undefined" ? THREADS : []).find(t => t.id === th.id); if (T) Object.assign(T, row);
-    d.remove(); toast("저장했어요"); INQ.rows = null;
+    d.remove(); toast(skipped ? NEED109 : "저장했어요", skipped ? 6000 : undefined); INQ.rows = null;
     if (typeof loadChatNames === "function") await loadChatNames();
     if (TAB === "chat" && typeof drawChat === "function") drawChat(); else drawCrm();
   };
