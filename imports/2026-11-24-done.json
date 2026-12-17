@@ -2012,6 +2012,6 @@
     {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 문의기록에 희망 날짜 · 인원 · 메뉴 기록 (universe109)", "note": "universe109 실행은 대표님 확인 필요. 다음 단계: 예약 오픈일 리마인드.", "memo": "admin-inq.js · admin-crm.js · admin-resv.js · admin.js · supabase/universe109.sql"},
     {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 예약 오픈일 리마인드 (관리자 슬랙) · 희망 날짜 칩 디자인 (universe110)", "note": "12/17 universe110 실행 · ud-wish 등록 확인 · main 반영.", "memo": "admin-inq.js · admin-crm.js · admin-resv.js · admin-shops.js · admin.html · supabase/universe110.sql"},
     {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 예약 대기 상태 (오픈 전 희망 날짜) 구분 · 보류 풀기 (universe111)", "note": "universe111 실행은 대표님 확인 필요 · 12/17 main 반영.", "memo": "admin-crm.js · admin-inq.js · admin-resv.js · admin.html · supabase/universe111.sql"},
-    {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 예약 상태 기준 정리 · 취소 확정 전/후 구분 (universe111 새로 작성)", "note": "universe111 실행은 대표님 확인 필요 · main 반영 전.", "memo": "admin-resv.js · admin-inq.js · admin-crm.js · admin.html · supabase/universe111.sql"}
+    {"group": "관리자", "priority": "high", "status": "done", "title": "[12/17] 예약 상태 기준 정리 · 취소 확정 전/후 구분 (universe111 새로 작성)", "note": "universe111 실행은 대표님 확인 필요 · 12/17 main 반영.", "memo": "admin-resv.js · admin-inq.js · admin-crm.js · admin.html · supabase/universe111.sql"}
   ]
 }
