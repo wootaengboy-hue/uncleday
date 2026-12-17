@@ -280,13 +280,16 @@ TODO.forEach(t => { const f = t[3]; t[3] = b => !isDirectBk(b) && f(b); });
 let TAB = "home";
 // 브라우저 '뒤로 가기'가 관리자 페이지 안에서 움직이게: 탭 · 포털 앱마다 주소(#bk, #home/price …)를 남겨요
 let NAV_QUIET = true;   // 처음 열 때 · 뒤로 가기로 움직일 때는 기록을 새로 쌓지 않아요
+// 옛 주소(고객 탭 · 예약관련고객)는 예약관리로
+function oldResvHash(h) { if (h !== "crm/resv") return false; history.replaceState(null, "", "#bk"); bkView = "list"; return true; }
 function navHash() { if (TAB === "chat" && typeof CHAT_CUR !== "undefined" && CHAT_CUR) return "chat/" + CHAT_CUR; if (TAB === "crm" && typeof crmView !== "undefined" && crmView !== "inq") return "crm/" + crmView; return TAB === "home" && typeof PORTAL !== "undefined" && PORTAL.view && PORTAL.view !== "home" ? "home/" + PORTAL.view : TAB; }
 function navSync() { const h = navHash(); if (location.hash.slice(1) === h) return; if (NAV_QUIET) history.replaceState(null, "", "#" + h); else history.pushState(null, "", "#" + h); }
 window.addEventListener("popstate", () => {
   if (typeof TAB === "undefined" || $("app").hidden) return;
+  oldResvHash(location.hash.slice(1));
   const [t, v] = location.hash.slice(1).split("/"); if (!t || /=/.test(t)) return;
   NAV_QUIET = true;
-  try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = ["resv", "cust", "trash"].includes(v) ? v : "inq"; showTab(t); } }
+  try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = ["cust", "trash"].includes(v) ? v : "inq"; showTab(t); } }
   finally { NAV_QUIET = false; }
 });
 const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "shops", "syn", "rv", "uni", "acc"];
@@ -340,8 +343,8 @@ function showTab(t) {
 }
 function drawCounts() {
   const n = BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length;
-  $("cntCrm").textContent = n || "";                                                        // 확정 전 새 예약 → 고객 탭 · 예약관련고객
-  $("cntBk").textContent = (typeof cancelReqs === "function" ? cancelReqs().length : 0) || "";   // 취소 요청 → 예약관리
+  $("cntCrm").textContent = "";
+  $("cntBk").textContent = n + (typeof cancelReqs === "function" ? cancelReqs().length : 0) || "";   // 확정 전 새 예약 + 취소 요청 → 예약관리
   const r = RVS.filter(x => x.status === "pending").length;
   $("cntRv").textContent = r || "";
   document.title = (n ? `(${n}) ` : "") + "엉클데이 관리자";
@@ -463,99 +466,23 @@ function drawDash() {
   $("tab-dash").querySelectorAll("[data-tab-go-home]").forEach(r => r.onclick = () => { PORTAL.view = "home"; try { sessionStorage.setItem("ptView", "home"); } catch (e) {} PORTAL.todoUntil = Date.now() + 5000; showTab("home"); portalTodoScroll(); });   // 마지막에 보던 앱이 아니라 포털 첫 화면의 오늘 할 일로
   $("tab-dash").querySelectorAll("[data-tab-go]").forEach(r => r.onclick = () => { if (!r.classList.contains("zero")) showTab(r.dataset.tabGo); });
   $("tab-dash").querySelectorAll("[data-go]").forEach(r => r.onclick = () => {
-    if (r.dataset.go !== "today") { resvTodo = ""; crmView = "resv"; return showTab("crm"); }
+    if (r.dataset.go !== "today") { bkF = { ...BKF0 }; bkView = "list"; return showTab("bk"); }
     bkF = { ...BKF0, from: today, to: today }; bkView = "list"; showTab("bk"); });
   $("tab-dash").querySelectorAll("[data-rep]").forEach(b => b.onclick = e => { e.stopPropagation(); shopReport(b.dataset.rep, dashMonth); });
   $("tab-dash").querySelectorAll("[data-shop]").forEach(r => r.onclick = () => { bkF = { ...BKF0, st: "all", col: r.dataset.shop === "-" ? {} : { shop: [r.dataset.shop] }, from: dashMonth + "-01", to: dashMonth + "-31" }; showTab("bk"); });
 }
 
 /* ===== 예약 목록 ===== */
-const BKF0 = { st: "all", q: "", from: "", to: "", todo: "", col: {} };   // col: 표 첫 줄에서 고른 값 (바꿀 때는 새 객체로)
-const BK_SEL = new Set();   // 테스트로 옮기려고 고른 예약
+const BKF0 = { st: "all", q: "", from: "", to: "", todo: "", col: {}, chip: "" };   // chip: 위 상태 칩 · col: 표 첫 줄에서 고른 값 (바꿀 때는 새 객체로)
 let bkF = { ...BKF0 };
-// 예약관리의 걸러 보기 (확정된 적이 있는 예약 안에서)
+// 정산 화면에서 넘어올 때 쓰는 조건 (bkF.st)
 const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b.status === "confirmed"], ["changed", "확정 후 변경", b => b.status === "confirmed" && wasChanged(b)],
   ["visited", "방문완료·정산 전", b => b.status === "visited"], ["settled", "정산완료", b => b.status === "settled"],
   ["closed", "확정 후 취소", b => b.status === "cancelled"], ["noshow", "노쇼", b => b.status === "noshow"]];
-// 표 첫 줄 깔때기 필터에 쓰는 값들
-function bkDefs(rows) {
-  return {
-    rec: fnDateDef("접수일", rows, b => ymdLocal(b.created_at), ["today", "d7", "d30"]),
-    visit: fnDateDef("방문", rows, b => b.visit_date || "", ["today", "tmr", "next", "past"]),
-    shop: fnValueDef("업체", rows, b => b.shop_id || "none", b => shopName(b)),
-    cust: fnValueDef("손님", rows, b => b.customer_name || "", b => b.customer_name || "(이름 없음)"),
-    status: { label: "상태", opts: ST_GROUPS.slice(1).map(([v, label, match]) => ({ v, label, match })) },
-  };
-}
-const bkStatusSel = () => fnOn(bkF.col, "status") ? bkF.col.status : bkF.st !== "all" && !bkF.todo ? [bkF.st] : [];
-function filteredBookings() {
-  const g = ST_GROUPS.find(x => x[0] === bkF.st) || ST_GROUPS[0];
-  const qq = bkF.q.trim().toLowerCase().replace(/\s/g, "");
-  const td = bkF.todo ? TODO.find(t => t[0] === bkF.todo) : null;
-  const defs = fnAny(bkF.col) ? bkDefs(BOOKINGS) : {};
-  return BOOKINGS.filter(b => (td ? td[3](b) : managed(b) && g[2](b)) && fnPass(defs, bkF.col, b) &&
-    (!bkF.from || (b.visit_date || "") >= bkF.from) && (!bkF.to || (b.visit_date || "") <= bkF.to) &&
-    (!qq || [b.code, b.customer_name, b.contact, shopName(b), b.menu_name].join(" ").toLowerCase().replace(/\s/g, "").includes(qq)));
-}
+// 목록은 admin-resv.js 의 drawResv (확정 전 손님 + 모든 예약 한 표)
 function drawBookings() {
   if (typeof drawMonth === "function" && bkView === "month") return drawMonth($("tab-bk"));
-  if (typeof drawTestBk === "function" && bkView === "test") return drawTestBk($("tab-bk"));
-  const list = filteredBookings();
-  const sortKey = b => (isOpenSt(b.status) ? "0" : "1") + (b.visit_date || "9999") + (b.visit_time || "");
-  // 앞으로 올 확정 예약이 가까운 순으로 먼저, 그다음 나머지는 최근 방문일부터
-  const up = b => b.status === "confirmed" && (b.visit_date || "9999") >= vnToday();
-  list.sort((a, b) => up(a) !== up(b) ? (up(a) ? -1 : 1) : up(a) ? sortKey(a).localeCompare(sortKey(b)) : sortKey(b).localeCompare(sortKey(a)));
-  const td = bkF.todo ? TODO.find(t => t[0] === bkF.todo) : null;
-  const mine = BOOKINGS.filter(managed);
-  const defs = bkDefs(mine), fsel = { ...bkF.col, status: bkStatusSel() };
-  $("tab-bk").innerHTML = (typeof resvBkHead === "function" ? resvBkHead() : "") + `
-    <div class="pill-filter">${ST_GROUPS.map(([k, n, f]) => `<button data-st="${k}" class="${!bkF.todo && (fnOn(bkF.col, "status") ? bkF.col.status.join() === k : bkF.st === k) ? "on" : ""}">${n}<em>${BOOKINGS.filter(b => managed(b) && f(b)).length}</em></button>`).join("")}</div>
-    ${td ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow">${td[1]} <b>${td[2]}</b> 만 보는 중</span><button class="btn sm" id="tdOff">전체 보기</button></div>` : ""}
-    <div class="toolbar" style="margin-top:6px">
-      <input type="search" id="bkQ" placeholder="예약번호, 손님 이름, 연락처, 업체" value="${esc(bkF.q)}">
-      <label class="hint">방문일 <input type="date" id="bkFrom" value="${bkF.from}"> ~ <input type="date" id="bkTo" value="${bkF.to}"></label>
-      <button class="btn main" id="bkNew">＋ 예약 직접 등록</button>
-      <button class="btn" id="bkExp">⬇ 엑셀(CSV)</button>
-    </div>
-    <div class="bk-selbar"><span class="hint">테스트한 예약은 왼쪽 네모를 골라 옮겨요</span><button type="button" class="btn sm" id="bkSelAll">보이는 것 전부 고르기</button><button type="button" class="btn sm main" id="bkToTest" ${BK_SEL.size ? "" : "disabled"}><span>🧪 고른 <b>${BK_SEL.size}</b>건 테스트로 옮기기</span></button>${fnAny(bkF.col) || bkF.st !== "all" ? `<button type="button" class="btn sm" id="bkColOff">필터 지우기 (${list.length}건 보는 중)</button>` : ""}</div>
-    <div class="tscroll"><table class="t rv-tbl fn-tbl bk-tbl"><thead><tr><th>${fnHead("rec", "접수일", fsel)}</th><th>${fnHead("visit", "방문", fsel)}</th><th>${fnHead("shop", "업체 · 메뉴", fsel)}</th><th>${fnHead("cust", "손님", fsel)}</th><th>${fnHead("status", "상태", fsel)}</th><th title="📨 업체에 알림 · 🏪 업체 답 · 📣 손님 안내 · 🙋 손님 방문 확인 · ⭐ 후기">흔적</th><th class="num">결제 / 수수료</th><th></th></tr></thead><tbody>
-    ${list.map(b => `<tr class="click" data-b="${b.id}">
-      <td data-l="번호"><div><label class="bk-pick"><input type="checkbox" data-sel="${b.id}" aria-label="${esc(b.code)} 고르기" ${BK_SEL.has(b.id) ? "checked" : ""}></label><span class="bk-code">${esc(b.code)}</span><br><span class="src">${SRC[b.source] || b.source} · ${dt(b.created_at)}</span></div></td>
-      <td data-l="방문"><div><b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}</div></td>
-      <td data-l="업체"><div>${esc(shopName(b))}<br><span class="hint">${esc(b.menu_name || "-")} × ${b.people}</span></div></td>
-      <td data-l="손님"><div>${esc(b.customer_name || "")}<br><span class="hint">${esc(b.contact || "")}</span></div></td>
-      <td data-l="상태"><div>${resvBadge(b)}${toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}</div></td>
-      <td data-l="흔적"><div>${marks(b)}</div></td>
-      <td class="num" data-l="금액"><div>${b.paid_amount != null ? vnd(b.paid_amount) + `<br><b style="color:var(--main)">${vnd(b.commission)}</b>` : `<span class="hint">${b.list_price ? "예상 " + vnd(b.list_price) : "-"}</span>`}</div></td>
-      <td data-l=""><div class="btn-row">${b.status === "confirmed" ? `<button type="button" class="btn sm" data-chg="${b.id}">변경</button><button type="button" class="btn sm danger" data-cx="${b.id}">취소</button>` : ""}${needTell(b) ? `<button type="button" class="btn sm" data-tell="${b.id}">업체에 알리기</button>` : ""}</div></td>
-    </tr>`).join("") || `<tr><td colspan="8" data-l=""><div class="empty">조건에 맞는 예약이 없어요.</div></td></tr>`}
-    </tbody></table></div>
-    <p class="hint" style="margin:12px 0 40px">확정된 예약만 보여요. 확정 전 예약은 👥 고객 → 📅 예약관련고객에 있어요. 흔적: 📨 업체에 알림 · 🏪 업체가 링크로 답함 · 📣 손님에게 안내 · 🙋 손님이 방문 확인 · ⭐ 후기.</p>`;
-  $("tab-bk").querySelectorAll("[data-st]").forEach(b => b.onclick = () => { bkF.st = b.dataset.st; bkF.todo = ""; bkF.col = { ...bkF.col, status: [] }; drawBookings(); });
-  if (typeof resvBkBind === "function") resvBkBind($("tab-bk"));
-  if ($("tdOff")) $("tdOff").onclick = () => { bkF.todo = ""; drawBookings(); };
-  let t; $("bkQ").oninput = e => { clearTimeout(t); t = setTimeout(() => { bkF.q = e.target.value; const pos = e.target.selectionStart; drawBookings(); $("bkQ").focus(); $("bkQ").setSelectionRange(pos, pos); }, 250); };
-  $("tab-bk").querySelectorAll("[data-fn]").forEach(x => x.onclick = () => { const k = x.dataset.fn; fnOpen(x, defs[k], mine, k === "status" ? bkStatusSel() : bkF.col[k] || [], v => { bkF.col = { ...bkF.col, [k]: v }; if (k === "status") { bkF.st = "all"; bkF.todo = ""; } drawBookings(); }); });
-  if ($("bkColOff")) $("bkColOff").onclick = () => { fnClose(); bkF = { ...bkF, st: "all", col: {} }; drawBookings(); };
-  const selBtn = () => { $("bkToTest").disabled = !BK_SEL.size; $("bkToTest").querySelector("b").textContent = BK_SEL.size; };
-  $("tab-bk").querySelectorAll(".bk-pick").forEach(x => x.onclick = e => e.stopPropagation());
-  $("tab-bk").querySelectorAll("[data-sel]").forEach(x => x.onchange = () => { x.checked ? BK_SEL.add(x.dataset.sel) : BK_SEL.delete(x.dataset.sel); selBtn(); });
-  $("bkSelAll").onclick = () => { const all = list.every(b => BK_SEL.has(b.id)); list.forEach(b => all ? BK_SEL.delete(b.id) : BK_SEL.add(b.id)); drawBookings(); };
-  $("bkToTest").onclick = () => confirmBox(`고른 ${BK_SEL.size}건을 테스트 보관함으로 옮길까요?`, async () => { if (await setTest([...BK_SEL], true)) { BK_SEL.clear(); drawBookings(); } }, "지우는 게 아니에요. 대시보드 · 정산 · 목록에서만 빠지고, '🧪 테스트' 에서 언제든 되돌릴 수 있어요.", "옮기기", false);
-  $("bkFrom").onchange = e => { bkF.from = e.target.value; drawBookings(); };
-  $("bkTo").onchange = e => { bkF.to = e.target.value; drawBookings(); };
-  $("bkNew").onclick = () => newBooking();
-  $("bkExp").onclick = () => exportBookings(list);
-  $("tab-bk").querySelectorAll("[data-b]").forEach(r => r.onclick = () => openBooking(r.dataset.b));
-  const byId = id => BOOKINGS.find(b => b.id === id), act = (sel, k, fn) => $("tab-bk").querySelectorAll(sel).forEach(x => x.onclick = e => { e.stopPropagation(); fn(byId(x.dataset[k])); });
-  act("[data-chg]", "chg", b => resvEdit(b, drawBookings));
-  act("[data-cx]", "cx", b => cancelOk(b, drawBookings));
-  act("[data-tell]", "tell", b => openShopTell(b.id));
-  act("[data-remcp]", "remcp", b => remCopy(b));
-  act("[data-remmk]", "remmk", b => remMark(b, drawBookings));
-  act("[data-vccp]", "vccp", b => vcCopy(b));
-  act("[data-vcmk]", "vcmk", b => vcMark(b, drawBookings));
-  act("[data-vcch]", "vcch", b => vcChat(b, drawBookings));
+  return drawResv($("tab-bk"));
 }
 const TOLD = new Set();   // 손님 안내 기록이 있는 예약 (이벤트에서)
 const FOLLOWED = new Set();   // 방문 뒤 안부(별점) 메시지를 보낸 예약
@@ -900,7 +827,7 @@ async function openBooking(id) {
     $("stBtns").querySelectorAll("[data-st]").forEach(x => { x.classList.toggle("cur", x.dataset.st === st); x.disabled = true; if (x.dataset.st === st) x.textContent = "저장 중…"; });
     try {
       b = await updBooking(b.id, patch, "상태 변경");
-      toast(managed(b) || TEST_IDS.has(b.id) ? `${ST[st]}(으)로 바꿨어요` : `${ST[st]}(으)로 바꿨어요 · 확정 전 예약은 👥 고객 → 📅 예약관련고객에 보여요`, 3500);
+      toast(managed(b) || TEST_IDS.has(b.id) ? `${ST[st]}(으)로 바꿨어요` : `${ST[st]}(으)로 바꿨어요 · 확정 전 예약도 📅 예약관리에 보여요`, 3500);
     } catch (e) {}
     saving = false; drawTop(); behind(); loadEvents();
   }
@@ -1680,9 +1607,10 @@ async function afterLogin(session) {
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
   // 왼쪽 위 로고 · '관리자' → 관리자 첫 화면(포털 홈). 손님 사이트는 오른쪽 '사이트 보기'
   $("logoHome").onclick = e => { e.preventDefault(); PORTAL.view = "home"; try { sessionStorage.setItem("ptView", "home"); } catch (er) {} showTab("home"); window.scrollTo(0, 0); };
+  oldResvHash(location.hash.slice(1));
   const [h, hv] = location.hash.slice(1).split("/");
   if (h === "home" && hv) PORTAL.view = hv;
-  if (h === "crm" && ["inq", "resv", "cust", "trash"].includes(hv) && typeof crmView !== "undefined") crmView = hv;
+  if (h === "crm" && ["inq", "cust", "trash"].includes(hv) && typeof crmView !== "undefined") crmView = hv;
   NAV_QUIET = true; showTab(TABS_ALL.includes(h) ? h : "home"); NAV_QUIET = false;
   // 슬랙 알림의 링크(#chat/대화번호)로 들어오면 그 손님 대화를 바로 열어요
   if (h === "chat" && hv) BG.then(() => { if (TAB === "chat") openThread(hv).then(() => setTimeout(() => $("tab-chat").scrollIntoView({ block: "start" }), 300)); });

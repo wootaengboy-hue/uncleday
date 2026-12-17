@@ -57,9 +57,11 @@ const SEGS = [
   ["new", "🆕 이번 달 처음", c => (c.first_at || "").slice(0, 7) === vnToday().slice(0, 7)],
   ["test", "🧪 테스트", c => crmLooksTest(c)]];
 
-let crmView = "inq";   // inq 문의 기록 · resv 예약 고객 · cust 전체 손님 · trash 숨긴 손님
-const crmViewBar = () => `<div class="crm-views"><button class="chip ${crmView === "inq" ? "on" : ""}" data-crmv="inq">💬 문의 기록 <small>채팅 자동 기록</small></button><button class="chip ${crmView === "resv" ? "on" : ""}" data-crmv="resv">📅 예약관련고객</button><button class="chip ${crmView === "cust" ? "on" : ""}" data-crmv="cust">👥 전체 손님</button>${CRM_V96 ? `<button class="chip ${crmView === "trash" ? "on" : ""}" data-crmv="trash">🙈 숨긴 손님 <small>${CUSTOMERS.filter(c => c.hidden_at).length}</small></button>` : ""}</div>`;
-function crmViewBind(el) { el.querySelectorAll("[data-crmv]").forEach(b => b.onclick = () => { if (crmView === b.dataset.crmv) return; crmView = b.dataset.crmv; if (typeof resvTodo !== "undefined") resvTodo = ""; if (typeof INQ !== "undefined") INQ.rows = null; NAV_QUIET = false; navSync(); drawCrm(); }); }
+let crmView = "inq";   // inq 문의 기록 · cust 전체 손님 · trash 숨긴 손님 (예약 손님은 📅 예약관리)
+const crmViewBar = () => `<div class="crm-views"><button class="chip ${crmView === "inq" ? "on" : ""}" data-crmv="inq">💬 문의 기록 <small>채팅 자동 기록</small></button><button class="chip ${crmView === "cust" ? "on" : ""}" data-crmv="cust">👥 전체 손님</button>${CRM_V96 ? `<button class="chip ${crmView === "trash" ? "on" : ""}" data-crmv="trash">🙈 숨긴 손님 <small>${CUSTOMERS.filter(c => c.hidden_at).length}</small></button>` : ""}</div>`;
+function crmViewBind(el) { el.querySelectorAll("[data-crmv]").forEach(b => b.onclick = () => { if (crmView === b.dataset.crmv) return; crmView = b.dataset.crmv; if (typeof INQ !== "undefined") INQ.rows = null; NAV_QUIET = false; navSync(); drawCrm(); }); }
+// 손님 카드 등에서 바꾼 뒤: 지금 보고 있는 탭만 다시 그려요
+function crmRefresh() { if (TAB === "crm") drawCrm(); else if (TAB === "bk") drawBookings(); }
 async function drawCrm() {
   const el = $("tab-crm");
   if (crmView === "inq" && typeof drawInq === "function") { if (CRM_READY === null) await loadCrm(); await drawInq(el); el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el); return; }
@@ -69,7 +71,6 @@ async function drawCrm() {
     return;
   }
   if (crmView === "trash") return drawTrash(el);
-  if (crmView === "resv" && typeof drawResv === "function") return drawResv(el);
   const everyC = crmLive(), live = everyC.filter(c => !c.is_test), testSeg = crmSeg === "test";   // 테스트 손님은 '🧪 테스트'에서만
   crmSel.forEach(id => { if (!(testSeg ? everyC : live).some(c => c.id === id)) crmSel.delete(id); });
   const rows = live.map(c => ({ c, s: custStats(c.id) })), everyRows = everyC.map(c => ({ c, s: custStats(c.id) }));
@@ -198,7 +199,7 @@ async function openCustomer(cid) {
     if (!tags.includes(t)) toggleTag(t); };
   d.querySelectorAll("[data-bk]").forEach(a => a.onclick = e => { e.preventDefault(); d.remove(); showTab("bk"); openBooking(a.dataset.bk); });
   d.querySelectorAll("[data-gochat]").forEach(a => a.onclick = e => { e.preventDefault(); d.remove(); goChat(a.dataset.gochat); });
-  const after = () => { d.remove(); if (TAB === "crm") drawCrm(); };
+  const after = () => { d.remove(); crmRefresh(); };
   if (d.querySelector("#cuHide")) d.querySelector("#cuHide").onclick = () => crmHide([cid], after);
   if (d.querySelector("#cuRestore")) d.querySelector("#cuRestore").onclick = () => crmRestore([cid], after);
   d.querySelectorAll("[data-cp-use]").forEach(b => b.onclick = () => useCoupon(b.dataset.cpUse, () => { d.remove(); openCustomer(cid); }));
@@ -229,7 +230,7 @@ async function openCustomer(cid) {
     const r = await sb.from("customers").update(upd).eq("id", cid); if (r.error) return dbErr(r.error);
     if (logsAdd.length) await sb.from("customer_logs").insert(logsAdd);
     Object.assign(c, upd); d.remove(); toast("저장했어요");
-    if (testTo !== !!c.is_test) await markTest({ customers: [cid], bookings: custBookingIds([cid]) }, testTo); if (TAB === "crm") drawCrm();
+    if (testTo !== !!c.is_test) await markTest({ customers: [cid], bookings: custBookingIds([cid]) }, testTo); crmRefresh();
   };
 }
 
@@ -279,7 +280,7 @@ function drawTrash(el) {
 }
 
 // 이력 표에 적힌 말을 화면 말로
-const histKo = a => ({ "문의중": "예약관련고객 등록(문의중)", "예약함": "예약관련고객 등록(예약함)", "예약 변경": "확정 후 변경" })[a] || a;
+const histKo = a => ({ "문의중": "예약관리 등록(문의중)", "예약함": "예약관리 등록(예약함)", "예약 변경": "확정 후 변경" })[a] || a;
 
 /* ----- 📅 희망 날짜 · 인원 · 메뉴 (universe109) · 채팅 상담 기록 · 카톡/전화 문의 · 반영 기록이 같은 칸 이름을 써요 ----- */
 const wishHas = w => !!(w && (w.wish_date || w.wish_people || w.wish_menu));
@@ -337,14 +338,14 @@ async function wishSave(row, send) {
   return r;
 }
 
-/* ----- 📌 예약관련고객으로 반영 (채팅 대화 · 문의 기록) ----- */
-// '문의중' · '예약' 둘 다 예약관련고객 탭에 등록해요. 취소 · 방문 처리는 예약관리에서 해요
+/* ----- 📌 예약관리로 반영 (채팅 대화 · 문의 기록) ----- */
+// '문의중' · '예약' 둘 다 📅 예약관리에 등록해요. 취소 · 방문 처리는 예약관리에서 해요
 const CRM_ST = { inquiry: "문의중", booked: "예약", cancelled: "예약 취소", visited: "방문 완료" };
 function crmReflect({ threadId = null, inquiryId = null, name = "", after = null }) {
   const th = threadId ? THREADS.find(x => x.id === threadId) : null;
   const b = th && BOOKINGS.find(x => x.id === th.booking_id);
   const d = document.createElement("div"); d.className = "overlay center";
-  d.innerHTML = `<div class="modal crm-reflect" style="width:min(440px,calc(100% - 32px))"><h2>👤 예약관련고객으로 반영</h2>
+  d.innerHTML = `<div class="modal crm-reflect" style="width:min(440px,calc(100% - 32px))"><h2>👤 예약관리로 반영</h2>
     <p class="hint"><b>${esc((b && b.customer_name) || (th && th.name) || name || "손님")}</b>${th ? ` · 채팅 대화 · 문의 #${inqNo(th.id)}` : inquiryId ? ` · 문의 #${inqNo(inquiryId)}` : ""}</p>
     <div class="crm-stpick">${["inquiry", "booked"].map(k => `<button type="button" class="btn ${k === "booked" ? "main" : ""}" data-st="${k}">${CRM_ST[k]}</button>`).join("")}</div>
     <p class="hint">예약을 하지 않아도 고객 기록으로 남아요. 예약 상태는 바뀌지 않아요.</p>
@@ -367,7 +368,7 @@ function crmReflect({ threadId = null, inquiryId = null, name = "", after = null
     if (o.restored) done.textContent += " · 숨긴 손님에서 다시 보이게 했어요";
     await loadCrm(); if (typeof INQ !== "undefined") INQ.rows = null;
     card.hidden = false; card.onclick = () => { d.remove(); openCustomer(o.customer_id); };
-    if (TAB === "crm") drawCrm();
+    crmRefresh();
     after && after();
   });
 }

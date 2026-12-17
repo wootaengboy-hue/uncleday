@@ -154,7 +154,7 @@ const inqWishHtml = r => { const w = inqWish(r) || {}, st = inqCur(r).s;
   const chip = (text, cls = "", tip = "") => `<button type="button" class="wchip${cls}" data-inqwish="${esc(r.th.id)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(text)}</button>`;
   const off = r.hidden || r.test || (st && ["ok", "chg", "cx", "cxb", "done", "direct"].includes(st.k)) || wishBooked(r.cust || (r.bk && r.bk.customer_id) || (r.log && r.log.customer_id), w.wish_date);
   return `<div class="inq-wish">${w.wish_date ? chip("📅 " + wishDay(w.wish_date)) : chip("📅 희망 날짜 추가", " add")}${w.wish_people ? chip(`👥 ${w.wish_people}명`) : ""}${w.wish_menu ? chip("🍽 " + w.wish_menu, "", w.wish_menu) : ""}${off ? "" : wishOpenChip(w, r.shops[0])}</div>`; };
-// 행 옆 최신 상태 배지 하나 (예약관련고객 탭과 같은 함수) + '나중에 예약' · '답장 안 함'
+// 행 옆 최신 상태 배지 하나 (예약관리와 같은 함수) + '나중에 예약' · '답장 안 함'
 function inqCur(r) {
   let b = r.bk || (r.linked && BOOKINGS.find(x => x.id === r.linked)) || null, s = null;
   // 지난 예약이 끝난 뒤 같은 대화에서 새로 반영했으면 새 기록이 최신이에요
@@ -220,7 +220,7 @@ async function drawInq(el) {
           <div class="inq-topics">${r.topics.map(k => `<span class="chip">${tName(k)}</span>`).join("")}</div>
           ${String(r.first || "").trim() ? `<div class="inq-first">“${esc(String(r.first).slice(0, 110))}${String(r.first).length > 110 ? "…" : ""}”</div>` : `<div class="hint"><small>(사진 · 예약 알림만 있음)</small></div>`}${r.note && r.note.note ? `<div class="inq-note">📝 ${esc(r.note.note.slice(0, 140))}${r.note.note.length > 140 ? "…" : ""}</div>` : ""}</div>
         <div class="inq-res">${inqState(r)}${r.bk ? `<small>${esc(r.bk.code || "")}${r.bk.visit_date ? ` · ${esc(r.bk.visit_date.slice(5).replace("-", "/"))} 방문` : ""}</small>` : ""}
-          ${r.manual ? `<small class="hint">✍️ 직접 입력${r.manual.memo ? " · 메모 있음" : ""} · 눌러서 고치기</small>` : `<small class="hint">손님 ${r.nG} · 답장 ${r.nA}${r.repMin != null ? ` · ${mm(r.repMin)} 만에` : ""}</small>`}<span class="inq-btns">${CRM_V96 ? `<button type="button" class="btn sm" data-inqref="${esc(r.th.id)}">👤 예약관련고객으로 반영</button>` : ""}${INQ.hideOk ? `<button type="button" class="btn sm" data-inqhide="${esc(r.th.id)}">${r.hidden ? "👁 다시 보이기" : "숨김"}</button>` : ""}${r.manual ? "" : `<button type="button" class="btn sm" data-inqset="${esc(r.th.id)}">📝 ${r.note ? "상담 기록 고치기" : "상담 기록 추가"}</button>`}<button type="button" class="btn sm" data-inqtest="${esc(r.th.id)}">${r.marked ? "해제" : "🧪 테스트로 표시"}</button>${r.cust ? `<button type="button" class="btn sm" data-inqcust="${esc(r.cust)}">👤 손님 카드</button>` : ""}</span></div>
+          ${r.manual ? `<small class="hint">✍️ 직접 입력${r.manual.memo ? " · 메모 있음" : ""} · 눌러서 고치기</small>` : `<small class="hint">손님 ${r.nG} · 답장 ${r.nA}${r.repMin != null ? ` · ${mm(r.repMin)} 만에` : ""}</small>`}<span class="inq-btns">${CRM_V96 ? `<button type="button" class="btn sm" data-inqref="${esc(r.th.id)}">👤 예약관리로 반영</button>` : ""}${INQ.hideOk ? `<button type="button" class="btn sm" data-inqhide="${esc(r.th.id)}">${r.hidden ? "👁 다시 보이기" : "숨김"}</button>` : ""}${r.manual ? "" : `<button type="button" class="btn sm" data-inqset="${esc(r.th.id)}">📝 ${r.note ? "상담 기록 고치기" : "상담 기록 추가"}</button>`}<button type="button" class="btn sm" data-inqtest="${esc(r.th.id)}">${r.marked ? "해제" : "🧪 테스트로 표시"}</button>${r.cust ? `<button type="button" class="btn sm" data-inqcust="${esc(r.cust)}">👤 손님 카드</button>` : ""}</span></div>
       </a>`; }).join("") || `<div class="todo"><div class="empty">조건에 맞는 문의가 없어요.</div></div>`}</div>
     ${list.length > 400 ? `<p class="hint">앞의 400건만 보여요. 조건으로 좁혀 주세요.</p>` : ""}
     <p class="hint" style="margin:12px 0 30px">💡 따로 적지 않아도 채팅이 들어오면 자동으로 쌓여요. <b>언제 · 누구 · 나라 · 기기 · 들어온 곳 · 보던 업체 · 물어본 것(자동 분류) · 예약했는지 · 답장 속도</b>까지.
@@ -395,6 +395,6 @@ async function inqSetChat(th, first, bk, focus) {
     Object.assign(th, row); const T = (typeof THREADS !== "undefined" ? THREADS : []).find(t => t.id === th.id); if (T) Object.assign(T, row);
     d.remove(); toast(skipped ? NEED109 : noNotify ? "저장했어요 · 오픈 알림 체크는 " + NEED112 : "저장했어요", skipped || noNotify ? 6000 : undefined); INQ.rows = null;
     if (typeof loadChatNames === "function") await loadChatNames();
-    if (TAB === "chat" && typeof drawChat === "function") drawChat(); else drawCrm();
+    if (TAB === "chat" && typeof drawChat === "function") drawChat(); else crmRefresh();
   };
 }
