@@ -141,7 +141,7 @@ async function openCustomer(cid) {
   const hr = await sb.rpc("customer_history_list", { p_customer: cid }), hist = (!hr.error && hr.data) || [];
   const actorKo = a => typeof who === "function" ? who(String(a || "").replace(/^관리자 /, "")) : a || "";
   const HIST = `<div class="box cu-hist"><h3>📜 손님 이력 <small class="hint">날짜 순서</small></h3>${hr.error ? `<p class="hint">이력을 보려면 <code>supabase/universe98.sql</code> 을 한 번 실행해 주세요.</p>`
-    : hist.length ? `<p class="hist-flow">${hist.map(h => esc(histKo(h.action))).filter((x, i, a) => x !== a[i - 1]).join(" → ")}</p><ol class="hist">${hist.map(h => `<li><time>${dt(h.at)}</time><div><b>${esc(histKo(h.action))}${h.action === "예약 대기" && h.body ? " " + esc(h.body) : ""}</b> <small class="hint">${esc(actorKo(h.actor))}</small>${h.body && h.action !== "예약 대기" ? `<br><small>${esc(h.body)}</small>` : ""}</div></li>`).join("")}</ol>` : `<p class="hint">이력이 없어요</p>`}</div>`;
+    : hist.length ? `<p class="hist-flow">${hist.map(h => esc(histKo(h.action))).filter((x, i, a) => x !== a[i - 1]).join(" → ")}</p><ol class="hist">${hist.map(h => `<li><time>${dt(h.at)}</time><div><b>${esc(histKo(h.action))}</b> <small class="hint">${esc(actorKo(h.actor))}</small>${h.body ? `<br><small>${esc(h.body)}</small>` : ""}</div></li>`).join("")}</ol>` : `<p class="hint">이력이 없어요</p>`}</div>`;
   // 📒 시술 기록 (universe42 · 가게가 남긴 손님용 / 가게 전용 메모)
   const vnR = s.bs.length ? await sb.from("visit_notes").select("*").in("booking_id", s.bs.map(b => b.id)) : { data: [] };
   const VN = {}; (vnR.data || []).forEach(v => VN[v.booking_id] = v);

@@ -207,7 +207,19 @@ async function cancelDecide(id, ok, reason, after) {
   toast(ok ? "취소를 확정했어요 · 손님 사이트 채팅에 안내가 들어갔어요" : "취소 요청을 거절했어요 · 예약은 그대로예요");
   drawCounts(); after && after();
 }
-const cancelOk = (b, after) => askCancel(`예약 ${esc(b.code)} ${b.status === "confirmed" ? "확정 후 취소" : "취소 확정"}`, `${esc(b.customer_name || "")} · ${esc(shopName(b))} · ${dayKo(b.visit_date)} ${esc(b.visit_time || "")}<br>확정하면 예약이 '취소'가 되고 손님 사이트 채팅에 안내가 들어가요.`, why => cancelDecide(b.id, true, why, after));
+// 확정한 적이 있으면(예약 기록) '확정 후 취소'
+const wasConfirmed = b => b.status === "confirmed" || !!FLAGS[b.id];
+// 취소 되돌리기: 예약 기록에서 취소 직전 상태를 찾아 그 상태로
+async function uncancel(b, after) {
+  const r = await sb.from("booking_events").select("detail").eq("booking_id", b.id).eq("action", "status").order("id", { ascending: false }).limit(30);
+  if (r.error) return dbErr(r.error, "되돌리기");
+  const hit = (r.data || []).map(e => e.detail && e.detail.status).find(v => v && v[1] === "cancelled");
+  const prev = (hit && hit[0]) || "requested";
+  confirmBox("취소를 되돌릴까요?", async () => { try { await updBooking(b.id, { status: prev, cancel_reason: null }, "취소 되돌리기"); } catch (e) { return; } toast("취소를 되돌렸어요"); drawCounts(); after && after(); },
+    `예약 ${b.code} 가 취소 전 상태 '${ST[prev] || prev}'(으)로 돌아가요. ` + (prev === "confirmed" ? "손님 사이트 채팅에 '예약 확정' 안내가 다시 가요."
+      : prev === "reschedule" ? "손님 사이트 채팅에 '시간 변경 안내'(업체 사정으로 어렵다는 글)가 다시 가요." : "손님에게는 아무것도 가지 않아요."), "되돌리기", false);
+}
+const cancelOk = (b, after) => askCancel(`예약 ${esc(b.code)} ${wasConfirmed(b) ? "확정 후 취소" : "확정 전 취소"}`, `${esc(b.customer_name || "")} · ${esc(shopName(b))} · ${dayKo(b.visit_date)} ${esc(b.visit_time || "")}<br>확정하면 예약이 '취소'가 되고 손님 사이트 채팅에 안내가 들어가요.`, why => cancelDecide(b.id, true, why, after));
 const cancelNo = (b, after) => confirmBox("취소 요청을 거절할까요?", () => cancelDecide(b.id, false, null, after), "예약은 그대로 남아요. 손님에게는 '내 예약 내역'에서 거절로 보여요. 이유는 상담 채팅으로 알려 주세요.", "거절", false);
 
 /* ----- 예약 탭: 취소 요청 목록 + 보기 전환 ----- */
@@ -354,8 +366,8 @@ function resvEdit(b, after) {
 }
 
 /* ----- 예약관련고객 상태 (탭과 문의 기록 배지가 같은 함수를 써요) ----- */
-const RS = { ask: "문의중", wait: "예약 대기", hold: "예약 보류", ok: "예약 확정", chg: "확정 후 변경", cx: "확정 후 취소", done: "방문 완료", direct: "직접 예약" };
-let HOLD = {}, resvF = "";
+const RS = { ask: "문의중", wait: "예약 대기", hold: "예약 보류", ok: "예약 확정", chg: "확정 후 변경", cxb: "확정 전 취소", cx: "확정 후 취소", done: "방문 완료", direct: "직접 예약" };
+let MARK = {}, resvF = "";   // MARK: 버튼으로 마지막에 지정한 상태 (손님 이력)
 /* 표 첫 줄(제목 줄) 필터: 방문 날짜 · 기록 날짜 · 업체 (상태는 위 칩과 같은 resvF) */
 let resvCol = {};   // 칸마다 고른 값 목록
 const ymdLocal = ts => { if (!ts) return ""; const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -427,9 +439,12 @@ async function setDirect(customer, booking, on) {
 }
 async function loadHolds() {
   await loadDirect();
-  const r = await sb.from("customer_history").select("action,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 보류", "예약 대기"]).order("id", { ascending: false }).limit(2000);
-  const seen = {}; HOLD = {};
-  (r.data || []).forEach(h => { const k = holdKey(h.customer_id, h.booking_id); if (seen[k]) return; seen[k] = 1; if (h.action === "예약 보류") HOLD[k] = true; });
+  const r = await sb.from("customer_history").select("action,body,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 대기", "예약 보류", "예약 취소"]).order("id", { ascending: false }).limit(2000);
+  MARK = {};
+  (r.data || []).forEach(h => {
+    if (h.action === "예약 대기" && String(h.body || "").startsWith("(오픈")) return;   // 예전 자동 계산 줄은 상태로 보지 않아요
+    const k = holdKey(h.customer_id, h.booking_id); if (!MARK[k]) MARK[k] = h.action;
+  });
 }
 // 예약이 있는 줄
 function bkState(b) {
@@ -438,22 +453,22 @@ function bkState(b) {
   if (isDirectBk(b)) return { k: "direct" };
   if (b.status === "visited" || b.status === "settled") return { k: "done" };
   if (b.status === "confirmed") return { k: wasChanged(b) ? "chg" : "ok" };
-  if (b.status === "cancelled") return { k: "hold", note: "취소됨", closed: true };
-  if (b.status === "rejected") return { k: "hold", note: "업체 불가" };
-  if (b.status === "reschedule") return { k: "hold", note: "시간 변경 안내" };
-  return HOLD[holdKey(null, b.id)] ? { k: "hold", manual: true } : { k: "ask" };   // 접수 예약은 '예약 대기'로 보지 않아요
+  if (b.status === "cancelled") return { k: "cxb" };                          // 확정한 적 없는 취소 (확정 후 취소는 위에서)
+  const m = MARK[holdKey(null, b.id)];
+  if (m === "예약 보류") return { k: "hold" };                                  // 손님 사정
+  if (b.status === "rejected") return { k: "wait", note: "업체 불가" };         // 업체 일정 문제
+  if (b.status === "reschedule") return { k: "wait", note: "시간 변경 안내" };
+  return { k: m === "예약 대기" ? "wait" : "ask" };
 }
 // 예약이 아직 없는 손님 줄 (상담 반영 기록)
-function logState(l, shopId) {
-  if (l.status === "cancelled") return { k: "hold", note: "취소됨", closed: true };
+function logState(l) {
   if (l.status === "visited") return { k: "done" };
   const d = DIRECT[holdKey(l.customer_id, null)];
   if (d && Date.parse(d) >= Date.parse(l.at)) return { k: "direct" };   // 그 뒤에 새 상담을 반영하면 다시 대기 손님
-  if (HOLD[holdKey(l.customer_id, null)]) return { k: "hold", manual: true };   // 직접 누른 보류가 먼저
-  const o = l.booking_id ? null : wishOpen(l, shopId);                          // 예약 대기는 저장하지 않고 계산해요
-  return o && o.waiting ? { k: "wait", md: o.md } : { k: "ask" };
+  const m = MARK[holdKey(l.customer_id, null)];
+  if (m === "예약 취소" || (!m && l.status === "cancelled")) return { k: "cxb" };
+  return { k: m === "예약 보류" ? "hold" : m === "예약 대기" ? "wait" : "ask" };
 }
-const waitTxt = s => s.k === "wait" ? `예약 대기 · ${s.md} 오픈` : "";
 const rsBadge = (k, label) => `<span class="rs rs-${k}">${label || RS[k]}</span>`;
 
 /* ----- 고객 탭: 📅 예약관련고객 ----- */
@@ -492,7 +507,7 @@ async function drawResv(el) {
   const pend = l => {
     const c = cust(l.customer_id), t = TH[l.thread_id] || {}, q = Q[l.inquiry_id] || {};
     const shop = q.shop_id || (shops.find(s => String(t.page || "").includes(s.id)) || {}).id || "";
-    return { l, c, s: logState(l, t.shop_id || shop), winShop: t.shop_id || shop, name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: t.lang || c.lang || "ko", shop,
+    return { l, c, s: logState(l), winShop: t.shop_id || shop, name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: t.lang || c.lang || "ko", shop,
       src: q.channel === "phone" ? "phone" : q.channel === "kakao" ? "kakao" : l.thread_id ? "web" : "etc" };
   };
   const allP = td0 ? [] : pending.map(pend);
@@ -521,24 +536,31 @@ async function drawResv(el) {
   const heads = [fnHead("visit", "방문", marks), fnHead("rec", "기록일", marks), fnHead("cust", "손님", marks), fnHead("shop", "업체 · 메뉴", marks), td0 ? "상태" : fnHead("status", "상태", marks), ""];
   const td = (label, html) => `<td data-l="${label}"><div>${html}</div></td>`;
   const cardBtn = attr => `<button class="btn sm" ${attr}>👤 고객 기록 열기</button>`;
-  // 상태별 버튼: 문의중 = 확정 · 보류 / 예약 보류 = 확정 / 확정 · 확정 후 변경 = 확정 후 취소(변경은 예약관리) / 그 밖 = 고객 기록
-  const btns = (s, ok, hold, card, cx = "", cust = "", book = "") => {
-    const dbtn = on => cust ? `<button class="btn sm" data-direct="${on ? 1 : 0}" data-cust="${esc(cust)}" data-bk="${book}">${on ? "직접 예약으로 종료" : "↩ 되돌리기"}</button>` : "";
-    const direct = dbtn(true), undo = dbtn(false);
+  // 상태별 버튼 · cust/book 은 누가 어떤 줄인지 (book 이 비면 예약이 아직 없는 손님 · ok 는 그 줄의 확정 버튼)
+  const btns = (s, ok, card, cx = "", cust = "", book = "") => {
     if (s.k === "ok" || s.k === "chg") return cx ? `<div class="btn-row">${cx}</div>` : "";
-    const unhold = s.manual && cust ? `<button class="btn sm" data-unhold="${book}" data-cust="${esc(cust)}">↩ 보류 풀기</button>` : "";
-    const h = s.k === "ask" || s.k === "wait" ? ok + hold + direct : s.k === "hold" ? (s.closed ? card : ok) + unhold + direct : s.k === "direct" ? undo : card;
+    const who = `data-cust="${esc(cust)}" data-bk="${book}"`;
+    const mark = (m, label) => cust || book ? `<button class="btn sm" data-mark="${m}" ${who}>${label}</button>` : "";
+    const wait = mark("wait", "⏳ 예약 대기"), hold = mark("hold", "⏸ 예약 보류");
+    const no = cust || book ? `<button class="btn sm danger" data-no="" ${who}>취소</button>` : "";
+    const back = cust || book ? `<button class="btn sm" data-back="" ${who}>↩ 되돌리기</button>` : "";
+    const dbtn = on => cust ? `<button class="btn sm" data-direct="${on ? 1 : 0}" ${who}>${on ? "직접 예약으로 종료" : "↩ 되돌리기"}</button>` : "";
+    const h = s.k === "ask" ? ok + wait + hold + no + dbtn(true)
+      : s.k === "wait" ? ok + hold + no + dbtn(true)
+      : s.k === "hold" ? ok + wait + no + mark("ask", "↩ 보류 풀기") + dbtn(true)
+      : s.k === "cxb" || (s.k === "cx" && !s.note) ? back
+      : s.k === "direct" ? dbtn(false) : card;
     return h ? `<div class="btn-row">${h}</div>` : "";
   };
   const small = (...a) => `<br><small class="hint">${a.filter(Boolean).join(" · ")}</small>`;
   const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("방문", `<span class="chip today">날짜 입력 전</span>`)}${td("기록일", esc(dt(p.l.at)))}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
-    ${td("업체 · 메뉴", (p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`) + `<br>${wishLine(p.l) || `<small class="hint">희망 날짜 미입력</small>`}${["ask", "hold"].includes(p.s.k) && !p.s.closed && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
-    ${td("상태", `${rsBadge(p.s.k, waitTxt(p.s))}${small(p.l.status === "booked" && ["ask", "wait"].includes(p.s.k) ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}`)}
-    ${td("", btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="" data-cust="${esc(p.l.customer_id)}">⏸ 예약 보류로 바꾸기</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`), "", p.l.customer_id))}</tr>`;
+    ${td("업체 · 메뉴", (p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`) + `<br>${wishLine(p.l) || `<small class="hint">희망 날짜 미입력</small>`}${["ask", "wait", "hold"].includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
+    ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && ["ask", "wait"].includes(p.s.k) ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}`)}
+    ${td("", btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`), "", p.l.customer_id))}</tr>`;
   const rowB = ({ b, s }) => `<tr class="click" data-open="${b.id}">${td("방문", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}`)}${td("기록일", esc(dt(b.created_at)))}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
-    ${td("업체 · 메뉴", `${esc(shopName(b))}${small(esc(b.menu_name || "-"))}${wishForBooking(logs, b) ? `<br>${wishLine(wishForBooking(logs, b))}${["ask", "hold"].includes(s.k) ? " " + wishOpenChip(wishForBooking(logs, b), b.shop_id) : ""}` : ""}`)}
+    ${td("업체 · 메뉴", `${esc(shopName(b))}${small(esc(b.menu_name || "-"))}${wishForBooking(logs, b) ? `<br>${wishLine(wishForBooking(logs, b))}${["ask", "wait", "hold"].includes(s.k) ? " " + wishOpenChip(wishForBooking(logs, b), b.shop_id) : ""}` : ""}`)}
     ${td("상태", `${rsBadge(s.k)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, esc(b.code), noOf[b.id] ? "문의 #" + noOf[b.id] : "")}`)}
-    ${td("", btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="${b.id}" data-cust="${esc(b.customer_id || "")}">⏸ 예약 보류로 바꾸기</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", `<button class="btn sm danger" data-cxbk="${b.id}">확정 후 취소</button>`, b.customer_id || "", b.id))}</tr>`;
+    ${td("", btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", `<button class="btn sm danger" data-cxbk="${b.id}">확정 후 취소</button>`, b.customer_id || "", b.id))}</tr>`;
   if (crmView !== "resv") return;
   const chip = (k, label, n) => `<button class="chip ${resvF === k ? "on" : ""}" data-rvf="${k}">${label} <small>${n}</small></button>`;
   el.innerHTML = `
@@ -557,17 +579,21 @@ async function drawResv(el) {
   const colOff = $("rvColOff"); if (colOff) colOff.onclick = () => { fnClose(); resvCol = {}; resvF = ""; drawCrm(); };
   el.querySelectorAll("[data-card]").forEach(x => x.onclick = () => openCustomer(x.dataset.card));
   el.querySelectorAll("[data-cxbk]").forEach(x => x.onclick = () => { const b = by(x.dataset.cxbk); if (b) cancelOk(b, () => { if (typeof INQ !== "undefined") INQ.rows = null; again(); }); });
-  el.querySelectorAll("[data-hold]").forEach(x => x.onclick = async () => {
+  const after = () => { if (typeof INQ !== "undefined") INQ.rows = null; again(); };
+  const mark = async (x, m, reason) => {
     x.disabled = true;
-    const r = await sb.rpc("resv_hold", { p_customer: x.dataset.cust || null, p_booking: x.dataset.hold || null });
-    if (r.error) { x.disabled = false; return dbErr(r.error, /resv_hold/.test(r.error.message || "") ? "예약 보류 (supabase/universe99.sql 실행 필요)" : "예약 보류"); }
-    toast("예약 보류로 바꿨어요"); if (typeof INQ !== "undefined") INQ.rows = null; again();
+    const r = await sb.rpc("resv_mark", { p_customer: x.dataset.cust || null, p_booking: x.dataset.bk || null, p_mark: m, p_reason: reason || null });
+    if (r.error) { x.disabled = false; return dbErr(r.error, /resv_mark/.test(r.error.message || "") ? "상태 바꾸기 (supabase/universe111.sql 실행 필요)" : "상태 바꾸기"); }
+    toast({ wait: "예약 대기로 바꿨어요", hold: "예약 보류로 바꿨어요", ask: "문의중으로 되돌렸어요", cancel: "확정 전 취소로 정리했어요" }[m]); after();
+  };
+  el.querySelectorAll("[data-mark]").forEach(x => x.onclick = () => mark(x, x.dataset.mark));
+  el.querySelectorAll("button[data-no]").forEach(x => x.onclick = () => {
+    if (x.dataset.bk) { const b = by(x.dataset.bk); if (b) cancelOk(b, after); return; }
+    askCancel("확정 전 취소", "아직 예약이 없는 손님이에요. 취소로 표시만 하고, 손님에게는 아무것도 보내지 않아요.", why => mark(x, "cancel", why));
   });
-  el.querySelectorAll("[data-unhold]").forEach(x => x.onclick = async () => {
-    x.disabled = true;
-    const r = await sb.rpc("resv_unhold", { p_customer: x.dataset.cust || null, p_booking: x.dataset.unhold || null });
-    if (r.error) { x.disabled = false; return dbErr(r.error, /resv_unhold/.test(r.error.message || "") ? "보류 풀기 (supabase/universe111.sql 실행 필요)" : "보류 풀기"); }
-    toast("보류를 풀었어요"); if (typeof INQ !== "undefined") INQ.rows = null; again();
+  el.querySelectorAll("[data-back]").forEach(x => x.onclick = () => {
+    if (!x.dataset.bk) return mark(x, "ask");
+    const b = by(x.dataset.bk); if (b) uncancel(b, after);
   });
   el.querySelectorAll("[data-direct]").forEach(x => x.onclick = () => {
     const on = x.dataset.direct === "1", go = async () => { x.disabled = true; if (await setDirect(x.dataset.cust, x.dataset.bk, on)) again(); else x.disabled = false; };
