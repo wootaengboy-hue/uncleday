@@ -141,7 +141,7 @@ async function openCustomer(cid) {
   const hr = await sb.rpc("customer_history_list", { p_customer: cid }), hist = (!hr.error && hr.data) || [];
   const actorKo = a => typeof who === "function" ? who(String(a || "").replace(/^관리자 /, "")) : a || "";
   const HIST = `<div class="box cu-hist"><h3>📜 손님 이력 <small class="hint">날짜 순서</small></h3>${hr.error ? `<p class="hint">이력을 보려면 <code>supabase/universe98.sql</code> 을 한 번 실행해 주세요.</p>`
-    : hist.length ? `<p class="hist-flow">${hist.map(h => esc(histKo(h.action))).filter((x, i, a) => x !== a[i - 1]).join(" → ")}</p><ol class="hist">${hist.map(h => `<li><time>${dt(h.at)}</time><div><b>${esc(histKo(h.action))}</b> <small class="hint">${esc(actorKo(h.actor))}</small>${h.body ? `<br><small>${esc(h.body)}</small>` : ""}</div></li>`).join("")}</ol>` : `<p class="hint">이력이 없어요</p>`}</div>`;
+    : hist.length ? `<p class="hist-flow">${hist.map(h => esc(histKo(h.action))).filter((x, i, a) => x !== a[i - 1]).join(" → ")}</p><ol class="hist">${hist.map(h => `<li><time>${dt(h.at)}</time><div><b>${esc(histKo(h.action))}${h.action === "예약 대기" && h.body ? " " + esc(h.body) : ""}</b> <small class="hint">${esc(actorKo(h.actor))}</small>${h.body && h.action !== "예약 대기" ? `<br><small>${esc(h.body)}</small>` : ""}</div></li>`).join("")}</ol>` : `<p class="hint">이력이 없어요</p>`}</div>`;
   // 📒 시술 기록 (universe42 · 가게가 남긴 손님용 / 가게 전용 메모)
   const vnR = s.bs.length ? await sb.from("visit_notes").select("*").in("booking_id", s.bs.map(b => b.id)) : { data: [] };
   const VN = {}; (vnR.data || []).forEach(v => VN[v.booking_id] = v);
@@ -285,13 +285,18 @@ const wishTxt = w => !wishHas(w) ? "" : [w.wish_date ? wishDay(w.wish_date) : "�
 const wishLine = w => wishHas(w) ? `<span class="wish">📅 희망 ${esc(wishTxt(w))}</span>` : "";
 // 예약에 붙은 희망 날짜: 그 예약에 연결된 반영 기록 → 없으면 같은 손님의 연결 안 된 기록(확정 전이거나 희망 날짜가 방문일과 같을 때)
 // 예약 오픈일 칩: 희망 날짜 - 업체의 예약 가능 기간(일, 없으면 7) · 방문일이 지났으면 안 보여요
-function wishOpenChip(w, shopId) {
-  if (!w || !w.wish_date) return "";
-  const today = vnToday(); if (w.wish_date < today) return "";
+// 오픈 = 희망 날짜 - 기간, 베트남 시간 오전 9시 (슬랙 알림과 같은 기준). waiting = 아직 오픈 전
+function wishOpen(w, shopId) {
+  if (!w || !w.wish_date) return null;
+  const today = vnToday(); if (w.wish_date < today) return null;
   const s = shopId ? shopById(shopId) : null, n = (s && +s.booking_window_days) || 7;
   const open = new Date(Date.parse(w.wish_date + "T00:00:00Z") - n * 864e5).toISOString().slice(0, 10);
-  const left = Math.round((Date.parse(open) - Date.parse(today)) / 864e5);
-  if (left > 0) return `<span class="chip">📅 D-${left} · ${open.slice(5).replace("-", "/")} 오픈</span>`;
+  return { open, md: open.slice(5).replace("-", "/"), left: Math.round((Date.parse(open) - Date.parse(today)) / 864e5), waiting: Date.now() < Date.parse(open + "T09:00:00+07:00") };
+}
+function wishOpenChip(w, shopId) {
+  const o = wishOpen(w, shopId); if (!o) return "";
+  const { left, md } = o;
+  if (o.waiting) return `<span class="chip">📅 D-${left} · ${md}${left ? "" : " 9시"} 오픈</span>`;
   return left === 0 ? `<span class="chip today">오늘 오픈 · 업체에 예약</span>` : `<span class="chip late">오픈 지남 · 확인 필요</span>`;
 }
 // 같은 손님의 그 날짜 예약이 이미 확정 · 취소 · 방문 쪽이면 칩을 숨겨요

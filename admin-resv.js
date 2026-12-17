@@ -354,7 +354,7 @@ function resvEdit(b, after) {
 }
 
 /* ----- 예약관련고객 상태 (탭과 문의 기록 배지가 같은 함수를 써요) ----- */
-const RS = { ask: "문의중", hold: "예약 보류", ok: "예약 확정", chg: "확정 후 변경", cx: "확정 후 취소", done: "방문 완료", direct: "직접 예약" };
+const RS = { ask: "문의중", wait: "예약 대기", hold: "예약 보류", ok: "예약 확정", chg: "확정 후 변경", cx: "확정 후 취소", done: "방문 완료", direct: "직접 예약" };
 let HOLD = {}, resvF = "";
 /* 표 첫 줄(제목 줄) 필터: 방문 날짜 · 기록 날짜 · 업체 (상태는 위 칩과 같은 resvF) */
 let resvCol = {};   // 칸마다 고른 값 목록
@@ -427,7 +427,7 @@ async function setDirect(customer, booking, on) {
 }
 async function loadHolds() {
   await loadDirect();
-  const r = await sb.from("customer_history").select("action,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 보류"]).order("id", { ascending: false }).limit(2000);
+  const r = await sb.from("customer_history").select("action,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 보류", "예약 대기"]).order("id", { ascending: false }).limit(2000);
   const seen = {}; HOLD = {};
   (r.data || []).forEach(h => { const k = holdKey(h.customer_id, h.booking_id); if (seen[k]) return; seen[k] = 1; if (h.action === "예약 보류") HOLD[k] = true; });
 }
@@ -441,16 +441,19 @@ function bkState(b) {
   if (b.status === "cancelled") return { k: "hold", note: "취소됨", closed: true };
   if (b.status === "rejected") return { k: "hold", note: "업체 불가" };
   if (b.status === "reschedule") return { k: "hold", note: "시간 변경 안내" };
-  return { k: HOLD[holdKey(null, b.id)] ? "hold" : "ask" };
+  return HOLD[holdKey(null, b.id)] ? { k: "hold", manual: true } : { k: "ask" };   // 접수 예약은 '예약 대기'로 보지 않아요
 }
 // 예약이 아직 없는 손님 줄 (상담 반영 기록)
-function logState(l) {
+function logState(l, shopId) {
   if (l.status === "cancelled") return { k: "hold", note: "취소됨", closed: true };
   if (l.status === "visited") return { k: "done" };
   const d = DIRECT[holdKey(l.customer_id, null)];
   if (d && Date.parse(d) >= Date.parse(l.at)) return { k: "direct" };   // 그 뒤에 새 상담을 반영하면 다시 대기 손님
-  return { k: HOLD[holdKey(l.customer_id, null)] ? "hold" : "ask" };
+  if (HOLD[holdKey(l.customer_id, null)]) return { k: "hold", manual: true };   // 직접 누른 보류가 먼저
+  const o = l.booking_id ? null : wishOpen(l, shopId);                          // 예약 대기는 저장하지 않고 계산해요
+  return o && o.waiting ? { k: "wait", md: o.md } : { k: "ask" };
 }
+const waitTxt = s => s.k === "wait" ? `예약 대기 · ${s.md} 오픈` : "";
 const rsBadge = (k, label) => `<span class="rs rs-${k}">${label || RS[k]}</span>`;
 
 /* ----- 고객 탭: 📅 예약관련고객 ----- */
@@ -477,7 +480,7 @@ async function drawResv(el) {
   const ids = a => [...new Set(a.filter(Boolean))];
   const tids = ids(pending.map(l => l.thread_id)), qids = ids(pending.map(l => l.inquiry_id));
   const [th, qs] = await Promise.all([
-    tids.length ? sb.from("chat_threads").select("id,name,contact,lang,page").in("id", tids) : { data: [] },
+    tids.length ? sb.from("chat_threads").select("id,name,contact,lang,page,shop_id").in("id", tids) : { data: [] },
     qids.length ? sb.from("inquiries").select("*").in("id", qids) : { data: [] }]);
   const TH = {}, Q = {}; (th.data || []).forEach(x => TH[x.id] = x); (qs.data || []).forEach(x => Q[x.id] = x);
   const when = b => (b.visit_date || "9999") + (b.visit_time || "");
@@ -489,7 +492,7 @@ async function drawResv(el) {
   const pend = l => {
     const c = cust(l.customer_id), t = TH[l.thread_id] || {}, q = Q[l.inquiry_id] || {};
     const shop = q.shop_id || (shops.find(s => String(t.page || "").includes(s.id)) || {}).id || "";
-    return { l, c, s: logState(l), name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: t.lang || c.lang || "ko", shop,
+    return { l, c, s: logState(l, t.shop_id || shop), winShop: t.shop_id || shop, name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: t.lang || c.lang || "ko", shop,
       src: q.channel === "phone" ? "phone" : q.channel === "kakao" ? "kakao" : l.thread_id ? "web" : "etc" };
   };
   const allP = td0 ? [] : pending.map(pend);
@@ -523,13 +526,14 @@ async function drawResv(el) {
     const dbtn = on => cust ? `<button class="btn sm" data-direct="${on ? 1 : 0}" data-cust="${esc(cust)}" data-bk="${book}">${on ? "직접 예약으로 종료" : "↩ 되돌리기"}</button>` : "";
     const direct = dbtn(true), undo = dbtn(false);
     if (s.k === "ok" || s.k === "chg") return cx ? `<div class="btn-row">${cx}</div>` : "";
-    const h = s.k === "ask" ? ok + hold + direct : s.k === "hold" ? (s.closed ? card : ok) + direct : s.k === "direct" ? undo : card;
+    const unhold = s.manual && cust ? `<button class="btn sm" data-unhold="${book}" data-cust="${esc(cust)}">↩ 보류 풀기</button>` : "";
+    const h = s.k === "ask" || s.k === "wait" ? ok + hold + direct : s.k === "hold" ? (s.closed ? card : ok) + unhold + direct : s.k === "direct" ? undo : card;
     return h ? `<div class="btn-row">${h}</div>` : "";
   };
   const small = (...a) => `<br><small class="hint">${a.filter(Boolean).join(" · ")}</small>`;
   const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("방문", `<span class="chip today">날짜 입력 전</span>`)}${td("기록일", esc(dt(p.l.at)))}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
-    ${td("업체 · 메뉴", (p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`) + `<br>${wishLine(p.l) || `<small class="hint">희망 날짜 미입력</small>`}${["ask", "hold"].includes(p.s.k) && !p.s.closed && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.shop) : ""}`)}
-    ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && p.s.k === "ask" ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}`)}
+    ${td("업체 · 메뉴", (p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`) + `<br>${wishLine(p.l) || `<small class="hint">희망 날짜 미입력</small>`}${["ask", "hold"].includes(p.s.k) && !p.s.closed && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
+    ${td("상태", `${rsBadge(p.s.k, waitTxt(p.s))}${small(p.l.status === "booked" && ["ask", "wait"].includes(p.s.k) ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}`)}
     ${td("", btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, `<button class="btn sm" data-hold="" data-cust="${esc(p.l.customer_id)}">⏸ 예약 보류로 바꾸기</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`), "", p.l.customer_id))}</tr>`;
   const rowB = ({ b, s }) => `<tr class="click" data-open="${b.id}">${td("방문", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}`)}${td("기록일", esc(dt(b.created_at)))}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
     ${td("업체 · 메뉴", `${esc(shopName(b))}${small(esc(b.menu_name || "-"))}${wishForBooking(logs, b) ? `<br>${wishLine(wishForBooking(logs, b))}${["ask", "hold"].includes(s.k) ? " " + wishOpenChip(wishForBooking(logs, b), b.shop_id) : ""}` : ""}`)}
@@ -558,6 +562,12 @@ async function drawResv(el) {
     const r = await sb.rpc("resv_hold", { p_customer: x.dataset.cust || null, p_booking: x.dataset.hold || null });
     if (r.error) { x.disabled = false; return dbErr(r.error, /resv_hold/.test(r.error.message || "") ? "예약 보류 (supabase/universe99.sql 실행 필요)" : "예약 보류"); }
     toast("예약 보류로 바꿨어요"); if (typeof INQ !== "undefined") INQ.rows = null; again();
+  });
+  el.querySelectorAll("[data-unhold]").forEach(x => x.onclick = async () => {
+    x.disabled = true;
+    const r = await sb.rpc("resv_unhold", { p_customer: x.dataset.cust || null, p_booking: x.dataset.unhold || null });
+    if (r.error) { x.disabled = false; return dbErr(r.error, /resv_unhold/.test(r.error.message || "") ? "보류 풀기 (supabase/universe111.sql 실행 필요)" : "보류 풀기"); }
+    toast("보류를 풀었어요"); if (typeof INQ !== "undefined") INQ.rows = null; again();
   });
   el.querySelectorAll("[data-direct]").forEach(x => x.onclick = () => {
     const on = x.dataset.direct === "1", go = async () => { x.disabled = true; if (await setDirect(x.dataset.cust, x.dataset.bk, on)) again(); else x.disabled = false; };
