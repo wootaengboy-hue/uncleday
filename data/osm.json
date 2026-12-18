@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-11T07:02:59",
+"fetched": "2026-12-18T07:20:55",
 "license": "© OpenStreetMap contributors, ODbL 1.0",
 "cities": {
 "danang": [
@@ -1082,6 +1082,17 @@
 "addr:suburb": "Phường Nha Trang",
 "addr:city": "Nha Trang",
 "opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"id": "n14497993001",
+"lat": 12.241242,
+"lon": 109.193316,
+"tags": {
+"name": "Thao Spa",
+"shop": "massage",
+"addr:street": "Nguyễn Thiện Thuật",
+"opening_hours": "Mo-Su 10:00-23:00"
 }
 },
 {
@@ -2733,6 +2744,19 @@
 }
 },
 {
+"id": "n14491937116",
+"lat": 10.78001,
+"lon": 106.617421,
+"tags": {
+"name": "Đặng Thùy Linh Beauty",
+"shop": "beauty",
+"addr:housenumber": "113",
+"addr:street": "Đường Miếu Bình Đông",
+"addr:city": "Thành phố Hồ Chí Minh",
+"opening_hours": "Mo-Su 06:00-23:30"
+}
+},
+{
 "id": "n2158751788",
 "lat": 10.798857,
 "lon": 106.6878,
@@ -3200,7 +3224,8 @@
 "addr:street": "Hoàng Sa",
 "addr:city": "Ho Chi Minh City",
 "opening_hours": "Mo-Su 09:00-18:00"
-}
+},
+"gone": "2026-12-18"
 },
 {
 "id": "n6902284385",
@@ -4417,6 +4442,17 @@
 "shop": "beauty",
 "addr:housenumber": "353",
 "addr:street": "Đường Trần Hưng Ðạo"
+}
+},
+{
+"id": "w1593352234",
+"lat": 10.752412,
+"lon": 106.671885,
+"tags": {
+"name": "Kim Anh",
+"shop": "beauty",
+"addr:housenumber": "143/7",
+"addr:street": "Đường An Bình"
 }
 },
 {
