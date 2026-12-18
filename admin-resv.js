@@ -594,7 +594,7 @@ async function drawResv(el) {
     return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> <small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}`)}
-    ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
+    ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold", "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
     ${td("상태", `${rsBadge(s.k)}${s.k === "ok" ? chgBadge(b) : ""}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, noOf[b.id] ? "문의 #" + noOf[b.id] : "")}${m && toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}${m ? `<br>${marks(b)}` : ""}`)}
     ${td("", h)}</tr>`;
   };
