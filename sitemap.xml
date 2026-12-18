@@ -2,14 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.uncleday.com/</loc><priority>1.0</priority></url>
   <url><loc>https://www.uncleday.com/about/</loc></url>
-  <url><loc>https://www.uncleday.com/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.uncleday.com/c/hcm/luggage/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.uncleday.com/en/c/hcm/luggage/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.uncleday.com/c/hcm/foot/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.uncleday.com/en/c/hcm/foot/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/c/hcm/luggage/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/en/c/hcm/luggage/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/c/hcm/foot/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/en/c/hcm/foot/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/hcm/sauna/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/hcm/sauna/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/hcm/tipfree/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
@@ -819,15 +819,15 @@
   <url><loc>https://www.uncleday.com/blog/danang-guide-47/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.uncleday.com/blog/danang-foot-48/</loc><lastmod>2026-12-15</lastmod></url>
   <url><loc>https://www.uncleday.com/blog/danang-han-market-49/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://www.uncleday.com/c/hcm/guide/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/c/hcm/guide/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/hanoi/guide/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/danang/guide/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/nhatrang/guide/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.uncleday.com/en/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/en/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
-  <url><loc>https://www.uncleday.com/en/c/hcm/guide/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/en/c/hcm/guide/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/hanoi/guide/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/danang/guide/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/nhatrang/guide/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -875,7 +875,7 @@
   <url><loc>https://www.uncleday.com/s/skin-bar/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/s/soon-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/s/soul-skin-spa/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://www.uncleday.com/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://www.uncleday.com/s/the-tien-con2our/</loc><lastmod>2026-12-09</lastmod></url>
@@ -931,7 +931,7 @@
   <url><loc>https://www.uncleday.com/en/s/skin-bar/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/soon-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/soul-skin-spa/</loc><lastmod>2026-12-15</lastmod></url>
-  <url><loc>https://www.uncleday.com/en/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/the-tien-con2our/</loc><lastmod>2026-12-09</lastmod></url>
@@ -960,7 +960,7 @@
   <url><loc>https://www.uncleday.com/ja/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/ja/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/ja/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -998,7 +998,7 @@
   <url><loc>https://www.uncleday.com/ja/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/ja/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/ja/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/ja/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/ja/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/ja/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1019,7 +1019,7 @@
   <url><loc>https://www.uncleday.com/zh/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/zh/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/zh/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1057,7 +1057,7 @@
   <url><loc>https://www.uncleday.com/zh/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/zh/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/zh/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/zh/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/zh/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/zh/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1078,7 +1078,7 @@
   <url><loc>https://www.uncleday.com/zh-tw/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/zh-tw/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/zh-tw/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1116,7 +1116,7 @@
   <url><loc>https://www.uncleday.com/zh-tw/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/zh-tw/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/zh-tw/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/zh-tw/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/zh-tw/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/zh-tw/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1137,7 +1137,7 @@
   <url><loc>https://www.uncleday.com/ru/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/ru/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/ru/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1175,7 +1175,7 @@
   <url><loc>https://www.uncleday.com/ru/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/ru/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/ru/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/ru/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/ru/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/ru/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1196,7 +1196,7 @@
   <url><loc>https://www.uncleday.com/fr/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/fr/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/fr/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1233,7 +1233,7 @@
   <url><loc>https://www.uncleday.com/fr/s/nha-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/fr/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/fr/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/fr/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/fr/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/fr/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1254,7 +1254,7 @@
   <url><loc>https://www.uncleday.com/de/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/de/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/de/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1292,7 +1292,7 @@
   <url><loc>https://www.uncleday.com/de/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/de/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/de/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/de/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/de/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/de/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1313,7 +1313,7 @@
   <url><loc>https://www.uncleday.com/es/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/es/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/es/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1351,7 +1351,7 @@
   <url><loc>https://www.uncleday.com/es/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/es/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/es/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/es/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/es/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/es/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1372,7 +1372,7 @@
   <url><loc>https://www.uncleday.com/hi/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/hi/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/hi/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1410,7 +1410,7 @@
   <url><loc>https://www.uncleday.com/hi/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/hi/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/hi/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/hi/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/hi/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/hi/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1431,7 +1431,7 @@
   <url><loc>https://www.uncleday.com/th/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/th/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/th/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1469,7 +1469,7 @@
   <url><loc>https://www.uncleday.com/th/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/th/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/th/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/th/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/th/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/th/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
@@ -1490,7 +1490,7 @@
   <url><loc>https://www.uncleday.com/id/s/xuan-truong/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/golden-lotus-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/ngo-massage-spa/</loc><lastmod>2026-12-09</lastmod></url>
-  <url><loc>https://www.uncleday.com/id/s/swan-spa/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://www.uncleday.com/id/s/swan-spa/</loc><lastmod>2026-12-18</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/jw-korea-hospital/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/dr-quang-tuan/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/villa-aesthetica/</loc><lastmod>2026-12-09</lastmod></url>
@@ -1527,7 +1527,7 @@
   <url><loc>https://www.uncleday.com/id/s/nha-spa/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/tam-an-medical/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://www.uncleday.com/id/c/hcm/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/id/c/hcm/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/id/c/hanoi/</loc><lastmod>2026-12-09</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/id/c/danang/</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/id/c/nhatrang/</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority></url>
