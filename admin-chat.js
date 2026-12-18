@@ -178,7 +178,8 @@ async function chatShrink(file) {
 }
 // 메시지 한 개를 그리기: 손님 글은 번역문(원문 보기), 내 글은 내가 쓴 원문(보낸 번역 보기)
 function ctrMsgHtml(m) {
-  const br = t => esc(t).replace(/\n/g, "<br>");
+  // 글 안의 https 주소는 눌러서 새 창으로 열려요 (예약확인증 링크 등) · 끝의 문장부호는 주소에서 뺌
+  const br = t => esc(t).replace(/(https?:\/\/[^\s<]+)/g, (u) => { const m = u.match(/[.,)!?;:·」』]+$/), tail = m ? m[0] : ""; const h = tail ? u.slice(0, -tail.length) : u; return `<a href="${h}" target="_blank" rel="noopener noreferrer">${h}</a>${tail}`; }).replace(/\n/g, "<br>");
   if (m.sender === "guest") {
     const t = CTR.on && m.tr && m.tr[CTR.me] && m.src_lang !== CTR.me ? m.tr[CTR.me] : null;
     if (!t) return `<span>${br(m.body)}</span>${CTR.on && !m.tr?.[CTR.me] && m.src_lang !== CTR.me && !m._trFail && CTR.busy ? `<small class="cm-tr">🌐 번역 중…</small>` : ""}`;
