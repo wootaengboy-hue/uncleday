@@ -489,3 +489,12 @@ refineUI("ja", {
   "nearDenied": "位置情報がオフです · 設定でオンにしてください",
   "mapCat_barber": "バーバー",
 });
+// 중국어 간체 · 바뀐 문구 6개
+refineUI("zh", {
+  "ridePaste": "地址已复制，打开应用后请粘贴到目的地栏",
+  "richInfo": "Uncle Day 整理的信息",
+  "mapShow": "查看地图",
+  "mb_title": "我的预约",
+  "mb_find": "按预约号查询",
+  "vqNo": "❌ 没去成",
+});
