@@ -471,3 +471,21 @@ Object.entries({
   "th": { vqTitle: "คุณไปใช้บริการแล้วหรือยัง", vqYes: "✅ ไปแล้ว", vqNo: "❌ ไปไม่ได้", vqThanks: "ขอบคุณสำหรับคำตอบ" },
   "id": { vqTitle: "Apakah Anda sudah datang?", vqYes: "✅ Sudah datang", vqNo: "❌ Tidak bisa datang", vqThanks: "Terima kasih atas jawaban Anda" },
 }).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
+
+// ✍️ 화면 문구 다듬기 (12/20 · 대표님 요청): 직역 느낌 · 말투(존댓말)를 고친 문구를 언어별로 덮어써요.
+// 고친 키는 UI_FIXED 에도 넣어 저장해 둔 AI 번역이 덮지 않아요 · 새로 고칠 때도 refineUI("언어", { 키: "문구" }) 한 줄이면 돼요.
+const UI_PIN = ["ridePaste", "mMore", "visitNote", "askNote2", "phSoon", "footAbout", "footBlog", "footBlogSub", "richInfo", "richInfoD"];   // 그동안 UI_FIXED 에 없던 직접 번역 키
+function refineUI(l, o) { const U = UI[l] || (UI[l] = {}), F = UI_FIXED[l] || (UI_FIXED[l] = {}); Object.assign(U, o); UI_PIN.forEach(k => { if (U[k]) F[k] = U[k]; }); Object.assign(F, o); }
+// 일본어 · 바뀐 문구 10개
+refineUI("ja", {
+  "richInfo": "Uncle Dayがまとめた情報",
+  "cx_btn": "キャンセルを申請",
+  "cx_wait": "キャンセル申請中",
+  "cx_ask": "この予約のキャンセルを申請しますか？確認のうえ、改めてご連絡します。",
+  "cx_yes": "はい、申請します",
+  "cx_denied": "キャンセルの申請は承認されませんでした。ご予約はそのままです。ご不明な点はお気軽にご相談ください。",
+  "vqTitle": "ご来店されましたか？",
+  "vqYes": "✅ 来店しました",
+  "nearDenied": "位置情報がオフです · 設定でオンにしてください",
+  "mapCat_barber": "バーバー",
+});
