@@ -46,6 +46,7 @@ p{margin:0;font-size:16px;line-height:1.55}
 .lead{font-size:18px;color:var(--sub)}
 .dark .lead{color:#D9EDE2}
 .pill{display:inline-block;align-self:flex-start;background:var(--or);color:#fff;font-weight:800;padding:10px 18px;border-radius:999px;font-size:15px}
+.vid{display:grid;gap:8px;justify-items:center;text-align:center}.vid b{display:block;font-size:16px;line-height:1.35}.vid small{display:block;font-size:14px;opacity:.85;line-height:1.35;margin-top:2px}.vid video{display:block;width:100%;max-width:360px;aspect-ratio:9/16;background:#000;border-radius:18px;object-fit:contain}
 .big{font-size:56px;font-weight:800;color:var(--g);line-height:1;letter-spacing:-1px}
 .src{font-size:12px;color:var(--sub)}
 .mk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mk>div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:grid;justify-items:center;gap:1px;text-align:center}.mk span{font-size:20px;line-height:1.1;height:22px;display:flex;align-items:center}.mk .fl{width:29px;height:22px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.08);object-fit:cover}.mk b{font-size:13px}.mk em{font-style:normal;font-size:12px;color:var(--g);font-weight:800}
@@ -107,7 +108,7 @@ td:first-child{font-weight:800;width:40%;padding-right:10px}
     { dark: true, h1: T("Đưa khách du lịch quốc tế đến cửa hàng của anh/chị", "전 세계 여행객 손님을 사장님 가게로 보내 드려요"),
       eb: T("UNCLE DAY · ĐỐI TÁC CỬA HÀNG", "엉클데이 · 입점 파트너"),
       lead: T("Khách Hàn Quốc, Nga, Trung Quốc, Âu – Mỹ… đặt lịch bằng ngôn ngữ của họ. Cửa hàng chỉ cần bấm nhận lịch trên Zalo — bằng tiếng Việt.", "한국 · 러시아 · 중국 · 유럽 · 미국 손님이 자기 나라 말로 예약하고, 가게는 잘로에서 베트남어로 예약만 받아 주시면 돼요."),
-      pill: T("Chỉ trả phí khi khách đã đến và thanh toán", "손님이 실제로 와서 결제했을 때만 비용이 생겨요") },
+      pill: T("Chỉ trả phí khi khách đã đến và thanh toán", "손님이 실제로 와서 결제했을 때만 비용이 생겨요"), video: true },
     { eb: T("KHÁCH QUỐC TẾ", "외국인 손님"), h2: T("Khách quốc tế đến Việt Nam ngày càng nhiều — từ khắp thế giới", "베트남을 찾는 외국인 손님이 전 세계에서 늘고 있어요"),
       big: T("17,7 triệu", "1,770만 명"), bigd: T("lượt khách quốc tế đến Việt Nam trong 9 tháng 2026 (+14,5%)", "2026년 1~9월 베트남을 찾은 외국인 — 작년 같은 기간보다 14.5% 늘었어요"),
       mk: [["cn", T("Trung Quốc", "중국"), T("3,9 tr", "390만 명")], ["kr", T("Hàn Quốc", "한국"), T("3 tr", "300만 명")], ["ru", T("Nga", "러시아"), T("1,1 tr · +160%", "110만 명 · 160%↑")], ["🌏", T("Đài Loan (TQ)", "대만"), T("964 n", "96만 명")],
@@ -190,6 +191,7 @@ td:first-child{font-weight:800;width:40%;padding-right:10px}
     if (s.pill) h += '<p class="pill">' + esc(L(s.pill)) + '</p>';
     if (s.demo) h += '<p><a class="pill" style="text-decoration:none;background:var(--g);color:#fff" href="demo.html?role=owner&lang=' + LANG + '" target="_blank" rel="noopener">' + esc(L(s.demo)) + '</a></p>';
     if (s.site) h += '<p class="pill">www.uncleday.com</p>';
+    if (s.video) h += '<div class="vid"><p><b>Video giới thiệu Uncle Day cho cửa hàng</b><small>엉클데이 입점 사장님 소개 영상</small></p><video controls playsinline preload="none" poster="videos/uncle-day-partner-intro.jpg?v=20261220a" src="videos/uncle-day-partner-intro.mp4?v=20261220a"></video></div>';
     if (s.src) h += '<p class="src">' + esc(L(s.src)) + '</p>';
     return '<section class="sl' + (s.dark ? " dark" : "") + '">' + h + '</section>';
   }

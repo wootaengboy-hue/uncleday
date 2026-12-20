@@ -26,3 +26,6 @@ private/
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# 원본 소개 영상(19MB)은 올리지 않아요 · 웹용은 videos/
+uncleday_intro.mp4

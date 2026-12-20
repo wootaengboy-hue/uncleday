@@ -217,6 +217,7 @@
 
     - **번역 원칙**: ① 직역 금지 · 그 나라 손님이 실제로 쓰는 말 ② 엉클데이의 따뜻하고 친근한 존댓말 — 일본어 です · ます / 중국어 간결한 존대(번체는 대만식 用語) / 러시아어 Вы / 프랑스어 vous / 독일어 Sie / 스페인어 usted / 힌디어 आप / 태국어는 ค่ะ · ครับ 없는 중립형 / 인도네시아어 정중하지만 딱딱하지 않게 ③ 버튼은 짧은 동사형 ④ 브랜드 'Uncle Day' · 통화 ₫ · 업체 · 메뉴 이름은 그대로 ⑤ '1분 예약' · '24/7' 같은 시간 약속 금지 ⑥ 고친 뒤 360 · 390px 반쪽 폭 버튼에서 줄 수가 늘지 않는지 확인 (늘면 줄이거나 원래대로)
     - **원어민 확인이 필요한 문구**: 일본어 `mapCat_barber`(バーバー) · `vqYes`(来店しました) · `cx_*`(申請) · 중국어 `mb_title` · `vqNo`(没去成) · 번체 같은 키의 대만식 어휘 · 러시아어 `richInfo`(Собрано Uncle Day) · 프랑스어 `richInfo`(Infos réunies par nos soins) · `vqTitle` · 독일어 `richInfo`(Von uns zusammengestellt) · `mapFrom`(Nächste zum Zentrum {p}) · `vqNo`(Leider nicht) · 스페인어 usted 통일 전체(스페인 · 중남미 말투 차이) · 힌디어 `richInfo` · `mapCertFirst` · 성별 표현 · 태국어 중립형 · 인도네시아어 `banner.s1.main`
+103. **사장님 소개 페이지(`gioi-thieu.html`)에 소개 영상** (12/20 대표님 요청): 첫 장 맨 아래(소개 글 · 알약 아래)에 영상 상자 · 상자 제목은 베트남어 한 줄 + 한국어 한 줄 · `<video controls playsinline preload="none">` 자동재생 없음 · 소리 있음 · 휴대폰은 폭 100%(최대 360px 가운데) · PC 는 가운데 360px · 파일 `videos/uncle-day-partner-intro.mp4`(H.264 720x1280 crf 28 · aac 96k · faststart · 약 7.7MB · 2분 14초) · 포스터 `videos/uncle-day-partner-intro.jpg`(27초 장면) · 주소 뒤 `?v=20261220a`(영상을 바꾸면 올리기) · 원본 `uncleday_intro.mp4`(19MB)는 `.gitignore` 로 저장소에서 뺌 · 영상 점검: 업체 · 손님 연락처 없음 · 가격은 '화면 예시(Sample screen)' 표시가 붙은 샘플 데이터 · 마지막 장면에 엉클데이 관리자 이메일 표시 · 이 페이지는 영상 자막이 베트남어 + 영어라 한국어 화면에서도 같은 영상 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
