@@ -1,4 +1,5 @@
 /* 💬 사이트 채팅 (관리자) — 손님이 사이트·예약확인증에서 보낸 대화에 답해요 */
+let CM_INFO_OPEN = false;   // 📱 [정보 ▾] 를 펼쳐 두었는지 (대화를 바꿔도 유지)
 let THREADS = [], CHAT_CUR = null, CHAT_MSGS = [], CHAT_TIMER = null, CHAT_READY = true;
 const chatUnread = th => th.last_from === "guest" && (!th.admin_seen_at || th.admin_seen_at < th.last_at);
 const chatPhone = c => { c = String(c || ""); if (/[a-z]/i.test(c)) return ""; const n = c.replace(/[^\d+]/g, ""); return n.replace("+", "").length >= 9 ? n : ""; };
@@ -176,6 +177,13 @@ async function chatShrink(file) {
   } catch (e) {}
   return { blob: file, name: file.name, type: file.type };
 }
+// 📱 키보드가 올라오면 대화창 높이를 보이는 화면에 맞춰요 (입력창이 가려지지 않게 · 한 번만 연결)
+let CHAT_VV = false;
+function chatVV() {
+  if (CHAT_VV || !window.visualViewport) return; CHAT_VV = true;
+  const set = () => { const v = visualViewport, r = document.documentElement.style; r.setProperty("--vvh", Math.round(v.height) + "px"); r.setProperty("--vvt", Math.round(v.offsetTop) + "px"); };
+  visualViewport.addEventListener("resize", set); visualViewport.addEventListener("scroll", set); set();
+}
 // 메시지 한 개를 그리기: 손님 글은 번역문(원문 보기), 내 글은 내가 쓴 원문(보낸 번역 보기)
 function ctrMsgHtml(m) {
   // 글 안의 https 주소는 눌러서 새 창으로 열려요 (예약확인증 링크 등) · 끝의 문장부호는 주소에서 뺌
@@ -203,13 +211,16 @@ function drawThread() {
   const read = lastAdmin && th.guest_seen_at && th.guest_seen_at >= lastAdmin.created_at;
   const typed = box.querySelector("textarea") ? box.querySelector("textarea").value : "";
   box.innerHTML = `<div class="cm-head"><button class="btn sm cm-back" type="button">‹ 목록</button>
-      <div><b>${esc(chatName(th))}</b> <span class="hint">${esc(th.contact || "")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</span></div>${chatSrcHtml(th.page, th)}
+      <div><b>${esc(chatName(th))}</b> <span class="hint">${esc(th.contact || "")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</span><span class="m-only cm-mini"><i class="cm-chip ${th.status === "open" ? "on" : ""}">${th.status === "open" ? "진행 중" : "종료"}</i>${th.shop_id && th.shop_id !== "-" && shopById(th.shop_id) ? " 🏪 " + esc(shopById(th.shop_id).name.ko || shopById(th.shop_id).name.en) : ""}</span></div>
+      <button type="button" class="tgl m-only cm-trm ${CTR.on ? "on" : ""}" data-ctr="on" title="자동 번역 켜기 · 끄기">🌐 번역 ${CTR.on ? "✓" : "✕"}</button><button type="button" class="btn sm m-only cm-infotg" data-info aria-expanded="false">정보 ▾</button>
+      <div class="cm-info"><div class="m-only cm-ct">📞 ${esc(th.contact || "연락처 없음")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</div>${chatSrcHtml(th.page, th)}
+      <label class="m-only cm-me"><span>내가 볼 말</span><select data-ctr="me">${["ko", "vi", "en"].map(l => `<option value="${l}" ${CTR.me === l ? "selected" : ""}>${ctrName(l)}</option>`).join("")}</select></label>
       <div class="cm-acts">${(() => { const au = (b && b.shop_id) || (typeof inqShops === "function" ? inqShops(th.page)[0] : ""), nm = id => { const x = shopById(id); return x ? (x.name.ko || x.name.en) : id; };
         const k = th.kind && typeof INQ_KIND !== "undefined" ? INQ_KIND[th.kind] + " · " : "";
         return `<button type="button" class="cm-shop${th.shop_id || th.kind ? " set" : ""}" data-cshop title="문의 종류 · 업체 · 나라 정리 (문의 기록에 쌓여요)">${esc(k)}${th.shop_id === "-" ? "📝 일반 문의" : th.shop_id ? "🏪 " + esc(nm(th.shop_id)) : au ? "🏪 자동: " + esc(nm(au)) : "🏪 문의 업체 고르기"} ▾</button>`; })()}
         ${b ? `<button class="btn sm" data-bk="${b.id}">📅 ${esc(b.code)}</button>` : ""}
         ${typeof IS_FIELD === "function" && IS_FIELD() ? "" : `<button type="button" class="btn sm" data-crm>👤 예약관리로 반영</button>`}
-        <button class="btn sm" data-st>${th.status === "open" ? "✓ 대화 끝내기" : "다시 열기"}</button></div></div>
+        <button class="btn sm" data-st>${th.status === "open" ? "✓ 대화 끝내기" : "다시 열기"}</button></div></div></div>
     <div class="cm-trbar">🌐 <b>자동 번역</b> <button type="button" class="tgl ${CTR.on ? "on" : ""}" data-ctr="on">${CTR.on ? "켜짐" : "꺼짐"}</button>
       <span>내가 볼 말</span><select data-ctr="me">${["ko", "vi", "en"].map(l => `<option value="${l}" ${CTR.me === l ? "selected" : ""}>${ctrName(l)}</option>`).join("")}</select>
       <span class="hint">손님 말: <b>${esc(ctrName(ctrGuestLang(th)))}</b>${CTR.on && ctrGuestLang(th) !== CTR.me ? ` · 내 답장은 ${esc(ctrName(ctrGuestLang(th)))}로 바꿔서 보내요` : ""}</span>
@@ -219,8 +230,8 @@ function drawThread() {
       const un = m.sender === "admin" && Date.now() - Date.parse(z.created_at) < 24 * 3600e3 ? `<button type="button" class="cm-un" data-un="${m.id}">보내기 취소</button> · ` : "";
       return `<div class="cm ${m.sender === "admin" ? "us" : "them"}">${grp.length > 1 ? chatGridHtml(grp) : chatAttHtml(m)}${chatAttPh(m) ? "" : ctrMsgHtml(m)}<time>${un}${m.sender === "admin" ? esc(m.author || "") + " · " : ""}${grp.length > 1 ? "📷 " + grp.length + "장 · " : ""}${esc(dt(z.created_at))}</time></div>`; }).join("")}
       ${lastAdmin ? `<div class="cm-read">${read ? "✓ 손님이 읽었어요" : "손님이 아직 안 읽었어요"}</div>` : ""}</div>
-    <form class="cm-form"><button type="button" class="btn cm-att" title="사진 · PDF 보내기 (10MB까지)">📎</button><input type="file" class="cm-fi" accept="image/*,application/pdf" multiple hidden><textarea rows="2" placeholder="${chatPh(th)}">${esc(typed)}</textarea><button class="btn main">보내기</button></form>
-    ${lastAdmin && !read ? `<div class="cm-ping"><span>손님이 사이트를 닫았으면 답장을 못 봐요 →</span>
+    <form class="cm-form"><button type="button" class="btn cm-att" title="사진 · PDF 보내기 (10MB까지)">📎</button><input type="file" class="cm-fi" accept="image/*,application/pdf" multiple hidden><textarea rows="2" class="cm-ta" placeholder="${chatPh(th)}">${esc(typed)}</textarea><button class="btn main">보내기</button></form>
+    ${lastAdmin && !read ? `<div class="cm-ping"><button type="button" class="btn sm m-only cm-pingtg" data-pingtg>📨 답장 알림 ▾</button><span>손님이 사이트를 닫았으면 답장을 못 봐요 →</span>
       ${phone ? `<button class="btn sm" data-ping="sms">📱 답장 알림 문자 (${esc(phone)})</button>` : ""}<button class="btn sm" data-ping="copy">📋 알림 메시지 복사 (카톡 등)</button></div>` : ""}`;
   const list = box.querySelector(".cm-list"); list.scrollTop = list.scrollHeight;
   { const d = box.querySelector("details.ch-src"); if (d) d.ontoggle = () => { CH_SRC_OPEN = d.open; }; }
@@ -328,10 +339,16 @@ function drawThread() {
     await copy(msg, x.dataset.ping === "sms" ? "알림 메시지를 복사했어요. 문자 앱이 열리면 보내세요." : "알림 메시지를 복사했어요. 손님 카톡·잘로 등에 붙여넣어 보내세요.");
     if (x.dataset.ping === "sms") location.href = `sms:${phone}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(msg)}`;
   });
-  box.querySelector('[data-ctr="on"]').onclick = () => { CTR.on = !CTR.on; CTR.fail = ""; ctrSave(); drawThread(); };
-  box.querySelector('[data-ctr="me"]').onchange = e => { CTR.me = e.target.value; CTR.fail = ""; CHAT_MSGS.forEach(m => delete m._trFail); ctrSave(); drawThread(); };
+  box.querySelectorAll('[data-ctr="on"]').forEach(x => x.onclick = () => { CTR.on = !CTR.on; CTR.fail = ""; ctrSave(); drawThread(); });
+  box.querySelectorAll('[data-ctr="me"]').forEach(x => x.onchange = e => { CTR.me = e.target.value; CTR.fail = ""; CHAT_MSGS.forEach(m => delete m._trFail); ctrSave(); drawThread(); });
   const rt = box.querySelector('[data-ctr="retry"]'); if (rt) rt.onclick = () => { CTR.fail = ""; CHAT_MSGS.forEach(m => delete m._trFail); drawThread(); };
-  if (innerWidth > 800 && !typed) ta.focus();
+  // 📱 휴대폰(900px 이하): [정보 ▾] 로 위쪽 정보 · 버튼 펼치기 · 답장 알림 줄 펼치기 · 입력창은 한 줄에서 4줄까지
+  { const hd = box.querySelector(".cm-head"), it = box.querySelector("[data-info]"), setInfo = o => { CM_INFO_OPEN = o; hd.classList.toggle("info-open", o); it.textContent = o ? "정보 ▴" : "정보 ▾"; it.setAttribute("aria-expanded", String(o)); };
+    setInfo(CM_INFO_OPEN); it.onclick = () => setInfo(!CM_INFO_OPEN);
+    const pt = box.querySelector("[data-pingtg]"); if (pt) pt.onclick = () => { const o = pt.parentNode.classList.toggle("open"); pt.textContent = o ? "📨 답장 알림 ▴" : "📨 답장 알림 ▾"; };
+    const grow = () => { if (innerWidth > 900) { ta.rows = 2; ta.style.height = ""; return; } ta.rows = 1; ta.style.height = "auto"; const lh = parseFloat(getComputedStyle(ta).lineHeight) || 22, one = lh + 16; ta.style.height = (ta.value ? Math.min(Math.max(ta.scrollHeight, one), lh * 4 + 16) : one) + "px"; };   // 비었을 때는 안내 글(placeholder)이 길어도 한 줄
+    ta.addEventListener("input", grow); grow(); chatVV(); }
+  if (innerWidth > 900 && !typed) ta.focus();
   ctrFill();
   chatAttSign().then(ch => { if (ch && CHAT_CUR === th.id) drawThread(); }).catch(() => {});
 }

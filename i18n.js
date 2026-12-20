@@ -181,7 +181,7 @@ Object.assign(UI.en, { bkStep1: "Booking request sent (1/2)", kStepTitle: "Last 
 Object.assign(UI.vi, { bkStep1: "Đã gửi yêu cầu đặt lịch (1/2)", kStepTitle: "Bước cuối · Nhận xác nhận qua KakaoTalk", kStepDesc: "Chúng tôi gửi xác nhận và thay đổi giờ qua KakaoTalk. Bấm nút: mã đặt lịch được sao chép và khung chat mở ra. Chỉ cần dán và gửi.",
   kStepBtn: "Nhận xác nhận qua KakaoTalk", kStepNote: "Không dùng KakaoTalk? Chúng tôi sẽ nhắn tin SMS đến số bạn để lại.", kMsgHead: "Đặt lịch", kAllDone: "Đã gửi yêu cầu đặt lịch", kStepDone: "Xong rồi, bạn chỉ cần chờ", kStepDoneDesc: "Khi cơ sở xác nhận, chúng tôi sẽ gửi thông báo qua KakaoTalk.", kStepAgain: "Chưa gửi qua KakaoTalk? · Mở lại chat" });
 
-Object.assign(UI.ko, { vChat: "엉클데이에 채팅으로 문의" }); Object.assign(UI.en, { vChat: "Chat with Uncle Day" }); Object.assign(UI.vi, { vChat: "Nhắn tin với Uncle Day" });
+Object.assign(UI.ko, { vChat: "채팅으로 문의" }); Object.assign(UI.en, { vChat: "Chat with Uncle Day" }); Object.assign(UI.vi, { vChat: "Nhắn tin với Uncle Day" });
 
 Object.assign(UI.ko, { chLive: "진행 상황은 채팅으로 바로 알려 드려요", chLiveDesc: "업체 확인, 예약 확정, 시간 변경 안내가 오른쪽 아래 💬 채팅창에 실시간으로 남아요. 궁금한 점도 거기서 바로 물어보세요.", chOpen: "채팅창 열기" });
 Object.assign(UI.en, { chLive: "We'll update you in the chat", chLiveDesc: "Shop check, confirmation and any time changes show up live in the 💬 chat at the bottom right. Ask us anything there too.", chOpen: "Open chat" });
@@ -337,12 +337,22 @@ Object.entries({
 }).forEach(([l, v]) => { UI[l] = Object.assign(UI[l] || {}, v); });
 // 버튼 글씨가 길어 두 줄을 넘던 언어만 짧게 적어요 · UI_FIXED 는 저장해 둔 AI 번역이 덮지 않아요 (i18n-live.js)
 const UI_FIXED = {
-  ru: { ctaBook: "Забронировать", ctaAsk: "Чат" },
-  fr: { ctaBook: "Réserver", ctaAskFull: "Écrire à Uncle Day" },
-  de: { ctaBook: "Buchen" },
-  es: { ctaBook: "Reservar", ctaAskFull: "Chat Uncle Day" },
-  id: { ctaBook: "Pesan", ctaAskFull: "Chat Uncle Day" },
+  ru: { ctaBook: "Забронировать", ctaAsk: "Чат", vChat: "Написать в чат" },
+  fr: { ctaBook: "Réserver", ctaAskFull: "Écrire à Uncle Day", vChat: "Écrire à Uncle Day" },
+  de: { ctaBook: "Buchen", vChat: "Im Chat fragen" },
+  es: { ctaBook: "Reservar", ctaAskFull: "Chat Uncle Day", vChat: "Chatear con Uncle Day" },
+  id: { ctaBook: "Pesan", ctaAskFull: "Chat Uncle Day", vChat: "Chat dengan Uncle Day" },
+  ko: { vChat: "채팅으로 문의" },
+  en: { vChat: "Chat with Uncle Day" },
+  vi: { vChat: "Nhắn tin với Uncle Day" },
+  ja: { vChat: "チャットで相談" },
+  zh: { vChat: "在线聊天咨询" },
+  "zh-TW": { vChat: "線上聊天諮詢" },
+  hi: { vChat: "चैट से पूछें" },
+  th: { vChat: "แชทสอบถาม" },
 };
+// 손님 예약 확인 화면 [채팅으로 문의] 버튼: 짧은 문구 13개 언어 (버튼에 text-wrap: balance · 360px 두 줄 이하 확인)
+Object.entries(UI_FIXED).forEach(([l, v]) => { if (v.vChat) (UI[l] || (UI[l] = {})).vChat = v.vChat; });
 Object.entries(UI_FIXED).forEach(([l, v]) => { UI[l] = Object.assign(UI[l] || {}, v); });
 // 맨 아래 소개 · 블로그 줄 — 13개 언어 (소개 · 블로그 글 자체는 아직 한국어)
 Object.entries({
