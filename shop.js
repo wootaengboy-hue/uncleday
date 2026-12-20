@@ -231,6 +231,7 @@ if (!shop) {
 
   box.innerHTML = `
     <a href="${window.SPA ? "#" : "/"}" class="back">${ui("back")}</a>
+    ${hidBadge(shop)}
     ${img}
     <div class="head">
       <div class="chips"><span class="tag cat-tag">${cat ? cat.icon + " " + tx(cat.name) : ""}</span>
@@ -583,6 +584,7 @@ ${f.text}
 고객 언어: ${lang.toUpperCase()}`;
 
     // 데이터베이스에 바로 접수 → 예약번호와 예약확인증
+    if (shop._hidden) { alertBox("미리보기에서는 예약할 수 없어요"); return; }   // 🔒 관리자 미리보기: 손님 데이터를 만들지 않아요
     if (LIVE.on) {
       const btn = form.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = ui("bkSending");
       try {

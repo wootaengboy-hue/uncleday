@@ -24,15 +24,39 @@ const LIVE = (() => {
   function apply(d) {
     if (!d || !Array.isArray(d.shops) || !d.shops.length) return false;
     SHOPS.length = 0; SHOPS.push(...fixShops(d.shops));
+    SHOPS.push(...PREVIEW.shops.filter(h => !SHOPS.some(s => s.id === h.id)));   // 🔒 관리자(full) 미리보기: 숨김 업체 (저장해 두지 않고 메모리에만)
     if (typeof window.I18N_APPLY === "function") window.I18N_APPLY();   // 🌐 일본어 · 중국어 등 번역 다시 입히기
     window.SEARCH_SYN = Array.isArray(d.syn) ? d.syn : [];   // 🔎 검색 동의어 (universe44)
     if (d.cat && typeof CAT_IMGS !== "undefined") { Object.keys(CAT_IMGS).forEach(k => delete CAT_IMGS[k]); Object.assign(CAT_IMGS, d.cat); }
     return true;
   }
+  // 🔒 관리자(full) 로그인 상태에서만 숨김(비공개) 업체를 손님 화면에 미리 보여요 (반영이 어떻게 보이는지 확인용)
+  //    · 읽는 길: 로그인 표(UD_TOKEN)로 shops 를 읽어요 → DB 의 staff_read 권한 (손님 읽기 권한은 그대로) · 그중 my_role = 'full' 일 때만 써요 (현장 영업 계정 제외)
+  //    · 이 브라우저에 저장하지 않아요 (메모리에만 · 로그아웃하면 바로 지워요) · 조회수 · 예약은 세지 않아요
+  const PREVIEW = { shops: [], ids: new Set(), busy: null };
+  async function hiddenSync() {
+    const tok = window.UD_TOKEN;
+    if (!on || !tok) { PREVIEW.shops = []; PREVIEW.ids = new Set(); if (SHOPS.some(s => s._hidden)) { for (let i = SHOPS.length - 1; i >= 0; i--) if (SHOPS[i]._hidden) SHOPS.splice(i, 1); if (typeof window.onLiveUpdate === "function") window.onLiveUpdate(); } return; }
+    if (PREVIEW.busy === tok) return; PREVIEW.busy = tok;
+    try {
+      const h = { apikey: SUPA.key, Authorization: "Bearer " + tok, "Content-Type": "application/json" };
+      const role = await (await fetch(`${SUPA.url}/rest/v1/rpc/my_role`, { method: "POST", headers: h, body: "{}" })).json().catch(() => null);
+      if (role !== "full" || window.UD_TOKEN !== tok) return;
+      const r = await fetch(`${SUPA.url}/rest/v1/shops?select=data&published=eq.false&order=sort.asc,id.asc`, { headers: h });
+      const rows = r.ok ? await r.json() : []; if (window.UD_TOKEN !== tok) return;
+      PREVIEW.shops = fixShops(rows.map(x => x.data)).map(s => (s._hidden = true, s));
+      PREVIEW.ids = new Set(PREVIEW.shops.map(s => s.id));
+      SHOPS.push(...PREVIEW.shops.filter(h2 => !SHOPS.some(s => s.id === h2.id)));
+      if (typeof window.I18N_APPLY === "function") window.I18N_APPLY();
+      if (PREVIEW.shops.length && typeof window.onLiveUpdate === "function") window.onLiveUpdate();
+    } catch (e) {} finally { PREVIEW.busy = null; }
+  }
+  const isHidden = id => PREVIEW.ids.has(id);
   let cached = null;
   if (on) { try { cached = localStorage.getItem(KEY); apply(JSON.parse(cached || "null")); } catch (e) {} }
 
   async function rpc(name, args) {
+    if (name === "create_booking" && args && args.p && isHidden(args.p.shop_id)) { const e = new Error("preview"); e.preview = true; throw e; }   // 🔒 미리보기에서는 예약 데이터를 만들지 않아요
     // 로그인한 손님이면 그 사람 열쇠로 (내 예약·채팅 이어가기)
     const h = { ...headers, "Content-Type": "application/json", ...(window.UD_TOKEN ? { Authorization: "Bearer " + window.UD_TOKEN } : {}) };
     const r = await fetch(`${SUPA.url}/rest/v1/rpc/${name}`, { method: "POST", headers: h, body: JSON.stringify(args) });
@@ -60,7 +84,7 @@ const LIVE = (() => {
   // 방문 통계: 숫자만 세요 (개인정보·쿠키 없음). 로봇·자동화 브라우저는 세지 않아요.
   const bot = navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse/i.test(navigator.userAgent);
   function track(k, s) {
-    if (!on || bot) return;
+    if (!on || bot || (s && isHidden(s))) return;
     try {
       fetch(`${SUPA.url}/rest/v1/rpc/track`, { method: "POST", keepalive: true, headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ k, s: s || null }) }).catch(() => {});
     } catch (e) {}
@@ -109,5 +133,6 @@ const LIVE = (() => {
     if (a.classList.contains("kakao-link")) track("consult", curShop());
     else if (a.classList.contains("map-link")) track("map", curShop());
   }, true);
-  return { on, rpc, ready, track, view, bot };
+  setTimeout(() => { if (window.UD_TOKEN) hiddenSync(); }, 0);
+  return { on, rpc, ready, track, view, bot, hiddenSync, isHidden };
 })();

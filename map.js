@@ -61,7 +61,7 @@ const UDMAP = (() => {
     const dist = me && hasGeo(s) && distKm(me, s.geo) < 100 ? `<b class="dist">📍 ${distText(distKm(me, s.geo))}</b> · ` : "";
     return `<a class="mc mc-link ${cls || ""}" data-id="${esc(s.id)}" href="${pageUrl(s.id)}" draggable="false" aria-label="${esc(ui("mapOpen", { n: tx(s.name) }))}">
       <div class="mc-top"><div class="shop-media">${img}</div></div>
-      <div class="mc-info"><b>${esc(tx(s.name))}</b>
+      <div class="mc-info">${hidBadge(s)}<b>${esc(tx(s.name))}</b>
         ${s.best ? `<span class="mc-cert">✦ ${esc(ui("certBadge"))}</span>` : ""}
         <div class="mc-line"><div class="meta">${hasAddr(s) ? `${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(cityName(s.city))} · ${esc(tx(cat.name))}`}</div>
           ${cardPrice(s)}</div>

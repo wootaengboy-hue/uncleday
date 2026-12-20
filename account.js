@@ -19,7 +19,7 @@ const ACCT = (() => {
   // 네이버는 검수 통과 후 공개 (2026-12-14). off 에 이름(글자)을 넣은 로그인은 숨기고, 주소에 ?이름=1 을 붙이면 보여요 (테스트용, 이 브라우저에 기억)
   const unlocked = id => { try { if (new URLSearchParams(location.search).get(id) === "1") localStorage.setItem("ud-show-" + id, "1"); return localStorage.getItem("ud-show-" + id) === "1"; } catch (e) { return false; } };
   const stored = () => { try { return !!localStorage.getItem(SKEY); } catch (e) { return false; } };
-  function set(s) { user = s ? s.user : null; window.UD_TOKEN = s ? s.access_token : null; drawBtn(); subs.forEach(f => { try { f(user); } catch (e) {} }); }
+  function set(s) { user = s ? s.user : null; window.UD_TOKEN = s ? s.access_token : null; drawBtn(); subs.forEach(f => { try { f(user); } catch (e) {} }); if (typeof LIVE !== "undefined" && LIVE.hiddenSync) LIVE.hiddenSync(); }   // 🔒 관리자(full)면 숨김 업체 미리보기 (로그아웃하면 지움)
   function load() {
     if (!on) return Promise.resolve(null);
     if (loading) return loading;

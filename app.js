@@ -133,7 +133,7 @@ function drawShops() {
   const card = (s, extra) => {
     const img = s.img ? `<img src="${s.img}" alt="" loading="lazy" decoding="async" data-fit="${s.imgFit || ""}" style="object-position:${s.imgPos || "50% 50%"}">` : phCard(s);
     return `<a class="shop ${s.best ? "is-best" : ""}${extra ? " more-hide" : ""}" href="${shopLink(s.id)}"><div class="shop-media">${img}${s.best ? `<span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</div><div class="info">
-      <b>${tx(s.name)}</b>
+      ${hidBadge(s)}<b>${tx(s.name)}</b>
       ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${s.reviews})</small></div>` : ""}
       <div class="meta">${hasAddr(s) ? `${state.from && s.geo ? `<b class="dist">📍 ${distText(distKm(state.from, s.geo))}</b> · ` : ""}${cityName(s.city)}` : `${cityName(s.city)} · ${tx((catDetail(s.cat) || catGroup(s.cat)).name)}`}</div>
       ${cardPrice(s)}

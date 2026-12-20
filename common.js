@@ -53,6 +53,8 @@ const shortVnd = v => {
   return "₫" + (v >= 1e6 ? f(1e6, "M") : v >= 1e3 ? f(1e3, "K") : String(v));
 };
 // 카드의 가격 줄 (항상 한 줄 · 같은 높이)
+// 🔒 관리자(full) 미리보기에서만 보이는 숨김 업체 표시 (live.js 가 _hidden 을 붙여요 · 손님에게는 없음)
+const hidBadge = s => s && s._hidden ? '<span class="hid-badge">🔒 비공개 · 관리자만 보여요</span>' : "";
 const cardPrice = shop => { const v = minPrice(shop); return v ? `<div class="price card-price">${shortVnd(v)}~</div>` : `<div class="price card-price soon">${ui("priceSoon")}</div>`; };
 // 주소가 적혀 있는지 (업체 상세 화면과 같은 기준)
 const hasAddr = shop => !!String(tx(shop.address) || "").trim() && !/확인 중|to be confirmed/i.test(JSON.stringify(shop.address));

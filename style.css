@@ -1412,3 +1412,7 @@ body.how-open { overflow: hidden; }
 .how-go { display: block; width: 100%; padding: 14px 12px; border: 0; border-radius: 999px; background: #F06000; color: #fff; font-size: 19px; font-weight: 800; line-height: 1.25; font-family: inherit; cursor: pointer; }
 /* 📒 내 예약 내역 (universe97) */
 .mb-sub{color:#5f6b78;font-size:14px;margin:0 0 10px}.mb-empty{background:#fff;border:1px dashed #d8ccb0;border-radius:14px;padding:18px;text-align:center;color:#5f6b78}.cx-wait{background:#fff4e5;color:#9a5208}.cx-no{background:#fdecec;color:#b42318}
+
+/* 🔒 관리자(full) 미리보기: 숨김(비공개) 업체 표시 — 손님 화면에는 안 나와요 (live.js 가 관리자일 때만 _hidden 을 붙여요) */
+.hid-badge{display:inline-block;align-self:flex-start;margin:0 0 6px;padding:3px 9px;border-radius:999px;background:#B3261E;color:#fff;font-size:12px;font-weight:800;line-height:1.4;letter-spacing:0}
+.back + .hid-badge{display:block;width:fit-content;margin:6px 0 10px;font-size:13px;padding:5px 12px}
