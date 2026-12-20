@@ -25,7 +25,7 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe114** (다음은 universe115)
+- 마지막 번호: **universe116** (다음은 universe117)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
@@ -219,6 +219,7 @@
     - **원어민 확인이 필요한 문구**: 일본어 `mapCat_barber`(バーバー) · `vqYes`(来店しました) · `cx_*`(申請) · 중국어 `mb_title` · `vqNo`(没去成) · 번체 같은 키의 대만식 어휘 · 러시아어 `richInfo`(Собрано Uncle Day) · 프랑스어 `richInfo`(Infos réunies par nos soins) · `vqTitle` · 독일어 `richInfo`(Von uns zusammengestellt) · `mapFrom`(Nächste zum Zentrum {p}) · `vqNo`(Leider nicht) · 스페인어 usted 통일 전체(스페인 · 중남미 말투 차이) · 힌디어 `richInfo` · `mapCertFirst` · 성별 표현 · 태국어 중립형 · 인도네시아어 `banner.s1.main`
 103. **사장님 소개 페이지(`gioi-thieu.html`)에 소개 영상** (12/20 대표님 요청): 첫 장 맨 아래(소개 글 · 알약 아래)에 영상 상자 · 상자 제목은 베트남어 한 줄 + 한국어 한 줄 · `<video controls playsinline preload="none">` 자동재생 없음 · 소리 있음 · 휴대폰은 폭 100%(최대 360px 가운데) · PC 는 가운데 360px · 파일 `videos/uncle-day-partner-intro.mp4`(H.264 720x1280 crf 28 · aac 96k · faststart · 약 7.7MB · 2분 14초) · 포스터 `videos/uncle-day-partner-intro.jpg`(27초 장면) · 주소 뒤 `?v=20261220a`(영상을 바꾸면 올리기) · 원본 `uncleday_intro.mp4`(19MB)는 `.gitignore` 로 저장소에서 뺌 · 영상 점검: 업체 · 손님 연락처 없음 · 가격은 '화면 예시(Sample screen)' 표시가 붙은 샘플 데이터 · 마지막 장면에 엉클데이 관리자 이메일 표시 · 이 페이지는 영상 자막이 베트남어 + 영어라 한국어 화면에서도 같은 영상 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 104. **새 업체 초안 '티엔푹 마사지 & 스파'(Massage & Spa Thiên Phúc · 다낭)** `universe114` (12/20 대표님 요청 · id `thien-phuc-massage-spa` · 요청서의 `universe102` 는 이미 있는 번호라 다음 번호로 만듦): 비공개 초안(`published=false`) · '준비 중'(`verified=false` · 영업시간 · 메뉴 없음 → 공개해도 상담만) · 빈 칸(`closed` · `staffLangs` · `tags` · `recommend` · `menu`)도 넣어 빈 화면 방지 · 위치는 Places API(New)로 이름 + 주소 검색 → 주소가 같은 것을 확인하고 `gplace`(`ChIJ7cBJSQAZQjER-KUVwGZxq2Q` · 구글 지도 링크 ftid 와 같은 장소) + `geo`(16.0881007, 108.2183488)만 저장 · 구글 사진 · 후기 · 평점 저장 안 함 · 지도 링크(ftid)는 `shop_sources.crawled.src` 에만 참고로 · 업체 공식 홈페이지를 못 찾아 영업시간 · 메뉴 · 가격 비움 (Firecrawl 도구는 이 세션에서 쓸 수 없었고 웹 검색으로 확인) · 소개는 주소만 쓴 사실 한 단락 · 연락처 · 계약 정보 없음 · 백업 `settings.backup_u114` · 두 번 실행해도 한 번만 · 로컬 DB 로 두 번 실행 확인 · universe114 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
+105. **티엔푹 마사지 & 스파 영업시간 · 카톡 예약창** (12/20 대표님 요청 · 요청서의 `universe102` · `universe103` 은 이미 있는 번호라 `universe115` · `universe116` 으로 만듦): ① `universe115` 매일 08:30 ~ 19:00 · 휴무(`closed`) 비움 · 영업시간이 비어 있을 때만 채움 · 12/24 · 12/25 · 마지막 입장 시간은 자료가 없어 넣지 않음 · 메뉴가 없어 '준비 중'(상담만)은 그대로 ② `universe116` = 업체 카톡 예약창을 `shop_private.contract.kakao` 에만 넣는 SQL → **연락처라 저장소에 올리지 않고 대화로만 전달** (`universe116.sql` 은 설명만 담은 빈 파일) · 비어 있을 때만 채움 · 실행 전 `settings.backup_u116_contract` 백업 · 두 번 실행해도 한 번 · 예약 상세 '업체에 알리기' [💬 업체 카톡 열기]가 이 칸을 읽음 (70번) · 잘로는 번호 · 계정이 없어 비움 · 손님 화면 어디에도 카톡 주소가 없는 것 확인 · universe115 · 116 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
