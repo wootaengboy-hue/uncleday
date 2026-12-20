@@ -507,36 +507,32 @@ refineUI("zh-TW", {
   "mb_find": "以預約編號查詢",
   "vqNo": "❌ 沒去成",
 });
-// 러시아어 · 바뀐 문구 5개
+// 러시아어 · 바뀐 문구 4개
 refineUI("ru", {
   "phSoon": "Фото скоро появятся",
   "richInfo": "Собрано Uncle Day",
-  "mapCertFirst": "✦ Сначала проверенные",
   "mapCat_nail": "Маникюр",
   "cx_wait": "Отмена запрошена",
 });
-// 프랑스어 · 바뀐 문구 7개
+// 프랑스어 · 바뀐 문구 5개
 refineUI("fr", {
   "richInfo": "Infos réunies par nos soins",
   "priceSoon": "Prix à venir",
-  "howRecheck": "J’ai autorisé, vérifier à nouveau",
-  "mb_find": "Rechercher par n° de réservation",
+  "howRecheck": "J’ai autorisé, revérifier",
   "vqTitle": "Avez-vous effectué votre visite ?",
   "vqYes": "✅ J’y suis allé(e)",
-  "vqNo": "❌ Je n’ai pas pu y aller",
 });
-// 독일어 · 바뀐 문구 10개
+// 독일어 · 바뀐 문구 9개
 refineUI("de", {
   "ridePaste": "Adresse kopiert. Fügen Sie sie als Ziel ein, sobald die App geöffnet ist",
   "richInfo": "Von uns zusammengestellt",
   "mapCat_nail": "Maniküre",
   "mapFrom": "Nächste zum Zentrum {p}",
-  "mapFromMe": "Am nächsten bei Ihnen",
+  "mapFromMe": "Nächste zu Ihnen",
   "locFar": "Keine unserer Städte in Ihrer Nähe",
   "nearAsk": "Oben tippen: Orte in Ihrer Nähe",
-  "howRecheck": "Ich habe erlaubt – erneut prüfen",
   "vqYes": "✅ Ich war dort",
-  "vqNo": "❌ Ich konnte nicht hin",
+  "vqNo": "❌ Leider nicht",
 });
 // 스페인어 · 바뀐 문구 19개
 refineUI("es", {
