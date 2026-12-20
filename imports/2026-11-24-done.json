@@ -2025,6 +2025,7 @@
     {"group": "사장님 소개", "priority": "high", "status": "done", "title": "[12/20] 사장님 소개 페이지에 소개 영상 넣기", "note": "videos/uncle-day-partner-intro.mp4 (7.7MB) · 자동재생 없음 · 390 · 1440 확인", "memo": "gioi-thieu.html · videos/ · .gitignore · CLAUDE.md 103번"},
     {"group": "업체", "priority": "high", "status": "done", "title": "[12/20] 새 업체 초안 티엔푹 마사지 & 스파 (다낭) 추가", "note": "universe114 · 비공개 준비 중 · 위치(gplace · geo)만 · 가격 · 시간 · 메뉴 비어 있음", "memo": "supabase/universe114.sql · schema.sql · CLAUDE.md 104번"},
     {"group": "업체", "priority": "high", "status": "done", "title": "[12/20] 티엔푹 마사지 & 스파 영업시간 반영 · 업체 카톡 예약창은 대화로 전달", "note": "universe115 (영업시간 08:30~19:00) · universe116 은 연락처라 저장소에 없고 대화로만", "memo": "supabase/universe115.sql · universe116.sql(빈 설명 파일) · CLAUDE.md 105번"},
-    {"group": "업체", "priority": "high", "status": "done", "title": "[12/20] 티엔푹 마사지 & 스파 메뉴 8줄 · 엉클데이 가격표", "note": "universe117 · 가게 가격표 사진 1장 기준 · 읽기 애매한 숫자 없음 · 카드 최저가 ₫150K~", "memo": "supabase/universe117.sql · images/boards/thien-phuc-massage-spa-2612.webp · CLAUDE.md 106번"}
+    {"group": "업체", "priority": "high", "status": "done", "title": "[12/20] 티엔푹 마사지 & 스파 메뉴 8줄 · 엉클데이 가격표", "note": "universe117 · 가게 가격표 사진 1장 기준 · 읽기 애매한 숫자 없음 · 카드 최저가 ₫150K~", "memo": "supabase/universe117.sql · images/boards/thien-phuc-massage-spa-2612.webp · CLAUDE.md 106번"},
+    {"group": "업체", "priority": "high", "status": "done", "title": "[12/20] 티엔푹 마사지 & 스파 해시태그 5개 · 추천 검색어 13개", "note": "universe118 · 부항 · 한방 마사지(가격표에 없음) · 의학적 표현 없음", "memo": "supabase/universe118.sql · CLAUDE.md 107번"}
   ]
 }
