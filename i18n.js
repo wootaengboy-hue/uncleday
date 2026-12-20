@@ -515,3 +515,13 @@ refineUI("ru", {
   "mapCat_nail": "Маникюр",
   "cx_wait": "Отмена запрошена",
 });
+// 프랑스어 · 바뀐 문구 7개
+refineUI("fr", {
+  "richInfo": "Infos réunies par nos soins",
+  "priceSoon": "Prix à venir",
+  "howRecheck": "J’ai autorisé, vérifier à nouveau",
+  "mb_find": "Rechercher par n° de réservation",
+  "vqTitle": "Avez-vous effectué votre visite ?",
+  "vqYes": "✅ J’y suis allé(e)",
+  "vqNo": "❌ Je n’ai pas pu y aller",
+});
