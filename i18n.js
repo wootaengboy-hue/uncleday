@@ -525,3 +525,16 @@ refineUI("fr", {
   "vqYes": "✅ J’y suis allé(e)",
   "vqNo": "❌ Je n’ai pas pu y aller",
 });
+// 독일어 · 바뀐 문구 10개
+refineUI("de", {
+  "ridePaste": "Adresse kopiert. Fügen Sie sie als Ziel ein, sobald die App geöffnet ist",
+  "richInfo": "Von uns zusammengestellt",
+  "mapCat_nail": "Maniküre",
+  "mapFrom": "Nächste zum Zentrum {p}",
+  "mapFromMe": "Am nächsten bei Ihnen",
+  "locFar": "Keine unserer Städte in Ihrer Nähe",
+  "nearAsk": "Oben tippen: Orte in Ihrer Nähe",
+  "howRecheck": "Ich habe erlaubt – erneut prüfen",
+  "vqYes": "✅ Ich war dort",
+  "vqNo": "❌ Ich konnte nicht hin",
+});
