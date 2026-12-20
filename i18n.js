@@ -571,3 +571,9 @@ refineUI("th", {
   "askNote2": "ทักมาสอบถามได้ เราจะเช็กราคาและเวลาว่างให้",
   "vqNo": "❌ ไม่ได้ไป",
 });
+// 인도네시아어 · 바뀐 문구 3개
+refineUI("id", {
+  "banner.s1.main": "Pesan dalam bahasa Anda",
+  "locFail": "Lokasi Anda tidak dapat ditemukan",
+  "tabArea": "Cari per area",
+});
