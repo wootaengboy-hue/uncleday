@@ -507,3 +507,11 @@ refineUI("zh-TW", {
   "mb_find": "以預約編號查詢",
   "vqNo": "❌ 沒去成",
 });
+// 러시아어 · 바뀐 문구 5개
+refineUI("ru", {
+  "phSoon": "Фото скоро появятся",
+  "richInfo": "Собрано Uncle Day",
+  "mapCertFirst": "✦ Сначала проверенные",
+  "mapCat_nail": "Маникюр",
+  "cx_wait": "Отмена запрошена",
+});
