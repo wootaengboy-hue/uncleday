@@ -538,3 +538,25 @@ refineUI("de", {
   "vqYes": "✅ Ich war dort",
   "vqNo": "❌ Ich konnte nicht hin",
 });
+// 스페인어 · 바뀐 문구 19개
+refineUI("es", {
+  "ridePaste": "Dirección copiada. Péguela como destino cuando se abra la app",
+  "visitNote": "Antes de su visita",
+  "askNote2": "Escríbanos y le confirmamos precios y horarios disponibles.",
+  "mapFromMe": "Más cercanos a usted",
+  "locFail": "No se pudo obtener su ubicación",
+  "locFar": "No hay ciudades disponibles cerca de usted",
+  "banner.s1.main": "Reserve en su idioma nativo",
+  "banner.s2.reply": "¡Hecho! En su idioma 😊",
+  "banner.s3.bubble": "¡Reservado en su idioma!",
+  "banner.s3.main": "¿No habla vietnamita? ¡Sin problema!",
+  "nearDenied": "Ubicación desactivada · actívela en ajustes",
+  "nearAsk": "Toque el botón de arriba y verá lo más cercano",
+  "howTitle": "Active la ubicación y verá primero lo más cercano",
+  "howInApp": "Abra la página en Chrome o Safari",
+  "howGps": "¿Está activada la ubicación del teléfono? Si no, actívela primero en los ajustes",
+  "howStill": "Aún no está permitido. Revise los ajustes otra vez.",
+  "howReset": "¿Sigue sin funcionar? (Chrome): ⋮ → Configuración → Configuración de sitios → Todos los sitios → uncleday → Borrar y restablecer → recargue la página",
+  "cx_ask": "¿Pedir la cancelación de esta reserva? La revisamos y se la confirmamos.",
+  "cx_denied": "No se aceptó la solicitud de cancelación. La reserva se mantiene. Escríbanos si tiene dudas.",
+});
