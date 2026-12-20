@@ -2022,6 +2022,7 @@
     {"group": "관리자", "priority": "high", "status": "done", "title": "[12/20] 휴대폰 관리자 채팅 넓히기 · 손님 채팅 버튼 줄바꿈", "note": "DB 변경 없음. 커밋만 · main 반영은 대표님 '올려' 뒤.", "memo": "admin-chat.js · admin.html · booking.html · i18n.js · style.css"},
     {"group": "업체", "priority": "high", "status": "done", "title": "[12/20] 왁싱 업체 방문 전 안내 · 사진 요청 문구 (waxing-danang · w-spa-nail)", "note": "SQL 은 대화로 전달 · 대표님 실행 필요. 커밋만.", "memo": "CLAUDE.md"},
     {"group": "번역", "priority": "high", "status": "done", "title": "[12/20] 손님 화면 문구 10개 언어 자연스럽게 다듬기 (67개)", "note": "원어민 확인 목록은 CLAUDE.md 102번. 커밋만 · main 반영은 대표님 '올려' 뒤.", "memo": "i18n.js · booking.html · history.html · index.html · shop.html · CLAUDE.md"},
-    {"group": "사장님 소개", "priority": "high", "status": "done", "title": "[12/20] 사장님 소개 페이지에 소개 영상 넣기", "note": "videos/uncle-day-partner-intro.mp4 (7.7MB) · 자동재생 없음 · 390 · 1440 확인", "memo": "gioi-thieu.html · videos/ · .gitignore · CLAUDE.md 103번"}
+    {"group": "사장님 소개", "priority": "high", "status": "done", "title": "[12/20] 사장님 소개 페이지에 소개 영상 넣기", "note": "videos/uncle-day-partner-intro.mp4 (7.7MB) · 자동재생 없음 · 390 · 1440 확인", "memo": "gioi-thieu.html · videos/ · .gitignore · CLAUDE.md 103번"},
+    {"group": "업체", "priority": "high", "status": "done", "title": "[12/20] 새 업체 초안 티엔푹 마사지 & 스파 (다낭) 추가", "note": "universe114 · 비공개 준비 중 · 위치(gplace · geo)만 · 가격 · 시간 · 메뉴 비어 있음", "memo": "supabase/universe114.sql · schema.sql · CLAUDE.md 104번"}
   ]
 }
