@@ -560,3 +560,9 @@ refineUI("es", {
   "cx_ask": "¿Pedir la cancelación de esta reserva? La revisamos y se la confirmamos.",
   "cx_denied": "No se aceptó la solicitud de cancelación. La reserva se mantiene. Escríbanos si tiene dudas.",
 });
+// 힌디어 · 바뀐 문구 3개
+refineUI("hi", {
+  "richInfo": "हमारी जुटाई गई जानकारी",
+  "mapCertFirst": "✦ पहले प्रमाणित दुकानें",
+  "mapCat_nail": "नेल केयर",
+});
