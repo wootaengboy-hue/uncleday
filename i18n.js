@@ -498,3 +498,12 @@ refineUI("zh", {
   "mb_find": "按预约号查询",
   "vqNo": "❌ 没去成",
 });
+// 중국어 번체 · 바뀐 문구 6개
+refineUI("zh-TW", {
+  "ridePaste": "地址已複製，開啟 App 後請貼到目的地欄",
+  "richInfo": "Uncle Day 整理的資訊",
+  "mapShow": "查看地圖",
+  "mb_title": "我的預約",
+  "mb_find": "以預約編號查詢",
+  "vqNo": "❌ 沒去成",
+});
