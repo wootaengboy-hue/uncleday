@@ -3,11 +3,11 @@
    - 업체별 정보·보낸 기록은 shop_private.contract 안에 저장
    - PDF는 비공개 저장소(files)에 올리고 14일짜리 임시 링크로 보내요 */
 const CT_VARS = [
-  ["회사명", "엉클데이 정식 명칭"], ["회사_사업자번호", "엉클데이 사업자번호"], ["회사_주소", "엉클데이 주소"], ["회사_대표자", "엉클데이 대표자"], ["회사_연락처", "엉클데이 연락처"],
+  ["회사명", "엉클데이 정식 명칭"], ["회사_대표자", "엉클데이 대표자"], ["회사_연락처", "엉클데이 연락처"],
   ["업체명", "업체 정식 상호"], ["업체_세금번호", "업체 세금번호(MST)"], ["업체_주소", "업체 사업장 주소"], ["업체_대표자", "업체 대표자"],
   ["업체_담당자", "업체 담당자"], ["업체_연락처", "업체 연락처"], ["수수료율", "수수료율(%)"], ["계약일", "계약일"]];
 const CT_LANGS = [["ko", "한국어"], ["vi", "베트남어"], ["en", "영어"]];
-const CT_COMPANY = [["name", "회사명", "정식 명칭 (예: 주식회사 엉클데이)"], ["bizno", "회사_사업자번호", "000-00-00000"], ["addr", "회사_주소", "사업장 주소"], ["ceo", "회사_대표자", "대표자 이름"], ["contact", "회사_연락처", "카카오톡·잘로·이메일"]];
+const CT_COMPANY = [["name", "회사명", "정식 명칭 (예: 주식회사 엉클데이)"], ["ceo", "회사_대표자", "대표자 이름"], ["contact", "회사_연락처", "카카오톡·잘로·이메일"]];
 const CT_LINK_DAYS = 14;
 // 계약서 언어 조합: 두 언어는 PDF 한 파일에 앞뒤로 묶어요 (두 번째 언어는 새 쪽에서 시작)
 const CT_COMBOS = [["ko+vi", "한국어 + 베트남어 (함께)"], ["ko+en", "한국어 + 영어 (함께)"], ["ko", "한국어만"], ["vi", "베트남어만"], ["en", "영어만"]];
@@ -19,19 +19,30 @@ async function loadCt(force) {
   const r = await sb.from("settings").select("value").eq("key", "contract_tpl").maybeSingle();
   const v = (r.data && r.data.value) || {};
   const fix = (h, l) => typeof ctArt5Fix === "function" ? ctArt5Fix(h, l) : h;
-  CT = { company: v.company || {}, ko: fix(v.ko, "ko") || CONTRACT_DEFAULT_KO, vi: fix(v.vi, "vi") || (typeof CONTRACT_DEFAULT_VI === "string" ? CONTRACT_DEFAULT_VI : ""), en: v.en || "", ver: v.ver || "초안 v2", updated_at: v.updated_at || null, by: v.by || "" };
+  CT = { company: v.company || {}, ko: fix(v.ko, "ko") || CONTRACT_DEFAULT_KO, vi: fix(v.vi, "vi") || (typeof CONTRACT_DEFAULT_VI === "string" ? CONTRACT_DEFAULT_VI : ""), en: fix(v.en, "en") || "", ver: v.ver || "초안 v2", updated_at: v.updated_at || null, by: v.by || "" };
   return CT;
 }
 const ctToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 const ctDate = (d, lang) => { if (!d) return ""; const [y, m, dd] = d.split("-"); return lang === "ko" ? `${y}년 ${+m}월 ${+dd}일` : lang === "vi" ? `ngày ${dd} tháng ${m} năm ${y}` : `${y}-${m}-${dd}`; };
 
-// {{변수}} 채우기. 빈 칸은 노란색으로 표시하고 개수를 세요
+// {{변수}} 채우기. 필수 칸이 비면 노란색으로 표시하고 개수를 세요
+// 비어도 되는 칸(CT_OPT)은 노란 칸 대신 그 항목(줄 또는 " · 라벨: 값" 토막)을 통째로 숨겨요
+const CT_OPT = ["회사_사업자번호", "회사_주소", "회사_대표자", "회사_연락처", "업체_세금번호", "업체_주소", "업체_대표자", "업체_담당자", "업체_연락처"];
 function ctFill(html, vals) {
-  let miss = 0;
-  const out = html.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (m, k) => { const v = vals[k]; if (v == null || String(v).trim() === "") { miss++; return `<mark class="ct-miss">${esc(m)}</mark>`; } return esc(v); });
+  let miss = 0, hidden = 0;
+  const has = k => String(vals[k] == null ? "" : vals[k]).trim() !== "";
+  let h = html;
+  for (const k of CT_OPT) {
+    if (has(k)) continue;
+    const v = `\\{\\{\\s*${k}\\s*\\}\\}`, hit = () => { hidden++; return ""; };
+    h = h.replace(new RegExp(`\\s*·\\s*[^·<>{}]*${v}`, "g"), hit)                                   // " · 세금번호(MST): {{…}}"
+      .replace(new RegExp(`\\s*/\\s*${v}`, "g"), hit).replace(new RegExp(`${v}\\s*/\\s*`, "g"), hit)   // "{{담당자}} / {{연락처}}" 중 빈 쪽
+      .replace(new RegExp(`<li>(?:(?!</li>)[\\s\\S])*?${v}(?:(?!</li>)[\\s\\S])*?</li>\\s*`, "g"), hit);  // 남은 줄 통째로
+  }
+  const out = h.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (m, k) => { const v = vals[k]; if (v == null || String(v).trim() === "") { miss++; return `<mark class="ct-miss">${esc(m)}</mark>`; } return esc(v); });
   const t = document.createElement("div"); t.innerHTML = out;
   const brackets = (t.textContent.match(/\[[^\[\]]{0,40}\]/g) || []).length;
-  return { html: out, miss, brackets };
+  return { html: out, miss, brackets, hidden };
 }
 function ctVals(s, c, rate, lang, company) {
   const nm = s ? (s.name[lang] || s.name.vi || s.name.en || s.name.ko) : "";
@@ -78,7 +89,7 @@ async function openContractTpl() {
     const sample = { name: { ko: "예시 스파", vi: "Spa Mẫu", en: "Sample Spa" }, address: { vi: "123 Lê Lợi, Quận 1, TP.HCM" } };
     const c = { taxId: "0312345678", rep: "Nguyễn Văn A", person: "Ms. Linh", phone: "+84 90 000 0000", date: ctToday() };
     const f = ctFill(draft[lang] || draft.ko, ctVals(sample, c, 15, lang, company()));
-    ctPreview(f.html, `예시 업체 미리보기 · 빈 칸 ${f.miss}개 · [대괄호] ${f.brackets}개`);
+    ctPreview(f.html, `예시 업체 미리보기 · 빈 칸 ${f.miss}개 · [대괄호] ${f.brackets}개${f.hidden ? ` · 비어서 숨긴 항목 ${f.hidden}개` : ""}`);
   };
   d.querySelector("[data-yes]").onclick = async () => {
     draft[lang] = ed.get();
@@ -164,9 +175,9 @@ async function openContractSend(id, livePv) {
     val();
     const parts = lang.split("+").map(k => ({ k, ...ctFill(ct[k] || ct.ko, ctVals(s, c, rate, k, ct.company)) }));
     cur = { html: parts.map(x => `<section class="ct-part" lang="${x.k}">${x.html}</section>`).join(`<div class="html2pdf__page-break"></div>`),
-      miss: parts.reduce((a, x) => a + x.miss, 0), brackets: parts.reduce((a, x) => a + x.brackets, 0) };
+      miss: parts.reduce((a, x) => a + x.miss, 0), brackets: parts.reduce((a, x) => a + x.brackets, 0), hidden: parts.reduce((a, x) => a + x.hidden, 0) };
     d.querySelector("#ctPaper").innerHTML = cur.html;
-    d.querySelector("#ctWarn").innerHTML = cur.miss || cur.brackets ? `⚠️ ${cur.miss ? `빈 칸 <b>${cur.miss}개</b> (노란색)` : ""}${cur.miss && cur.brackets ? " · " : ""}${cur.brackets ? `아직 정하지 않은 [대괄호] <b>${cur.brackets}개</b> — 양식에서 확정해 주세요` : ""}` : "✅ 빈 칸 없이 다 채워졌어요";
+    d.querySelector("#ctWarn").innerHTML = (cur.miss || cur.brackets ? `⚠️ ${cur.miss ? `빈 칸 <b>${cur.miss}개</b> (노란색)` : ""}${cur.miss && cur.brackets ? " · " : ""}${cur.brackets ? `아직 정하지 않은 [대괄호] <b>${cur.brackets}개</b> — 양식에서 확정해 주세요` : ""}` : "✅ 빈 칸 없이 다 채워졌어요") + (cur.hidden ? ` <span class="hint">· 비어서 숨긴 항목 ${cur.hidden}개</span>` : "");
     d.querySelector("#ctWarn").classList.toggle("ok", !cur.miss && !cur.brackets);
   };
   const drawLog = () => {
