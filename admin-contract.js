@@ -3,14 +3,14 @@
    - 업체별 정보·보낸 기록은 shop_private.contract 안에 저장
    - PDF는 비공개 저장소(files)에 올리고 14일짜리 임시 링크로 보내요 */
 const CT_VARS = [
-  ["회사명", "엉클데이 정식 명칭"], ["회사_대표자", "엉클데이 대표자"], ["회사_연락처", "엉클데이 연락처"], ["회사_계좌", "엉클데이 수취 계좌"], ["회사_송금연락처", "송금 확인 연락처"],
+  ["회사명", "엉클데이 회사명 (첫 등장 · 병기)"], ["회사명_표기", "엉클데이 회사명 (본문)"], ["회사_대표자", "엉클데이 대표자"], ["회사_연락처", "엉클데이 연락처"], ["회사_계좌", "엉클데이 수취 계좌"], ["회사_송금연락처", "송금 확인 연락처"],
   ["업체명", "업체 정식 상호"], ["업체_세금번호", "업체 세금번호(MST)"], ["업체_주소", "업체 사업장 주소"], ["업체_대표자", "업체 대표자"],
   ["업체_담당자", "업체 담당자"], ["업체_연락처", "업체 연락처"], ["수수료율", "수수료율(%)"], ["계약일", "계약일"]];
 const CT_LANGS = [["ko", "한국어"], ["vi", "베트남어"], ["en", "영어"]];
-const CT_COMPANY = [["name", "회사명", "비우면 '엉클데이 (Uncle Day)'로 나와요"], ["ceo", "회사_대표자", "대표자 이름"], ["contact", "회사_연락처", "전화번호 두 개는 ' / ' 로 나눠 적어요"]];
+const CT_COMPANY = [["name", "회사명", "한국어 계약서용 · 비우면 '엉클데이'로 나와요", "회사명 (한국어 계약서)"], ["nameVi", "회사명_표기", "베트남어 · 영어 계약서용 · 비우면 'Uncle Day'로 나와요 (한글을 섞지 않아요)", "회사명 (베트남어 · 영어 계약서)"], ["ceo", "회사_대표자", "대표자 이름"], ["contact", "회사_연락처", "전화번호 두 개는 ' / ' 로 나눠 적어요"]];
 // 엉클데이가 송금받을 계좌 — 값은 화면에서만 입력해요 (settings.contract_tpl · 관리자만 읽기). 계약마다 덮어쓰려면 '계약서 보내기' 창의 💳 칸
 const CT_BANK = [["bankName", "은행 이름", ""], ["bankBranch", "지점 (선택)", ""], ["bankHolder", "예금주", ""], ["bankNo", "계좌번호", ""], ["bankCur", "통화", ["VND", "KRW", "USD"]], ["bankPhone", "송금 확인 연락처 (전화번호)", ""]];
-const CT_DEF_NAME = "엉클데이 (Uncle Day)";
+// 회사명은 번역하지 않는 고유값: 설정 값이 있으면 그대로, 없으면 한국어 '엉클데이' · 베트남어 'Uncle Day' (첫 등장 한 곳만 병기)
 const CT_LINK_DAYS = 14;
 // 계약서 언어 조합: 두 언어는 PDF 한 파일에 앞뒤로 묶어요 (두 번째 언어는 새 쪽에서 시작)
 const CT_COMBOS = [["ko+vi", "한국어 + 베트남어 (함께)"], ["ko+en", "한국어 + 영어 (함께)"], ["ko", "한국어만"], ["vi", "베트남어만"], ["en", "영어만"]];
@@ -54,10 +54,11 @@ function ctBank(c, co) {
   return { 회사_계좌: acct && g("bankCur") ? `${acct} (${g("bankCur")})` : acct, 회사_송금연락처: g("bankPhone") };
 }
 function ctVals(s, c, rate, lang, company) {
+  const cn = String((lang === "ko" ? company.name : company.nameVi) || "").trim();
   const nm = s ? (s.name[lang] || s.name.vi || s.name.en || s.name.ko) : "";
   const ad = s && s.address ? (s.address[lang] || s.address.vi || s.address.en || s.address.ko || "") : "";
   return {
-    회사명: company.name || (lang === "ko" ? CT_DEF_NAME : "Uncle Day (엉클데이)"), 회사_사업자번호: company.bizno, 회사_주소: company.addr, 회사_대표자: company.ceo, 회사_연락처: company.contact,
+    회사명: cn || (lang === "ko" ? "엉클데이 (Uncle Day)" : "Uncle Day (엉클데이)"), 회사명_표기: cn || (lang === "ko" ? "엉클데이" : "Uncle Day"), 회사_사업자번호: company.bizno, 회사_주소: company.addr, 회사_대표자: company.ceo, 회사_연락처: company.contact,
     업체명: c.legalName || nm, 업체_세금번호: c.taxId, 업체_주소: c.legalAddr || ad, 업체_대표자: c.rep,
     업체_담당자: c.person, 업체_연락처: [c.phone, c.zalo ? "Zalo " + c.zalo : "", c.email].filter(Boolean).join(" / "),
     수수료율: rate ? String(+rate) : "", 계약일: ctDate(c.date, lang),
@@ -73,7 +74,7 @@ async function openContractTpl() {
   d.innerHTML = `<div class="modal task-modal" style="width:min(1040px,calc(100% - 24px))"><h2>📄 계약서 양식 <small class="hint">모든 업체에 똑같이 쓰는 원본이에요</small></h2>
     <p class="hint" style="margin:6px 0 12px">업체마다 달라지는 칸은 <b>{{업체명}}</b>처럼 중괄호 두 개로 적어요. 보낼 때 업체 정보로 자동으로 바뀌어요. 아직 정하지 않은 칸은 [대괄호]로 남겨 두면 보내기 전에 알려 줘요.</p>
     <div class="box"><h3>엉클데이 정보 <small>계약서의 {{회사명}} · {{회사_연락처}} 에 들어가요</small></h3>
-      <div class="ct-grid">${CT_COMPANY.map(([k, v, ph]) => `<label class="f"><span>${esc(v.replace(/^회사_?/, "") || "회사명")} <code>{{${v}}}</code></span><input data-co="${k}" value="${esc(ct.company[k] || "")}" placeholder="${esc(ph)}"></label>`).join("")}
+      <div class="ct-grid">${CT_COMPANY.map(([k, v, ph, lb]) => `<label class="f"><span>${lb ? esc(lb) : `${esc(v.replace(/^회사_?/, ""))} <code>{{${v}}}</code>`}</span><input data-co="${k}" value="${esc(ct.company[k] || "")}" placeholder="${esc(ph)}"></label>`).join("")}
       <label class="f"><span>양식 버전</span><input id="ctVer" value="${esc(ct.ver)}" placeholder="예: 확정 v1"></label></div></div>
     <div class="box"><h3>💳 엉클데이 수취 계좌 <small>별첨 1 '엉클데이 수취 계좌 · 송금 확인 연락처'에 들어가요 · 관리자만 볼 수 있는 곳에 저장돼요</small></h3>
       <div class="ct-grid">${CT_BANK.map(([k, n, ph]) => Array.isArray(ph) ? `<label class="f"><span>${esc(n)}</span><select data-co="${k}"><option value="">선택</option>${ph.map(o => `<option ${ct.company[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>` : `<label class="f"><span>${esc(n)}</span><input data-co="${k}" value="${esc(ct.company[k] || "")}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join("")}</div>
@@ -136,7 +137,7 @@ async function ctPdf(html) {
       pagebreak: { mode: ["css", "legacy"], avoid: ["h2", "h3", "p", "blockquote", "li"] }
     }).from(wrap.firstElementChild).toPdf().get("pdf");
     const n = pdf.internal.getNumberOfPages();
-    for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(150); pdf.text(`Uncleday Partner Agreement  -  ${i} / ${n}`, 105, 289, { align: "center" }); }
+    for (let i = 1; i <= n; i++) { pdf.setPage(i); pdf.setFontSize(8); pdf.setTextColor(150); pdf.text(`Uncle Day Partner Agreement  -  ${i} / ${n}`, 105, 289, { align: "center" }); }
     return pdf.output("blob");
   } finally { wrap.remove(); }
 }
@@ -144,8 +145,8 @@ async function ctPdf(html) {
 /* ---------- 업체별 계약서 만들기·보내기 ---------- */
 const CT_MSG = {
   ko: { subj: n => `[엉클데이] ${n} 입점 계약서`, body: (p, n, link) => `안녕하세요${p ? " " + p + "님" : ""}, 엉클데이입니다.\n${n} 입점 계약서를 보내드려요.${link ? `\n아래 링크에서 PDF를 받아 확인해 주세요 (${CT_LINK_DAYS}일 동안 열려요).\n${link}` : ""}\n궁금한 점은 편하게 말씀해 주세요. 감사합니다.` },
-  vi: { subj: n => `[Uncleday] Hợp đồng hợp tác - ${n}`, body: (p, n, link) => `Xin chào${p ? " " + p : ""}, đây là Uncleday.\nChúng tôi gửi hợp đồng hợp tác cho ${n}.${link ? `\nVui lòng tải file PDF tại liên kết dưới đây (có hiệu lực ${CT_LINK_DAYS} ngày).\n${link}` : ""}\nNếu có câu hỏi, xin cứ liên hệ với chúng tôi. Cảm ơn!` },
-  en: { subj: n => `[Uncleday] Partnership Agreement - ${n}`, body: (p, n, link) => `Hello${p ? " " + p : ""}, this is Uncleday.\nPlease find the partnership agreement for ${n}.${link ? `\nYou can download the PDF from the link below (valid for ${CT_LINK_DAYS} days).\n${link}` : ""}\nFeel free to reach out with any questions. Thank you!` }
+  vi: { subj: n => `[Uncle Day] Hợp đồng hợp tác - ${n}`, body: (p, n, link) => `Xin chào${p ? " " + p : ""}, đây là Uncle Day.\nChúng tôi gửi hợp đồng hợp tác cho ${n}.${link ? `\nVui lòng tải file PDF tại liên kết dưới đây (có hiệu lực ${CT_LINK_DAYS} ngày).\n${link}` : ""}\nNếu có câu hỏi, xin cứ liên hệ với chúng tôi. Cảm ơn!` },
+  en: { subj: n => `[Uncle Day] Partnership Agreement - ${n}`, body: (p, n, link) => `Hello${p ? " " + p : ""}, this is Uncle Day.\nPlease find the partnership agreement for ${n}.${link ? `\nYou can download the PDF from the link below (valid for ${CT_LINK_DAYS} days).\n${link}` : ""}\nFeel free to reach out with any questions. Thank you!` }
 };
 const CT_VIA = { download: "📄 PDF 받기", share: "📤 공유", email: "✉️ 메일", zalo: "💬 잘로" };
 const zaloUrl = z => { z = String(z || "").trim(); if (/^https?:\/\//i.test(z)) return z; const n = z.replace(/[^\d]/g, ""); return n ? `https://zalo.me/${n}` : ""; };
@@ -221,7 +222,7 @@ async function openContractSend(id, livePv) {
     if (via === "zalo" && !zaloUrl(c.zalo)) { toast("잘로 번호를 먼저 적어 주세요"); d.querySelector('[data-k="zalo"]').focus(); return; }
     if (via === "email" && !/^\S+@\S+\.\S+$/.test(c.email || "")) { toast("이메일 주소를 먼저 적어 주세요"); d.querySelector('[data-k="email"]').focus(); return; }
     if ((cur.miss || cur.brackets) && !confirm(`입력 필요 ${cur.miss}개, [대괄호] ${cur.brackets}개가 남아 있어요.\n그래도 ${via === "download" || via === "share" ? "PDF를 만들까요" : "보낼까요"}?`)) return;
-    const fname = `Uncleday_${name.replace(/[\\/:*?"<>|]+/g, " ").trim()}_${lang.toUpperCase().replace("+", "-")}_${c.date || ctToday()}.pdf`;
+    const fname = `UncleDay_${name.replace(/[\\/:*?"<>|]+/g, " ").trim()}_${lang.toUpperCase().replace("+", "-")}_${c.date || ctToday()}.pdf`;
     const w = via === "zalo" ? window.open("", "_blank") : null;   // 팝업 차단을 피하려고 미리 열어요
     busy(true, [via, "PDF 만드는 중…"]);
     try {
