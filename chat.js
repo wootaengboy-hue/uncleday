@@ -74,6 +74,12 @@ const CHAT = (() => {
   const q = new URLSearchParams(location.search).get("chat");
   if (q && q.length >= 32) { put(q); history.replaceState(null, "", location.pathname + location.hash); }
   const onVoucher = /booking\.html$/.test(location.pathname);
+  // 📧 답변 안내 이메일: 메일 속 일회성 링크(?cm=r.열쇠 = 채팅 이어서 하기 · ?cm=u.열쇠 = 수신 거부) · 대화 열쇠(chat_threads.token)는 주소에 안 들어가요
+  const cmQ = new URLSearchParams(location.search).get("cm");
+  if (cmQ) { try { const u = new URL(location.href); u.searchParams.delete("cm"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {} }
+  let emHas = null, emReq = false, emDone = false;
+  const emKey = () => get() || bt() || "";
+  const emLater = () => { try { return !!emKey() && localStorage.getItem("ud-chat-em") === emKey(); } catch (e) { return false; } };
   const bt = () => onVoucher ? decodeURIComponent(location.hash.slice(1)) : null;
 
   let open = false, last = 0, msgs = [], timer = null, booking = null, known = false, sending = false;
@@ -101,8 +107,15 @@ const CHAT = (() => {
     if (partner && msgs.length) { let k = partnerAfter == null ? html.length : grps.findIndex(g => g[0].id > partnerAfter); html.splice(k < 0 ? html.length : k, 0, partnerHello()); }
     return html.join("");
   }
+  const emailCard = () => {
+    if (emDone) return `<div class="cb-em done"><p>✅ ${esc(t("emDone"))}</p></div>`;
+    if (partner || emHas !== false || emLater() || !msgs.some(m => m.from !== "admin")) return "";
+    return `<div class="cb-em"><p>${esc(t("emBody"))}</p><input type="email" class="cb-em-in" placeholder="${esc(t("emPh"))}" maxlength="254" autocomplete="email" inputmode="email" aria-label="${esc(t("emPh"))}"><small class="cb-em-err" hidden></small><div class="cb-em-row"><button type="button" class="cb-em-ok">${esc(t("emSave"))}</button><button type="button" class="cb-em-later">${esc(t("emLater"))}</button></div></div>`;
+  };
   function draw() {
     GAL = [];
+    if (emHas === null && !emReq && msgs.length && emKey()) { emReq = true; LIVE.rpc("chat_email_state", { t: get() || null, bt: bt() }).then(v => { emHas = !!(v && v.has); if (open) draw(); }).catch(() => { emReq = false; }); }
+    const oldEm = box.querySelector(".cb-em-in"), emVal = oldEm ? oldEm.value : "", emFocus = !!oldEm && document.activeElement === oldEm;
     const old = box.querySelector(".cb-form"), kept = {};   // 새 답장이 와서 다시 그려도 쓰던 글은 그대로
     if (old) ["name", "contact", "body"].forEach(n => { if (old[n]) kept[n] = old[n].value; });
     const focused = old && document.activeElement === old.body;
@@ -115,6 +128,7 @@ const CHAT = (() => {
           if (m.del) return `<div class="cb-m ${m.from === "admin" ? "us" : "me"}"><span class="cb-del">🚫 ${esc(t("deleted"))}</span><time>${fmt(m.at)}</time></div>`;
           const un = m.from !== "admin" && Date.now() - Date.parse(z.at) < 5 * 60e3 ? `<button type="button" class="cb-un" data-un="${m.id}">${esc(t("unsend"))}</button> · ` : "";
           return `<div class="cb-m ${m.from === "admin" ? "us" : "me"}">${grp.length > 1 ? gridHtml(grp) : attHtml(m)}${isPh(m) ? "" : `<span>${linkify(esc(m.body)).replace(/\n/g, "<br>")}</span>`}<time>${un}${m.auto ? "🌐 " + ({ ko: "자동 번역", vi: "Tự động dịch" }[document.documentElement.lang] || "Auto-translated") + " · " : ""}${grp.length > 1 ? "📷 " + grp.length + " · " : ""}${fmt(z.at)}</time></div>`; }), rows())}
+        ${emailCard()}
       </div>
       <form class="cb-form">
         ${showForm ? `<div class="cb-who"><input name="name" placeholder="${partner ? pt().name : t("name")}" maxlength="60" autocomplete="name"><input name="contact" placeholder="${partner ? pt().contact : t("contact")}" maxlength="100" autocomplete="tel"></div>` : ""}
@@ -126,6 +140,21 @@ const CHAT = (() => {
       </form>`;
     const list = box.querySelector(".cb-list"); list.scrollTop = partner && !msgs.length ? 0 : list.scrollHeight;   // 업체 인사는 베트남어(첫 줄)부터 보이게
     box.querySelector(".cb-x").onclick = () => toggle(false);
+    const ec = box.querySelector(".cb-em");
+    if (ec && !emDone) {
+      const ein = ec.querySelector(".cb-em-in"), eerr = ec.querySelector(".cb-em-err"), eok = ec.querySelector(".cb-em-ok");
+      ein.value = emVal; if (emFocus) ein.focus();
+      const bad = m => { eerr.textContent = m; eerr.hidden = false; };
+      eok.onclick = async () => {
+        const v = ein.value.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return bad(t("emBad"));
+        eok.disabled = true;
+        try { await LIVE.rpc("chat_set_email", { t: get() || null, bt: bt(), em: v, lg: L() }); emHas = true; emDone = true; draw(); }
+        catch (er) { eok.disabled = false; bad(er.server ? er.message : t("err")); }
+      };
+      ein.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); eok.click(); } };
+      ec.querySelector(".cb-em-later").onclick = () => { try { localStorage.setItem("ud-chat-em", emKey()); } catch (e) {} draw(); };
+    }
     const lg = box.querySelector("[data-login]"); if (lg) lg.onclick = () => ACCT.openLogin();
     const f = box.querySelector(".cb-form"), ta = f.body;
     box.querySelectorAll("[data-gal]").forEach(x => x.onclick = () => gallery(GAL[+x.dataset.gal], +x.dataset.k));
@@ -243,7 +272,15 @@ const CHAT = (() => {
   if (typeof ACCT !== "undefined") ACCT.onUser(u => {
     if (u) { wasUser = true; if (!open) poll(true); return; }
     if (!wasUser) return; wasUser = false;
-    put(""); msgs = []; last = 0; known = false; fab.querySelector(".cf-dot").hidden = true; if (open) toggle(false);
+    put(""); msgs = []; last = 0; known = false; emHas = null; emReq = false; emDone = false; fab.querySelector(".cf-dot").hidden = true; if (open) toggle(false);
   });
+  // 📧 메일 링크로 들어왔을 때: 이어서 하기(일회성 열쇠 → 대화 열기) · 수신 거부(이메일 삭제)
+  if (cmQ && /^[ru]\.[0-9a-f]{64}$/.test(cmQ) && LIVE.on) setTimeout(async () => {
+    const k = cmQ.slice(2);
+    try {
+      if (cmQ[0] === "r") { const v = await LIVE.rpc("chat_resume", { k }); if (v && v.token) { put(v.token); emHas = null; emReq = false; emDone = false; toggle(true); } }
+      else { const ok = await LIVE.rpc("chat_unsub", { k }); alert(t(ok ? "emOff" : "emExpired")); }
+    } catch (e) { alert(t("emExpired")); }
+  }, 900);
   return { open: () => toggle(true), poll, place };
 })();

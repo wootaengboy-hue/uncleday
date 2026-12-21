@@ -1416,3 +1416,14 @@ body.how-open { overflow: hidden; }
 /* 🔒 관리자(full) 미리보기: 숨김(비공개) 업체 표시 — 손님 화면에는 안 나와요 (live.js 가 관리자일 때만 _hidden 을 붙여요) */
 .hid-badge{display:inline-block;align-self:flex-start;margin:0 0 6px;padding:3px 9px;border-radius:999px;background:#B3261E;color:#fff;font-size:12px;font-weight:800;line-height:1.4;letter-spacing:0}
 .back + .hid-badge{display:block;width:fit-content;margin:6px 0 10px;font-size:13px;padding:5px 12px}
+
+/* 📧 채팅 '답변 안내 이메일' 카드 (첫 메시지를 보낸 뒤 · 입력은 선택) */
+.cb-em{margin:10px 0 4px;padding:12px;border:1px solid #EADFC6;border-radius:14px;background:#FFFCF4;display:grid;gap:8px}
+.cb-em p{margin:0;font-size:14px;line-height:1.5;color:#0E2843}
+.cb-em-in{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #D8CCAE;border-radius:10px;background:#fff}
+.cb-em-err{color:#B3261E;font-size:13px;font-weight:700}
+.cb-em-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.cb-em-ok{border:0;border-radius:12px;background:#F06000;color:#fff;font-size:19px;font-weight:800;padding:11px 10px;cursor:pointer;line-height:1.2}
+.cb-em-ok:disabled{opacity:.6}
+.cb-em-later{border:1px solid #D8CCAE;border-radius:12px;background:#fff;color:#4A5568;font-size:15px;font-weight:700;padding:11px 14px;cursor:pointer;line-height:1.2}
+.cb-em.done{background:#E3F1E8;border-color:#BFDCC9}

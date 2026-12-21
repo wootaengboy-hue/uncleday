@@ -202,6 +202,27 @@ function chatPh(th) {
   if (vi) { const N = l => (typeof ADMIN_VI !== "undefined" && ADMIN_VI[ctrName(l)]) || ctrName(l); return CTR.on && g !== CTR.me ? `Viết bằng ${N(CTR.me)} → tự dịch sang ${N(g)} · Enter để gửi` : "Nhập trả lời · Enter để gửi, Shift+Enter xuống dòng"; }
   return CTR.on && ctrGuestLang(th) !== CTR.me ? `${esc(ctrName(CTR.me))}로 쓰면 ${esc(ctrName(ctrGuestLang(th)))}로 바꿔서 보내요 · Enter 보내기` : "답장 입력 · Enter 보내기, Shift+Enter 줄바꿈";
 }
+// 답변 안내 이메일: 주소 · 보낸 기록은 관리자 화면에서만 (chat_email_admin 은 직원만 · 손님 화면 · 슬랙에는 주소가 안 가요)
+const CHAT_EM = {};
+async function chatEmailLine(box, th) {
+  const bar = box.querySelector(".cm-trbar"); if (!bar) return;
+  const paint = d => {
+    const old = box.querySelector(".cm-em"); if (old) old.remove();
+    if (!d) return;
+    const fm = x => x ? new Date(x).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    const lg = (d.log || []).map(l => `${fm(l.at)} · ${l.n}건 · ${esc(l.status)}`).join("<br>");
+    const el = document.createElement("div"); el.className = "cm-em";
+    el.innerHTML = `📧 <b>이메일 있음</b> <span class="hint">${esc(d.email)} · 보낸 안내 ${d.sent_count || 0}번${d.last_sent_at ? " (마지막 " + esc(fm(d.last_sent_at)) + ")" : ""}</span>${lg ? `<details><summary>보낸 기록</summary><div class="hint">${lg}</div></details>` : ""}`;
+    bar.after(el);
+  };
+  if (th.id in CHAT_EM) paint(CHAT_EM[th.id]);
+  try {
+    const r = await sb.rpc("chat_email_admin", { thread: th.id });
+    if (r.error) return;   // universe119 실행 전에는 조용히 건너뛰어요
+    CHAT_EM[th.id] = r.data || null;
+    if (CHAT_CUR === th.id) paint(CHAT_EM[th.id]);
+  } catch (e) {}
+}
 function drawThread() {
   // 내가 볼 말: 고른 적 없으면 현장 영업(베트남어 화면)은 베트남어, 나머지는 한국어
   if (!CTR.me) CTR.me = typeof IS_FIELD === "function" && IS_FIELD() && typeof ALANG !== "undefined" && ALANG === "vi" ? "vi" : "ko";
@@ -234,6 +255,7 @@ function drawThread() {
     ${lastAdmin && !read ? `<div class="cm-ping"><button type="button" class="btn sm m-only cm-pingtg" data-pingtg>📨 답장 알림 ▾</button><span>손님이 사이트를 닫았으면 답장을 못 봐요 →</span>
       ${phone ? `<button class="btn sm" data-ping="sms">📱 답장 알림 문자 (${esc(phone)})</button>` : ""}<button class="btn sm" data-ping="copy">📋 알림 메시지 복사 (카톡 등)</button></div>` : ""}`;
   const list = box.querySelector(".cm-list"); list.scrollTop = list.scrollHeight;
+  chatEmailLine(box, th);
   { const d = box.querySelector("details.ch-src"); if (d) d.ontoggle = () => { CH_SRC_OPEN = d.open; }; }
   { const cr = box.querySelector("[data-crm]"); if (cr) cr.onclick = () => crmReflect({ threadId: th.id }); }
   { const cs = box.querySelector("[data-cshop]"); if (cs) cs.onclick = () => { const g0 = CHAT_MSGS.find(m => m.sender === "guest"); inqSetChat(th, g0 ? g0.body : th.last_body, b); }; }
