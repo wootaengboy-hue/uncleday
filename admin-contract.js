@@ -3,11 +3,14 @@
    - 업체별 정보·보낸 기록은 shop_private.contract 안에 저장
    - PDF는 비공개 저장소(files)에 올리고 14일짜리 임시 링크로 보내요 */
 const CT_VARS = [
-  ["회사명", "엉클데이 정식 명칭"], ["회사_대표자", "엉클데이 대표자"], ["회사_연락처", "엉클데이 연락처"],
+  ["회사명", "엉클데이 정식 명칭"], ["회사_대표자", "엉클데이 대표자"], ["회사_연락처", "엉클데이 연락처"], ["회사_계좌", "엉클데이 수취 계좌"], ["회사_송금연락처", "송금 확인 연락처"],
   ["업체명", "업체 정식 상호"], ["업체_세금번호", "업체 세금번호(MST)"], ["업체_주소", "업체 사업장 주소"], ["업체_대표자", "업체 대표자"],
   ["업체_담당자", "업체 담당자"], ["업체_연락처", "업체 연락처"], ["수수료율", "수수료율(%)"], ["계약일", "계약일"]];
 const CT_LANGS = [["ko", "한국어"], ["vi", "베트남어"], ["en", "영어"]];
-const CT_COMPANY = [["name", "회사명", "정식 명칭 (예: 주식회사 엉클데이)"], ["ceo", "회사_대표자", "대표자 이름"], ["contact", "회사_연락처", "카카오톡·잘로·이메일"]];
+const CT_COMPANY = [["name", "회사명", "비우면 '엉클데이 (Uncle Day)'로 나와요"], ["ceo", "회사_대표자", "대표자 이름"], ["contact", "회사_연락처", "전화번호 두 개는 ' / ' 로 나눠 적어요"]];
+// 엉클데이가 송금받을 계좌 — 값은 화면에서만 입력해요 (settings.contract_tpl · 관리자만 읽기). 계약마다 덮어쓰려면 '계약서 보내기' 창의 💳 칸
+const CT_BANK = [["bankName", "은행 이름", ""], ["bankBranch", "지점 (선택)", ""], ["bankHolder", "예금주", ""], ["bankNo", "계좌번호", ""], ["bankCur", "통화", ["VND", "KRW", "USD"]], ["bankPhone", "송금 확인 연락처 (전화번호)", ""]];
+const CT_DEF_NAME = "엉클데이 (Uncle Day)";
 const CT_LINK_DAYS = 14;
 // 계약서 언어 조합: 두 언어는 PDF 한 파일에 앞뒤로 묶어요 (두 번째 언어는 새 쪽에서 시작)
 const CT_COMBOS = [["ko+vi", "한국어 + 베트남어 (함께)"], ["ko+en", "한국어 + 영어 (함께)"], ["ko", "한국어만"], ["vi", "베트남어만"], ["en", "영어만"]];
@@ -25,8 +28,8 @@ async function loadCt(force) {
 const ctToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 const ctDate = (d, lang) => { if (!d) return ""; const [y, m, dd] = d.split("-"); return lang === "ko" ? `${y}년 ${+m}월 ${+dd}일` : lang === "vi" ? `ngày ${dd} tháng ${m} năm ${y}` : `${y}-${m}-${dd}`; };
 
-// {{변수}} 채우기. 필수 칸이 비면 노란색으로 표시하고 개수를 세요
-// 비어도 되는 칸(CT_OPT)은 노란 칸 대신 그 항목(줄 또는 " · 라벨: 값" 토막)을 통째로 숨겨요
+// {{변수}} 채우기. 비어도 되는 칸(CT_OPT)은 그 항목(줄 또는 " · 라벨: 값" 토막)을 통째로 숨기고,
+// 꼭 필요한 칸(계좌 · 수수료율 등)이 비면 노란 '⚠ 입력 필요'로 눈에 띄게 보여요 (미리보기 · 보내기 전 경고에 세요)
 const CT_OPT = ["회사_사업자번호", "회사_주소", "회사_대표자", "회사_연락처", "업체_세금번호", "업체_주소", "업체_대표자", "업체_담당자", "업체_연락처"];
 function ctFill(html, vals) {
   let miss = 0, hidden = 0;
@@ -39,19 +42,26 @@ function ctFill(html, vals) {
       .replace(new RegExp(`\\s*/\\s*${v}`, "g"), hit).replace(new RegExp(`${v}\\s*/\\s*`, "g"), hit)   // "{{담당자}} / {{연락처}}" 중 빈 쪽
       .replace(new RegExp(`<li>(?:(?!</li>)[\\s\\S])*?${v}(?:(?!</li>)[\\s\\S])*?</li>\\s*`, "g"), hit);  // 남은 줄 통째로
   }
-  const out = h.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (m, k) => { const v = vals[k]; if (v == null || String(v).trim() === "") { miss++; return `<mark class="ct-miss">${esc(m)}</mark>`; } return esc(v); });
+  const out = h.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (m, k) => { if (!has(k)) { miss++; return `<mark class="ct-miss">⚠ 입력 필요</mark>`; } return esc(vals[k]); });
   const t = document.createElement("div"); t.innerHTML = out;
   const brackets = (t.textContent.match(/\[[^\[\]]{0,40}\]/g) || []).length;
   return { html: out, miss, brackets, hidden };
+}
+// 수취 계좌: 계약에 적은 값이 있으면 그것, 없으면 양식 설정(회사 정보)의 값
+function ctBank(c, co) {
+  const g = k => String((c && c[k]) || (co && co[k]) || "").trim();
+  const acct = [[g("bankName"), g("bankBranch")].filter(Boolean).join(" "), g("bankHolder"), g("bankNo")].filter(Boolean).join(" / ");
+  return { 회사_계좌: acct && g("bankCur") ? `${acct} (${g("bankCur")})` : acct, 회사_송금연락처: g("bankPhone") };
 }
 function ctVals(s, c, rate, lang, company) {
   const nm = s ? (s.name[lang] || s.name.vi || s.name.en || s.name.ko) : "";
   const ad = s && s.address ? (s.address[lang] || s.address.vi || s.address.en || s.address.ko || "") : "";
   return {
-    회사명: company.name, 회사_사업자번호: company.bizno, 회사_주소: company.addr, 회사_대표자: company.ceo, 회사_연락처: company.contact,
+    회사명: company.name || (lang === "ko" ? CT_DEF_NAME : "Uncle Day (엉클데이)"), 회사_사업자번호: company.bizno, 회사_주소: company.addr, 회사_대표자: company.ceo, 회사_연락처: company.contact,
     업체명: c.legalName || nm, 업체_세금번호: c.taxId, 업체_주소: c.legalAddr || ad, 업체_대표자: c.rep,
     업체_담당자: c.person, 업체_연락처: [c.phone, c.zalo ? "Zalo " + c.zalo : "", c.email].filter(Boolean).join(" / "),
-    수수료율: rate ? String(+rate) : "", 계약일: ctDate(c.date, lang)
+    수수료율: rate ? String(+rate) : "", 계약일: ctDate(c.date, lang),
+    ...ctBank(c, company)
   };
 }
 
@@ -62,9 +72,12 @@ async function openContractTpl() {
   const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 70;
   d.innerHTML = `<div class="modal task-modal" style="width:min(1040px,calc(100% - 24px))"><h2>📄 계약서 양식 <small class="hint">모든 업체에 똑같이 쓰는 원본이에요</small></h2>
     <p class="hint" style="margin:6px 0 12px">업체마다 달라지는 칸은 <b>{{업체명}}</b>처럼 중괄호 두 개로 적어요. 보낼 때 업체 정보로 자동으로 바뀌어요. 아직 정하지 않은 칸은 [대괄호]로 남겨 두면 보내기 전에 알려 줘요.</p>
-    <div class="box"><h3>엉클데이 정보 <small>계약서의 {{회사명}} 등에 들어가요</small></h3>
+    <div class="box"><h3>엉클데이 정보 <small>계약서의 {{회사명}} · {{회사_연락처}} 에 들어가요</small></h3>
       <div class="ct-grid">${CT_COMPANY.map(([k, v, ph]) => `<label class="f"><span>${esc(v.replace(/^회사_?/, "") || "회사명")} <code>{{${v}}}</code></span><input data-co="${k}" value="${esc(ct.company[k] || "")}" placeholder="${esc(ph)}"></label>`).join("")}
       <label class="f"><span>양식 버전</span><input id="ctVer" value="${esc(ct.ver)}" placeholder="예: 확정 v1"></label></div></div>
+    <div class="box"><h3>💳 엉클데이 수취 계좌 <small>별첨 1 '엉클데이 수취 계좌 · 송금 확인 연락처'에 들어가요 · 관리자만 볼 수 있는 곳에 저장돼요</small></h3>
+      <div class="ct-grid">${CT_BANK.map(([k, n, ph]) => Array.isArray(ph) ? `<label class="f"><span>${esc(n)}</span><select data-co="${k}"><option value="">선택</option>${ph.map(o => `<option ${ct.company[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>` : `<label class="f"><span>${esc(n)}</span><input data-co="${k}" value="${esc(ct.company[k] || "")}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join("")}</div>
+      <p class="hint">비어 있으면 계약서에 노란 '⚠ 입력 필요'가 보여요. 이 계약만 다른 계좌로 받으려면 '계약서 보내기' 창의 💳 칸에 적어요.</p></div>
     <div class="ct-tabs">${CT_LANGS.map(([k, n]) => `<button type="button" class="btn sm" data-lang="${k}">${n}${draft[k] ? "" : " (비어 있음)"}</button>`).join("")}</div>
     <div class="ct-chips"><span class="hint">눌러서 넣기:</span>${CT_VARS.map(([k, n]) => `<button type="button" class="chip" data-v="${k}" title="${esc(n)}">{{${k}}}</button>`).join("")}</div>
     <div id="ctViDef" hidden style="margin:6px 0"><button type="button" class="btn sm" data-videf>🇻🇳 기본 베트남어 양식 넣기</button> <span class="hint">한국어 초안 v2를 번역한 양식이에요. 지금 베트남어 칸 내용을 바꿔요 (저장 전까지는 되돌릴 수 있어요).</span></div>
@@ -89,7 +102,7 @@ async function openContractTpl() {
     const sample = { name: { ko: "예시 스파", vi: "Spa Mẫu", en: "Sample Spa" }, address: { vi: "123 Lê Lợi, Quận 1, TP.HCM" } };
     const c = { taxId: "0312345678", rep: "Nguyễn Văn A", person: "Ms. Linh", phone: "+84 90 000 0000", date: ctToday() };
     const f = ctFill(draft[lang] || draft.ko, ctVals(sample, c, 15, lang, company()));
-    ctPreview(f.html, `예시 업체 미리보기 · 빈 칸 ${f.miss}개 · [대괄호] ${f.brackets}개${f.hidden ? ` · 비어서 숨긴 항목 ${f.hidden}개` : ""}`);
+    ctPreview(f.html, `예시 업체 미리보기 · 입력 필요 ${f.miss}개 · [대괄호] ${f.brackets}개${f.hidden ? ` · 비어서 숨긴 항목 ${f.hidden}개` : ""}`);
   };
   d.querySelector("[data-yes]").onclick = async () => {
     draft[lang] = ed.get();
@@ -156,6 +169,8 @@ async function openContractSend(id, livePv) {
       <div class="ct-grid">${F.map(([k, n, ph]) => `<label class="f"><span>${esc(n)}</span><input data-k="${k}" ${k === "date" ? 'type="date"' : ""} value="${esc(c[k] || "")}" placeholder="${esc(ph)}"></label>`).join("")}
         <label class="f"><span>계약서 언어</span><select id="ctLang">${CT_COMBOS.map(([k, n]) => `<option value="${k}" ${k === lang ? "selected" : ""} ${ctHas(ct, k) ? "" : "disabled"}>${n}${ctHas(ct, k) ? "" : " (양식 없음)"}</option>`).join("")}</select></label>
         <label class="f"><span>메시지 언어</span><select id="msgLang">${CT_LANGS.map(([k, n]) => `<option value="${k}" ${k === (c.msgLang || "vi") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+      <details class="box"${CT_BANK.some(([k]) => c[k]) ? " open" : ""}><summary>💳 이 계약만 다른 계좌로 받기 <small class="hint">(비우면 양식 설정의 엉클데이 계좌)</small></summary>
+        <div class="ct-grid">${CT_BANK.map(([k, n, ph]) => Array.isArray(ph) ? `<label class="f"><span>${esc(n)}</span><select data-k="${k}"><option value="">양식 설정 따름</option>${ph.map(o => `<option ${c[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>` : `<label class="f"><span>${esc(n)}</span><input data-k="${k}" value="${esc(c[k] || "")}" placeholder="양식 설정 따름" autocomplete="off"></label>`).join("")}</div></details>
       <div id="ctWarn" class="ct-warn"></div>
       <div class="ct-acts">
         <button class="btn" data-a="download">📄 PDF 받기</button>
@@ -177,7 +192,7 @@ async function openContractSend(id, livePv) {
     cur = { html: parts.map(x => `<section class="ct-part" lang="${x.k}">${x.html}</section>`).join(`<div class="html2pdf__page-break"></div>`),
       miss: parts.reduce((a, x) => a + x.miss, 0), brackets: parts.reduce((a, x) => a + x.brackets, 0), hidden: parts.reduce((a, x) => a + x.hidden, 0) };
     d.querySelector("#ctPaper").innerHTML = cur.html;
-    d.querySelector("#ctWarn").innerHTML = (cur.miss || cur.brackets ? `⚠️ ${cur.miss ? `빈 칸 <b>${cur.miss}개</b> (노란색)` : ""}${cur.miss && cur.brackets ? " · " : ""}${cur.brackets ? `아직 정하지 않은 [대괄호] <b>${cur.brackets}개</b> — 양식에서 확정해 주세요` : ""}` : "✅ 빈 칸 없이 다 채워졌어요") + (cur.hidden ? ` <span class="hint">· 비어서 숨긴 항목 ${cur.hidden}개</span>` : "");
+    d.querySelector("#ctWarn").innerHTML = (cur.miss || cur.brackets ? `⚠️ ${cur.miss ? `<b>입력 필요 ${cur.miss}개</b> (노란색 ⚠)` : ""}${cur.miss && cur.brackets ? " · " : ""}${cur.brackets ? `아직 정하지 않은 [대괄호] <b>${cur.brackets}개</b> — 양식에서 확정해 주세요` : ""}` : "✅ 빈 칸 없이 다 채워졌어요") + (cur.hidden ? ` <span class="hint">· 비어서 숨긴 항목 ${cur.hidden}개</span>` : "");
     d.querySelector("#ctWarn").classList.toggle("ok", !cur.miss && !cur.brackets);
   };
   const drawLog = () => {
@@ -205,7 +220,7 @@ async function openContractSend(id, livePv) {
     const name = c.legalName || s.name.vi || s.name.en || s.name.ko;
     if (via === "zalo" && !zaloUrl(c.zalo)) { toast("잘로 번호를 먼저 적어 주세요"); d.querySelector('[data-k="zalo"]').focus(); return; }
     if (via === "email" && !/^\S+@\S+\.\S+$/.test(c.email || "")) { toast("이메일 주소를 먼저 적어 주세요"); d.querySelector('[data-k="email"]').focus(); return; }
-    if ((cur.miss || cur.brackets) && via !== "download" && !confirm(`빈 칸 ${cur.miss}개, [대괄호] ${cur.brackets}개가 남아 있어요. 그래도 보낼까요?`)) return;
+    if ((cur.miss || cur.brackets) && !confirm(`입력 필요 ${cur.miss}개, [대괄호] ${cur.brackets}개가 남아 있어요.\n그래도 ${via === "download" || via === "share" ? "PDF를 만들까요" : "보낼까요"}?`)) return;
     const fname = `Uncleday_${name.replace(/[\\/:*?"<>|]+/g, " ").trim()}_${lang.toUpperCase().replace("+", "-")}_${c.date || ctToday()}.pdf`;
     const w = via === "zalo" ? window.open("", "_blank") : null;   // 팝업 차단을 피하려고 미리 열어요
     busy(true, [via, "PDF 만드는 중…"]);
