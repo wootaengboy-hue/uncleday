@@ -91,6 +91,8 @@ function draw(b) {
   const s = b.shop || {};
   const m = (s.menu || []).find(x => x.name && x.name.ko === b.menu_name);
   const menuName = m ? tx(m.name) : b.menu_name;
+  // 📍 이 예약만 방문 장소를 바꾼 경우 (관리자가 넣은 값 · 지도 링크는 https 만)
+  const LOC = b.loc && typeof b.loc === "object" ? { name: String(b.loc.name || ""), address: String(b.loc.address || ""), map: /^https:\/\//i.test(b.loc.map || "") ? String(b.loc.map) : "" } : { name: "", address: "", map: "" };
   const open = ["requested", "shop_ok", "confirmed", "reschedule"].includes(b.status);
   const offers = b.status === "reschedule" ? (b.offer_times || []) : [];
   const past = ["visited", "settled"].includes(b.status);
@@ -125,7 +127,7 @@ function draw(b) {
     ${rate ? `<div class="rate-box"><b>${ui("rateTitle")}</b><div class="rate-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-rate="${n}" aria-label="${n}">★</button>`).join("")}</div><small>${ui("rateHint")}</small></div>` : ""}
     ${s.img ? `<img class="v-img" src="${esc(s.img)}" alt="" data-fit="${esc(s.imgFit || "")}" style="object-position:${esc(s.imgPos || "50% 50%")}">` : ""}
     <dl class="v-info">
-      <dt>${ui("vShop")}</dt><dd><b>${esc(s.name ? tx(s.name) : b.shop_name)}</b>${s.address ? `<br><small>${esc(tx(s.address))}</small>` : ""}${s.map ? ` <a href="${esc(s.map)}" target="_blank" rel="noopener">${ui("vMap")}</a>` : ""}</dd>
+      <dt>${ui("vShop")}</dt><dd><b>${esc(LOC.name || (s.name ? tx(s.name) : b.shop_name))}</b>${LOC.address || s.address ? `<br><small>${esc(LOC.address || tx(s.address))}</small>` : ""}${LOC.map || s.map ? ` <a href="${esc(LOC.map || s.map)}" target="_blank" rel="noopener">${ui("vMap")}</a>` : ""}</dd>
       <dt>${ui("vDate")}</dt><dd>${esc(fmtDate(b.visit_date, b.visit_time))}</dd>
       <dt>${ui("vMenu")}</dt><dd>${BKI.multi(b) ? BKI.rows(b).map(x => { const mm = x.names ? { name: x.names } : (s.menu || []).find(y => y.name && y.name.ko === x.name); return esc(mm ? tx(mm.name) : x.name) + (x.min ? ` · ${x.min}${ui("min")}` : "") + ` × ${x.qty}`; }).join("<br>") : `${esc(menuName)}${b.menu_min ? ` · ${b.menu_min}${ui("min")}` : ""}`}</dd>
       <dt>${ui("vPeople")}</dt><dd>${ui("vPeopleN", { n: b.people })}</dd>

@@ -561,8 +561,9 @@ function custMsg(b) {
   const link = siteUrl("booking.html?v=2#" + b.customer_token);
   const s = shopById(b.shop_id);
   const l = ["ko", "en", "vi"].includes(b.lang) ? b.lang : "en";
-  const sn = s ? (s.name[l] || s.name.en || s.name.ko) : b.shop_name;
-  const ad = s && s.address ? (s.address[l] || s.address.en || s.address.ko || "") : "";
+  const LC = b.loc && typeof b.loc === "object" ? b.loc : {};   // 📍 이 예약만 바꾼 방문 장소
+  const sn = LC.name || (s ? (s.name[l] || s.name.en || s.name.ko) : b.shop_name);
+  const ad = LC.address || (s && s.address ? (s.address[l] || s.address.en || s.address.ko || "") : "");
   const d = b.visit_date ? (l === "ko" ? dayKo(b.visit_date) : b.visit_date.split("-").reverse().join("/")) : "-";
   const T = {
     ko: { ok: "예약이 확정됐어요 ✅", req: "예약 요청을 받았어요. 업체에 확인하고 다시 연락드릴게요.", no: "요청하신 시간은 업체 사정으로 예약이 어려워요 🙏 다른 시간이나 비슷한 업체를 안내해 드릴게요.",
@@ -591,7 +592,7 @@ ${T.vo}: ${link}
 ${T.resTail}`;
   return `[Uncle Day] ${head}
 ${T.code}: ${b.code}
-${T.shop}: ${sn}${ad ? `\n📍 ${ad}` : ""}
+${T.shop}: ${sn}${ad ? `\n📍 ${ad}` : ""}${/^https:\/\//i.test(LC.map || "") ? `\n🗺 ${LC.map}` : ""}
 ${changed ? T.chgAt : T.at}: ${d} ${b.visit_time || ""}
 ${T.menu}: ${BKI.multi(b) ? "\n" + BKI.rows(b).map(x => `• ${BKI.nm(x.name, s, l, x.names)} · ${T.ppl(x.qty)}`).join("\n") : `${BKI.nm(b.menu_name, s, l)} · ${T.ppl(b.people)}`}
 ${T.vo}: ${link}
@@ -660,6 +661,11 @@ async function openBooking(id) {
           <label class="f"><span>인원</span><input id="ePeople" type="number" min="1" max="30" value="${b.people}"></label>
         </div>
         <div id="eItems"></div>
+        <details class="loc-box" ${b.loc && (b.loc.address || b.loc.map || b.loc.name) ? "open" : ""}><summary>📍 실제 방문 장소 바꾸기 <small>(이 예약만 · 예약확인증에 이 주소와 지도가 나가요)</small></summary>
+          <div class="three"><label class="f"><span>장소 이름 (선택)</span><input id="eLocName" maxlength="80" value="${esc((b.loc || {}).name || "")}" placeholder="예: 웰 스파 2호점"></label>
+            <label class="f"><span>주소</span><input id="eLocAddr" maxlength="200" value="${esc((b.loc || {}).address || "")}"></label>
+            <label class="f"><span>구글 지도 링크 (https://…)</span><input id="eLocMap" maxlength="500" inputmode="url" value="${esc((b.loc || {}).map || "")}"></label></div>
+          <p class="hint">비우고 저장하면 업체에 등록된 주소 · 지도로 돌아가요. 저장한 뒤 [안내 메시지 복사]로 손님에게 새 장소를 알려 주세요 (자동으로 가지 않아요).</p></details>
         <div class="three">
           <label class="f"><span>방문일</span><input id="eDate" type="date" value="${esc(b.visit_date || "")}"></label>
           <label class="f"><span>시간</span><input id="eTime" type="time" value="${esc(b.visit_time || "")}"></label>
@@ -876,6 +882,9 @@ async function openBooking(id) {
   eiDraw(); $("eShop").addEventListener("change", () => eiDraw());
   $("saveInfo").onclick = async () => {
     const sid = $("eShop").value, s = shopById(sid);
+    const locN = $("eLocName").value.trim(), locA = $("eLocAddr").value.trim(), locM = $("eLocMap").value.trim();
+    if (locM && !/^https:\/\//i.test(locM)) { toast("지도 링크는 https:// 로 시작해야 해요"); return; }
+    const locV = locN || locA || locM ? { ...(locN ? { name: locN } : {}), ...(locA ? { address: locA } : {}), ...(locM ? { map: locM } : {}) } : null;
     if (EI && EI.reduce((a, x) => a + x.qty, 0) > 30) { toast("인원은 30명까지예요"); return; }
     const m = s && s.menu.find(x => x.name.ko === $("eMenu").value.trim());
     const ppl = Math.max(1, EI ? EI.reduce((a, x) => a + x.qty, 0) : +$("ePeople").value || 1);
@@ -886,6 +895,7 @@ async function openBooking(id) {
       const its = BKI.merge(EI.map(x => ({ name: x.name, names: x.names || null, min: x.min, price: x.price, qty: x.qty }))), sm = BKI.sum(its), handList = $("eList").value !== String(b.list_price ?? "");
       Object.assign(patch, sm, { items: BKI.store(its) }); if (handList) patch.list_price = num($("eList").value);
     } else if (m) { patch.menu_min = m.min; patch.unit_price = m.price; if (patch.menu_name !== b.menu_name || ppl !== b.people) patch.list_price = m.price * ppl; }
+    if (JSON.stringify(locV) !== JSON.stringify(b.loc || null)) patch.loc = locV;   // 바뀐 때만 (SQL universe128 전에도 다른 저장은 돼요)
     if (sid && sid !== b.shop_id) { patch.shop_id = sid; patch.shop_name = s.name.ko; if (b.status !== "settled") patch.commission_rate = rateOf(sid); }
     try { b = await updBooking(b.id, patch, "정보 저장"); toast("저장했어요"); $("eList").value = b.list_price ?? ""; drawTop(); loadEvents(); } catch (e) {}
   };
