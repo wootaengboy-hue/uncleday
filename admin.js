@@ -886,7 +886,7 @@ async function openBooking(id) {
     $("trace").innerHTML = rows.map(([ok, t]) => `<div><span class="${ok ? "y" : "n"}">${ok ? "✓" : "○"}</span><span>${esc(t)}</span></div>`).join("");
   }
   const EVN = { customer_not_visited: "손님이 '가지 못했어요'를 누름", visit_check_sent: "방문 확인 문구를 보냄", created: "예약 접수", status: "상태 변경", edit: "정보 수정", sent_to_shop: "업체에 메시지 보냄", sent_to_customer: "손님에게 안내 보냄", customer_visited: "손님이 체크인·방문 확인", sent_followup: "안부(별점) 메시지 보냄", customer_kakao: "손님이 '카톡으로 확정 받기' 누름", cancel_requested: "손님이 취소 요청", cancel_denied: "취소 요청 거절", shop_memo: "업체 메모", memo: "메모" };
-  const FN = { status: "상태", paid_amount: "결제 금액", commission_rate: "수수료율", visit_date: "방문일", visit_time: "시간", people: "인원", menu_name: "메뉴", shop_id: "업체", customer_name: "이름", contact: "연락처", settlement_id: "정산서", source: "경로" };
+  const FN = { survey: "방문 전 질문", status: "상태", paid_amount: "결제 금액", commission_rate: "수수료율", visit_date: "방문일", visit_time: "시간", people: "인원", menu_name: "메뉴", shop_id: "업체", customer_name: "이름", contact: "연락처", settlement_id: "정산서", source: "경로" };
   const fv = (k, v) => v == null ? "없음" : k === "status" ? ST_SHORT[v] || v : k === "paid_amount" ? vnd(v) : k === "commission_rate" ? v + "%" : k === "settlement_id" ? "연결됨" : k === "source" ? SRC[v] || v : String(v);
   async function loadEvents() {
     const r = await sb.from("booking_events").select("*").eq("booking_id", b.id).order("at", { ascending: false });
@@ -1724,7 +1724,30 @@ async function bkVisitNote(b) {
     if (x.error) return dbErr(x.error, "시술 기록"); toast("시술 기록을 저장했어요"); bkVisitNote(b);
   };
 }
+const SV_BARE_CATS = [["massage", "마사지"], ["spa", "스파"], ["body", "바디케어"], ["skin", "피부관리"], ["derma", "피부과"], ["surgery", "성형외과"], ["dental", "치과"], ["nail", "네일"], ["hair", "헤어"], ["package", "기타 (기본 질문)"]];
+// 등록하지 않은 업체 예약: 📋 방문 전 질문을 예약마다 켜고 끔 (bookings.survey · universe124)
 async function bkSurvey(b, shop) {
+  const bare = !shop;
+  if (bare) { const c = b.survey || {}; shop = { cat: c.cat || "package", survey: { on: c.on === true, req: c.req === true } }; const m = $("bkSvIn"); if (m) m.innerHTML = ""; }
+  await bkSurvey0(b, shop);
+  if (bare) svBareMount(b);
+}
+function svBareMount(b) {
+  const box = $("bkSv"); if (!box) return; box.hidden = false;
+  let cfg = $("svCfg"); if (!cfg) { cfg = document.createElement("div"); cfg.id = "svCfg"; cfg.style.cssText = "margin:0 0 10px"; box.insertBefore(cfg, $("bkSvIn")); }
+  const c = b.survey || {}, on = c.on === true, hasCol = "survey" in b;
+  cfg.innerHTML = `<div class="notice" style="margin:0 0 8px"><span class="grow">등록하지 않은 업체라 업체 설정이 없어요. 이 예약에 방문 전 질문을 보낼지 여기서 정해요 <b>(기본은 꺼짐)</b>.</span></div>
+    <div class="two"><label class="f"><span>방문 전 질문</span><select id="svBareCat"><option value="">꺼짐 (질문 안 함)</option>${SV_BARE_CATS.map(([k, n]) => `<option value="${k}" ${on && c.cat === k ? "selected" : ""}>${n} 질문 켜기</option>`).join("")}</select></label>
+      <label class="sl-ck" style="align-self:end"><input type="checkbox" id="svBareReq" ${c.req === true ? "checked" : ""}><span><b>방문 전에 꼭 작성</b><small>손님 화면에 '꼭 작성'이라고 표시돼요</small></span></label></div>
+    <div class="btns" style="justify-content:flex-start"><button class="btn sm main" id="svBareSave">저장</button><span class="hint" id="svBareMsg">${hasCol ? "" : "먼저 supabase/universe124.sql 을 한 번 실행해 주세요"}</span></div>`;
+  $("svBareSave").onclick = async () => {
+    const cat = $("svBareCat").value, nv = cat ? { on: true, cat, req: $("svBareReq").checked } : null;
+    try { b = await updBooking(b.id, { survey: nv }, "방문 전 질문 설정"); } catch (e) { return; }
+    toast(cat ? "방문 전 질문을 켰어요 (손님 확인증에 바로 나와요)" : "방문 전 질문을 껐어요");
+    bkSurvey(b, null);
+  };
+}
+async function bkSurvey0(b, shop) {
   const box = $("bkSv"); if (!box || typeof svRows !== "function") return;
   const r = await sb.from("booking_surveys").select("answers,updated_at").eq("booking_id", b.id).maybeSingle();
   const qs = shop ? surveyQs(shop) : [];

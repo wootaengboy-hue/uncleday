@@ -113,7 +113,7 @@ function draw(b) {
   const tpCan = !!b.tp_window && ["confirmed", "visited", "settled"].includes(b.status) && tpLeft.length > 0 && (past || (end && now >= end));
   // 📋 시술 전 질문: 확정된 예약 · 방문일 전까지 · 가게가 켜 둔 경우 (universe37)
   const vnToday = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
-  const svCan = typeof surveyQs === "function" && ["confirmed", "shop_ok", "reschedule"].includes(b.status) && (b.visit_date || "") >= vnToday && surveyQs(s).length > 0;
+  const svCan = typeof surveyQs === "function" && ["confirmed", "shop_ok", "reschedule"].includes(b.status) && (b.visit_date || "") >= vnToday && (!b.shop || surveyQs(s).length > 0);   // 등록하지 않은 업체(b.shop 없음)는 서버(survey_get)가 켠 경우만 보여요
   document.title = `${ui("vTitle")} ${b.code} | ${tx(SITE.name)}`;
   box.innerHTML = `<div class="done voucher">
     <div class="v-head"><small>${ui("vTitle")}</small><b class="v-code">${esc(b.code)}</b>
