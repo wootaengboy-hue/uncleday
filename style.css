@@ -1238,6 +1238,7 @@ header.top.slim .langs { flex: none; }
 .am-me { position: absolute; z-index: 2; left: 10px; bottom: 26px; background: #fff; color: var(--navy); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px #0002; }
 .hm-note { margin: 8px 2px 6px; font-size: 13px; color: var(--navy); }
 .hm-cards { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.hm-cards { align-items: flex-start; }   /* 카드마다 자기 글 높이만큼만 (한 카드가 길어도 옆 카드가 같이 늘어나지 않게) */
 .hm-cards .mc { flex: 0 0 min(82%, 340px); scroll-snap-align: start; }
 @media (hover: hover) and (pointer: fine) { .hm-cards { cursor: grab; } .hm-cards.drag { cursor: grabbing; scroll-snap-type: none; user-select: none; } .hm-cards .mc { -webkit-user-drag: none; } }
 .hm-cards .empty { flex: 1 0 100%; }
