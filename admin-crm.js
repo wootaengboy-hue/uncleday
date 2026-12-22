@@ -164,6 +164,7 @@ async function openCustomer(cid) {
       <div class="kpi"><small>예약</small><b>${s.all}건</b></div><div class="kpi"><small>방문</small><b>${s.done}회</b></div>
       <div class="kpi"><small>결제 합계</small><b>${s.paid ? vnd(s.paid) : "-"}</b></div><div class="kpi"><small>취소·노쇼</small><b>${s.cancel}건</b></div>
       <div class="kpi"><small>자주 간 업체</small><b style="font-size:15px">${s.fav ? esc(shopById(s.fav) ? shopById(s.fav).name.ko : s.fav) : "-"}</b></div></div>
+    ${c.email ? `<p class="hint" id="cuEmail" style="margin:6px 0">📧 <b>${esc(c.email)}</b> <small>· ${c.email_src === "chat" ? "사이트 채팅에서 받은 주소" : "직접 입력"}${c.email_at ? " · " + dt(c.email_at) : ""} · 답변 안내용이에요 (안내 받기 동의는 아님)</small></p>` : ""}
     <div class="crm-cols">
       <div>
         <div class="box"><h3>🏷️ 태그 <small class="hint">누르면 붙고, 다시 누르면 빠져요</small></h3><div class="crm-tagpick">${[...new Set([...CRM_TAGS, ...(c.tags || [])])].map(t => `<button type="button" class="chip ${(c.tags || []).includes(t) ? "on" : ""}" aria-pressed="${(c.tags || []).includes(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>

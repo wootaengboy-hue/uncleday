@@ -2037,6 +2037,7 @@
     {"status": "done", "title": "[12/22] 엉클데이 서명 설정에 PNG 올리기 칸", "note": "투명 배경 PNG 를 올리면 그 서명을 써요 · 너비 640px 로 줄여 관리자 전용 설정 표(settings.contract_sig)에만 저장 · 저장소에 서명 파일 없음 · 투명하지 않으면 경고", "memo": "admin-esign.js admin.html · DB 변경 없음"},
     {"status": "done", "title": "[12/22] 전자서명 계약서: 서명 · 도장란을 전자서명으로 갈음 표시", "note": "링크를 만들 때 얼리는 본문의 서명 · 도장 빈칸을 '전자서명으로 갈음'으로 바꾸고 안내 문장 추가 (한국어 · 베트남어) · 수동 PDF 양식은 그대로", "memo": "admin-esign.js admin.html"},
     {"status": "done", "title": "[12/22] 관리자 업체별 제안서 만들기 (한국어 · 베트남어 · 영어 · PDF)", "note": "업체 편집 → 계약 칸 [📄 제안서] · 입력 칸을 고치면 16:9 슬라이드 미리보기가 바로 바뀜 · [PDF로 저장]은 브라우저 인쇄 · 노출 수 장 · 예약 현황 장은 입력값이 있을 때만 · 업체 페이지 비공개면 안내 문구 자동 · 입력값은 settings 표(관리자만) · 연락처 · 담당자 · 계좌 없음 · 참고 PDF는 저장소에 없음", "memo": "admin-proposal.js admin-shops.js admin.js admin.html · QR 은 vendor/qrcode-generator-1.4.4.js · DB 변경 없음"},
-    {"status": "done", "title": "[12/22] 제안서 '초기 입점 업체 혜택' 장을 특별한 전단 느낌으로 다시 디자인", "note": "리본 · 큰 제목 · 무료 도장 · 쿠폰 모양 카드 · 안내 띠 · 옅은 방사형 배경 · 한국어 · 베트남어 · 영어 · 다른 장은 그대로 · 한정 표현(선착순 · 마감 · 카운트다운) 없음", "memo": "admin-proposal.js admin.html"}
+    {"status": "done", "title": "[12/22] 제안서 '초기 입점 업체 혜택' 장을 특별한 전단 느낌으로 다시 디자인", "note": "리본 · 큰 제목 · 무료 도장 · 쿠폰 모양 카드 · 안내 띠 · 옅은 방사형 배경 · 한국어 · 베트남어 · 영어 · 다른 장은 그대로 · 한정 표현(선착순 · 마감 · 카운트다운) 없음", "memo": "admin-proposal.js admin.html"},
+    {"status": "done", "title": "[12/22] 채팅에서 받은 이메일을 고객 기록에도 저장", "note": "고객(customers)에 이메일 칸 · 손님이 답변 안내용으로 남긴 주소를 이어진 고객에 자동 기록(주소를 바꾸면 따라감 · 수신 거부하면 지움) · 고객 상세에 이메일 표시 · 안내 받기(마케팅) 동의는 바꾸지 않음 · 이력에는 주소 없이 한 줄", "memo": "supabase/universe121.sql admin-crm.js · universe121 실행은 대표님 확인 필요"}
   ]
 }
