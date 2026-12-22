@@ -912,8 +912,9 @@ function newBooking(pre = {}) {
   const live = shops.filter(isPub).concat(shops.filter(s => !isPub(s)));
   d.innerHTML = `<div class="modal" style="width:min(720px,calc(100% - 32px))"><h2>${pre.title || "예약 직접 등록"}</h2><p class="hint">${pre.save ? "날짜 · 업체 · 메뉴를 확인하고 '예약 확정'을 누르면 📅 예약관리에 등록돼요. 손님 사이트 채팅에도 확정 안내가 가요." : "카카오톡·전화로 받은 예약도 여기에 넣어야 수수료 기록이 남아요."}</p>
     <div style="display:grid;gap:10px;margin-top:10px">
-      <div class="two"><label class="f"><span>업체 <em>*</em></span><select id="nShop">${live.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)} · ${esc(cityName(s.city))}</option>`).join("")}</select></label>
+      <div class="two"><label class="f"><span>업체 <em>*</em></span><select id="nShop">${live.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)} · ${esc(cityName(s.city))}</option>`).join("")}<option value="__other">＋ 목록에 없는 업체 (이름 직접 입력)</option></select></label>
         <label class="f"><span>메뉴 <em>*</em></span><select id="nMenu"></select></label></div>
+      <div id="nOtherWrap" class="two" hidden><label class="f"><span>업체 이름 <em>*</em></span><input id="nOtherName" maxlength="80" placeholder="예: 손님이 찾은 마사지 가게"></label><label class="f"><span>수수료율 (%) <small class="hint">비우면 0 · 예약 상세에서 고칠 수 있어요</small></span><input id="nOtherRate" inputmode="decimal" placeholder="0"></label><p class="hint" style="grid-column:1/-1;margin:0">등록하지 않은 업체는 예약만 기록해요. 업체 알림 · 업체별 정산 목록에는 이름으로만 보여요.</p></div>
       <div id="nCustomWrap" class="two" hidden><label class="f"><span>메뉴 이름</span><input id="nMenuName"></label><label class="f"><span>1인 가격 (₫)</span><input id="nPrice" inputmode="numeric"></label></div>
       <div class="three"><label class="f"><span>방문일 <em>*</em></span><input type="date" id="nDate" value="${vnToday()}"></label>
         <label class="f"><span>시간</span><input type="time" id="nTime"></label>
@@ -936,22 +937,23 @@ function newBooking(pre = {}) {
     if (LANG_KO[pre.lang]) $$("nLang").value = pre.lang;
     $$("nDate").value = ""; $$("nSt").value = "confirmed"; $$("nSt").closest("label").hidden = true; $$("nMk").closest("label").hidden = true;
   }
-  const fill = () => { const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
+  const fill = () => { const other = $$("nShop").value === "__other"; $$("nOtherWrap").hidden = !other; const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
   fill(); $$("nShop").onchange = fill; $$("nMenu").onchange = () => $$("nCustomWrap").hidden = $$("nMenu").value !== "custom";
   d.querySelector("[data-no]").onclick = () => d.remove();
   d.querySelector("[data-yes]").onclick = async () => {
     const s = shopById($$("nShop").value);
-    const mi = $$("nMenu").value;
-    const m = !s ? null : mi === "custom" ? { name: { ko: $$("nMenuName").value.trim() }, min: null, price: num($$("nPrice").value) } : s.menu[+mi];
-    if (!s) { $$("nErr").textContent = "업체를 골라 주세요."; return; }
+    const mi = $$("nMenu").value, other = $$("nShop").value === "__other", oName = $$("nOtherName").value.trim();
+    const m = !s && !other ? null : mi === "custom" || other ? { name: { ko: $$("nMenuName").value.trim() }, min: null, price: num($$("nPrice").value) } : s.menu[+mi];
+    if (!s && !other) { $$("nErr").textContent = "업체를 골라 주세요."; return; }
+    if (other && !oName) { $$("nErr").textContent = "업체 이름을 적어 주세요."; return; }
     if (pre.save && !$$("nDate").value) { $$("nErr").textContent = "방문일을 골라 주세요."; return; }
     if (!$$("nName").value.trim()) { $$("nErr").textContent = "손님 이름을 적어 주세요."; return; }
     if (!m || !m.name.ko) { $$("nErr").textContent = "메뉴를 골라 주세요."; return; }
     const ppl = Math.max(1, +$$("nPpl").value || 1);
-    const row = { shop_id: s.id, shop_name: s.name.ko, menu_name: m.name.ko, menu_min: m.min || null, unit_price: m.price || null, people: ppl,
+    const row = { shop_id: other ? null : s.id, shop_name: other ? oName : s.name.ko, menu_name: m.name.ko, menu_min: m.min || null, unit_price: m.price || null, people: ppl,
       list_price: m.price ? m.price * ppl : null, visit_date: $$("nDate").value || null, visit_time: $$("nTime").value || null,
       customer_name: $$("nName").value.trim(), contact: $$("nContact").value.trim(), note: $$("nNote").value, lang: $$("nLang").value,
-      source: $$("nSrc").value, status: $$("nSt").value, commission_rate: rateOf(s.id), marketing_ok: $$("nMk").checked };
+      source: $$("nSrc").value, status: $$("nSt").value, commission_rate: other ? (parseFloat($$("nOtherRate").value) || 0) : rateOf(s.id), marketing_ok: $$("nMk").checked };
     const yes = d.querySelector("[data-yes]"); yes.disabled = true;   // 두 번 눌러도 한 번만
     try {
       if (pre.save) { const b = await pre.save(row); d.remove(); openBooking(b.id); return; }
