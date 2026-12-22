@@ -3,6 +3,7 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /booking.html
+Disallow: /contract.html
 Disallow: /partner.html
 Disallow: /owner.html
 Disallow: /staff.html
@@ -24,6 +25,7 @@ User-agent: Bingbot
 Allow: /
 Disallow: /admin.html
 Disallow: /booking.html
+Disallow: /contract.html
 Disallow: /partner.html
 Disallow: /owner.html
 Disallow: /staff.html

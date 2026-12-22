@@ -292,7 +292,7 @@ window.addEventListener("popstate", () => {
   try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = ["cust", "trash"].includes(v) ? v : "inq"; showTab(t); } }
   finally { NAV_QUIET = false; }
 });
-const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "shops", "syn", "rv", "uni", "acc"];
+const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "esign", "shops", "syn", "rv", "uni", "acc"];
 /* ===== 탭 · 앱 스크립트 처음 열 때 불러오기 (admin.html 의 UD_V 에 파일별 버전) =====
    - 파일은 한 번만 붙여요 (같은 파일을 두 번 붙이면 'already declared' 오류가 나요)
    - 한 묶음 안의 파일은 적힌 순서대로 실행돼요 (예전 admin.html 순서와 같게)
@@ -304,7 +304,8 @@ const UD_LAZY = (() => {
     guide: ["admin-seo", "admin-guide"], brand: ["admin-brand"], udlib: ["admin-udlib"],
     con: ["admin-seo", "admin-console"], crawl: ["admin-crawl", "admin-blog"], blog: ["admin-crawl", "admin-blog"],
     field: ["admin-field"], links: ["vendor/qrcode-generator-1.4.4", "admin-links"], syn: ["admin-syn"],
-    uni: ["owner-board", "admin-universe"], shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-contract", "admin-owner"]
+    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-esign"],
+    shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-contract", "sigpad", "admin-esign", "admin-owner"]
   };
   const F = {}, D = new Set();   // 파일 → Promise (한 번만) · 다 불러온 파일
   const file = f => F[f] || (F[f] = new Promise((ok, no) => {
@@ -338,7 +339,7 @@ function showTab(t) {
   const lazyDraw = (g, fn) => () => { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; udEnsure(g).then(() => { if (TAB === t) fn(); }).catch(() => {}); };
   if (t === "home" || t === "work") staleWork();
   if (BG_BUSY && BG_TABS.includes(t)) { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; BG.then(() => { if (TAB === t) showTab(t); }); drawCounts(); return; }
-  ({ home: drawPortal, dash: drawDash, work: drawWork, bk: drawBookings, chat: drawChat, crm: drawCrm, settle: drawSettle, shops: drawList, syn: lazyDraw("syn", () => drawSyn()), rv: drawReviews, uni: lazyDraw("uni", () => drawUniverse()), acc: drawAccount })[t]();
+  ({ home: drawPortal, dash: drawDash, work: drawWork, bk: drawBookings, chat: drawChat, crm: drawCrm, settle: drawSettle, shops: drawList, syn: lazyDraw("syn", () => drawSyn()), esign: lazyDraw("esign", () => drawEsign()), rv: drawReviews, uni: lazyDraw("uni", () => drawUniverse()), acc: drawAccount })[t]();
   drawCounts();
 }
 function drawCounts() {
@@ -1181,6 +1182,7 @@ const SLACK_EVS = [["booking", "📅 새 예약", "사이트·카톡으로 들�
   ["team", "💬 팀 알림", "낙서장 @언급·담당 지정·참조·댓글 (🔔와 같은 내용)"], ["lead", "🤝 영업 단계", "영업 업체 추가·단계 변경"],
   ["chat", "💬 사이트 채팅", "손님이 사이트·예약확인증 채팅으로 보낸 메시지 — 하나도 빠짐없이 · 그 손님 대화로 바로 가는 링크 포함 (universe29)"],
   ["seo", "📨 검색 문의 · 입점 신청", "미입점 가게 페이지에서 손님 예약 문의 · 사장님 입점 신청 (연락처는 포털에서만)"],
+  ["contract", "✍️ 계약 서명", "업체가 계약서 링크를 열거나 서명했을 때 알려 줘요 (업체 이름 · 계약 내용 없이 알림만) · 채널을 따로 만들면 여기에 주소를 넣어요"],
   ["reminder", "⏰ 예약 알림", "확정된 예약의 방문 2시간 전 알림(고객 안내용) + 업체별 예약 오픈 알림(관리자 예약용)을 보내요 · 채널을 따로 만들면 여기에 주소를 넣어요"]];
 async function drawSlack() {
   const box = $("slackBox"); if (!box) return;

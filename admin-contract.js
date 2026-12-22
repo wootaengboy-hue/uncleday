@@ -180,6 +180,9 @@ async function openContractSend(id, livePv) {
         <button class="btn main" data-a="email">✉️ 메일로 보내기</button>
       </div>
       <p class="hint">잘로·메일은 PDF를 비공개 저장소에 올리고 <b>${CT_LINK_DAYS}일짜리 링크</b>를 메시지에 넣어요. 잘로는 메시지를 복사해 대화창을 열어 드려요 (붙여넣기만 하면 돼요).</p>
+      <div class="box" style="margin-top:8px"><h3>✍️ 전자서명 <small>업체가 링크로 읽고 서명해요 (가입 · 로그인 없음)</small></h3>
+        <div class="ct-acts"><button class="btn main" data-es>✍️ 전자서명 링크 만들기</button></div>
+        <p class="hint" id="ctEs">지금 미리보기 내용 그대로 얼려서 링크를 만들어요 · 만든 뒤에는 내용을 고칠 수 없어요 · 자동으로 보내지 않아요 (복사 · 잘로 · 왓츠앱)</p></div>
       <div class="box ct-log"><h3>보낸 기록 ${c.signedAt ? `<span class="badge new">✅ 서명 완료 ${esc(c.signedAt)}</span>` : ""}</h3><div id="ctLog"></div>
         <button class="btn sm" data-signed>${c.signedAt ? "서명 완료 표시 지우기" : "✅ 서명 받음으로 표시"}</button></div>
     </div><div class="ct-sheet"><div class="ct-paper" id="ctPaper"></div></div></div>
@@ -253,5 +256,13 @@ async function openContractSend(id, livePv) {
     } catch (e) { if (w) w.close(); dbErr(e, "계약서 보내기"); }
     busy(false);
   });
+  d.querySelector("[data-es]").onclick = async () => {
+    draw();
+    if (typeof esCreate !== "function") { toast("전자서명 기능을 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요"); return; }
+    const nm = c.legalName || s.name.vi || s.name.en || s.name.ko;
+    await persist();
+    esCreate({ shopId: id, name: nm, lang, html: cur.miss ? cur.html : cur.html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1"), rate, miss: cur.miss, brackets: cur.brackets, c });
+  };
   draw(); drawLog();
+  if (typeof esBadge === "function") esBadge(id).then(h => { const e = d.querySelector("#ctEs"); if (h && e) { e.innerHTML = h; const g = e.querySelector("[data-es-go]"); if (g) g.onclick = ev => { ev.preventDefault(); d.remove(); showTab("esign"); }; } });
 }

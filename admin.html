@@ -1043,6 +1043,7 @@ textarea.ed-ta:focus{overflow:auto}
   <button data-tab="crm">👥 고객<span class="cnt" id="cntCrm"></span></button>
   <button data-tab="bk">📅 예약관리<span class="cnt" id="cntBk"></span></button>
   <button data-tab="settle">💰 정산</button>
+  <button data-tab="esign">✍️ 계약</button>
   <button data-tab="work">📝 낙서장<span class="cnt" id="cntWork"></span></button>
   <button data-tab="shops">🏪 업체 <span class="hint" id="shopCount"></span></button>
   <button data-tab="syn">🔎 검색어</button>
@@ -1096,6 +1097,7 @@ textarea.ed-ta:focus{overflow:auto}
     <p class="hint" style="margin:14px 0 40px">'저장'을 누르면 바로 데이터베이스에 저장되고 손님 화면에도 곧바로 반영돼요.</p>
   </section>
 
+  <section id="tab-esign" data-pane="esign" hidden></section>
   <section id="tab-syn" data-pane="syn" hidden></section>
   <section id="tab-rv" data-pane="rv" hidden></section>
   <section id="tab-uni" data-pane="uni" hidden></section>
@@ -1126,9 +1128,9 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-vi.js?v=20261203a"></script>
 <script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
-window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261203a", "admin-verify": "20261213a", "admin-contract-default": "20261222a", "admin-contract": "20261222a", "admin-owner": "20261119a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261119a", "admin-seo": "20261216a", "admin-payback": "20261119a", "admin-i18n": "20261206k", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
+window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261203a", "admin-verify": "20261213a", "admin-contract-default": "20261222a", "admin-contract": "20261222b", "admin-esign": "20261222a", "sigpad": "20261222a", "admin-owner": "20261119a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261119a", "admin-seo": "20261216a", "admin-payback": "20261119a", "admin-i18n": "20261206k", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
 </script>
-<script src="admin.js?v=20261218a"></script>
+<script src="admin.js?v=20261222a"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>
