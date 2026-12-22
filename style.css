@@ -1241,13 +1241,16 @@ header.top.slim .langs { flex: none; }
 .hm-cards .mc { flex: 0 0 min(82%, 340px); scroll-snap-align: start; }
 @media (hover: hover) and (pointer: fine) { .hm-cards { cursor: grab; } .hm-cards.drag { cursor: grabbing; scroll-snap-type: none; user-select: none; } .hm-cards .mc { -webkit-user-drag: none; } }
 .hm-cards .empty { flex: 1 0 100%; }
-.mc { display: grid; grid-template-columns: clamp(88px, 40%, 180px) minmax(0, 1fr); gap: 10px; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 8px; text-align: left; }
+.mc { display: grid; grid-template-columns: clamp(88px, 41%, 180px) minmax(0, 1fr); gap: 10px; align-items: center; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 12px 10px; text-align: left; }
 .mc.on { border-color: var(--green); }
 .mc-top { display: block; align-self: center; }
 .mc .shop-media { position: relative; aspect-ratio: 3 / 2; width: 100%; height: auto; min-height: 0; border-radius: 10px; overflow: hidden; }   /* 사진은 언제나 가로 3:2 (카드 높이를 따라 길어지지 않게) */
 .mc .shop-media img, .mc .shop-media .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
 .mc .ph-tags { display: none; }
-.mc-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mc-info { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; }
+.mc-info .rate { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; min-width: 0; }
+.mc-info .rate-stars { display: block; margin: 0; gap: 0; font-size: 13px; letter-spacing: 0; flex: none; }   /* 575줄 후기 별점 입력용 .rate-stars(flex · 가운데 · 위아래 8px)가 카드에도 겹쳐 적용되던 것 막기 */
+.mc-info .rate small { font-size: 11.5px; }
 .mc-line { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 2px; min-width: 0; }
 .mc-line .meta { min-width: 0; }
 .mc-line .card-price { flex: none; white-space: nowrap; }
@@ -1257,12 +1260,12 @@ header.top.slim .langs { flex: none; }
 html[lang="th"] .mc-info > b, html[lang="hi"] .mc-info > b { line-height: 1.6; max-height: 3.2em; }
 .mc-info .meta, .mc-info .rate, .mc-info .price { font-size: 13px; margin: 0; overflow-wrap: anywhere; }
 /* 지도 카드(가로 · 미리보기 · 목록): 카드 전체가 업체 상세 링크 · 오른쪽 끝 화살표 */
-.mc-link { grid-template-columns: clamp(88px, 40%, 180px) minmax(0, 1fr) 16px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: #0e284314; }
+.mc-link { grid-template-columns: clamp(88px, 41%, 180px) minmax(0, 1fr) 16px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: #0e284314; }
 .mc-link img { -webkit-user-drag: none; }
 .mc-link:hover { border-color: var(--green); }
 .mc-link:focus-visible { outline: 3px solid var(--navy); outline-offset: -3px; }
 .mc-arrow { align-self: center; display: flex; width: 16px; height: 16px; color: var(--green); }
-@media (max-width: 420px) { .mc-link { grid-template-columns: clamp(84px, 38%, 180px) minmax(0, 1fr) 16px; gap: 8px; } }
+@media (max-width: 420px) { .mc-link { grid-template-columns: clamp(84px, 40%, 180px) minmax(0, 1fr) 16px; gap: 8px; } }
 body.map-fail .hm-canvas { display: none; }
 body.map-fail .hm-box { height: auto; display: flex; justify-content: flex-end; background: none; border: 0; border-radius: 0; overflow: visible; }
 body.map-fail .hm-big { position: static; }
