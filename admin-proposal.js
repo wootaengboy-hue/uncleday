@@ -24,7 +24,7 @@ const PP_T = {
     com: { eb: "COMMISSION", t: "수수료 제안", st: r => `결제 금액의 ${r}% · 방문이 완료된 건에만 적용`, h1: "항목", h2: "제안 내용", rows: r => [["수수료율", `결제 금액의 ${r}%`], ["대상 건", "엉클데이를 통해 예약이 확정되고 방문이 완료된 건"], ["결제 방식", "손님이 업체에 직접 결제"]], tail: [["계약 기간", "1년, 매년 갱신 방식"], ["사진·가격표 사용", "업체가 제공한 범위 안에서 사용"]], setNeg: ["정산 주기·지급 방식", "협의 필요"], setPer: ["정산 방식", "방문이 완료된 건별 정산 · 지급 방식은 협의"] },
     ben: { eb: "BENEFITS", t: "업체가 얻는 것", st: "새 손님과 예약 대응을 함께 드립니다", i: [["새 고객 유입", "13개 언어 사이트에서 외국인 여행객을 만나요."], ["상담 부담 감소", "채팅 문의를 엉클데이가 먼저 응대해요."], ["예약 업무 단순화", "직원이 확인한 요청만 업체에 전달돼요."], ["성과 기반 비용", "선불 비용 없이, 방문이 완료된 건에만 수수료가 발생해요."], ["홍보 자료 제작", "가격표와 소개 페이지를 엉클데이가 만들어 게시해요."]] },
     stp: { eb: "NEXT STEPS", t: "진행 절차", st: "제안부터 오픈까지 여섯 단계", i: [["제안 미팅", "조건 협의"], ["업체 정보 확인", "영업시간·메뉴"], ["계약 체결", "1년 단위"], ["정보 업데이트", "소개·사진"], ["가격표 최신화", "메뉴·가격 확인"], ["정식 제휴 시작", "예약 중개 지속"]], bt: "먼저 정할 것", bNeg: "정산 주기와 지급 방식 · 사진·가격표 사용 범위", bPer: "지급 방식 · 사진·가격표 사용 범위" },
-    early: { eb: "EARLY PARTNER BENEFITS", t: "초기 입점 업체 혜택", st: "엉클데이 초기에 함께하는 업체에 드리는 혜택입니다", k1: "메인 페이지 상단 배너", v1: "무료 게시", s1: "추후 유료 전환 예정", k2: "각종 SNS 배포", v2: "홍보영상", s2: "업체 홍보영상 배포", bt: "초기 입점 업체만의 혜택이에요", bb: "배너 무료 게시는 추후 유료로 변경될 예정입니다." },
+    early: { ribbon: "FOUNDING PARTNER · 초기 입점 업체 한정", tl: ["초기 입점 업체에게만 드리는 ", "특별 혜택", ""], stamp: "무료", k1: "메인 페이지 상단 배너", v1: "무료 게시", s1: "추후 유료 전환 예정 · 지금 시작하면 무료", k2: "각종 SNS", v2: "홍보영상 배포", s2: "귀사 홍보영상을 엉클데이 SNS 에 배포", bt: "초기 입점 업체만의 혜택이에요", bb: "배너 무료 게시는 추후 유료로 변경될 예정입니다" },
     end: { l: n => [`${n}에`, "손님을 연결해 드릴게요", "함께 시작해 보시겠어요?"], q1: "엉클데이 소개 영상", q2: "엉클데이 사이트" }
   },
   vi: {
@@ -40,7 +40,7 @@ const PP_T = {
     com: { eb: "COMMISSION", t: "Đề xuất phí giới thiệu", st: r => `${r}% số tiền thanh toán · chỉ áp dụng cho khách đã đến`, h1: "Hạng mục", h2: "Nội dung đề xuất", rows: r => [["Tỷ lệ phí", `${r}% số tiền thanh toán`], ["Đơn áp dụng", "Đơn đặt qua Uncle Day đã xác nhận và khách đã đến"], ["Thanh toán", "Khách trả trực tiếp cho cửa hàng"]], tail: [["Thời hạn hợp đồng", "1 năm, gia hạn hằng năm"], ["Hình ảnh · bảng giá", "Dùng trong phạm vi cửa hàng cung cấp"]], setNeg: ["Chu kỳ đối soát · chi trả", "Cần thỏa thuận"], setPer: ["Phương thức đối soát", "Đối soát theo từng đơn khách đã đến · chi trả do hai bên thỏa thuận"] },
     ben: { eb: "BENEFITS", t: "Quý quán nhận được gì", st: "Khách mới và hỗ trợ xử lý đặt chỗ", i: [["Khách hàng mới", "Tiếp cận du khách nước ngoài qua web 13 ngôn ngữ."], ["Giảm việc tư vấn", "Uncle Day phản hồi tin nhắn chat trước."], ["Đặt chỗ đơn giản hơn", "Chỉ yêu cầu đã được nhân viên kiểm tra mới chuyển đến quán."], ["Chi phí theo kết quả", "Không phí trả trước, chỉ tính phí khi khách đã đến."], ["Làm tài liệu quảng bá", "Uncle Day làm và đăng bảng giá, trang giới thiệu cho quán."]] },
     stp: { eb: "NEXT STEPS", t: "Quy trình", st: "Sáu bước từ đề xuất đến khi bắt đầu hợp tác", i: [["Họp đề xuất", "Trao đổi điều kiện"], ["Xác nhận thông tin", "Giờ mở cửa · menu"], ["Ký hợp đồng", "Theo năm"], ["Cập nhật thông tin", "Giới thiệu · ảnh"], ["Cập nhật bảng giá", "Kiểm tra menu · giá"], ["Bắt đầu hợp tác", "Tiếp tục đưa khách"]], bt: "Cần thống nhất trước", bNeg: "Chu kỳ đối soát và phương thức chi trả · Phạm vi sử dụng hình ảnh, bảng giá", bPer: "Phương thức chi trả · Phạm vi sử dụng hình ảnh, bảng giá" },
-    early: { eb: "EARLY PARTNER BENEFITS", t: "Ưu đãi cho đối tác đầu tiên", st: "Ưu đãi dành cho các cửa hàng đồng hành cùng Uncle Day ngay từ đầu", k1: "Banner đầu trang chủ", v1: "Đăng miễn phí", s1: "Sẽ chuyển sang có phí sau này", k2: "Đăng trên các mạng xã hội", v2: "Video quảng bá", s2: "Phát hành video giới thiệu của quý quán", bt: "Ưu đãi dành riêng cho đối tác đầu tiên", bb: "Việc đăng banner miễn phí sẽ chuyển sang có phí trong tương lai." },
+    early: { ribbon: "FOUNDING PARTNER · Dành riêng cho đối tác đầu tiên", tl: ["Ưu đãi đặc biệt ", "chỉ dành cho đối tác đầu tiên", ""], stamp: "MIỄN PHÍ", k1: "Banner đầu trang chủ", v1: "Đăng miễn phí", s1: "Sau này sẽ có phí · bắt đầu bây giờ là miễn phí", k2: "Các mạng xã hội", v2: "Phát video quảng bá", s2: "Video quảng bá của quý quán được đăng trên mạng xã hội của Uncle Day", bt: "Ưu đãi dành riêng cho đối tác đầu tiên", bb: "Việc đăng banner miễn phí sẽ chuyển sang có phí trong tương lai" },
     end: { l: () => ["Uncle Day sẽ đưa", "khách đến quán", "Cùng bắt đầu nhé?"], q1: "Video giới thiệu", q2: "Website Uncle Day" }
   },
   en: {
@@ -56,7 +56,7 @@ const PP_T = {
     com: { eb: "COMMISSION", t: "Referral Fee Proposal", st: r => `${r}% of the amount paid · only on completed visits`, h1: "Item", h2: "Proposal", rows: r => [["Fee rate", `${r}% of the amount paid`], ["Applies to", "Bookings confirmed through Uncle Day where the guest has visited"], ["Payment", "Guests pay the shop directly"]], tail: [["Contract term", "1 year, renewed every year"], ["Photos · price lists", "Used within what the shop provides"]], setNeg: ["Settlement cycle · payment", "To be agreed"], setPer: ["Settlement method", "Per completed visit · payment method to be agreed"] },
     ben: { eb: "BENEFITS", t: "What the Shop Gains", st: "New guests and help with handling bookings", i: [["New guests", "Reach foreign travelers through a 13-language website."], ["Less chat to handle", "Uncle Day answers chat messages first."], ["Simpler bookings", "Only requests checked by staff are passed to the shop."], ["Results-based cost", "No upfront fee; a fee applies only when the guest has visited."], ["Promotional material", "Uncle Day makes and posts the price list and the intro page."]] },
     stp: { eb: "NEXT STEPS", t: "Process", st: "Six steps from proposal to partnership", i: [["Proposal meeting", "Discuss terms"], ["Confirm details", "Hours · menu"], ["Sign contract", "Yearly"], ["Update details", "Intro · photos"], ["Update price list", "Check menu · prices"], ["Start partnership", "Keep sending guests"]], bt: "To agree first", bNeg: "Settlement cycle and payment method · Scope of use for photos and price lists", bPer: "Payment method · Scope of use for photos and price lists" },
-    early: { eb: "EARLY PARTNER BENEFITS", t: "Early Partner Benefits", st: "Benefits for shops that join Uncle Day from the start", k1: "Top banner on the home page", v1: "Free posting", s1: "Will become paid later", k2: "Shared on social media", v2: "Promo video", s2: "Your promo video is published", bt: "Only for early partner shops", bb: "Free banner posting will become paid in the future." },
+    early: { ribbon: "FOUNDING PARTNER · Early partners only", tl: ["A special benefit ", "only for early partners", ""], stamp: "FREE", k1: "Top banner on the home page", v1: "Free posting", s1: "Will become paid later · free if you start now", k2: "Social media", v2: "Promo video posting", s2: "Your promo video is shared on Uncle Day's social channels", bt: "Only for early partner shops", bb: "Free banner posting will become paid in the future" },
     end: { l: n => [`Uncle Day will bring`, `guests to ${n}`, "Shall we get started?"], q1: "Intro video", q2: "Uncle Day website" }
   }
 };
@@ -120,6 +120,23 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:var(-
 .end .q{width:123px;text-align:center;font-size:12.5px;font-weight:700}
 .end .q svg{width:123px;height:123px;display:block;margin-bottom:10px}
 .end .bt{position:absolute;left:0;right:0;bottom:0;height:66px;background:#12284C;color:#fff;font-size:16px;padding:22px 65px}
+.sl.early{background:#FBF3E1 repeating-conic-gradient(from 0deg at 84% 34%,rgba(240,96,0,.035) 0deg 6deg,transparent 6deg 12deg)}
+.sl.early .lg{top:24px;right:50px;width:128px}
+.sl.early .rb{position:absolute;left:0;top:16px;height:46px;width:640px;padding:0 44px 0 65px;background:#F06000;color:#fff;font-size:19px;font-weight:700;line-height:46px;white-space:nowrap;letter-spacing:.01em;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%)}
+.sl.early .etl{position:absolute;left:65px;top:82px;width:830px;font-size:38px;font-weight:800;line-height:1.22;color:#12284C}
+.sl.early .etl em{font-style:normal;color:#C45100}
+.sl.early .ecs{top:184px;height:192px;gap:22px}
+.cp{position:relative;padding:26px 34px;border-radius:22px;background:#fff;border:3px solid #F3E6C8;color:#12284C;-webkit-mask:radial-gradient(circle 17px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 17px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 17px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 17px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat}
+.cp::after{content:"";position:absolute;inset:10px;border:2px dashed #F3E6C8;border-radius:14px;pointer-events:none}
+.cp.nv{background:#12284C;border-color:#12284C;color:#fff}
+.cp.nv::after{border-color:rgba(255,255,255,.4)}
+.cp .k{font-size:14px;font-weight:700;color:#C45100}.cp.nv .k{color:#FFB070}
+.cp .v{font-size:36px;font-weight:800;line-height:1.15;margin-top:16px}
+.cp .s{font-size:13px;line-height:1.45;margin-top:16px;color:#5b6677}.cp.nv .s{color:#e8ecf3}
+.stp2{position:absolute;left:366px;top:158px;width:126px;height:126px;border-radius:50%;background:#F06000;color:#fff;font-size:26px;font-weight:800;text-align:center;line-height:126px;transform:rotate(-8deg);box-shadow:0 0 0 5px #FBF3E1,0 0 0 7px #C45100;letter-spacing:.02em;white-space:nowrap}
+.stp2::before{content:"";position:absolute;inset:8px;border:2px dashed rgba(255,255,255,.75);border-radius:50%}
+.sl.early .ebt{position:absolute;left:57px;width:846px;top:398px;min-height:66px;padding:12px 28px;border-radius:18px;background:#12284C;color:#fff;font-size:15.5px;line-height:1.45;display:flex;align-items:center}
+.sl.early .ebt b{font-weight:800;margin-right:.3em}
 @page{size:960px 540px;margin:0}
 @media print{html,body{background:none}.sl{margin:0}}
 `;
@@ -184,11 +201,15 @@ function ppSlides(d) {
   // 9 절차
   const si = T.stp.i.map((x, i) => `<div><div class="n ${i === 5 ? "l" : ""}">${i + 1}</div><div class="a">${ppEsc(x[0])}</div><div class="z">${ppEsc(x[1])}</div></div>`).join("");
   S.push({ html: `${hd(T.stp.eb, T.stp.t, T.stp.st)}<div class="stp">${si}</div><div class="g" style="top:367px;grid-template-columns:1fr;height:116px">${tcard(T.stp.bt, per ? T.stp.bPer : T.stp.bNeg)}</div>` });
-  // 10 초기 입점 혜택 (선택)
-  const eb = [];
-  if (d.earlyBanner) eb.push(card({ nv: 1, k: T.early.k1, v: T.early.v1, m: 1, s: T.early.s1, cls: "big" }));
-  if (d.earlyVideo) eb.push(card({ nv: !eb.length, k: T.early.k2, v: T.early.v2, m: 1, s: T.early.s2, cls: "big" }));
-  if (eb.length) S.push({ html: `${hd(T.early.eb, T.early.t, T.early.st)}<div class="g" style="top:165px;grid-template-columns:repeat(${eb.length},1fr);height:180px">${eb.join("")}</div><div class="g" style="top:366px;grid-template-columns:1fr;height:116px">${tcard(T.early.bt, d.earlyBanner ? T.early.bb : "")}</div>` });
+  // 10 초기 입점 혜택 (선택) — 특별한 느낌의 전단지 장 (리본 · 큰 제목 · 도장 · 쿠폰 카드)
+  const ec = [];
+  const coupon = (o) => `<div class="cp ${o.nv ? "nv" : ""}"><div class="k">${ppEsc(o.k)}</div><div class="v">${ppEsc(o.v)}</div><div class="s">${ppEsc(o.s)}</div></div>`;
+  if (d.earlyBanner) ec.push(coupon({ nv: 1, k: T.early.k1, v: T.early.v1, s: T.early.s1 }));
+  if (d.earlyVideo) ec.push(coupon({ nv: !ec.length, k: T.early.k2, v: T.early.v2, s: T.early.s2 }));
+  if (ec.length) {
+    const tl = T.early.tl;
+    S.push({ cls: "early", html: `<div class="rb">${ppEsc(T.early.ribbon)}</div><img class="lg" src="${PP_BASE}/images/logo-full.webp" alt=""><div class="etl">${ppEsc(tl[0])}<em>${ppEsc(tl[1])}</em>${ppEsc(tl[2])}</div><div class="g ecs" style="grid-template-columns:repeat(${ec.length},1fr)">${ec.join("")}</div>${d.earlyBanner ? `<div class="stp2"${T.early.stamp.length > 5 ? ' style="font-size:21px"' : ""}>${ppEsc(T.early.stamp)}</div>` : ""}<div class="ebt"><b>${ppEsc(T.early.bt)}</b>${d.earlyBanner ? ` · ${ppEsc(T.early.bb)}` : ""}</div>` });
+  }
   // 마무리
   const L = T.end.l(name);
   S.push({ cls: "end", nofoot: true, html: `<img class="logo" src="${PP_BASE}/images/logo-full.webp" alt=""><div class="msg">${L.map(ppEsc).join("<br>")}</div><div class="qs"><div class="q">${ppQr(U.video)}${ppEsc(T.end.q1)}</div><div class="q">${ppQr(U.site)}${ppEsc(T.end.q2)}</div></div><div class="bt">${ppEsc(T.brand)}  |  TODAY IS YOUR SPECIAL DAY  |  www.uncleday.com</div>` });
@@ -200,7 +221,7 @@ function ppDoc(d, zoom) {
   return `<!DOCTYPE html><html lang="${d.lang}"><head><meta charset="utf-8"><title>${ppEsc(T.brand)} — ${ppEsc(d.name || "")}</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
-<style>:root{--ff:${T.font}}${PP_CSS}${zoom ? `html{zoom:${zoom}}` : ""}</style></head><body>${body}<script>(function(){function fit(){document.querySelectorAll(".tt,.st,.cd .v").forEach(function(e){var f=parseFloat(getComputedStyle(e).fontSize),min=e.matches(".st")?12:e.matches(".tt")?20:16;while(e.scrollWidth>e.clientWidth+1&&f>min){f-=1;e.style.fontSize=f+"px"}})}fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener("load",fit)})()<\/script></body></html>`;
+<style>:root{--ff:${T.font}}${PP_CSS}${zoom ? `html{zoom:${zoom}}` : ""}</style></head><body>${body}<script>(function(){function fit(){document.querySelectorAll(".tt,.st,.cd .v,.cp .v,.rb,.stp2").forEach(function(e){var f=parseFloat(getComputedStyle(e).fontSize),min=e.matches(".st")?12:e.matches(".tt")?20:e.matches(".rb,.stp2")?19:16;while(e.scrollWidth>e.clientWidth+1&&f>min){f-=1;e.style.fontSize=f+"px"}})}fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);window.addEventListener("load",fit)})()<\/script></body></html>`;
 }
 
 /* ---------- 입력 칸 · 창 ---------- */
