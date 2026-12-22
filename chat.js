@@ -110,7 +110,7 @@ const CHAT = (() => {
   const emailCard = () => {
     if (emDone) return `<div class="cb-em done"><p>✅ ${esc(t("emDone"))}</p></div>`;
     if (partner || emHas !== false || emLater() || !msgs.some(m => m.from !== "admin")) return "";
-    return `<div class="cb-em"><p>${esc(t("emBody"))}</p><input type="email" class="cb-em-in" placeholder="${esc(t("emPh"))}" maxlength="254" autocomplete="email" inputmode="email" aria-label="${esc(t("emPh"))}"><small class="cb-em-err" hidden></small><div class="cb-em-row"><button type="button" class="cb-em-ok">${esc(t("emSave"))}</button><button type="button" class="cb-em-later">${esc(t("emLater"))}</button></div></div>`;
+    return `<div class="cb-em"><p>${esc(t("emBody"))}</p><input type="email" class="cb-em-in" placeholder="${esc(t("emPh"))}" maxlength="254" autocomplete="email" inputmode="email" aria-label="${esc(t("emPh"))}"><label class="cb-em-pr"><input type="checkbox" class="cb-em-promo"><span>${esc(t("emPromo"))}</span></label><small class="cb-em-err" hidden></small><div class="cb-em-row"><button type="button" class="cb-em-ok">${esc(t("emSave"))}</button><button type="button" class="cb-em-later">${esc(t("emLater"))}</button></div></div>`;
   };
   function draw() {
     GAL = [];
@@ -149,7 +149,7 @@ const CHAT = (() => {
         const v = ein.value.trim();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return bad(t("emBad"));
         eok.disabled = true;
-        try { await LIVE.rpc("chat_set_email", { t: get() || null, bt: bt(), em: v, lg: L() }); emHas = true; emDone = true; draw(); }
+        try { await LIVE.rpc("chat_set_email", { t: get() || null, bt: bt(), em: v, lg: L(), pr: !!(ec.querySelector(".cb-em-promo") || {}).checked }); emHas = true; emDone = true; draw(); }
         catch (er) { eok.disabled = false; bad(er.server ? er.message : t("err")); }
       };
       ein.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); eok.click(); } };

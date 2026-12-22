@@ -1421,6 +1421,8 @@ body.how-open { overflow: hidden; }
 .cb-em{margin:10px 0 4px;padding:12px;border:1px solid #EADFC6;border-radius:14px;background:#FFFCF4;display:grid;gap:8px}
 .cb-em p{margin:0;font-size:14px;line-height:1.5;color:#0E2843}
 .cb-em-in{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #D8CCAE;border-radius:10px;background:#fff}
+.cb-em-pr{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:#4A5568;cursor:pointer}
+.cb-em-pr input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:#F06000}
 .cb-em-err{color:#B3261E;font-size:13px;font-weight:700}
 .cb-em-row{display:grid;grid-template-columns:1fr auto;gap:8px}
 .cb-em-ok{border:0;border-radius:12px;background:#F06000;color:#fff;font-size:19px;font-weight:800;padding:11px 10px;cursor:pointer;line-height:1.2}

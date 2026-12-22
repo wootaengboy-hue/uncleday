@@ -92,7 +92,7 @@ async function drawCrm() {
       <div class="crm-segs">${SEGS.map(([k, n]) => `<button class="chip ${crmSeg === k ? "on" : ""}" data-seg="${k}">${n} <small>${sum(k)}</small></button>`).join("")}</div>
       <div class="crm-filters"><input id="crmQ" placeholder="🔎 이름·연락처·태그·메모 검색" value="${esc(crmQ)}">
         <select id="crmTag"><option value="">태그 전체</option>${tagsAll.map(t => `<option ${t === crmTag ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-        <button class="btn" id="crmCoupons">🎟 쿠폰 목록 (${COUPONS.filter(k => k.status === "issued").length})</button></div>
+        <button class="btn" id="crmEmails" title="안내 받기에 동의했고 이메일이 있는 손님">📧 동의한 이메일 복사</button><button class="btn" id="crmCoupons">🎟 쿠폰 목록 (${COUPONS.filter(k => k.status === "issued").length})</button></div>
     </div>
     <div class="crm-bulk" ${crmSel.size ? "" : "hidden"}><b>${crmSel.size}명 선택</b>
       <button class="btn main sm" id="crmBulkCoupon">🎟 쿠폰 한꺼번에 발급</button><button class="btn sm" id="crmBulkMsg">💬 메시지 만들기</button>${CRM_V96 ? `<button class="btn sm" id="crmBulkTest">🧪 테스트 표시</button><button class="btn sm danger" id="crmBulkHide">🙈 숨기기</button>` : ""}<button class="btn sm" id="crmBulkClear">선택 풀기</button>
@@ -116,6 +116,13 @@ async function drawCrm() {
   const qi = $("crmQ"); qi.oninput = () => { crmQ = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { drawCrm(); const n = $("crmQ"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
   $("crmTag").onchange = e => { crmTag = e.target.value; drawCrm(); };
   $("crmCoupons").onclick = openCouponList;
+  $("crmEmails").onclick = async () => {
+    const q = c => `"${String(c || "").replace(/"/g, '""')}"`;
+    const rows = live.filter(c => c.marketing_ok && c.email);
+    if (!rows.length) return toast("안내 받기에 동의한 이메일이 아직 없어요");
+    const txt = ["이름,이메일,언어"].concat(rows.map(c => [q(crmName(c)), q(c.email), q(c.lang)].join(","))).join("\n");
+    try { await navigator.clipboard.writeText(txt); toast(`동의한 ${rows.length}명의 이메일을 복사했어요 (엑셀에 붙여 넣기)`); } catch (e) { toast("복사하지 못했어요"); }
+  };
   el.querySelectorAll("tr[data-cid]").forEach(tr => tr.onclick = e => { if (e.target.closest("input,button")) return; openCustomer(tr.dataset.cid); });
   el.querySelectorAll("[data-hide]").forEach(b => b.onclick = e => { e.stopPropagation(); crmHide([b.dataset.hide], () => drawCrm()); });
   el.querySelectorAll("[data-untest]").forEach(b => b.onclick = async e => { e.stopPropagation(); b.disabled = true; if (await markTest({ customers: [b.dataset.untest], bookings: custBookingIds([b.dataset.untest]) }, false)) drawCrm(); else b.disabled = false; });
@@ -164,7 +171,7 @@ async function openCustomer(cid) {
       <div class="kpi"><small>예약</small><b>${s.all}건</b></div><div class="kpi"><small>방문</small><b>${s.done}회</b></div>
       <div class="kpi"><small>결제 합계</small><b>${s.paid ? vnd(s.paid) : "-"}</b></div><div class="kpi"><small>취소·노쇼</small><b>${s.cancel}건</b></div>
       <div class="kpi"><small>자주 간 업체</small><b style="font-size:15px">${s.fav ? esc(shopById(s.fav) ? shopById(s.fav).name.ko : s.fav) : "-"}</b></div></div>
-    ${c.email ? `<p class="hint" id="cuEmail" style="margin:6px 0">📧 <b>${esc(c.email)}</b> <small>· ${c.email_src === "chat" ? "사이트 채팅에서 받은 주소" : "직접 입력"}${c.email_at ? " · " + dt(c.email_at) : ""} · 답변 안내용이에요 (안내 받기 동의는 아님)</small></p>` : ""}
+    ${c.email ? `<p class="hint" id="cuEmail" style="margin:6px 0">📧 <b>${esc(c.email)}</b> <small>· ${c.email_src === "chat" ? "사이트 채팅에서 받은 주소" : "직접 입력"}${c.email_at ? " · " + dt(c.email_at) : ""} · ${c.marketing_ok ? "안내 받기 동의함 ✓" : "답변 안내용이에요 (안내 받기 동의는 아님)"}</small></p>` : ""}
     <div class="crm-cols">
       <div>
         <div class="box"><h3>🏷️ 태그 <small class="hint">누르면 붙고, 다시 누르면 빠져요</small></h3><div class="crm-tagpick">${[...new Set([...CRM_TAGS, ...(c.tags || [])])].map(t => `<button type="button" class="chip ${(c.tags || []).includes(t) ? "on" : ""}" aria-pressed="${(c.tags || []).includes(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>

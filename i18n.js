@@ -588,3 +588,16 @@ refineUI("es", {"cb_emBody": "La respuesta puede tardar. Deje su correo y tambi�
 refineUI("hi", {"cb_emBody": "जवाब आने में समय लग सकता है। अपना ईमेल छोड़ें, हम जवाब ईमेल पर भी भेज देंगे।", "cb_emPh": "ईमेल पता", "cb_emSave": "भेजें", "cb_emLater": "बाद में", "cb_emDone": "धन्यवाद! जवाब आने पर हम ईमेल से भी बताएँगे।", "cb_emBad": "कृपया ईमेल पता जाँचें", "cb_emOff": "सदस्यता रद्द हो गई। इस चैट का ईमेल हटा दिया गया है।", "cb_emExpired": "लिंक की अवधि समाप्त हो गई है या पहले ही इस्तेमाल हो चुका है"});
 refineUI("th", {"cb_emBody": "การตอบกลับอาจใช้เวลา ฝากอีเมลไว้ แล้วเราจะส่งคำตอบทางอีเมลให้ด้วย", "cb_emPh": "อีเมล", "cb_emSave": "ฝากอีเมล", "cb_emLater": "ไว้ก่อน", "cb_emDone": "ขอบคุณ! เมื่อมีคำตอบ เราจะแจ้งทางอีเมลด้วย", "cb_emBad": "กรุณาตรวจสอบอีเมล", "cb_emOff": "ยกเลิกการรับแล้ว และลบอีเมลของแชตนี้แล้ว", "cb_emExpired": "ลิงก์หมดอายุหรือถูกใช้แล้ว"});
 refineUI("id", {"cb_emBody": "Balasan bisa lama. Tinggalkan email, balasan juga kami kirim lewat email.", "cb_emPh": "Alamat email", "cb_emSave": "Kirim", "cb_emLater": "Nanti", "cb_emDone": "Terima kasih! Kami juga akan memberi tahu lewat email saat ada balasan.", "cb_emBad": "Periksa alamat email Anda", "cb_emOff": "Berhenti berlangganan berhasil. Email untuk chat ini sudah kami hapus.", "cb_emExpired": "Tautan sudah kedaluwarsa atau sudah dipakai"});
+refineUI("ko", {"cb_emPromo": "할인 · 이벤트 소식도 받을게요 (선택)"});
+refineUI("en", {"cb_emPromo": "Also send me deals & event news (optional)"});
+refineUI("vi", {"cb_emPromo": "Gửi cho tôi cả ưu đãi và sự kiện (tùy chọn)"});
+refineUI("ja", {"cb_emPromo": "お得な情報・イベントのお知らせも受け取る(任意)"});
+refineUI("zh", {"cb_emPromo": "同时接收优惠和活动消息(可选)"});
+refineUI("zh-TW", {"cb_emPromo": "同時接收優惠與活動消息(選填)"});
+refineUI("ru", {"cb_emPromo": "Присылать акции и новости (по желанию)"});
+refineUI("fr", {"cb_emPromo": "Recevoir aussi les offres et actualités (facultatif)"});
+refineUI("de", {"cb_emPromo": "Auch Angebote und Neuigkeiten erhalten (optional)"});
+refineUI("es", {"cb_emPromo": "Recibir también ofertas y novedades (opcional)"});
+refineUI("hi", {"cb_emPromo": "ऑफ़र और इवेंट की जानकारी भी भेजें (वैकल्पिक)"});
+refineUI("th", {"cb_emPromo": "รับข่าวโปรโมชันและกิจกรรมด้วย (ไม่บังคับ)"});
+refineUI("id", {"cb_emPromo": "Kirimi juga promo dan info acara (opsional)"});
