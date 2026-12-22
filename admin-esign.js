@@ -158,7 +158,8 @@ async function esSigSetup(after) {
 function esSignify(html) {
   let h = String(html || "");
   const E_KO = "전자서명으로 갈음 (뒤쪽 서명 쪽 · 서명 확인서 참고)", E_VI = "Ký điện tử thay thế (xem trang chữ ký và giấy xác nhận ở cuối)";
-  h = h.replace(/(서명 또는 도장\s*:\s*)_{4,}/g, "$1" + E_KO).replace(/(Ký tên hoặc đóng dấu\s*:\s*)_{4,}/g, "$1" + E_VI);
+  const GAP = "(?:\\s|&nbsp;|<[^>]*>)*", UL = "(?:_|＿|\\\\_|&#95;|&lowbar;)(?:_|＿|\\\\_|&#95;|&lowbar;|<[^>]*>|\\s|&nbsp;){2,}";
+  h = h.replace(new RegExp("(서명\\s*(?:또는|혹은)\\s*(?:도장|인)\\s*(?::|：)" + GAP + ")" + UL, "g"), "$1" + E_KO).replace(new RegExp("(Ký tên hoặc đóng dấu\\s*(?::|：)" + GAP + ")" + UL, "g"), "$1" + E_VI);
   h = h.replace(/(<p>\s*계약일\s*:[^<]*<\/p>)(?!<p class="es-note-sign">)/, '$1<p class="es-note-sign">※ 이 계약은 전자서명으로 체결해요. 아래 서명 · 도장란은 전자서명(서명 쪽과 서명 확인서)으로 갈음해요.</p>');
   h = h.replace(/(<p>\s*Ngày ký\s*:[^<]*<\/p>)(?!<p class="es-note-sign">)/, '$1<p class="es-note-sign">※ Hợp đồng này được ký bằng chữ ký điện tử. Phần chữ ký/đóng dấu bên dưới được thay thế bằng chữ ký điện tử (trang chữ ký và giấy xác nhận).</p>');
   return h;
