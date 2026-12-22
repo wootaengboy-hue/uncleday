@@ -1026,6 +1026,12 @@ textarea.ed-ta:focus{overflow:auto}
 @media (max-width:1100px){.tscroll table.t.rv-tbl.fn-tbl thead{display:block;margin-bottom:10px}.tscroll table.t.rv-tbl.fn-tbl thead tr{display:flex;flex-wrap:wrap;gap:8px;background:none;border:0;padding:0}.tscroll table.t.rv-tbl.fn-tbl thead th{display:none}.tscroll table.t.rv-tbl.fn-tbl thead th:has(.fn-btn){display:block;border:1px solid var(--line);border-radius:999px;background:#fff;padding:5px 6px 5px 13px;width:auto}.fn-tbl .fn-btn{padding:8px;margin:-6px 0}}
 #tab-bk .rv-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px;margin:12px 0 0}#tab-bk .rv-filter .chip{flex:0 0 auto;white-space:nowrap}#tab-bk .rv-sub{margin-top:4px}#tab-bk .rv-tbl td{word-break:keep-all}.bk-none{opacity:.6}
 .bk-selbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.bk-pick{display:inline-flex;padding:4px 10px 4px 0;vertical-align:middle;cursor:pointer}.bk-pick input{width:18px;height:18px;margin:0}
+/* 👥 사람마다 다른 메뉴 (예약 수정 · 직접 등록) */
+.ei-box { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid #e0d3c2; border-radius: 10px; background: #fffaf4; margin-top: 6px; }
+.ei-r { display: grid; grid-template-columns: 1fr 64px 40px; gap: 6px; align-items: center; margin-top: 6px; }
+.ei-r select, .ei-r input { min-width: 0; padding: 8px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
+.ei-f { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#nExWrap { display: grid; gap: 4px; }
 </style>
 </head>
 <body>
@@ -1123,7 +1129,8 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-work.js?v=20261118d"></script>
 <script src="admin-crm.js?v=20261222b"></script>
 <script src="admin-inq.js?v=20261217j"></script>
-<script src="admin-resv.js?v=20261223b"></script>
+<script src="bk-items.js?v=20261223a"></script>
+<script src="admin-resv.js?v=20261223c"></script>
 <script src="admin-ai.js?v=20261126c"></script>
 <script src="admin-chat.js?v=20261223d"></script>
 <script src="admin-portal.js?v=20261213a"></script>
@@ -1132,7 +1139,7 @@ textarea.ed-ta:focus{overflow:auto}
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
 window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261203a", "admin-verify": "20261213a", "admin-contract-default": "20261222a", "admin-contract": "20261222b", "admin-esign": "20261222d", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261206k", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
 </script>
-<script src="admin.js?v=20261223b"></script>
+<script src="admin.js?v=20261223c"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>

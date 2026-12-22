@@ -528,7 +528,7 @@ function shopMsg(b, l) {
   const ch = b.change_count && b.status === "requested";
   if (l === "vi") return `[Uncle Day] ${ch ? `🔁 ĐỔI GIỜ (lần ${b.change_count}) – vui lòng xác nhận giờ MỚI` : "Đặt lịch mới"} · ${b.code}
 📅 ${d} lúc ${b.visit_time || "-"}
-💆 ${mn}${b.menu_min ? ` (${b.menu_min} phút)` : ""} × ${b.people} người
+${BKI.lines(b, s, "vi").map(x => "💆 " + x).join("\n")}
 👤 Khách: ${b.customer_name}${nat.vi ? ` (${nat.vi})` : ""}${b.note ? `\n📝 Ghi chú: ${b.note}` : ""}${b.list_price ? `\n💰 Giá dự kiến: ${vnd(b.list_price)}` : ""}${b.promo ? `\n🎁 Ưu đãi: ${pmTxt(b.promo, "vi")}` : ""}
 
 👉 Vui lòng bấm link để NHẬN hoặc TỪ CHỐI lịch:
@@ -536,7 +536,7 @@ ${link}
 Sau khi khách đến, mở lại link này và nhập số tiền khách đã thanh toán. Cảm ơn!`;
   if (l === "en") return `[Uncle Day] ${ch ? `🔁 TIME CHANGED (#${b.change_count}) – please confirm the NEW time` : "New booking"} · ${b.code}
 📅 ${d} at ${b.visit_time || "-"}
-💆 ${mn}${b.menu_min ? ` (${b.menu_min} min)` : ""} × ${b.people}
+${BKI.lines(b, s, "en").map(x => "💆 " + x).join("\n")}
 👤 Guest: ${b.customer_name}${nat.en ? ` (${nat.en})` : ""}${b.note ? `\n📝 Notes: ${b.note}` : ""}${b.list_price ? `\n💰 Estimated: ${vnd(b.list_price)}` : ""}${b.promo ? `\n🎁 Deal: ${pmTxt(b.promo, "en")}` : ""}
 
 👉 Please tap to ACCEPT or DECLINE:
@@ -544,7 +544,7 @@ ${link}
 After the guest visits, open the link again and enter the amount paid. Thank you!`;
   return `[엉클데이] ${ch ? `🔁 시간 변경 (${b.change_count}번째) – 새 시간 확인 부탁드려요` : "새 예약"} · ${b.code}
 📅 ${dayKo(b.visit_date)} ${b.visit_time || ""}
-💆 ${b.menu_name}${b.menu_min ? ` (${b.menu_min}분)` : ""} × ${b.people}명
+${BKI.lines(b, s, "ko").map(x => "💆 " + x).join("\n")}
 👤 손님: ${b.customer_name}${b.note ? `\n📝 요청: ${b.note}` : ""}${b.list_price ? `\n💰 예상 금액: ${vnd(b.list_price)}` : ""}${b.promo ? `\n🎁 할인 이벤트: ${pmTxt(b.promo, "ko")}` : ""}
 
 👉 아래 링크에서 수락/불가를 눌러 주세요:
@@ -593,7 +593,7 @@ ${T.resTail}`;
 ${T.code}: ${b.code}
 ${T.shop}: ${sn}${ad ? `\n📍 ${ad}` : ""}
 ${changed ? T.chgAt : T.at}: ${d} ${b.visit_time || ""}
-${T.menu}: ${(() => { const m = s && s.menu.find(x => x.name.ko === b.menu_name); return m ? (m.name[l] || m.name.en || m.name.ko) : b.menu_name; })()} · ${T.ppl(b.people)}
+${T.menu}: ${BKI.multi(b) ? "\n" + BKI.rows(b).map(x => `• ${BKI.nm(x.name, s, l, x.names)} · ${T.ppl(x.qty)}`).join("\n") : `${BKI.nm(b.menu_name, s, l)} · ${T.ppl(b.people)}`}
 ${T.vo}: ${link}
 ${b.status === "confirmed" ? T.tail : ""}`.trim();
 }
@@ -659,6 +659,7 @@ async function openBooking(id) {
           <label class="f"><span>메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist></label>
           <label class="f"><span>인원</span><input id="ePeople" type="number" min="1" max="30" value="${b.people}"></label>
         </div>
+        <div id="eItems"></div>
         <div class="three">
           <label class="f"><span>방문일</span><input id="eDate" type="date" value="${esc(b.visit_date || "")}"></label>
           <label class="f"><span>시간</span><input id="eTime" type="time" value="${esc(b.visit_time || "")}"></label>
@@ -853,14 +854,38 @@ async function openBooking(id) {
     await logEvent(b.id, "sent_to_customer", { status: b.status }); if (b.status === "confirmed") { TOLD.add(b.id); b._custTold = true; } loadEvents(); drawTrace(); drawNext();
   };
   $("copyVo").onclick = () => copy(siteUrl("booking.html?v=2#" + b.customer_token), "예약확인증 링크를 복사했어요");
+  // 👥 사람마다 다른 메뉴 편집 (메뉴가 2종 이상인 예약은 처음부터 · 1종이면 버튼을 눌러 바꿔요)
+  let EI = BKI.multi(b) ? BKI.rows(b).map(x => ({ ...x })) : null;
+  let eiBusy = false;   // 다시 그리는 중에 blur → change 가 또 그리지 않게
+  function eiDraw() {
+    if (eiBusy) return; eiBusy = true; try { eiDraw1(); } finally { eiBusy = false; }
+  }
+  function eiDraw1() {
+    const w = $("eItems"), s = shopById($("eShop").value), mm = s ? s.menu || [] : [];
+    $("eMenu").closest("label").hidden = !!EI; $("ePeople").disabled = !!EI;
+    if (!EI) { w.innerHTML = mm.length && b.status !== "settled" ? `<button type="button" class="btn sm" id="eiOn">👥 사람마다 다른 메뉴로 바꾸기</button>` : ""; if (w.firstChild) $("eiOn").onclick = () => { const r = BKI.rows(b)[0], m0 = ((shopById($("eShop").value) || {}).menu || []).find(y => y.name.ko === r.name); EI = [{ name: r.name, names: m0 ? m0.name : null, min: r.min, price: r.price, qty: Math.max(1, +$("ePeople").value || r.qty) }]; eiDraw(); }; return; }
+    const tot = EI.reduce((a, x) => a + x.qty, 0); $("ePeople").value = tot;
+    const opt = x => { const i = mm.findIndex(y => y.name.ko === x.name); return mm.map((m, k) => `<option value="${k}" ${k === i ? "selected" : ""}>${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") + (i < 0 ? `<option value="keep" selected>${esc(x.name)} (저장된 메뉴) · ${x.price != null ? vnd(x.price) : "가격 상담"}</option>` : ""); };
+    w.innerHTML = `<div class="ei-box"><b>👥 메뉴별 인원</b>${EI.map((x, i) => `<div class="ei-r"><select data-ei="${i}">${opt(x)}</select><input type="number" min="1" max="30" value="${x.qty}" data-eq="${i}" aria-label="인원"><button type="button" class="btn sm" data-ex="${i}" ${EI.length < 2 ? "disabled" : ""} aria-label="빼기">✕</button></div>`).join("")}
+      <div class="ei-f"><button type="button" class="btn sm" id="eiAdd" ${EI.length >= 12 || !mm.length ? "disabled" : ""}>＋ 메뉴 추가</button><span class="hint">총 ${tot}명${tot > 30 ? " · 30명을 넘을 수 없어요" : ""}</span></div></div>`;
+    w.querySelectorAll("[data-ei]").forEach(sel => sel.onchange = () => { const x = EI[+sel.dataset.ei]; if (sel.value === "keep") return; const m = mm[+sel.value]; if (m.name.ko !== x.name) { x.name = m.name.ko; x.names = m.name; x.min = +m.min || 0; x.price = m.price || null; } eiDraw(); });
+    w.querySelectorAll("[data-eq]").forEach(inp => inp.onchange = () => { EI[+inp.dataset.eq].qty = Math.max(1, Math.min(30, Math.floor(+inp.value) || 1)); eiDraw(); });
+    w.querySelectorAll("[data-ex]").forEach(bt => bt.onclick = () => { EI.splice(+bt.dataset.ex, 1); eiDraw(); });
+    $("eiAdd").onclick = () => { const m = mm[0]; EI.push({ name: m.name.ko, names: m.name, min: +m.min || 0, price: m.price || null, qty: 1 }); eiDraw(); };
+  }
+  eiDraw(); $("eShop").addEventListener("change", () => eiDraw());
   $("saveInfo").onclick = async () => {
     const sid = $("eShop").value, s = shopById(sid);
+    if (EI && EI.reduce((a, x) => a + x.qty, 0) > 30) { toast("인원은 30명까지예요"); return; }
     const m = s && s.menu.find(x => x.name.ko === $("eMenu").value.trim());
-    const ppl = Math.max(1, +$("ePeople").value || 1);
+    const ppl = Math.max(1, EI ? EI.reduce((a, x) => a + x.qty, 0) : +$("ePeople").value || 1);
     const patch = { menu_name: $("eMenu").value.trim(), people: ppl, visit_date: $("eDate").value || null, visit_time: $("eTime").value || null,
       customer_name: $("eName").value.trim(), contact: $("eContact").value.trim(), lang: $("eLang").value, source: $("eSrc").value,
       note: $("eNote").value, admin_memo: $("eMemo").value, list_price: num($("eList").value) };
-    if (m) { patch.menu_min = m.min; patch.unit_price = m.price; if (patch.menu_name !== b.menu_name || ppl !== b.people) patch.list_price = m.price * ppl; }
+    if (EI) {   // 👥 사람마다 다른 메뉴: 요약 칸을 메뉴 줄에서 다시 계산 (예상 금액을 손으로 고쳤으면 그 값을 써요)
+      const its = BKI.merge(EI.map(x => ({ name: x.name, names: x.names || null, min: x.min, price: x.price, qty: x.qty }))), sm = BKI.sum(its), handList = $("eList").value !== String(b.list_price ?? "");
+      Object.assign(patch, sm, { items: BKI.store(its) }); if (handList) patch.list_price = num($("eList").value);
+    } else if (m) { patch.menu_min = m.min; patch.unit_price = m.price; if (patch.menu_name !== b.menu_name || ppl !== b.people) patch.list_price = m.price * ppl; }
     if (sid && sid !== b.shop_id) { patch.shop_id = sid; patch.shop_name = s.name.ko; if (b.status !== "settled") patch.commission_rate = rateOf(sid); }
     try { b = await updBooking(b.id, patch, "정보 저장"); toast("저장했어요"); $("eList").value = b.list_price ?? ""; drawTop(); loadEvents(); } catch (e) {}
   };
@@ -919,6 +944,7 @@ function newBooking(pre = {}) {
       <div class="three"><label class="f"><span>방문일 <em>*</em></span><input type="date" id="nDate" value="${vnToday()}"></label>
         <label class="f"><span>시간</span><input type="time" id="nTime"></label>
         <label class="f"><span>인원</span><input type="number" id="nPpl" value="1" min="1" max="30"></label></div>
+      <div id="nExWrap" hidden><div id="nExRows"></div><button type="button" class="btn sm" id="nExAdd">👥 다른 메뉴 추가 (사람마다 다르게)</button> <span class="hint" id="nExHint"></span></div>
       <div class="three"><label class="f"><span>손님 이름 <em>*</em></span><input id="nName"></label>
         <label class="f"><span>연락처</span><input id="nContact" placeholder="카톡 ID, 전화"></label>
         <label class="f"><span>경로 · 언어</span><div style="display:flex;gap:6px"><select id="nSrc"><option value="kakao">카톡</option><option value="phone">전화</option><option value="etc">기타</option><option value="web">사이트</option></select><select id="nLang">${Object.entries(LANG_KO).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div></label></div>
@@ -938,7 +964,15 @@ function newBooking(pre = {}) {
     $$("nDate").value = ""; $$("nSt").value = "confirmed"; $$("nSt").closest("label").hidden = true; $$("nMk").closest("label").hidden = true;
   }
   const fill = () => { const other = $$("nShop").value === "__other"; $$("nOtherWrap").hidden = !other; const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
-  fill(); $$("nShop").onchange = fill; $$("nMenu").onchange = () => $$("nCustomWrap").hidden = $$("nMenu").value !== "custom";
+  // 👥 사람마다 다른 메뉴: 위 메뉴 = 첫 메뉴 (인원은 '총 인원 − 아래 추가 메뉴 인원'), 아래 줄 = 추가 메뉴와 인원
+  const exOpts = () => { const s = shopById($$("nShop").value); return s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : ""; };
+  const exRows = () => [...d.querySelectorAll("#nExRows .ei-r")].map(r => ({ i: +r.querySelector("select").value, q: Math.max(1, Math.floor(+r.querySelector("input").value) || 1) }));
+  const exHint = () => { const ex = exRows(), tot = Math.max(1, +$$("nPpl").value || 1), sx = ex.reduce((a, x) => a + x.q, 0); $$("nExHint").textContent = ex.length ? `첫 메뉴 ${tot - sx}명 + 추가 ${sx}명 = 총 ${tot}명${tot - sx < 1 ? " · 총 인원을 늘려 주세요" : ""}` : ""; };
+  const exShow = () => { const s = shopById($$("nShop").value), ok = !!s && s.menu.length && $$("nMenu").value !== "custom"; $$("nExWrap").hidden = !ok; if (!ok) $$("nExRows").innerHTML = ""; exHint(); };
+  $$("nExAdd").onclick = () => { const r = document.createElement("div"); r.className = "ei-r"; r.innerHTML = `<select>${exOpts()}</select><input type="number" min="1" max="30" value="1" aria-label="인원"><button type="button" class="btn sm" aria-label="빼기">✕</button>`;
+    r.querySelector("select").onchange = exHint; r.querySelector("input").oninput = exHint; r.querySelector("button").onclick = () => { r.remove(); exHint(); }; $$("nExRows").appendChild(r); exHint(); };
+  $$("nPpl").oninput = exHint;
+  fill(); $$("nShop").onchange = () => { $$("nExRows").innerHTML = ""; fill(); exShow(); }; $$("nMenu").onchange = () => { $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; exShow(); }; exShow();
   d.querySelector("[data-no]").onclick = () => d.remove();
   d.querySelector("[data-yes]").onclick = async () => {
     const s = shopById($$("nShop").value);
@@ -954,6 +988,12 @@ function newBooking(pre = {}) {
       list_price: m.price ? m.price * ppl : null, visit_date: $$("nDate").value || null, visit_time: $$("nTime").value || null,
       customer_name: $$("nName").value.trim(), contact: $$("nContact").value.trim(), note: $$("nNote").value, lang: $$("nLang").value,
       source: $$("nSrc").value, status: $$("nSt").value, commission_rate: other ? (parseFloat($$("nOtherRate").value) || 0) : rateOf(s.id), marketing_ok: $$("nMk").checked };
+    const ex = $$("nExWrap").hidden ? [] : exRows();
+    if (ex.length) {   // 👥 사람마다 다른 메뉴
+      const first = ppl - ex.reduce((a, x) => a + x.q, 0); if (first < 1) { $$("nErr").textContent = "추가 메뉴 인원이 총 인원보다 많아요. 총 인원을 늘려 주세요."; return; }
+      const its = BKI.merge([{ name: m.name.ko, names: m.name.en || m.name.vi ? m.name : null, min: +m.min || 0, price: m.price || null, qty: first }, ...ex.map(x => { const y = s.menu[x.i]; return { name: y.name.ko, names: y.name, min: +y.min || 0, price: y.price || null, qty: x.q }; })]);
+      if (its.length > 1) Object.assign(row, BKI.sum(its), { items: BKI.store(its) });
+    }
     const yes = d.querySelector("[data-yes]"); yes.disabled = true;   // 두 번 눌러도 한 번만
     try {
       if (pre.save) { const b = await pre.save(row); d.remove(); openBooking(b.id); return; }
@@ -1066,7 +1106,7 @@ async function viewStatement(id) {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><img src="images/logo-full.webp" alt="Uncle Day" style="height:46px"><h1>${t.t}</h1></div>
       <div class="meta"><div><b>${t.shop}:</b> ${esc(sn)}<br><b>${t.per}:</b> ${esc(s.month)}</div><div><b>${t.date}:</b> ${new Date(s.billed_at).toLocaleDateString("en-CA")}<br><b>${t.st}:</b> ${s.status === "paid" ? t.paidSt : t.billed}</div></div>
       <table><thead><tr><th>${t.code}</th><th>${t.day}</th><th>${t.svc}</th><th class="num">${t.ppl}</th><th class="num">${t.paid}</th><th class="num">${t.rate}</th><th class="num">${t.comm}</th></tr></thead>
-      <tbody>${list.map(b => { const m = shop && shop.menu.find(x => x.name.ko === b.menu_name); return `<tr><td>${esc(b.code)}</td><td>${esc(b.visit_date || "")}</td><td>${esc(m ? (m.name[L] || m.name.en || m.name.ko) : b.menu_name || "")}</td><td class="num">${b.people}</td><td class="num">${vnd(b.paid_amount)}</td><td class="num">${+b.commission_rate}</td><td class="num">${vnd(b.commission)}</td></tr>`; }).join("")}</tbody>
+      <tbody>${list.map(b => { const m = shop && shop.menu.find(x => x.name.ko === b.menu_name); return `<tr><td>${esc(b.code)}</td><td>${esc(b.visit_date || "")}</td><td>${BKI.multi(b) ? BKI.rows(b).map(x => esc(BKI.nm(x.name, shop, L, x.names)) + " × " + x.qty).join("<br>") : esc(m ? (m.name[L] || m.name.en || m.name.ko) : b.menu_name || "")}</td><td class="num">${b.people}</td><td class="num">${vnd(b.paid_amount)}</td><td class="num">${+b.commission_rate}</td><td class="num">${vnd(b.commission)}</td></tr>`; }).join("")}</tbody>
       <tfoot><tr><td colspan="3">${t.tot}</td><td class="num">${list.reduce((a, b) => a + b.people, 0)}</td><td class="num">${vnd(s.total_paid)}</td><td></td><td class="num">${vnd(s.total_commission)}</td></tr></tfoot></table>
       <p class="sum"><b>${t.due}: ${vnd(s.total_commission)}</b></p>
       <p style="color:#555">${t.note}</p>

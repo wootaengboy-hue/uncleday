@@ -732,7 +732,7 @@
       <div class="body">
         ${st === "requested" ? `<div class="row"><span class="due ${dueOf(b).late ? "late" : ""}">${dueOf(b).text}</span><span class="muted">${t("replyGoal")}</span></div>` : ""}
         <div class="card"><div class="kv"><span>${t("when")}</span><b style="font-size:17px">${esc(dateLabel(b.visit_date))} · ${esc(b.visit_time || "")}</b></div>
-          <div class="kv"><span>${t("service")}</span><b>${esc(menuLabel(b))}</b></div>
+          <div class="kv"><span>${t("service")}</span><b>${BKI.multi(b) ? BKI.rows(b).map(x => esc(`${(x.names && (x.names[lang] || x.names.vi || x.names.en)) || x.name}${x.min ? ` · ${x.min} ${t("min")}` : ""} × ${x.qty}`)).join("<br>") : esc(menuLabel(b))}</b></div>
           <div class="kv"><span>${t("guests")}</span><b>${t("people", b.people)}</b></div>
           ${b.list_price ? `<div class="kv"><span>${t("listPrice")}</span><b>${vnd(b.list_price)}</b></div>` : ""}
           ${b.promo ? `<div class="kv"><span>${t("pmApplied")}</span><b style="color:#B23A1E">${esc(pmShopTxt(b.promo))}</b></div>` : ""}

@@ -317,6 +317,7 @@ if (!shop) {
         <input type="hidden" name="date" id="fDate"><input type="hidden" name="time" id="fTime">
       </div>
       <div class="ppl-row"><span>${ui("fPeople")}</span><div class="ppl"><button type="button" id="pplM" aria-label="-">−</button><b id="pplN">1</b><button type="button" id="pplP" aria-label="+">＋</button></div><input type="hidden" name="people" id="fPeople" value="1"></div>
+      <div class="pp-mix" id="ppMix" hidden><button type="button" class="pp-tg" id="ppTg"></button><div class="pp-rows" id="ppRows" hidden></div></div>
       <label>${ui("fName")}<input name="name" required></label>
       <label>${ui("fContact")}<input name="contact" required></label>
       <label>${ui("fNote")}<textarea name="note" rows="3"></textarea></label>
@@ -449,7 +450,7 @@ ${f.text}
   const fmtTime = t => { const m = toMin(t), h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return lang === "ko" ? `${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${mm}` : lang === "vi" ? `${h}:${mm}` : `${h % 12 || 12}:${mm} ${h < 12 ? "AM" : "PM"}`; };
   const fmtDate = ds => { const x = new Date(ds + "T00:00:00"), w = ui("days")[x.getDay()]; return lang === "ko" ? `${x.getMonth() + 1}.${x.getDate()}(${w})` : lang === "vi" ? `${w}, ${x.getDate()}/${x.getMonth() + 1}` : `${w}, ${x.toLocaleString("en-US", { month: "short" })} ${x.getDate()}`; };
   function slotsFor() {
-    const dur = shop.menu[fMenu.value].min || 60, out = [], ds = fDate.value, w = ds ? avWeek(ds) : null;
+    const dur = Math.max(...menuItems().map(it => (shop.menu[it.menu] || {}).min || 60)), out = [], ds = fDate.value, w = ds ? avWeek(ds) : null;
     // 시간대: 사장님 페이지 요일 설정 > 요일별 영업시간(점심시간 빼고 여러 칸) > 여는 ~ 닫는 시간
     const ranges = w ? [[w.open, w.close]] : shop.hours ? dayRanges(shop, ds ? wdOf(ds) : ([1, 2, 3, 4, 5, 6, 0].find(d => dayRanges(shop, d).length) ?? 1)) : [[shop.open, shop.close]];
     if (!ranges.length || ranges.some(r => !r[0] || !r[1]) || (ds && dayOff(ds))) return out;
@@ -472,6 +473,8 @@ ${f.text}
   function drawSum() {
     $("bkSumT").textContent = fDate.value && fTime.value ? `${fmtDate(fDate.value)} ${fmtTime(fTime.value)}` : fDate.value ? `${fmtDate(fDate.value)} · ${ui("pickTime")}` : ui("pickDT");
     $("bkSum").classList.toggle("set", !!(fDate.value && fTime.value));
+    const its = menuItems();
+    if (its.length > 1) { drawSumMulti(its); return; }
     const n = +$("fPeople").value || 1, pe = $("pmEst"), pf = pe && promoFor(shop, +fMenu.value, fDate.value || undefined, { ppl: n, tm: fTime.value || "" });   // 🎁 고른 날짜 · 메뉴 · 인원 · 시간의 할인
     const ex = extrasFor(shop, +fMenu.value), base = pf ? pf.price : (shop.menu[+fMenu.value] || {}).price || 0;
     // 💡 아직 조건이 안 맞는 더 큰 조건 할인 (예: 2인 이상 20% · 11:00~13:00 40%)
@@ -516,10 +519,44 @@ ${f.text}
   $("bkSum").onclick = () => { const p = $("bkPanel"); p.hidden = !p.hidden; $("bkSum").classList.toggle("open", !p.hidden); if (!p.hidden) { drawCal(); drawSlots(); } };
   $("calPrev").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); drawCal(); };
   $("calNext").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); drawCal(); };
-  const setPpl = n => { n = Math.max(1, Math.min(10, n)); $("fPeople").value = n; $("pplN").textContent = n; $("pplM").disabled = n <= 1; $("pplP").disabled = n >= 10;
+  // 👥 사람마다 다른 메뉴: 1번째 손님은 위 메뉴 고르기, 2번째부터는 줄마다 고르기 (값은 items 로 보내요 · 서버가 가격을 다시 계산)
+  let mixed = false, extraM = [], lastFirst = fMenu.value;
+  function menuItems() {
+    const n = +$("fPeople").value || 1;
+    if (!mixed || n < 2) return [{ menu: +fMenu.value, qty: n }];
+    const c = new Map(); [fMenu.value, ...extraM.slice(0, n - 1)].forEach(v => c.set(+v, (c.get(+v) || 0) + 1));
+    return [...c].map(([menu, qty]) => ({ menu, qty }));
+  }
+  function drawMix() {
+    const n = +$("fPeople").value || 1, w = $("ppMix"), rw = $("ppRows"); if (!w) return;
+    w.hidden = n < 2; if (n < 2) mixed = false;
+    while (extraM.length < n - 1) extraM.push(fMenu.value); extraM.length = Math.max(0, n - 1);
+    $("ppTg").textContent = mixed ? ui("ppSame") : ui("ppMix"); $("ppTg").setAttribute("aria-expanded", String(mixed));
+    rw.hidden = !mixed || n < 2; if (rw.hidden) { rw.innerHTML = ""; return; }
+    const ops = fMenu.innerHTML;
+    rw.innerHTML = `<small class="pp-hint">${ui("ppHint")}</small>` + extraM.map((v, k) => `<label class="pp-r"><span>${ui("ppNth").replace("{n}", k + 2)}</span><select data-k="${k}">${ops}</select></label>`).join("");
+    rw.querySelectorAll("select").forEach(sel => { sel.value = extraM[+sel.dataset.k]; sel.onchange = () => { extraM[+sel.dataset.k] = sel.value; afterMenuChange(); }; });
+  }
+  function afterMenuChange() { if (fTime.value && !slotsFor().includes(fTime.value)) fTime.value = ""; drawSlots(); drawSum(); }
+  $("ppTg").onclick = () => { mixed = !mixed; if (!mixed) extraM = extraM.map(() => fMenu.value); drawMix(); afterMenuChange(); };
+  // 메뉴가 2종 이상일 때 메뉴별 금액 (가격이 있는 메뉴만 합계)
+  function drawSumMulti(its) {
+    const n = +$("fPeople").value || 1, pe = $("pmEst"), bt = $("bkTotal"), f = v => "₫" + Math.round(v).toLocaleString("en-US");
+    const L = [], rows = []; let tot = 0, allp = true;
+    its.forEach(it => { const m = shop.menu[it.menu] || {}, pf = promoFor(shop, it.menu, fDate.value || undefined, { ppl: n, tm: fTime.value || "" }), ex = extrasFor(shop, it.menu), list = +m.price || 0, cut = pf && pf.cut ? pf.cut : 0, exs = ex.reduce((a, x) => a + x.v, 0);
+      if (pf) L.push("🎁 " + tx(m.name) + ": " + pmLine(pf.p, shop));
+      if (!list) { allp = false; return; }
+      tot += (list - cut + exs) * it.qty;
+      rows.push(`<div class="bt-r"><span>${esc(tx(m.name))}${m.min ? ` · ${m.min} ${ui("min")}` : ""}</span><span>${f(list)}${it.qty > 1 ? ` × ${it.qty}` : ""} = ${f(list * it.qty)}</span></div>`);
+      if (cut) rows.push(`<div class="bt-r cut"><span>🎁 ${esc(pmName(pf.p) || ui("tot_disc"))} (${esc(pmTag(pf.p))})</span><span>− ${f(cut * it.qty)}</span></div>`);
+      ex.forEach(x => rows.push(`<div class="bt-r ex"><span>+ ${esc(x.n)} <small>${ui("ex_noDisc")}</small></span><span>${f(x.v)}${it.qty > 1 ? ` × ${it.qty}` : ""} = ${f(x.v * it.qty)}</span></div>`)); });
+    if (pe) { pe.textContent = L.join("\n"); pe.style.whiteSpace = "pre-line"; pe.hidden = !L.length; }
+    if (bt) { bt.hidden = !rows.length; if (rows.length) bt.innerHTML = `<b class="bt-h">🧾 ${ui("tot_title")}</b>${rows.join("")}${allp ? `<div class="bt-r sum"><span>${ui("tot_sum")}</span><span>${money(tot)}</span></div>` : ""}<small class="bt-n">${ui("tot_note")}</small>`; }
+  }
+  const setPpl = n => { n = Math.max(1, Math.min(10, n)); $("fPeople").value = n; $("pplN").textContent = n; $("pplM").disabled = n <= 1; $("pplP").disabled = n >= 10; drawMix();
     if (AV && fDate.value) { if (fTime.value && !slotsFor().includes(fTime.value)) { fTime.value = ""; drawSum(); } if (!$("bkPanel").hidden) drawSlots(); } };
   $("pplM").onclick = () => { setPpl(+$("fPeople").value - 1); drawSum(); }; $("pplP").onclick = () => { setPpl(+$("fPeople").value + 1); drawSum(); }; setPpl(1);
-  fMenu.onchange = () => { if (fTime.value && !slotsFor().includes(fTime.value)) fTime.value = ""; drawSlots(); drawSum();
+  fMenu.onchange = () => { extraM = extraM.map(v => v === lastFirst ? fMenu.value : v); lastFirst = fMenu.value; if (mixed) drawMix(); if (fTime.value && !slotsFor().includes(fTime.value)) fTime.value = ""; drawSlots(); drawSum();
     document.querySelectorAll(".mg-opt").forEach(b => b.classList.toggle("on", b.dataset.i === fMenu.value)); mpLabel(); };
   // 📋 메뉴 고르기: 휴대폰 기본 목록 대신 분류별 색 · 시간 버튼으로 보기 좋게 (값은 숨긴 select 에 그대로 넣어요)
   const MP_PAL = ["#B23A1E", "#116241", "#2f5fb3", "#8a4fb5", "#c27a00", "#0f7c86"];
@@ -568,12 +605,12 @@ ${f.text}
     e.preventDefault();
     if (!fDate.value || !fTime.value) { alertBox(ui("pickDTFirst")); $("bkPanel").hidden = false; $("bkSum").classList.add("open"); drawCal(); drawSlots(); $("bkSum").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     const f = Object.fromEntries(new FormData(form));
-    const m = shop.menu[f.menu];
+    const m = shop.menu[f.menu], its = menuItems();
     // 운영자(한국어)가 읽는 메시지
     const msg =
 `[예약 요청]
 업체: ${shop.name.ko}
-메뉴: ${m.name.ko} (${m.min}분, ${m.price ? "₫" + m.price.toLocaleString("en-US") : "상담"})
+메뉴: ${its.length > 1 ? its.map(it => { const x = shop.menu[it.menu]; return `${x.name.ko} (${x.min}분, ${x.price ? "₫" + x.price.toLocaleString("en-US") : "상담"}) × ${it.qty}명`; }).join(" / ") : `${m.name.ko} (${m.min}분, ${m.price ? "₫" + m.price.toLocaleString("en-US") : "상담"})`}
 날짜: ${f.date}  ${f.time}
 인원: ${f.people}명
 이름: ${f.name}
@@ -586,7 +623,7 @@ ${f.text}
     if (LIVE.on) {
       const btn = form.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = ui("bkSending");
       try {
-        const r = await LIVE.rpc("create_booking", { p: { shop_id: shop.id, menu: +f.menu, date: f.date, time: f.time, people: +f.people, name: f.name, contact: f.contact, note: f.note, coupon: f.coupon || "", marketing: f.marketing === "1", lang } });
+        const r = await LIVE.rpc("create_booking", { p: { shop_id: shop.id, menu: +f.menu, ...(its.length > 1 ? { items: its } : {}), date: f.date, time: f.time, people: +f.people, name: f.name, contact: f.contact, note: f.note, coupon: f.coupon || "", marketing: f.marketing === "1", lang } });
         const link = `booking.html?v=2#${r.token}`;
         form.hidden = true;
         const done = $("done"); done.hidden = false;

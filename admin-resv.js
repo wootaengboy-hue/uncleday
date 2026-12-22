@@ -162,13 +162,14 @@ const toldTxt = id => {
 function shopConfirmMsg(b, l) {
   const s = shopById(b.shop_id), m = s && (s.menu || []).find(x => x.name.ko === b.menu_name);
   const mn = (m ? (m.name[l] || m.name.en || m.name.ko) : b.menu_name) || "-";
+  const mnB = L => BKI.multi(b) ? "\n" + BKI.lines(b, s, L).map(x => "   • " + x).join("\n") : " " + mn;   // 메뉴가 2종 이상이면 줄마다
   const nm = String(b.customer_name || "").replace(/\S+@\S+/g, "").replace(/\+?\d[\d\s().-]{5,}\d/g, "").trim() || "-";
   const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-", t = b.visit_time || "-";
   const link = siteUrl("partner.html?v=2#" + b.shop_token);
   const T = {
-    vi: [`[Uncle Day] ✅ Lịch đã XÁC NHẬN · ${b.code}`, `📅 ${d} lúc ${t}`, `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`, `💆 Dịch vụ: ${mn}`, `Xem lịch và nhập số tiền sau khi khách đến:`],
-    en: [`[Uncle Day] ✅ Booking CONFIRMED · ${b.code}`, `📅 ${d} at ${t}`, `👤 Guest: ${nm}`, `👥 People: ${b.people}`, `💆 Menu: ${mn}`, `View the booking and enter the amount paid after the visit:`],
-    ko: [`[엉클데이] ✅ 예약 확정 · ${b.code}`, `📅 ${d} ${t}`, `👤 손님: ${nm}`, `👥 인원: ${b.people}명`, `💆 메뉴: ${mn}`, `예약 확인 · 방문 뒤 결제 금액 입력:`]
+    vi: [`[Uncle Day] ✅ Lịch đã XÁC NHẬN · ${b.code}`, `📅 ${d} lúc ${t}`, `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`, `💆 Dịch vụ:${mnB("vi")}`, `Xem lịch và nhập số tiền sau khi khách đến:`],
+    en: [`[Uncle Day] ✅ Booking CONFIRMED · ${b.code}`, `📅 ${d} at ${t}`, `👤 Guest: ${nm}`, `👥 People: ${b.people}`, `💆 Menu:${mnB("en")}`, `View the booking and enter the amount paid after the visit:`],
+    ko: [`[엉클데이] ✅ 예약 확정 · ${b.code}`, `📅 ${d} ${t}`, `👤 손님: ${nm}`, `👥 인원: ${b.people}명`, `💆 메뉴:${mnB("ko")}`, `예약 확인 · 방문 뒤 결제 금액 입력:`]
   };
   const out = (T[l] || T.vi).slice();
   const head = b.status === "cancelled" ? { vi: "❌ Lịch đã HỦY", en: "❌ Booking CANCELLED", ko: "❌ 예약 취소" }
@@ -353,6 +354,7 @@ function resvEdit(b, after) {
     const date = f("date").value, time = f("time").value || null, ppl = Math.floor(+f("ppl").value);
     if (!date) { err.textContent = "날짜를 골라 주세요."; return; }
     if (!(ppl >= 1 && ppl <= 30)) { err.textContent = "인원은 1~30명으로 적어 주세요."; return; }
+    if (BKI.multi(b) && ppl !== b.people) { err.textContent = "사람마다 메뉴가 다른 예약이라 인원은 여기서 못 바꿔요. 예약 상세의 '메뉴별 인원'에서 메뉴와 인원을 함께 고쳐 주세요."; return; }
     if (date === b.visit_date && (time || "") === (b.visit_time || "") && ppl === b.people) { err.textContent = "바뀐 내용이 없어요."; return; }
     const patch = { visit_date: date, visit_time: time, people: ppl };
     if (b.unit_price && ppl !== b.people) patch.list_price = b.unit_price * ppl;
@@ -594,7 +596,7 @@ async function drawResv(el) {
     if (!inTest && tell) h = h ? h.replace(/<\/div>$/, tell + "</div>") : `<div class="btn-row">${tell}</div>`;
     return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> <small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
-    ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}`)}
+    ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold", "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
     ${td("상태", `${rsBadge(s.k)}${s.k === "ok" ? chgBadge(b) : ""}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, noOf[b.id] ? "문의 #" + noOf[b.id] : "")}${m && toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}${m ? `<br>${marks(b)}` : ""}`)}
     ${td("", h)}</tr>`;
@@ -716,7 +718,8 @@ async function drawResv(el) {
       save: async row => {
         const r = await sb.rpc("crm_confirm_new", { p_log: p.l.id, p: row });
         if (r.error) { dbErr(r.error, "예약 확정"); throw r.error; }
-        const o = r.data, b = await q(sb.from("bookings").select("*").eq("id", o.id).single(), "예약 불러오기");
+        const o = r.data; let b = await q(sb.from("bookings").select("*").eq("id", o.id).single(), "예약 불러오기");
+        if (row.items) b = await updBooking(o.id, { items: row.items, menu_name: row.menu_name, menu_min: row.menu_min, unit_price: row.unit_price, people: row.people, list_price: row.list_price }, "메뉴별 인원");   // 👥 사람마다 다른 메뉴
         const i = BOOKINGS.findIndex(z => z.id === b.id); if (i >= 0) BOOKINGS[i] = b; else BOOKINGS.unshift(b);
         await loadCrm(); toast(o.created ? `${o.code} 예약을 확정했어요` : `이미 있는 예약 ${o.code} 에 이어 붙였어요 (새로 만들지 않았어요)`);
         drawCounts(); again(); return b;

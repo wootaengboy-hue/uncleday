@@ -127,7 +127,7 @@ function draw(b) {
     <dl class="v-info">
       <dt>${ui("vShop")}</dt><dd><b>${esc(s.name ? tx(s.name) : b.shop_name)}</b>${s.address ? `<br><small>${esc(tx(s.address))}</small>` : ""}${s.map ? ` <a href="${esc(s.map)}" target="_blank" rel="noopener">${ui("vMap")}</a>` : ""}</dd>
       <dt>${ui("vDate")}</dt><dd>${esc(fmtDate(b.visit_date, b.visit_time))}</dd>
-      <dt>${ui("vMenu")}</dt><dd>${esc(menuName)}${b.menu_min ? ` · ${b.menu_min}${ui("min")}` : ""}</dd>
+      <dt>${ui("vMenu")}</dt><dd>${BKI.multi(b) ? BKI.rows(b).map(x => { const mm = x.names ? { name: x.names } : (s.menu || []).find(y => y.name && y.name.ko === x.name); return esc(mm ? tx(mm.name) : x.name) + (x.min ? ` · ${x.min}${ui("min")}` : "") + ` × ${x.qty}`; }).join("<br>") : `${esc(menuName)}${b.menu_min ? ` · ${b.menu_min}${ui("min")}` : ""}`}</dd>
       <dt>${ui("vPeople")}</dt><dd>${ui("vPeopleN", { n: b.people })}</dd>
       <dt>${ui("vPrice")}</dt><dd>${money(b.list_price)}<br><small>${ui("vPriceNote")}</small></dd>
       ${b.promo ? `<dt>${ui("pm_applied")}</dt><dd>🎁 ${esc([pmName(b.promo), pmOff(b.promo)].filter(Boolean).join(" · "))}${b.promo.orig && b.promo.price < b.promo.orig ? `<br><small><s>₫${Number(b.promo.orig).toLocaleString("en-US")}</s> → ₫${Number(b.promo.price).toLocaleString("en-US")} · ${ui("pm_note")}</small>` : ""}</dd>` : ""}

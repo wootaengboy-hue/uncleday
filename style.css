@@ -1454,3 +1454,11 @@ body.how-open { overflow: hidden; }
 .cb-em-ok:disabled{opacity:.6}
 .cb-em-later{border:1px solid #D8CCAE;border-radius:12px;background:#fff;color:#4A5568;font-size:15px;font-weight:700;padding:11px 14px;cursor:pointer;line-height:1.2}
 .cb-em.done{background:#E3F1E8;border-color:#BFDCC9}
+
+/* 👥 사람마다 다른 메뉴 (12/23) */
+.pp-mix { display: grid; gap: 8px; }
+.pp-tg { justify-self: start; min-height: 44px; padding: 8px 14px; border: 1px dashed #C45100; border-radius: 10px; background: #fff7ee; color: #8f3b00; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; line-height: 1.35; }
+.pp-tg:hover { background: #ffeedd; }
+.pp-rows { display: grid; gap: 10px; padding: 10px 12px; border: 1px solid #e8dccd; border-radius: 10px; background: #fffaf4; }
+.pp-hint { font-size: 12.5px; color: #6b6258; line-height: 1.4; }
+.pp-r > span { font-size: 13px; }

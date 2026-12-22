@@ -616,3 +616,19 @@ refineUI("es", {"citySoon": "Próximamente", "citySoonMsg": "Estamos preparando 
 refineUI("hi", {"citySoon": "जल्द आ रहा है", "citySoonMsg": "हम {c} में दुकानें तैयार कर रहे हैं।"});
 refineUI("th", {"citySoon": "เร็ว ๆ นี้", "citySoonMsg": "เรากำลังเตรียมร้านใน{c}"});
 refineUI("id", {"citySoon": "Segera hadir", "citySoonMsg": "Kami sedang menyiapkan tempat di {c}."});
+
+// 👥 사람마다 다른 메뉴 (12/23)
+UI_PIN.push("ppMix","ppSame","ppNth","ppHint");
+refineUI("ko", {"ppMix": "사람마다 다른 메뉴 고르기", "ppSame": "모두 같은 메뉴로", "ppNth": "{n}번째 손님 메뉴", "ppHint": "위에서 고른 메뉴는 1번째 손님 몫이에요"});
+refineUI("en", {"ppMix": "Pick a different treatment per guest", "ppSame": "Same treatment for all", "ppNth": "Guest {n}'s treatment", "ppHint": "The treatment above is for guest 1"});
+refineUI("vi", {"ppMix": "Mỗi khách chọn dịch vụ khác nhau", "ppSame": "Cùng một dịch vụ cho tất cả", "ppNth": "Dịch vụ của khách {n}", "ppHint": "Dịch vụ ở trên là của khách 1"});
+refineUI("ja", {"ppMix": "お客様ごとにメニューを選ぶ", "ppSame": "全員同じメニューにする", "ppNth": "{n}人目のメニュー", "ppHint": "上で選んだメニューは1人目の分です"});
+refineUI("zh", {"ppMix": "每位客人选不同项目", "ppSame": "全部选同一项目", "ppNth": "第{n}位客人的项目", "ppHint": "上方所选项目为第1位客人"});
+refineUI("zh-TW", {"ppMix": "每位客人選不同項目", "ppSame": "全部選同一項目", "ppNth": "第{n}位客人的項目", "ppHint": "上方所選項目為第1位客人"});
+refineUI("ru", {"ppMix": "Своя услуга для каждого гостя", "ppSame": "Одна услуга для всех", "ppNth": "Услуга для гостя {n}", "ppHint": "Услуга выше — для 1-го гостя"});
+refineUI("fr", {"ppMix": "Un soin différent par personne", "ppSame": "Même soin pour tous", "ppNth": "Soin du client {n}", "ppHint": "Le soin ci-dessus est pour le client 1"});
+refineUI("de", {"ppMix": "Pro Gast eine andere Behandlung", "ppSame": "Für alle dieselbe", "ppNth": "Behandlung Gast {n}", "ppHint": "Die obige gilt für Gast 1"});
+refineUI("es", {"ppMix": "Un tratamiento distinto por persona", "ppSame": "El mismo para todos", "ppNth": "Tratamiento del cliente {n}", "ppHint": "El de arriba es del cliente 1"});
+refineUI("hi", {"ppMix": "हर मेहमान के लिए अलग मेन्यू", "ppSame": "सभी के लिए एक ही मेन्यू", "ppNth": "मेहमान {n} का मेन्यू", "ppHint": "ऊपर का मेन्यू मेहमान 1 के लिए है"});
+refineUI("th", {"ppMix": "เลือกเมนูต่างกันแต่ละคน", "ppSame": "ทุกคนเมนูเดียวกัน", "ppNth": "เมนูของผู้เข้าใช้คนที่ {n}", "ppHint": "เมนูด้านบนคือของคนที่ 1"});
+refineUI("id", {"ppMix": "Pilih menu berbeda tiap tamu", "ppSame": "Menu sama untuk semua", "ppNth": "Menu tamu ke-{n}", "ppHint": "Menu di atas untuk tamu ke-1"});

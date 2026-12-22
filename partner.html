@@ -56,6 +56,7 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px
 <script src="notranslate.js?v=20261111b"></script>
 <script src="ime-guard.js?v=20261128a"></script>
 <script src="config.js"></script>
+<script src="bk-items.js?v=20261223a"></script>
 <script>
 const T = {
   vi: { title: "Lịch hẹn từ Uncle Day", code: "Mã đặt lịch", status: "Trạng thái", date: "Ngày giờ", svc: "Dịch vụ", ppl: "Số khách", guest: "Tên khách", note: "Ghi chú", price: "Giá dự kiến", promo: "Ưu đãi",
@@ -138,7 +139,7 @@ function draw() {
     <div><span class="st ${esc(b.status)}">${t(b.status)}</span></div>
     <dl>
       <dt>${t("date")}</dt><dd class="big">${esc(d)} ${esc(b.visit_time || "")}${proposing || b.status === "rejected" ? ` <span class="nope">❌ ${t("notThis")}</span>` : ""}</dd>
-      <dt>${t("svc")}</dt><dd><b>${esc(svc)}</b>${b.menu_min ? ` · ${b.menu_min}′` : ""}</dd>
+      <dt>${t("svc")}</dt><dd>${BKI.multi(b) ? BKI.rows(b).map(x => `<b>${esc((x.names && (x.names[L] || x.names.vi || x.names.en)) || x.name)}</b>${x.min ? ` · ${x.min}′` : ""} × ${x.qty}`).join("<br>") : `<b>${esc(svc)}</b>${b.menu_min ? ` · ${b.menu_min}′` : ""}`}</dd>
       <dt>${t("ppl")}</dt><dd><b>${esc(t("ppln")(b.people))}</b></dd>
       <dt>${t("guest")}</dt><dd>${esc(b.customer_name)}</dd>
       ${b.note ? `<dt>${t("note")}</dt><dd>${esc(b.note)}</dd>` : ""}
