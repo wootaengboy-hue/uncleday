@@ -261,7 +261,7 @@ function openEditor(id, preset, opts = {}) {
         <div class="two">
           <label class="f"><span>이메일</span><input data-c="email" value="${esc(pv.contract.email || "")}" placeholder="계약서·정산서 받을 주소"></label>
           <div class="f"><span>계약서 ${pv.contract.signedAt ? `<span class="badge new">✅ 서명 완료 ${esc(pv.contract.signedAt)}</span>` : (pv.contract.sends || []).length ? `<small class="hint">마지막 발송 ${esc(dt(pv.contract.sends[pv.contract.sends.length - 1].at))}</small>` : ""}</span>
-            <button type="button" class="btn" id="ctSendBtn">📄 계약서 만들기·보내기 (PDF · 잘로 · 메일)</button></div>
+            <button type="button" class="btn" id="ctSendBtn">📄 계약서 만들기·보내기 (PDF · 잘로 · 메일)</button> <button type="button" class="btn" id="prSendBtn">📄 제안서</button></div>
         </div>
         <label class="f"><span>계약 메모</span><textarea data-c="memo" placeholder="예: 계약서 사진 위치, 특이 조건, 프로모션 합의 내용">${esc(pv.contract.memo || "")}</textarea></label>
         <div class="hint">수수료율은 <b>새로 들어오는 예약</b>에 적용돼요. 이미 들어온 예약의 수수료율은 예약 화면에서 따로 고칠 수 있어요.</div>
@@ -397,6 +397,7 @@ function openEditor(id, preset, opts = {}) {
   $("cRate").oninput = () => { pv.commission_rate = Math.min(100, Math.max(0, +$("cRate").value || 0)); };
   $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; });
   if (typeof drawOwnerBox === "function") drawOwnerBox(s.id, isNew || !shops.some(x => x.id === s.id), (s.name && (s.name.vi || s.name.en || s.name.ko)) || s.id);
+  if ($("prSendBtn")) $("prSendBtn").onclick = () => { if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 제안서를 만들 수 있어요"); return; } udEnsure("proposal").then(() => openProposal(s.id)).catch(() => {}); };
   $("ctSendBtn").onclick = () => { if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 계약서를 보낼 수 있어요"); return; } openContractSend(s.id, pv); };
   $("pChk").onchange = () => { pub = $("pChk").checked; $("pSw").classList.toggle("on", pub); };
   if ($("gpIn")) {

@@ -210,6 +210,11 @@
         ],
         "createdAt": "2026-12-05T09:34:44.071Z",
         "reason": "User confirmed: cream background is the Uncle Day brand color"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "be vietnam pro",
+        "createdAt": "2026-12-22T07:00:25.456Z"
       }
     ]
   }

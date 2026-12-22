@@ -304,7 +304,7 @@ const UD_LAZY = (() => {
     guide: ["admin-seo", "admin-guide"], brand: ["admin-brand"], udlib: ["admin-udlib"],
     con: ["admin-seo", "admin-console"], crawl: ["admin-crawl", "admin-blog"], blog: ["admin-crawl", "admin-blog"],
     field: ["admin-field"], links: ["vendor/qrcode-generator-1.4.4", "admin-links"], syn: ["admin-syn"],
-    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-esign"],
+    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-esign"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
     shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-contract", "sigpad", "admin-esign", "admin-owner"]
   };
   const F = {}, D = new Set();   // 파일 → Promise (한 번만) · 다 불러온 파일
