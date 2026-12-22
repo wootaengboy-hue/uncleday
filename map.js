@@ -58,7 +58,7 @@ const UDMAP = (() => {
   function cardHtml(s, cls) {
     const img = s.img ? `<img src="${s.img}" alt="" loading="lazy" decoding="async" style="object-position:${s.imgPos || "50% 50%"}">` : phCard(s);
     const cat = catDetail(s.cat) || catGroup(s.cat);
-    const dist = me && hasGeo(s) && distKm(me, s.geo) < 100 ? `<b class="dist">📍 ${distText(distKm(me, s.geo))}</b> · ` : "";
+    const dist = me && hasGeo(s) && distKm(me, s.geo) < 100 ? `<b class="dist"><span class="pin">📍 </span>${distText(distKm(me, s.geo))}</b> · ` : "";
     return `<a class="mc mc-link ${cls || ""}" data-id="${esc(s.id)}" href="${pageUrl(s.id)}" draggable="false" aria-label="${esc(ui("mapOpen", { n: tx(s.name) }))}">
       <div class="mc-top"><div class="shop-media">${img}</div></div>
       <div class="mc-info">${hidBadge(s)}<b>${esc(tx(s.name))}</b>
