@@ -113,8 +113,9 @@ SCHEMA_TYPE = {"massage": "DaySpa", "spa": "DaySpa", "skin": "BeautySalon", "hai
                "derma": "MedicalClinic", "surgery": "MedicalClinic", "dental": "Dentist", "body": "HealthAndBeautyBusiness"}
 DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 DAYS_KO = ["일", "월", "화", "수", "목", "금", "토"]
-CITY_EN = {"danang": "Da Nang", "nhatrang": "Nha Trang", "hcm": "Ho Chi Minh City", "hanoi": "Hanoi"}
 def lang(v, k): return (v.get(k) or "") if isinstance(v, dict) else (v or "")
+# 🏙️ 도시 이름 · 위치 · 상태는 cities.js 한 곳 (share-dump 가 d["cities"] 로 넘겨줘요) — 도시를 더해도 여기는 안 고쳐요
+CITY_EN = {c["id"]: (c.get("seoEn") or lang(c.get("name"), "en")) for c in d["cities"]}
 # ---- GEO 기초: AI · 검색엔진이 그대로 인용하기 좋은 '사실 문장'을 만들어요 (우리가 확인한 정보만) ----
 SUB_KO = {"massage": "마사지", "spa": "스파 · 바디케어", "skin": "피부관리", "derma": "피부과 시술", "surgery": "성형 · 윤곽", "nail": "네일 · 속눈썹",
           "hair": "헤어", "body": "제모 · 체형", "dental": "치과", "package": "패키지"}
@@ -1180,6 +1181,13 @@ def phrase_page(asked):
 """
 
 hubs = [c["id"] for c in d["cities"] if any(x.get("city") == c["id"] for x in live)]
+# 🏙️ 도시 상태: hidden · coming(auto 아님)은 소개 글에 안 올려요 · auto 인 coming 은 공개 업체가 있으니 active 로 셈
+def _city_on(c): return c.get("status", "active") == "active" or (c.get("status") == "coming" and bool(c.get("auto")))
+TEXT_OK = {c["id"] for c in d["cities"] if c["id"] in hubs and _city_on(c)}
+# 업체가 minIndexShops 곳보다 적거나 열려 있지 않은 도시는 도시 페이지를 검색에 안 내보내요 (noindex · 사이트맵에서 뺌 · 페이지 · 링크는 그대로)
+THIN = {c["id"] for c in d["cities"] if c["id"] in hubs and (not _city_on(c) or sum(1 for x in live if x.get("city") == c["id"]) < c.get("minIndexShops", 3))}
+SENT_NAMES = " · ".join(tx(c["name"]) for c in sorted((c for c in d["cities"] if c["id"] in TEXT_OK), key=lambda c: c.get("sent", 99)))   # 첫 화면 · llms.txt 소개 문장 도시 목록
+if THIN: print("noindex 도시 (업체 적음 · 준비 중):", ", ".join(sorted(THIN)))
 os.makedirs("c", exist_ok=True); os.makedirs("en/c", exist_ok=True); os.makedirs("p", exist_ok=True); UNC = {c: unclaimed(c) for c in hubs}; TREATS = {c: city_treats(c, [x for x in live if x.get("city") == c]) for c in hubs}
 os.makedirs("blog", exist_ok=True); keep_b = set(); BLOG_OUT = []; BLOG_SEEN = set()
 BLOG_DOM_RX = re.compile(r"마사지|맛사지|스파|발\s*관리|풋|네일|젤|패디|속눈썹|래쉬|연장|헤어|미용|이발|바버|커트|컷|펌|염색|두피|샴푸|피부|스킨|에스테틱|관리|왁싱|제모|성형|클리닉|필러|보톡스|리프팅|뷰티|찜질|사우나|massage|spa|nail|hair|salon|beauty|facial|lash|clinic|barber|wax|skin", re.I)   # 업종 말 (admin-blog.js BLG_DOM 과 같게)
@@ -1294,7 +1302,7 @@ def alt_shop(sid):
 def alt_hub(cid):
     h_ = f'<link rel="alternate" hreflang="ko" href="{SITE}/c/{cid}/"><link rel="alternate" hreflang="en" href="{SITE}/en/c/{cid}/">'
     return h_ + "".join(f'<link rel="alternate" hreflang="{mhl(L)}" href="{SITE}/{mdir(L)}/c/{cid}/">' for L in ML_LANGS if cid in ML_C[L]) + f'<link rel="alternate" hreflang="x-default" href="{SITE}/c/{cid}/">'
-def m_city(L, cid): return MLT[L]["city"].get(cid) or ecity(cid)
+def m_city(L, cid): return lang(cities.get(cid, {}).get("name"), L) or MLT[L]["city"].get(cid) or ecity(cid)
 def m_kind(L, x): return MLT[L]["kind"].get(x.get("cat")) or MLT[L]["kind"]["spa"]
 def m_facts(L, x):
     S_ = MLT[L]; pr = mprices(x) or prices(x); tags = [lt(t, L) for t in (x.get("tags") or []) if lt(t, L)]
@@ -1461,7 +1469,7 @@ def shop_links():
     return out
 
 def about_page():
-    url = f"{SITE}/about/"; names = " · ".join(tx(cities[c]["name"]) for c in hubs)
+    url = f"{SITE}/about/"; names = " · ".join(tx(cities[c]["name"]) for c in hubs if c in TEXT_OK)
     title = "엉클데이(Uncle Day) 소개 — 베트남 마사지 · 스파 · 뷰티 한국어 예약"
     desc = f"엉클데이(Uncle Day)는 베트남 {names}의 마사지, 스파, 피부관리, 성형 · 피부과, 네일 업체를 한국어로 상담하고 예약하는 서비스예요."
     ld = {"@context": "https://schema.org", "@type": "AboutPage", "name": title, "url": url, "inLanguage": "ko", "description": desc,
@@ -1502,6 +1510,12 @@ os.makedirs("about", exist_ok=True); open("about/index.html", "w", encoding="utf
 _home = open("index.html", encoding="utf-8", newline="").read()
 _block = f'<!--ud-shops--><details class="about-faq"><summary>엉클데이 입점 업체 {len(live)}곳</summary><dl>{shop_links()}</dl></details><!--/ud-shops-->'
 _new = re.sub(r"<!--ud-shops-->.*?<!--/ud-shops-->", lambda m: _block, _home, count=1, flags=re.S)
+# 첫 화면 소개 문장 · FAQ · 구조화 데이터의 '베트남 ○○ · ○○'은 열려 있는 도시 목록으로 (cities.js 의 sent 순서)
+_cn = "|".join(re.escape(n) for n in sorted({tx(c["name"]) for c in d["cities"]} | {"호찌민"}, key=len, reverse=True))
+# 구조화 데이터 areaServed 도 열려 있는 도시로 (베트남어 이름 · 'TP. ' 뺌)
+_av = [re.sub(r"^TP\. ", "", lang(c.get("name"), "vi")) for c in sorted((c for c in d["cities"] if c["id"] in TEXT_OK), key=lambda c: c.get("sent", 99))]
+_new = re.sub(r'"areaServed": \[[^\]]*\]', lambda m: '"areaServed": ' + json.dumps(_av, ensure_ascii=False), _new, count=1)
+_new = re.sub(r"(베트남 (?:<b>)?)((?:%s)(?: ?· ?(?:%s))+)" % (_cn, _cn), lambda m: m.group(1) + SENT_NAMES.replace(" · ", " · " if " · " in m.group(2) else "·"), _new)
 # 첫 화면 분야 사진 두 장을 먼저 받게 (<!--ud-preload--> · 관리자에서 사진을 바꾸면 여기도 따라 바뀌어요)
 _ci = d.get("catImgs") or {}
 _pre = "".join(f'<link rel="preload" as="image" href="{esc(u)}" fetchpriority="high">' for u in [next((_ci[k] for k in [c["id"]] + c.get("members", []) if _ci.get(k)), "") for c in d["categories"][:2]] if u)
@@ -1514,7 +1528,7 @@ if live and _new != _home: open("index.html", "w", encoding="utf-8", newline="")
 
 # ---- llms.txt : AI에게 "엉클데이는 이런 곳이고 정보는 여기 있어요" 알려 주는 안내문 (llmstxt.org 형식) ----
 L = ["# 엉클데이 Uncle Day", "",
-     "> 베트남 다낭 · 나트랑 · 호치민 · 하노이의 마사지, 스파, 피부관리, 성형 · 피부과, 네일 업체를 한국어로 상담하고 예약하는 서비스예요. "
+     f"> 베트남 {SENT_NAMES}의 마사지, 스파, 피부관리, 성형 · 피부과, 네일 업체를 한국어로 상담하고 예약하는 서비스예요. "
      "Uncle Day lets travelers book trusted massage, spa and beauty shops in Vietnam with Korean-language support.", "",
      "- 손님은 엉클데이 사이트 채팅(한국어 · 영어 등 13개 언어 · 자동 번역)이나 카카오톡으로 상담하고, 엉클데이가 매장에 확인한 뒤 예약을 확정해요.",
      "- 엉클데이를 통해도 매장 가격 그대로예요. 손님이 엉클데이에 내는 추가 요금은 없고, 결제는 시술 후 매장에서 직접 해요.",
@@ -1587,6 +1601,16 @@ for K in ML_LANGS:
         m_ = re.search(r"/s/([^/]+)/$", u); c_ = re.search(r"/c/([^/]+)/$", u)
         mod[u] = mod.get(f"{SITE}/s/{m_.group(1)}/", BUILT) if m_ else mod.get(f"{SITE}/c/{c_.group(1)}/", BUILT)
         urls.append(u)
+for _t in sorted(THIN):
+    _dirs = [f"c/{_t}", f"en/c/{_t}"] + [f"{mdir(L)}/c/{_t}" for L in ML_LANGS]
+    for _dr in _dirs:
+        for _r, _, _fs in os.walk(_dr):
+            for _f in _fs:
+                if not _f.endswith(".html"): continue
+                _fp = os.path.join(_r, _f); _h = open(_fp, encoding="utf-8", newline="").read()
+                if re.search(r'<meta name="robots"', _h): continue
+                open(_fp, "w", encoding="utf-8", newline="").write(_h.replace("<head>", '<head><meta name="robots" content="noindex,follow">', 1))
+urls = [u for u in urls if not any(f"/c/{t}/" in u for t in THIN)]   # noindex 도시 페이지는 사이트맵에서 빼요
 open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{u}</loc>{f'<lastmod>{mod[u]}</lastmod>' if u in mod else ''}{'<priority>1.0</priority>' if u == SITE + '/' else '<priority>0.8</priority>' if '/c/' in u else ''}</url>\n" for u in urls) + "</urlset>\n")
 print(len(keep_s), "곳 업체 페이지 ·", len(hubs), "개 도시 페이지 · llms.txt · 사이트맵 완료")

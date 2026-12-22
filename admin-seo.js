@@ -84,7 +84,7 @@ async function seoLoad() {
   SEO.hidden = hd.error ? null : (hd.data || []);   // null = universe20.sql 실행 전
   if (typeof TAB !== "undefined" && TAB === "home" && typeof drawPortal === "function") drawPortal(true); else seoDraw();   // '오늘 할 일'의 새 문의 숫자도 같이
 }
-const SEO_CITY = { danang: "다낭", nhatrang: "나트랑", hcm: "호찌민", hanoi: "하노이" };
+const SEO_CITY = { ...Object.fromEntries((typeof CITIES !== "undefined" ? CITIES : []).map(c => [c.id, c.name.ko])), danang: "다낭", nhatrang: "나트랑", hcm: "호찌민", hanoi: "하노이" };   // 새 도시는 cities.js 이름
 const SEO_TOPIC = { korean: "한국어 되는 마사지", late: "밤늦게 하는 마사지", luggage: "짐 보관 마사지", pickup: "픽업 마사지", kids: "키즈 마사지", pregnant: "임산부 마사지", hotstone: "핫스톤", fourhands: "포핸드", thai: "타이 · 건식", foot: "발 마사지", sauna: "사우나 스파", tipfree: "팁 포함", nail: "네일 · 속눈썹", clinic: "성형 · 피부과", guide: "여행 가이드", more: "가게 더 보기 (미입점)" };
 const seoName = path => {
   const c = (path || "").match(/^\/(en\/)?c\/([a-z]+)\/(?:([a-z]+)\/)?$/);

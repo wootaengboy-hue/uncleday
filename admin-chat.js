@@ -425,7 +425,7 @@ function chatPageName(p) {
   if ((m = p.match(/#\/shop\/([^/?|]+)/)) || (m = p.match(/^\/(?:(?:en|vi|ja|zh)\/)?s\/([^/]+)/)) || (m = p.match(/shop\.html#([^/?|&]+)/))) return shopNm(decodeURIComponent(m[1]));
   if (/^[a-z0-9-]+$/.test(p) && p !== "home" && p !== "voucher") return shopNm(p);   // 예전 기록 (업체 id 만)
   if ((m = p.match(/^\/(?:(?:en|vi)\/)?p\/([a-z]+)\/([^/]+)/))) return `📍 입점 전 가게 안내 (${decodeURIComponent(m[2]).replace(/-[nw]\d+$/, "").replace(/-/g, " ")})`;
-  if ((m = p.match(/^\/(?:(?:en|vi|ja|zh)\/)?c\/([a-z]+)\/?(more)?/))) return `🗺️ ${{ danang: "다낭", hcm: "호치민", hanoi: "하노이", nhatrang: "나트랑" }[m[1]] || m[1]} 가게 목록`;
+  if ((m = p.match(/^\/(?:(?:en|vi|ja|zh)\/)?c\/([a-z]+)\/?(more)?/))) return `🗺️ ${(((typeof CITIES !== "undefined" ? CITIES : []).find(c => c.id === m[1]) || { name: {} }).name.ko || m[1])} 가게 목록`;
   if (/^\/blog\//.test(p)) return `📝 블로그 글 (${decodeURIComponent(p.replace(/^\/blog\//, "").replace(/\/$/, "")) || "목록"})`;
   if (/booking\.html|^voucher$/.test(p)) return "🧾 예약 확인증";
   if (/^(home|\/|\/(en|vi|ja|zh)\/?|\/index\.html)?(#.*)?$/.test(p)) return "🏠 첫 화면 (업체 목록)";

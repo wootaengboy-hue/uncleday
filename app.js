@@ -48,9 +48,10 @@ drawCommon();
 initHero($("banner"));
 
 function drawCities() {
-  const all = [{ id: "all", name: ui("all") }, ...CITIES];
-  $("cities").innerHTML = all.map(c =>
-    `<button class="chip ${c.id === state.city ? "on" : ""}" data-c="${c.id}">${tx(c.name)}</button>`).join("");
+  if (state.city !== "all" && cityState(state.city) === "hidden") state.city = "all";
+  const all = [{ id: "all", name: ui("all") }, ...shownCities()];
+  $("cities").innerHTML = all.map(c => { const soon = c.id !== "all" && cityState(c.id) === "coming";
+    return `<button class="chip ${c.id === state.city ? "on" : ""}${soon ? " soon" : ""}" data-c="${c.id}">${tx(c.name)}${soon ? ` · ${ui("citySoon")}` : ""}</button>`; }).join("");
   $("cities").querySelectorAll("button").forEach(el =>
     el.onclick = () => {
       state.city = el.dataset.c;
@@ -146,7 +147,7 @@ function drawShops() {
   const gb = $("cityGuide"); if (gb) gb.innerHTML = state.city !== "all" ? guideBar(state.city) : "";
   // 🔎 아무 업체에도 없는 말이면 '못 찾은 검색어'로 세요 (관리자 → 검색어 탭에서 동의어로 붙여요)
   if (full && !SHOPS.some(s => any(textOf(s), "all"))) missLater(state.q);
-  if (!list.length) { $("shopGrid").innerHTML = `<p class="empty">${state.openNow ? ui("op_none") : state.q ? ui("empty") : ui("comingSoon")}</p>`; return; }
+  if (!list.length) { $("shopGrid").innerHTML = `<p class="empty">${state.openNow ? ui("op_none") : state.q ? ui("empty") : state.city !== "all" && cityState(state.city) === "coming" ? ui("citySoonMsg", { c: cityName(state.city) }) : ui("comingSoon")}</p>`; return; }
   // 카테고리를 고르지 않았으면 카테고리별로 묶어서 보여줘요
   // 가까운 순: 위치가 있는 업체를 가까운 차례로, 위치가 없는 업체는 그 뒤에
   const byFrom = arr => !state.from ? arr : arr.filter(s => s.geo).sort((a, b) => distKm(state.from, a.geo) - distKm(state.from, b.geo)).concat(arr.filter(s => !s.geo));
@@ -330,7 +331,7 @@ setTimeout(() => $("withUs")?.classList.remove("wu-wait"), 6000);
 
 // 데이터베이스에서 새 정보가 오면 화면을 다시 그려요
 window.onLiveUpdate = () => {
-  drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs(); $("withUs")?.classList.remove("wu-wait"); UDMAP.sync();
+  drawCities(); drawNear(); drawCats(); drawShops(); drawReviews(); drawWithUs(); $("withUs")?.classList.remove("wu-wait"); UDMAP.sync();
   const m = location.hash.match(/^#\/shop\/(.+)$/);
   if (m && !document.querySelector("#detail form:not([hidden]) input:focus, #detail textarea:focus")) renderShop(decodeURIComponent(m[1]));
 };

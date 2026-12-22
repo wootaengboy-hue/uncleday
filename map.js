@@ -5,8 +5,10 @@
  *  · 지도가 안 떠도 카드 · 목록 · 업체 상세는 그대로 동작해요 (body.map-fail).
  *  · 지도(Maps JavaScript API)는 한 번만 만들어 두 화면이 옮겨 써요 (구글은 지도를 만들 때마다 횟수를 세요). */
 const UDMAP = (() => {
-  const CENTER = { danang: [16.0544, 108.2022], hcm: [10.7760, 106.7000], hanoi: [21.0285, 105.8520], nhatrang: [12.2388, 109.1967] };
-  const CITY_IDS = ["danang", "hcm", "hanoi", "nhatrang"];
+  // 도시 중심 · 확대 · 가까운 순 거리는 cities.js 에서 와요 (도시를 더해도 여기는 안 고쳐요)
+  const CENTER = Object.fromEntries(CITIES.map(c => [c.id, c.geo]));
+  const cityOf = id => CITIES.find(c => c.id === id) || {};
+  const cityZoom = id => cityOf(id).zoom || 13;
   const HOME_N = 20;                     // 첫 화면 가로 카드 수
   const CHIPS = {
     all: () => true,
@@ -42,7 +44,8 @@ const UDMAP = (() => {
     return areaAll().filter(hasGeo).sort((a, b) => distKm(from, a.geo) - distKm(from, b.geo));
   }
   function nearCity(p) {                  // 60km 안에 있는 도시
-    return CITY_IDS.map(c => [c, distKm(p, CENTER[c])]).filter(x => x[1] <= 60).sort((a, b) => a[1] - b[1]).map(x => x[0])[0] || "";
+    // 지금 열려 있는(active) 도시 중, 그 도시의 거리(radiusKm · 기본 60km) 안에서 가장 가까운 곳
+    return CITIES.filter(c => cityState(c.id) === "active").map(c => [c.id, distKm(p, CENTER[c.id]), c.radiusKm || 60]).filter(x => x[1] <= x[2]).sort((a, b) => a[1] - b[1]).map(x => x[0])[0] || "";
   }
 
   // ---------- 카드 (여기에 적은 칸만 나와요)
@@ -206,7 +209,7 @@ const UDMAP = (() => {
     el("hmBox").hidden = !home.open; box.classList.toggle("open", home.open);
     if (view !== "home" || !home.open) return;      // 접혀 있으면 지도를 불러오지 않아요
     const mk = "home|" + home.key, first = home.list.find(s => s.id === home.sel);
-    paint({ view: "home", box: "hmCanvas", list: home.list, sel: home.sel, center: painted === mk ? null : from, zoom: 13, show: first,
+    paint({ view: "home", box: "hmCanvas", list: home.list, sel: home.sel, center: painted === mk ? null : from, zoom: cityZoom(homeCity()), show: first,
       pick: id => { homeSelect(id, false); const c = homeCard(id); if (c) el("hmCards").scrollTo({ left: c.offsetLeft - el("hmCards").offsetLeft, behavior: "smooth" }); scrollT = -1; setTimeout(() => { scrollT = 0; }, 700); } })
       .then(() => { if (gmap && view === "home") painted = mk; });
   }
@@ -238,7 +241,7 @@ const UDMAP = (() => {
     el("amBack").textContent = "‹ " + ui("backHome");
     el("amCat").innerHTML = ["all", "massage", "barber", "nail"].map(c => `<option value="${c}"${area.cat === c ? " selected" : ""}>${esc(c === "all" ? ui("all") : ui("mapCat_" + c))}</option>`).join("");   // 분야 · 도시는 드롭다운 (한 줄)
     el("amCat").setAttribute("aria-label", ui("all") + " · " + ui("mapCat_massage"));
-    el("amCity").innerHTML = CITY_IDS.map(c => `<option value="${c}"${area.city === c ? " selected" : ""}>${esc(cityName(c))}</option>`).join("");
+    el("amCity").innerHTML = shownCities().map(({ id: c }) => `<option value="${c}"${area.city === c ? " selected" : ""}>${esc(cityName(c))}${cityState(c) === "coming" ? " · " + esc(ui("citySoon")) : ""}</option>`).join("");
     el("amCity").setAttribute("aria-label", ui("tabArea"));
     const mode = failed ? "list" : area.mode;
     el("amModes").hidden = failed;
@@ -255,7 +258,7 @@ const UDMAP = (() => {
     preview();
     if (view !== "area" || mode !== "map") return;
     const mine = me && nearCity(me) === area.city;
-    paint({ view: "area", box: "amCanvas", list, sel: area.sel, center: recenter || painted.slice(0, 4) !== "area" ? (mine ? me : CENTER[area.city]) : null, zoom: mine ? 14 : 13, pick })
+    paint({ view: "area", box: "amCanvas", list, sel: area.sel, center: recenter || painted.slice(0, 4) !== "area" ? (mine ? me : CENTER[area.city]) : null, zoom: mine ? 14 : cityZoom(area.city), pick })
       .then(() => { if (gmap && view === "area") painted = "area"; });
   }
   function preview() {

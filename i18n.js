@@ -601,3 +601,18 @@ refineUI("es", {"cb_emPromo": "Recibir también ofertas y novedades (opcional)"}
 refineUI("hi", {"cb_emPromo": "ऑफ़र और इवेंट की जानकारी भी भेजें (वैकल्पिक)"});
 refineUI("th", {"cb_emPromo": "รับข่าวโปรโมชันและกิจกรรมด้วย (ไม่บังคับ)"});
 refineUI("id", {"cb_emPromo": "Kirimi juga promo dan info acara (opsional)"});
+
+// 🏙️ 새 도시 '준비 중' 문구 (cities.js 의 coming 도시 · 13개 언어)
+refineUI("ko", {"citySoon": "준비 중", "citySoonMsg": "{c} 업체를 준비하고 있어요."});
+refineUI("en", {"citySoon": "Coming soon", "citySoonMsg": "We're preparing shops in {c}."});
+refineUI("vi", {"citySoon": "Sắp ra mắt", "citySoonMsg": "Chúng tôi đang chuẩn bị các cơ sở tại {c}."});
+refineUI("ja", {"citySoon": "準備中", "citySoonMsg": "{c}のお店を準備しています。"});
+refineUI("zh", {"citySoon": "筹备中", "citySoonMsg": "我们正在筹备{c}的店铺。"});
+refineUI("zh-TW", {"citySoon": "籌備中", "citySoonMsg": "我們正在籌備{c}的店家。"});
+refineUI("ru", {"citySoon": "Скоро", "citySoonMsg": "Мы готовим салоны в городе {c}."});
+refineUI("fr", {"citySoon": "Bientôt", "citySoonMsg": "Nous préparons les adresses de {c}."});
+refineUI("de", {"citySoon": "Bald", "citySoonMsg": "Wir bereiten Salons in {c} vor."});
+refineUI("es", {"citySoon": "Próximamente", "citySoonMsg": "Estamos preparando locales en {c}."});
+refineUI("hi", {"citySoon": "जल्द आ रहा है", "citySoonMsg": "हम {c} में दुकानें तैयार कर रहे हैं।"});
+refineUI("th", {"citySoon": "เร็ว ๆ นี้", "citySoonMsg": "เรากำลังเตรียมร้านใน{c}"});
+refineUI("id", {"citySoon": "Segera hadir", "citySoonMsg": "Kami sedang menyiapkan tempat di {c}."});

@@ -58,12 +58,8 @@ const CORE_LANGS = ["ko", "en", "vi"];
 const langFlag = l => l && l.cc ? `<img class="lg-fi" src="/images/flags/${l.cc}.svg" alt="" width="20" height="15">` : "🌐";
 
 // 3) 지역
-const CITIES = [
-  { id: "hcm",      name: { ko: "호치민", en: "Ho Chi Minh", vi: "TP. Hồ Chí Minh" } },
-  { id: "hanoi",    name: { ko: "하노이", en: "Hanoi", vi: "Hà Nội" } },
-  { id: "danang",   name: { ko: "다낭",   en: "Da Nang", vi: "Đà Nẵng" } },
-  { id: "nhatrang", name: { ko: "나트랑", en: "Nha Trang", vi: "Nha Trang" } }
-];
+// 도시 목록은 cities.js (CITY_DB) 한 곳에서 관리해요 — 도시를 더할 때는 그 파일만 고쳐요
+const CITIES = CITY_DB.map(c => ({ ...c }));
 
 // 4) 세부 카테고리 (업체마다 저장되는 값, 관리자에서 고르는 목록. icon은 이모티콘)
 const CATEGORY_DETAIL = [

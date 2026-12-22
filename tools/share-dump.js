@@ -3,7 +3,7 @@
    사용: node tools/share-dump.js out.json */
 const fs = require("fs");
 const read = f => fs.readFileSync(f, "utf8").replace(/^const /gm, "var ");
-eval(read("config.js") + read("data.js") + read("shops.js") + read("catimgs.js"));
+eval(read("config.js") + read("cities.js") + read("data.js") + read("shops.js") + read("catimgs.js"));
 (async () => {
   let shops = SHOPS, src = "shops.js", cat = CAT_IMGS;
   try {
