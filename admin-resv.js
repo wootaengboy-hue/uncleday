@@ -189,7 +189,7 @@ function shopOpenBtns(ct) {
   const ph = String(ct.phone || "").split(/[,/·]/)[0].replace(/[^\d+]/g, "");
   const wa = ph.replace(/\D/g, "").replace(/^0/, "84");
   const its = typeof UDCT !== "undefined" ? UDCT.parse(ct.kakao) : [];
-  return (ph ? a("tel:" + ph, "📞 전화") + a("https://wa.me/" + wa, "왓츠앱 열기") : "")
+  return (ph ? a("tel:" + ph, "📞 전화") + (typeof UDCT !== "undefined" ? UDCT.link("whatsapp", "https://wa.me/" + wa, "왓츠앱 열기", { cls: "btn sm", msgSrc: "shopMsg" }) : a("https://wa.me/" + wa, "왓츠앱 열기")) : "")
     + (ct.email ? a("mailto:" + String(ct.email).split(/[,\s]+/)[0], "✉️ 이메일") : "")
     + (typeof UDCT !== "undefined" ? UDCT.html(its, { cls: "btn sm", msgSrc: "shopMsg" }) : (ct.kakao ? `<span class="hint">카톡 · 기타: ${esc(ct.kakao)}</span>` : ""));
 }

@@ -634,7 +634,7 @@ async function openBooking(id) {
           <pre class="msg-prev" id="shopMsg"></pre>
           <div class="btn-row">
             <button class="btn main" id="copyShop">📋 메시지 복사</button>
-            ${zaloLink(ct.zalo || ct.phone) ? `<a class="btn" href="${esc(zaloLink(ct.zalo || ct.phone))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">잘로 열기</a>` : ""}
+            ${zaloLink(ct.zalo || ct.phone) ? (typeof UDCT !== "undefined" ? UDCT.link("zalo", zaloLink(ct.zalo || ct.phone), "잘로 열기", { cls: "btn", msgSrc: "shopMsg" }) : `<a class="btn" href="${esc(zaloLink(ct.zalo || ct.phone))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">잘로 열기</a>`) : ""}
             ${typeof shopOpenBtns === "function" ? shopOpenBtns(ct) : ""}
             <a class="btn sm" href="partner.html#${esc(b.shop_token)}" target="_blank" rel="noopener">업체 화면 미리보기</a>
           </div>

@@ -28,7 +28,7 @@ async function staffLinks(shop) {
     if (r === undefined) { try { r = await LIVE.rpc("staff_shop_links", { sid: shop.id }); } catch (e) { r = null; } STAFF_LK[shop.id] = r; }
     if (!r || $("staffLinks") !== box) return;
     const RV = { todo: "정보 검수 대기", done: "정보 검수 완료", skip: "검수 안 함", none: "모아 온 정보 없음" };
-    box.innerHTML = `<span class="sl-k">🔧 직원만 보여요</span>${r.web ? `<a class="sl-b" href="${esc(r.web)}" target="_blank" rel="noopener">🌐 홈페이지</a>` : ""}${r.fb ? `<a class="sl-b fb" href="${esc(r.fb)}" target="_blank" rel="noopener">📘 페이스북</a>` : ""}
+    box.innerHTML = `<span class="sl-k">🔧 직원만 보여요</span>${r.web ? `<a class="sl-b" href="${esc(r.web)}" target="_blank" rel="noopener">🌐 홈페이지</a>` : ""}${r.fb ? (typeof UDCT !== "undefined" ? UDCT.link("facebook", r.fb, "페이스북", { cls: "sl-b" }) : `<a class="sl-b fb" href="${esc(r.fb)}" target="_blank" rel="noopener noreferrer">페이스북</a>`) : ""}
       ${!r.web && !r.fb ? `<span class="sl-none">등록된 링크 없음</span>` : ""}<span class="sl-st">${RV[r.review] || ""} · 사진 ${r.photo_ok ? "허락 ✓" : "허락 전"}</span><a class="sl-adm" href="admin.html#verify:${encodeURIComponent(shop.id)}">관리자에서 검수 →</a>`;
     box.hidden = false;
     staffContact(box, shop.id);
