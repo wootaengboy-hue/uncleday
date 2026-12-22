@@ -106,6 +106,7 @@ language sql immutable as $$ select encode(sha256(convert_to(coalesce(t, ''), 'u
 create or replace function public.contract_fail(p_ip text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
+  if coalesce(p_ip, 'unknown') = 'unknown' then return; end if;   -- IP 를 알 수 없으면 세지 않아요 (모두가 한 묶음이 돼서 전체가 잠기는 것을 막아요)
   insert into contract_fails (ip, n, first_at) values (p_ip, 1, now())
   on conflict (ip) do update set
     n = case when contract_fails.first_at < now() - interval '10 minutes' then 1 else contract_fails.n + 1 end,
@@ -115,7 +116,7 @@ begin
 end $$;
 create or replace function public.contract_locked(p_ip text) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from contract_fails where ip = p_ip and locked_until > now())
+  select p_ip is distinct from 'unknown' and exists (select 1 from contract_fails where ip = p_ip and locked_until > now())
 $$;
 
 -- 업체: 열쇠로 계약서 한 건 열기 (열쇠가 틀리거나 · 만료 · 이미 서명 · 취소 · 잠김 모두 같은 답: ok=false)
