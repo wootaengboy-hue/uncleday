@@ -15210,7 +15210,7 @@ end $$;
 --       -- select * from public.backup_u125_bookings;
 
 -- universe126: 웰 스파(well-spa) 마사지 메뉴 14줄 · 엉클데이 가격표 다시 (2026-12-23)
---  출처: 대표님이 보내 준 가게 메뉴 (키즈 마사지 90분은 없어서 뺌)
+--  출처: 대표님이 보내 준 가게 메뉴 (키즈 마사지 60 · 90분 모두 넣음)
 --  · 맨 앞 마사지 7줄을 새 메뉴 14줄로 바꿈 (분류가 있는 피부관리 4줄은 그대로)
 --  · 이름은 메뉴판 말 그대로: 시그니처 · 아로마 · 핫스톤 트리트먼트 / 썬번 케어 / 임산부 케어 / 발 · 키즈 마사지
 --  · 시그니처 '팁 포함 참고가' 문구는 팁이 별도라서 뺌 · 방문 전 참고에 '팁은 별도예요'는 비어 있을 때만
@@ -15346,6 +15346,15 @@ update public.shops
   },
   "min": 60,
   "price": 460000
+ },
+ {
+  "name": {
+   "ko": "키즈 마사지",
+   "en": "Kid Massage",
+   "vi": "Massage cho trẻ"
+  },
+  "min": 90,
+  "price": 580000
  }
 ]$j$::jsonb
          || coalesce((select jsonb_agg(m) from jsonb_array_elements(data->'menu') m where m ? 'sec'), '[]'::jsonb), true)
