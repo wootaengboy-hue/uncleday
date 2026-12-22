@@ -161,7 +161,7 @@
 ## 나트랑 업체
 - [화이트 스파 앤 네일](https://www.uncleday.com/s/white-spa-nail/): 나트랑에 있는 스파예요. 메뉴는 무제한 아트 젤네일 (약 55만동) 등 6가지이고, 가격은 550,000동부터예요 (엉클데이 확인 참고가). 특징: 한국인 사장, 손·발 동시 시술, 짐 보관. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [제이 스파](https://www.uncleday.com/s/j-spa/): 나트랑에 있는 마사지 숍이에요. 메뉴는 발 마사지 등 15가지이고, 가격은 530,000동부터예요 (엉클데이 확인 참고가). 특징: 신축급 시설, 해피아워 할인, 시내 중심. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [웰스파](https://www.uncleday.com/s/well-spa/): 나트랑에 있는 마사지 숍이에요. 메뉴는 시그니처 마사지 (아로마+핫스톤, 팁 포함 참고가) 등 11가지이고, 가격은 460,000동부터예요 (엉클데이 확인 참고가). 특징: 카톡 한국어 예약, 짐 보관·샤워, 개별 룸. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [웰스파](https://www.uncleday.com/s/well-spa/): 나트랑에 있는 마사지 숍이에요. 메뉴는 웰 스파 시그니처 트리트먼트 등 19가지이고, 가격은 460,000동부터예요 (엉클데이 확인 참고가). 특징: 카톡 한국어 예약, 짐 보관·샤워, 개별 룸. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [그랜드 스파](https://www.uncleday.com/s/grand-spa-nhatrang/): 나트랑에 있는 마사지 숍이에요. 메뉴는 그랜드 스파 황제 마사지 (핫스톤+허브볼+아로마오일) 등 17가지이고, 가격은 540,000동부터예요 (엉클데이 확인 참고가). 특징: 대가족·단체, 족욕, 허브볼. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [더블유 네일 스파](https://www.uncleday.com/s/w-spa-nail/): 나트랑에 있는 네일 · 속눈썹 숍이에요. 메뉴는 네일 아트 (사진 디자인 재현)이고, 가격은 상담할 때 안내해 드려요. 특징: 토탈 뷰티, 왁싱. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [루미 럭스 네일 앤 스파](https://www.uncleday.com/s/lumi-lux-nail/): 나트랑에 있는 네일 · 속눈썹 숍이에요. 메뉴는 젤 네일 (20만~50만동) 등 3가지이고, 가격은 200,000동부터예요 (엉클데이 확인 참고가). 특징: 젤·아크릴, 네일 아트. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -226,26 +226,26 @@ Shop and city pages translated from Uncle Day's own data (shop names, descriptio
 
 ## 블로그 (엉클데이 업체 데이터로 쓴 글)
 - [마사지 · 스파에서 쓰는 베트남어](https://www.uncleday.com/blog/vietnamese-for-spa/): 세기 조절 · 아픈 곳 · 수건 · 결제 표현과 읽는 법
-- [커플 · 가족 여행에 좋은 다낭 뷰티샵 추천 (피부 · 네일 · 헤어) — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-1/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭 용다리 근처 마사지 — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-dragon-bridge-2/): 업체 10곳 · 정보 확인 2026-12-21
-- [한시장 근처 마사지 추천 — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-3/): 업체 10곳 · 정보 확인 2026-12-21
-- [출국 전 받기 좋은 다낭 공항 근처 마사지 추천 — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-danang-airport-6/): 업체 4곳 · 정보 확인 2026-12-15
-- [가족 · 친구끼리 여행에 좋은 다낭 뷰티샵 추천 (피부 · 네일 · 헤어) — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-7/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭 미케 비치 근처 마사지 추천 — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-my-khe-8/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭 한국어 상담 되는 피부과 · 성형 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-clinic-9/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭 마사지 여행 후 피로를 풀고 편안한 휴식 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-10/): 업체 10곳 · 정보 확인 2026-12-21
-- [관광 후 피로 풀기 좋은 다낭 뷰티샵 추천 (피부 · 네일 · 헤어) — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-13/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭 긴급상황 발생 시 대처법과 연락처 총정리](https://www.uncleday.com/blog/danang-guide-14/): 업체 6곳 · 정보 확인 2026-12-09
-- [다낭 실시간 날씨 확인법과 날씨별 여행 팁](https://www.uncleday.com/blog/danang-guide-15/): 업체 6곳 · 정보 확인 2026-12-09
-- [관광 후 피로 풀기 좋은 다낭 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-16/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭 여행 일정 계획, 3박 4일 동선 짜는 법](https://www.uncleday.com/blog/danang-guide-17/): 업체 6곳 · 정보 확인 2026-12-09
-- [다낭 여행 준비물 체크리스트, 빠짐없이 챙기는 법](https://www.uncleday.com/blog/danang-guide-18/): 업체 6곳 · 정보 확인 2026-12-09
-- [한국어 되는 다낭 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-korean-19/): 업체 8곳 · 정보 확인 2026-12-15
-- [다낭 네일 · 속눈썹 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-nail-21/): 업체 7곳 · 정보 확인 2026-12-21
-- [환전하고 들르기 좋은 다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-22/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭여행 마사지 편의 FAQ — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-23/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-32/): 업체 10곳 · 정보 확인 2026-12-21
-- [관광 후 피로 풀기 좋은 다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-46/): 업체 10곳 · 정보 확인 2026-12-21
-- [남자 피지관리 중요성, 다낭 여행 전에 알아둘 점](https://www.uncleday.com/blog/danang-guide-47/): 업체 10곳 · 정보 확인 2026-12-21
-- [다낭 발 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-foot-48/): 업체 5곳 · 정보 확인 2026-12-15
-- [다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-49/): 업체 10곳 · 정보 확인 2026-12-21
+- [커플 · 가족 여행에 좋은 다낭 뷰티샵 추천 (피부 · 네일 · 헤어) — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-1/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 용다리 근처 마사지 — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-dragon-bridge-2/): 업체 10곳 · 정보 확인 2026-12-22
+- [한시장 근처 마사지 추천 — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-3/): 업체 10곳 · 정보 확인 2026-12-22
+- [출국 전 받기 좋은 다낭 공항 근처 마사지 추천 — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-danang-airport-6/): 업체 4곳 · 정보 확인 2026-12-22
+- [가족 · 친구끼리 여행에 좋은 다낭 뷰티샵 추천 (피부 · 네일 · 헤어) — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-7/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 미케 비치 근처 마사지 추천 — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-my-khe-8/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 한국어 상담 되는 피부과 · 성형 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-clinic-9/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 마사지 여행 후 피로를 풀고 편안한 휴식 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-10/): 업체 10곳 · 정보 확인 2026-12-22
+- [관광 후 피로 풀기 좋은 다낭 뷰티샵 추천 (피부 · 네일 · 헤어) — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-13/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 긴급상황 발생 시 대처법과 연락처 총정리](https://www.uncleday.com/blog/danang-guide-14/): 업체 6곳 · 정보 확인 2026-12-22
+- [다낭 실시간 날씨 확인법과 날씨별 여행 팁](https://www.uncleday.com/blog/danang-guide-15/): 업체 6곳 · 정보 확인 2026-12-22
+- [관광 후 피로 풀기 좋은 다낭 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-16/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 여행 일정 계획, 3박 4일 동선 짜는 법](https://www.uncleday.com/blog/danang-guide-17/): 업체 6곳 · 정보 확인 2026-12-22
+- [다낭 여행 준비물 체크리스트, 빠짐없이 챙기는 법](https://www.uncleday.com/blog/danang-guide-18/): 업체 6곳 · 정보 확인 2026-12-22
+- [한국어 되는 다낭 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-korean-19/): 업체 8곳 · 정보 확인 2026-12-22
+- [다낭 네일 · 속눈썹 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-nail-21/): 업체 7곳 · 정보 확인 2026-12-22
+- [환전하고 들르기 좋은 다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-22/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭여행 마사지 편의 FAQ — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-23/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-32/): 업체 10곳 · 정보 확인 2026-12-22
+- [관광 후 피로 풀기 좋은 다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-46/): 업체 10곳 · 정보 확인 2026-12-22
+- [남자 피지관리 중요성, 다낭 여행 전에 알아둘 점](https://www.uncleday.com/blog/danang-guide-47/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 발 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-foot-48/): 업체 5곳 · 정보 확인 2026-12-22
+- [다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-49/): 업체 10곳 · 정보 확인 2026-12-22
