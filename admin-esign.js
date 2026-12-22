@@ -154,6 +154,16 @@ async function esSigSetup(after) {
   };
 }
 
+/* 전자서명으로 보내는 계약서: 서명 · 도장 빈칸을 '전자서명으로 갈음'으로 바꾸고 안내 문장을 붙여요 (링크를 만들 때 얼려지는 본문에만 · 수동 PDF 양식은 그대로) */
+function esSignify(html) {
+  let h = String(html || "");
+  const E_KO = "전자서명으로 갈음 (뒤쪽 서명 쪽 · 서명 확인서 참고)", E_VI = "Ký điện tử thay thế (xem trang chữ ký và giấy xác nhận ở cuối)";
+  h = h.replace(/(서명 또는 도장\s*:\s*)_{4,}/g, "$1" + E_KO).replace(/(Ký tên hoặc đóng dấu\s*:\s*)_{4,}/g, "$1" + E_VI);
+  h = h.replace(/(<p>\s*계약일\s*:[^<]*<\/p>)(?!<p class="es-note-sign">)/, '$1<p class="es-note-sign">※ 이 계약은 전자서명으로 체결해요. 아래 서명 · 도장란은 전자서명(서명 쪽과 서명 확인서)으로 갈음해요.</p>');
+  h = h.replace(/(<p>\s*Ngày ký\s*:[^<]*<\/p>)(?!<p class="es-note-sign">)/, '$1<p class="es-note-sign">※ Hợp đồng này được ký bằng chữ ký điện tử. Phần chữ ký/đóng dấu bên dưới được thay thế bằng chữ ký điện tử (trang chữ ký và giấy xác nhận).</p>');
+  return h;
+}
+
 /* ---------- 링크 만들기 (업체 → 📄 계약서 창에서 불러요) ---------- */
 async function esCreate(ctx) {
   // ctx: { shopId, name, lang, html, rate, miss, brackets, c }
@@ -182,7 +192,7 @@ async function esCreate(ctx) {
     if (ctx.brackets && !confirm(`[대괄호] ${ctx.brackets}개가 남아 있어요.\n그대로 만들까요?`)) return;
     const b = d.querySelector("[data-yes]"); b.disabled = true; b.textContent = "만드는 중…";
     try {
-      const x = await sb.rpc("contract_issue", { p_shop_id: ctx.shopId, p_lang: ctx.lang, p_html: ctx.html, p_rate: ctx.rate ? +ctx.rate : null, p_days: +d.querySelector("#esD").value, p_test: d.querySelector("#esTs").checked, p_replace: old ? old.id : null });
+      const x = await sb.rpc("contract_issue", { p_shop_id: ctx.shopId, p_lang: ctx.lang, p_html: esSignify(ctx.html), p_rate: ctx.rate ? +ctx.rate : null, p_days: +d.querySelector("#esD").value, p_test: d.querySelector("#esTs").checked, p_replace: old ? old.id : null });
       if (x.error) throw x.error;
       d.remove(); ES.loaded = false;
       esLinkShow({ shopId: ctx.shopId, name: ctx.name, key: x.data.key, expires: x.data.expires_at, version: x.data.version, c: ctx.c });
