@@ -111,13 +111,36 @@ async function esSigSetup(after) {
     ${cur && cur.image ? `<div class="es-box"><div class="es-note">지금 저장된 서명 (${esc(cur.signer || "")}${cur.title ? " · " + esc(cur.title) : ""})</div><img class="es-sig" alt="" src="${esc(cur.image)}"></div>` : `<p class="es-warnb">아직 서명이 없어요</p>`}
     <div class="ct-grid"><label class="f"><span>서명자 이름</span><input id="esN" value="${esc((cur && cur.signer) || "")}" autocomplete="off" placeholder="대표자 이름"></label><label class="f"><span>직함</span><input id="esT" value="${esc((cur && cur.title) || "")}" autocomplete="off" placeholder="예: 대표 / CEO"></label></div>
     <canvas class="es-pad" id="esP"></canvas>
-    <div class="es-acts" style="margin-top:6px"><button class="btn sm" id="esClr">지우기</button><button class="btn sm" id="esTyped">Aa 이름으로 서명 만들기</button></div>
+    <div class="es-acts" style="margin-top:6px"><button class="btn sm" id="esClr">지우기</button><button class="btn sm" id="esTyped">Aa 이름으로 서명 만들기</button><button class="btn sm" id="esUp">📁 PNG 올리기</button><input type="file" id="esFile" accept="image/png" hidden></div>
+    <div class="es-note">투명 배경 PNG 를 올리면 그 서명을 써요. 올린 서명은 저장소가 아니라 관리자 전용 설정 표에만 저장돼요.</div>
     <div id="esTv" class="es-note" style="margin-top:6px"></div>
     <p class="es-note">서명 그림은 관리자만 볼 수 있는 곳(설정)에 저장돼요. 이미 만든 계약에는 영향이 없고, 앞으로 만드는 계약부터 새 서명이 붙어요.</p>
     <div class="btns"><button class="btn" data-no>닫기</button><button class="btn main" data-yes>저장</button></div></div>`;
   document.body.appendChild(d);
   const pad = UDPad.draw(d.querySelector("#esP"), { onChange: () => { typed = null; d.querySelector("#esTv").innerHTML = ""; } });
   let typed = null;
+  d.querySelector("#esUp").onclick = () => d.querySelector("#esFile").click();
+  d.querySelector("#esFile").onchange = async (ev) => {
+    const f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    if (f.type !== "image/png") { toast("PNG 파일만 올릴 수 있어요"); return; }
+    if (f.size > 3 * 1024 * 1024) { toast("파일이 너무 커요 (3MB 이하)"); return; }
+    try {
+      const url = URL.createObjectURL(f);
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("png")); i.src = url; });
+      URL.revokeObjectURL(url);
+      const w0 = img.naturalWidth, h0 = img.naturalHeight;
+      if (!w0 || !h0 || w0 < 40 || h0 < 20) { toast("그림이 너무 작아요"); return; }
+      const k = Math.min(1, 640 / w0), cv = document.createElement("canvas");
+      cv.width = Math.round(w0 * k); cv.height = Math.round(h0 * k);
+      const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, cv.width, cv.height);
+      const px = cx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0;
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 250) clear++;
+      if (clear < px.length / 4 * 0.02 && !confirm("배경이 투명하지 않은 것 같아요.\n흰 네모가 계약서에 그대로 보일 수 있어요. 그래도 쓸까요?")) return;
+      pad.clear(); typed = cv.toDataURL("image/png");
+      d.querySelector("#esTv").innerHTML = `올린 서명 (투명 배경 확인용 회색 바탕): <img class="es-sig" alt="" style="background:#d8d8d8" src="${typed}">`;
+    } catch (e) { toast("PNG 를 읽지 못했어요"); }
+  };
   d.querySelector("#esClr").onclick = () => { pad.clear(); typed = null; d.querySelector("#esTv").innerHTML = ""; };
   d.querySelector("#esTyped").onclick = () => { const n = d.querySelector("#esN").value.trim(); if (!n) { toast("이름을 먼저 적어 주세요"); return; } typed = UDPad.typed(n); d.querySelector("#esTv").innerHTML = typed ? `이름으로 만든 서명: <img class="es-sig" alt="" src="${typed}">` : ""; };
   d.querySelector("[data-no]").onclick = () => d.remove();
