@@ -182,15 +182,16 @@ function kakaoLink(v) {
   const s = String(v || ""), ch = s.match(/pf\.kakao\.com\/(_[A-Za-z0-9]+)/), op = s.match(/open\.kakao\.com\/o\/[A-Za-z0-9]+/);
   return ch ? "https://pf.kakao.com/" + ch[1] + "/chat" : op ? "https://" + op[0] : "";
 }
-// 계약 정보의 연락 수단을 여는 버튼 (관리자 전용 값)
+// 계약 정보의 연락 수단을 여는 버튼 (관리자 전용 값) · 카톡 / 기타 메신저 칸은 staff-contact.js 가 읽어서 이름표별 버튼으로
+//   예약 상세에서 열 때는 만들어 둔 업체 알림 문구(#shopMsg)가 클립보드에 복사돼요 (자동으로 보내지 않아요)
 function shopOpenBtns(ct) {
   const a = (href, label) => `<a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${label}</a>`;
   const ph = String(ct.phone || "").split(/[,/·]/)[0].replace(/[^\d+]/g, "");
   const wa = ph.replace(/\D/g, "").replace(/^0/, "84");
+  const its = typeof UDCT !== "undefined" ? UDCT.parse(ct.kakao) : [];
   return (ph ? a("tel:" + ph, "📞 전화") + a("https://wa.me/" + wa, "왓츠앱 열기") : "")
     + (ct.email ? a("mailto:" + String(ct.email).split(/[,\s]+/)[0], "✉️ 이메일") : "")
-    + (kakaoLink(ct.kakao) ? a(kakaoLink(ct.kakao), "💬 업체 카톡 열기") : "")
-    + (ct.kakao ? `<span class="hint">카톡 · 기타: ${esc(ct.kakao)}</span>` : "");
+    + (typeof UDCT !== "undefined" ? UDCT.html(its, { cls: "btn sm", msgSrc: "shopMsg" }) : (ct.kakao ? `<span class="hint">카톡 · 기타: ${esc(ct.kakao)}</span>` : ""));
 }
 // 예약 상세에 희망 날짜 한 줄
 async function loadBkWish(b) {

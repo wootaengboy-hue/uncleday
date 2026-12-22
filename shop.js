@@ -15,13 +15,11 @@ async function staffContact(box, id) {
       ct = r.ok ? ((await r.json())[0] || {}).contract || null : null; } catch (e) { ct = null; }
     STAFF_LK["ct:" + id] = ct;
   }
-  if (!ct || $("staffLinks") !== box || box.querySelector(".sl-kk, .sl-zl")) return;
-  const k = String(ct.kakao || ""), ch = k.match(/pf\.kakao\.com\/(_[A-Za-z0-9]+)/), op = k.match(/open\.kakao\.com\/o\/[A-Za-z0-9]+/);
-  const kk = ch ? "https://pf.kakao.com/" + ch[1] + "/chat" : op ? "https://" + op[0] : "";
-  const z = String(ct.zalo || ""), zu = z.match(/zalo\.me\/[A-Za-z0-9/_-]+/), zd = z.split(/[,/·]/)[0].replace(/\D/g, "").replace(/^84/, "0");
-  const zl = zu ? "https://" + zu[0] : zd.length >= 9 ? "https://zalo.me/" + zd : "";
-  const a = (href, cls, label) => `<a class="sl-b ${cls}" href="${esc(href)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${label}</a>`;
-  box.querySelector(".sl-k").insertAdjacentHTML("afterend", (kk ? a(kk, "sl-kk", "💬 업체 카톡 채팅") : "") + (zl ? a(zl, "sl-zl", "잘로 열기") : ""));
+  if (!ct || $("staffLinks") !== box || box.querySelector(".udct")) return;
+  // 칸에 적힌 글자를 이름표 · 주소 · 번호로 읽어 열기 버튼으로 (staff-contact.js · 열기만 하고 보내지 않아요 · noreferrer)
+  if (typeof UDCT === "undefined") return;
+  const its = UDCT.all([[ct.kakao], [ct.zalo, { bare: "zalo" }]]);
+  box.querySelector(".sl-k").insertAdjacentHTML("afterend", UDCT.html(its, { cls: "sl-b" }));
 }
 async function staffLinks(shop) {
   const fill = async () => {

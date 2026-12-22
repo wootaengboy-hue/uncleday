@@ -252,8 +252,10 @@ function openEditor(id, preset, opts = {}) {
         <div class="three">
           <label class="f"><span>전화</span><input data-c="phone" value="${esc(pv.contract.phone || "")}" placeholder="+84 …"></label>
           <label class="f"><span>잘로(Zalo)</span><input data-c="zalo" value="${esc(pv.contract.zalo || "")}" placeholder="전화번호 또는 링크"></label>
-          <label class="f"><span>카카오톡 / 기타 메신저</span><input data-c="kakao" value="${esc(pv.contract.kakao || "")}" placeholder="채널 주소(pf.kakao.com/_…)를 넣으면 예약 화면에서 바로 열려요"></label>
+          <label class="f"><span>카카오톡 / 기타 메신저</span><input data-c="kakao" value="${esc(pv.contract.kakao || "")}" placeholder="카톡 https://open.kakao.com/…  왓츠앱 +84 90 000 0000  잘로 https://zalo.me/…"></label>
         </div>
+        <div class="hint" style="margin:-4px 0 4px">이름표(카톡 · 왓츠앱 · 잘로 · 라인)와 주소나 번호를 적으면 열기 버튼이 만들어져요 · 여러 개는 쉼표나 줄바꿈으로 나눠 적어요</div>
+        <div class="btn-row" id="ctOpenRow" aria-live="polite"></div>
         <div class="two">
           <label class="f"><span>업체 예약 알림 언어</span><select data-c="msgLang">${[["vi", "베트남어"], ["en", "영어"], ["ko", "한국어"]].map(([k, n]) => `<option value="${k}" ${(pv.contract.msgLang || "vi") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
           <label class="f"><span>정산 방법 (계좌·주기 등)</span><input data-c="settle" value="${esc(pv.contract.settle || "")}" placeholder="예: 매월 5일 계좌이체, Vietcombank …"></label>
@@ -395,7 +397,11 @@ function openEditor(id, preset, opts = {}) {
   });
   $("idIn").oninput = () => { idTouched = true; };
   $("cRate").oninput = () => { pv.commission_rate = Math.min(100, Math.max(0, +$("cRate").value || 0)); };
-  $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; });
+  // 적은 글자가 제대로 읽혔는지 바로 눌러 볼 수 있게 (열기만 해요 · 보내지 않아요)
+  const ctOpen = () => { const row = $("ctOpenRow"); if (!row) return; const its = typeof UDCT !== "undefined" ? UDCT.all([[pv.contract.kakao], [pv.contract.zalo, { bare: "zalo" }]]) : [];
+    row.innerHTML = its.length ? UDCT.html(its, { cls: "btn sm" }) : `<span class="hint">${(pv.contract.kakao || pv.contract.zalo) ? "읽을 수 있는 이름표 · 주소가 없어요" : ""}</span>`; };
+  $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; if (el.dataset.c === "kakao" || el.dataset.c === "zalo") ctOpen(); });
+  ctOpen();
   if (typeof drawOwnerBox === "function") drawOwnerBox(s.id, isNew || !shops.some(x => x.id === s.id), (s.name && (s.name.vi || s.name.en || s.name.ko)) || s.id);
   if ($("prSendBtn")) $("prSendBtn").onclick = () => { if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 제안서를 만들 수 있어요"); return; } udEnsure("proposal").then(() => openProposal(s.id)).catch(() => {}); };
   $("ctSendBtn").onclick = () => { if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 계약서를 보낼 수 있어요"); return; } openContractSend(s.id, pv); };

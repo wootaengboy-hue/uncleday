@@ -929,6 +929,8 @@ footer .foot-priv, footer .foot-priv:visited { color: #fff; }
 .staff-links .sl-b{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:13px;font-weight:600;text-decoration:none}
 .staff-links .sl-b:hover{border-color:#2563eb;color:#2563eb}.staff-links .sl-b.fb{color:#1d4ed8}
 .staff-links .sl-b.sl-kk{background:#FEE500;border-color:#FEE500;color:#191600}.staff-links .sl-b.sl-zl{background:#0068ff;border-color:#0068ff;color:#fff}
+.staff-links button.sl-b{font-family:inherit;cursor:pointer}
+.staff-links .sl-b.udct-kakao{background:#FEE500;border-color:#FEE500;color:#191600}.staff-links .sl-b.udct-whatsapp{background:#25D366;border-color:#25D366;color:#052e16}.staff-links .sl-b.udct-zalo{background:#0068ff;border-color:#0068ff;color:#fff}.staff-links .sl-b.udct-line{background:#06C755;border-color:#06C755;color:#fff}.staff-links .sl-b.udct-telegram{background:#229ED9;border-color:#229ED9;color:#fff}
 .staff-links .sl-st,.staff-links .sl-none{font-size:12px;color:#64748b}
 .staff-links .sl-adm{margin-left:auto;font-size:12px;color:#2563eb;text-decoration:none}
 
