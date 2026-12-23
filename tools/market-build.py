@@ -5,7 +5,8 @@ import json, os, html, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 M = json.load(open("data/markets.json", encoding="utf-8"))
 SITE = "https://www.uncleday.com"
-V_CSS = "20261224a"
+V_CSS = "20261224b"
+V_JS = "20261224a"
 e = html.escape
 HAS_MAP = os.path.exists("data/hansijang.json")
 tpl = open("travel/index.html", encoding="utf-8").read()
@@ -21,13 +22,15 @@ TOP = tpl[tpl.index("<body>"):tpl.index("<main")]
 def mapurl(pid): return f"https://www.google.com/maps/place/?q=place_id:{pid}"
 def ul(xs): return "<ul>" + "".join(f"<li>{e(x)}</li>" for x in xs) + "</ul>"
 
+EXTRA_JS = "".join(f'<script src="/{f}?v={V_JS}"></script>\n' for f in ["hsj-map.js", "hsj-route.js", "hsj-ui.js"])   # 한시장 지도 스크립트 (한시장 페이지에만)
+MAPPAGE = False
 def page(title, desc, path, body, ld):
     h = head_pre + f"<title>{e(title)}</title>\n<meta name=\"description\" content=\"{e(desc)}\">\n<link rel=\"canonical\" href=\"{SITE}{path}\">\n"
     h += f"<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"엉클데이 Uncle Day\">\n<meta property=\"og:title\" content=\"{e(title)}\">\n<meta property=\"og:description\" content=\"{e(desc)}\">\n"
     h += '<meta property="og:image" content="https://www.uncleday.com/images/og-voucher.jpg?v=2">\n<meta property="og:locale" content="ko_KR">\n<meta name="twitter:card" content="summary_large_image">\n'
     h += HEAD_REST.replace("\n</head>", "") + CSS_LINK
     h += "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld) + "</head>\n"
-    return h + TOP + body + "\n" + TAIL
+    return h + TOP + body + "\n" + (TAIL.replace("</body>", EXTRA_JS + "</body>") if EXTRA_JS and MAPPAGE else TAIL)
 
 def crumbs(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items)]}
@@ -52,6 +55,7 @@ open("travel/market/index.html", "w", encoding="utf-8", newline="\n").write(page
 
 for m in mk:
     src = [s for s in M["sources"] if m["id"] in s["for"]]
+    MAPPAGE = bool(m["map"] and HAS_MAP)
     hours = f'<p>운영 시간은 공식 안내로 확인하지 못해 적지 않았어요. 가기 전에 구글 지도에서 확인해 주세요.</p>' if not m.get("hours") else f'<p>{e(m["hours"]["text"])} (확인일 {e(m["hours"]["date"])})</p>'
     mapsec = ""
     if m["map"] and HAS_MAP:

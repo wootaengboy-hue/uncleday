@@ -19,3 +19,43 @@
 .mk-note { color: #5f6b78; }
 .mk-credit { margin: 8px 0 0; font-size: 12.5px; color: #5f6b78; }
 @media (max-width: 520px) { .mk-grid { grid-template-columns: 1fr; } }
+
+/* 한시장 호수 지도 (hsj-ui.js · hsj-map.js) */
+.hs-wrap { display: grid; gap: 8px; }
+.hs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.hs-btn { min-height: 44px; padding: 0 14px; font: inherit; font-weight: 700; color: var(--navy, #0E2843); background: #fff; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; cursor: pointer; }
+.hs-btn[aria-pressed="true"] { background: #FFE9D2; border-color: #C45100; color: #7A3300; }
+.hs-floors { display: flex; gap: 8px; }
+.hs-floors .hs-btn { flex: 1; }
+.hs-search { display: flex; gap: 8px; }
+.hs-search input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; background: #fff; color: var(--navy, #0E2843); }
+.hs-go { background: #F06000; border-color: #F06000; color: #fff; font-size: 16px; font-weight: 800; }
+.hs-go:hover { background: #D95700; }
+.hs-err { min-height: 18px; font-size: 13px; color: #B3261E; }
+.hs-mapbox { position: relative; background: #FFF6EA; border: 1px solid #E8CDAA; border-radius: 12px; padding: 6px; touch-action: pan-y; }
+.hs-mapbox svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.hs-tools { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
+.hs-ic { width: 44px; padding: 0; font-size: 20px; line-height: 1; box-shadow: 0 1px 3px rgba(14, 40, 67, .2); }
+.hs-pan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.hs-fleg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #5f6b78; }
+.hs-fl { display: inline-flex; align-items: center; gap: 5px; }
+.hs-leg { display: flex; flex-wrap: wrap; gap: 6px; }
+.hs-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font: inherit; font-size: 13.5px; background: #fff; color: var(--navy, #0E2843); border: 1px solid var(--line, #EEE2CB); border-radius: 12px; cursor: pointer; }
+.hs-chip[aria-pressed="true"] { background: #FFE9D2; border-color: #C45100; color: #7A3300; }
+.hs-sw { width: 12px; height: 12px; border-radius: 3px; border: 1px solid; display: inline-block; }
+.hs-panel { background: #F7F1E8; border-radius: 12px; padding: 12px 14px; line-height: 1.6; color: var(--navy, #0E2843); overflow-wrap: anywhere; }
+.hs-pt { font-weight: 800; }
+.hs-pl { color: #5f6b78; }
+.hs-pb { margin-top: 8px; display: grid; gap: 8px; }
+.hs-ext:empty, .hs-nav:empty { display: none; }
+/* SVG 안 (CSS 변수 · 클래스) */
+.hs-floor { fill: #FFFDF8; stroke: #E8CDAA; stroke-width: .5; }
+.hs-b, .hs-f { cursor: pointer; }
+.hs-hl { fill: none; stroke: #0E2843; }
+.hs-t { fill: #0E2843; pointer-events: none; font-family: inherit; }
+.hs-route { fill: none; stroke: #C45100; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 0; pointer-events: none; }
+.hs-rs { fill: #116241; stroke: #fff; stroke-width: .8; pointer-events: none; }
+.hs-re { fill: #C45100; stroke: #fff; stroke-width: .8; pointer-events: none; }
+.hs-you { fill: #1B6EF3; stroke: #fff; stroke-width: 1; pointer-events: none; }
+.hs-sdot { fill: #116241; stroke: #fff; stroke-width: .3; pointer-events: none; }
+@media (max-width: 360px) { .hs-btn { padding: 0 10px; } }
