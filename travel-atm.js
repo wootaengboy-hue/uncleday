@@ -34,7 +34,7 @@
       warn: "이 안내는 참고용이에요. 실제와 다를 수 있어요. 맞지 않는 곳은 아래 ATM 목록의 [이 ATM에서 써 봤어요] 버튼으로 알려 주세요. 확인한 뒤 고칠게요.",
       bankPickH: "은행 골라서 보기", bankAll: "전체 은행", bankOnly: "{b} ATM만 보는 중 · 수수료 여부와 상관없이 모두 보여 드려요", walk: "도보", car: "차", estNote: "🚶 · 🚗 시간은 직선거리로 어림한 값이에요. 길 · 교통에 따라 달라져요.",
       share: "🔗 이 페이지 공유하기", shareCopied: "✅ 주소를 복사했어요", shareTitle: "내 카드로 수수료 없이 뽑는 ATM 찾기 · 엉클데이",
-      guideGo: "📖 그림으로 사용법 보기",
+      guideGo: "📖 그림으로 사용법 보기", chipTip: "👆 은행을 누르면 현금 인출 방법을 안내해요",
       rideTitle: "차 부르기 (이 ATM으로)", rideCopied: "✅ 도착지 좌표를 복사했어요. 앱에서 도착지에 붙여 넣어 주세요.", ridePc: "휴대폰에서 누르면 앱이 열려요. 좌표를 복사했어요.", rideNone: "이 은행 ATM은 목록에 없어요.",
       limitChip: "1회 {n}", limitUnk: "한도 확인 필요", prev: "이전 카드", next: "다음 카드", cardsAria: "내 카드 고르기",
     },
@@ -66,7 +66,7 @@
       warn: "This guide is for reference only and may differ from reality. If something is wrong, tap [I used this ATM] on an ATM below and tell us. We will check and fix it.",
       bankPickH: "Show one bank only", bankAll: "All banks", bankOnly: "Showing {b} ATMs only, with or without a fee", walk: "Walk", car: "Car", estNote: "🚶 · 🚗 times are rough estimates from straight-line distance. Roads and traffic change them.",
       share: "🔗 Share this page", shareCopied: "✅ Link copied", shareTitle: "Find fee-free ATMs for your card · Uncle Day",
-      guideGo: "📖 Step-by-step guide",
+      guideGo: "📖 Step-by-step guide", chipTip: "👆 Tap a bank to see how to withdraw cash",
       rideTitle: "Call a ride to this ATM", rideCopied: "✅ Destination coordinates copied. Paste them into the app.", ridePc: "On a phone the app opens. Coordinates are copied.", rideNone: "This bank has no ATM in the list.",
       limitChip: "{n} per withdrawal", limitUnk: "Limit not confirmed", prev: "Previous cards", next: "Next cards", cardsAria: "Choose your card",
     },
@@ -180,7 +180,7 @@
     const tb = tableKeys(), by = v => tb.filter(k => verdict(card, k) === v);
     const free = by("free"), cond = by("cond"), fee = by("fee"), unkT = by("unk");
     const unkO = Object.keys(M.banks).filter(k => !M.banks[k].table);
-    const row = (ic, h, keys, cls, extra) => keys.length ? `<div class="bk-row"><h3>${ic} ${esc(h)}</h3>${extra || ""}<ul class="bk-chips">${keys.map(k => bkChip(k, cls, true)).join("")}</ul></div>` : "";
+    const row = (ic, h, keys, cls, extra) => keys.length ? `<div class="bk-row"><h3>${ic} ${esc(h)}</h3>${extra || ""}<p class="bk-tip">${esc(t("chipTip"))}</p><ul class="bk-chips">${keys.map(k => bkChip(k, cls, true)).join("")}</ul></div>` : "";
     const ctext = card.cond && card.cond.text ? `<p class="bk-cond"><b>${esc(t("gCondNote"))}</b> ${esc(card.cond.text)}</p>` : "";
     box.innerHTML = row("🟢", t("gFree"), free, "free") + row("🟡", t("gCond"), cond, "cond", ctext) + row("🔴", t("gFee"), fee, "fee")
       + `<details class="bk-unk"><summary>⚪ ${esc(t("gUnk"))}</summary><p>${esc(t("gUnkBody"))}</p>

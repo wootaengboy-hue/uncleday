@@ -227,3 +227,4 @@ a.tg-card:hover { border-color: #b9c4d0; }
 .ta-banknav { margin: 14px 0; } .ta-banknav h2 { margin: 0 0 8px; font-size: 16px; }
 .tb-oth img { display: block; height: 24px; width: auto; max-width: 96px; object-fit: contain; }
 .tb-oth:has(img) { padding: 0 12px; }
+.bk-tip { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #B04700; }

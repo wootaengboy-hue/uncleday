@@ -6,6 +6,7 @@
   "use strict";
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  if (typeof drawCommon === "function") drawCommon();   // 머리글 · 꼬리글 (로고 · 언어 · 상담 버튼)
   const bank = document.body.dataset.bank;
   const q = new URLSearchParams(location.search);
   let M = null, steps = [], cur = 0;
