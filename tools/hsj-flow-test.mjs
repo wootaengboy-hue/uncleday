@@ -1,7 +1,8 @@
 // 한시장 길 안내 화살표 자동 시험 (안내 시작 전 흐름 · 걷는 중 앞쪽 화살표 · 층 바꿈 · 회전 · 일시정지 · 성능)
 //   사용: node tools/hsj-flow-test.mjs <walk|rot|floor|pause|preview|turn|reduced|kiosk|perf|all>   (TAG=before|after · SITE_ROOT=예전 폴더)
 //   화면은 실제 업체 자료이고, 캡처에는 "테스트 데이터" 표시가 붙어요. 전(경로선) 폴더에서는 화살표 검사가 '없음'으로 나와요.
-import { open, cap, R, finish, PAGE } from "./hsj-test-lib.mjs";
+import { open, cap as cap0, R, finish, PAGE } from "./hsj-test-lib.mjs";
+const cap = async (pg, name, clip) => { await pg.evaluate(() => { const t = document.getElementById("hsToast"); if (t) t.style.display = "none"; }); return cap0(pg, name, clip); };   // 처음 한 번 뜨는 사용법 말풍선은 캡처에서 가려요
 const which = process.argv[2] || "all", TAG = process.env.TAG || "after", errs = [];
 const want = k => which === "all" || which === k;
 const SIZES = [[390, 844, "390"], [1440, 900, "1440"]];
@@ -62,6 +63,36 @@ if (want("walk")) {
     R(`w4-${rot}`, `회전 ${rot}° 화살표 방향이 그 자리 길 방향과 2° 이내`, dt > 20 && dbad === 0, `${dt}개 · 최대 ${maxd.toFixed(2)}°`);
     if (rot === 0 || rot === 90 || rot === 180) { await pg.evaluate(() => HSJUI.walk.cfg.speedPerSec = 190); await cap(pg, `hsj-flow-${TAG}-390-walk-r${rot}`, "frame"); }
     await pg.evaluate(() => HSJUI.walk.stop(true)); await pg.waitForTimeout(150);
+  }
+}
+
+
+/* ── 안내 시작 전 미리보기 ── */
+if (want("preview")) {
+  for (const [w, h, name] of SIZES) {
+    const o = await open({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: w < 700 }, PAGE, errs); await o.pg.addScriptTag({ content: LIB }); const q = o.pg;
+    for (const rot of (name === "390" ? [0, 90, 180] : [0, 270])) {
+      const far = await q.evaluate(([rot]) => { const U = HSJUI; U.walk.stop(true); U.nav.clear(); U.rotateTo(rot, 0); U.setFloor(1); U.cam.home(0); const g = U.nav.starts.filter(s => s.id === "gate03")[0]; let best = null; U.data[1].booths.forEach((b, i) => { if (!/^\d{3}$/.test(b[0])) return; const d = Math.hypot(b[2] - g.x, b[3] - g.y); if (!best || d > best.d) best = { d, n: b[0] }; }); T.route("gate03", best.n, 1); return best.n; }, [rot]);
+      await q.waitForTimeout(700);
+      const m = await q.evaluate(() => { const U = HSJUI, pts = T.path(1), ar = T.arrows().map(T.tf), ppu = U.cam.ppu(); let off = 0, dm = 0; ar.forEach(a => { const n = T.nearSeg(pts, a.x, a.y); off = Math.max(off, n.d * ppu); let d = Math.abs(n.a - a.a) % 360; d = d > 180 ? 360 - d : d; dm = Math.max(dm, d); }); const pos = ar.map(a => [a.x, a.y]); let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); const minGap = ar.length ? L * ppu / ar.length : 1e9; return { lines: document.querySelectorAll("#hsOver polyline, #hsOver .hs-route").length, n: ar.length, off, dm, minGap, p0: pos[0], ppu }; });
+      R(`p1-${name}-${rot}`, `${name}px 회전 ${rot}° 안내 시작 전 · 실선 없음 · 화살표 2~12개 · 길 위 · 방향 2° 이내`, m.lines === 0 && m.n >= 2 && m.n <= 12 && m.off < 1.5 && m.dm < 2, `선 ${m.lines} · ${m.n}개 · 어긋남 ${m.off.toFixed(2)}px · 방향 ${m.dm.toFixed(2)}° (도착 ${far}호)`);
+      R(`p2-${name}-${rot}`, `${name}px 회전 ${rot}° 화살표 간격(길 따라)이 충분히 넓음 (선처럼 안 읽힘 · 화면 40px 이상)`, m.n < 2 || m.minGap >= 40, `최소 ${m.minGap.toFixed(1)}px`);
+      await q.waitForTimeout(500);
+      const m2 = await q.evaluate(() => { const ar = T.arrows().map(T.tf); return ar.map(a => [a.x, a.y]); });
+      const moved = m2.length && Math.hypot(m2[0][0] - m.p0[0], m2[0][1] - m.p0[1]) * m.ppu;
+      R(`p3-${name}-${rot}`, `${name}px 회전 ${rot}° 화살표가 길 따라 천천히 흐름`, moved > 3 || m2.length !== m.n, `0.5초 동안 첫 화살표 ${moved ? moved.toFixed(1) : 0}px`);
+      if (rot === 0) { await cap(q, `hsj-flow-${TAG}-${name}-preview`, "frame"); }
+      if (rot === 90 && name === "390") await cap(q, `hsj-flow-${TAG}-${name}-preview-r90`, "frame");
+      if (rot === 180 && name === "390") await cap(q, `hsj-flow-${TAG}-${name}-preview-r180`, "frame");
+    }
+    // 안내 시작을 누르면 앞쪽 구간 방식으로 · 길이 없는 층에서는 아무것도 안 그림
+    await q.evaluate(() => { HSJUI.rotateTo(0, 0); HSJUI.cam.home(0); HSJUI.setFloor(2); }); await q.waitForTimeout(300);
+    R(`p4-${name}`, `${name}px 길이 없는 층(2층)에서는 화살표 0개`, (await q.evaluate(() => T.arrows().length)) === 0);
+    await q.evaluate(() => { HSJUI.setFloor(1); }); await q.waitForTimeout(300);
+    await q.evaluate(() => { document.getElementById("hsGo").click(); }); await q.waitForTimeout(1800);
+    const wk = await q.evaluate(() => { const ch = T.charAnchor(), pts = T.path(1), ar = T.arrows().map(T.tf); return { n: ar.length, lines: document.querySelectorAll("#hsOver polyline").length, st: HSJUI.walk.state().phase }; });
+    R(`p5-${name}`, `${name}px 안내 시작 뒤에는 캐릭터 앞쪽 구간(7개 이하)만`, wk.n >= 1 && wk.n <= 7 && wk.lines === 0, `${wk.n}개 · ${wk.st}`);
+    await q.evaluate(() => HSJUI.walk.stop(true)); await o.ctx.close();
   }
 }
 

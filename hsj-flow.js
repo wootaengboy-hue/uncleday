@@ -106,13 +106,46 @@
       }
       hideFrom(cnt);
     }
-    function hide() { W.on = false; hideFrom(0); show(false); }
+    function hide() { W.on = false; stopPv(); hideFrom(0); show(false); }
+
+    /* ── 안내 시작 전: 길 전체를 화살표가 천천히 흘러가요 (선은 안 그려요) ── */
+    var PV = { res: null, segs: null, raf: 0, seg: null };
+    function wantPv() { return !!(U.o.routeSteps && U.nav && U.nav.state.res && U.nav.state.state === "idle" && !(U.walk && U.walk.playing())); }
+    function pvSeg() {
+      var res = U.nav.state.res; if (PV.res !== res) { PV.res = res; PV.segs = U.walk && U.walk.build ? U.walk.build(res).segs : []; }
+      return PV.segs.filter(function (q) { return q.type === "walk" && q.f === U.floor && q.len > 0; })[0] || null;
+    }
+    function pvDraw(now) {
+      var seg = pvSeg(); PV.seg = seg;
+      if (!seg) { hideFrom(0); show(false); return; }
+      var pr = proj(seg), ppu = cam.ppu(), L = pr.len * ppu;
+      if (L < 12) { hideFrom(0); show(false); return; }
+      var n = Math.max(1, Math.min(FLOW.maxArrows, Math.round(L / FLOW.pvStepPx))), stepU = pr.len / n, fadeU = FLOW.pvFadePx / ppu, k, ph;
+      ph = reduced() ? stepU * .5 : (((now || 0) / 1000) * FLOW.pvSpeedPx / ppu) % stepU;
+      show(true);
+      for (k = 0; k < n; k++) {
+        var sx = ph + k * stepU, op = Math.max(0, Math.min(1, sx / fadeU, (pr.len - sx) / fadeU));
+        if (reduced()) op = Math.max(op, .85);
+        pos(pr, sx, tmp); place(k, tmp.x, tmp.y, tmp.a, 1, op);
+      }
+      hideFrom(n);
+    }
+    function pvLoop(now) { if (!wantPv()) { stopPv(); return; } pvDraw(now); PV.raf = reduced() ? 0 : requestAnimationFrame(pvLoop); }
+    function startPv() { if (PV.raf) return; if (reduced()) { pvDraw(0); return; } PV.raf = requestAnimationFrame(pvLoop); }
+    function stopPv() { if (PV.raf) cancelAnimationFrame(PV.raf); PV.raf = 0; }
+    function sync() {
+      if (W.on) return;
+      if (wantPv()) { stopPv(); if (reduced()) pvDraw(0); else startPv(); }
+      else { stopPv(); hideFrom(0); show(false); }
+    }
+    U.on("redraw", sync); U.on("rotate", sync);
+    cam.on("change", function () { if (!W.on && reduced() && wantPv()) pvDraw(0); });   // 움직임 줄이기: 돌리기 · 확대할 때만 다시 놓아요
 
     // 층이 바뀌면(계단을 오른 뒤 · 손님이 층 버튼을 눌렀을 때) 다른 층의 화살표는 바로 지워요
     U.on("floor", function () { if (W.on && W.seg && W.seg.f !== U.floor) hide(); });
 
     U.flow = {
-      cfg: FLOW, walk: walk, hide: hide,
+      cfg: FLOW, walk: walk, hide: hide, sync: sync,
       state: function () { var r = []; arrows.forEach(function (q) { if (q.on) { r.push(q.e.getAttribute("transform")); } }); return { shown: r.length, tf: r }; }
     };
   });
