@@ -78,3 +78,13 @@
 .hs-out { font-size: 14px; }
 .hs-errs { margin: 6px 0; padding-left: 18px; color: #B3261E; font-size: 13px; }
 .hs-go:disabled { opacity: .45; cursor: default; }
+.hs-fcdot { fill: #B3261E; stroke: #fff; stroke-width: .4; pointer-events: none; }
+.hs-fcb { display: grid; gap: 8px; }
+.hs-fci { background: #fff; border: 1px solid #F1C7C3; border-radius: 10px; padding: 8px 10px; }
+.hs-fci.hs-done { opacity: .6; }
+.hs-fcgo { min-height: 44px; padding: 0 10px; font: inherit; font-weight: 800; color: #B3261E; background: transparent; border: 0; text-align: left; cursor: pointer; }
+.hs-fcgo:disabled { color: #5f6b78; cursor: default; }
+.hs-fcn { font-size: 14px; overflow-wrap: anywhere; }
+.hs-fcp { background: #FFF5F4; border: 1px dashed #B3261E; border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.hs-fct { font-weight: 800; color: #B3261E; }
+.hs-fcl > summary { color: #B3261E; }

@@ -80,5 +80,39 @@
       out.textContent = "반영했어요 (" + plan.length + "곳). 손님 화면에는 '공개'로 된 곳만 보여요."; plan = null; if (U.stalls) U.stalls.reload();
     } catch (e) { out.textContent = "반영하지 못했어요: " + e.message + " (SQL universe131 을 먼저 실행했는지 확인해 주세요)"; btn.disabled = false; }
   };
+  // ── 현장 확인 표시 (market_fieldcheck · 관리자만 읽음) ──
+  var FC = [], fsec = el("details", "hs-fcl"); fsec.open = true; fsec.appendChild(el("summary", null, "현장 확인 목록"));
+  var fbody = el("div", "hs-fcb"); fsec.appendChild(fbody); host.insertBefore(fsec, host.children[1]);
+  function fcMap() { var m = {}; FC.forEach(function (r) { if (r.status === "open" && r.floor) r.keys.forEach(function (k) { m[r.floor + ":" + k] = 1; }); }); return m; }
+  function fcFor(key) { return FC.filter(function (r) { return r.floor && r.keys.some(function (k) { return r.floor + ":" + k === key; }); }); }
+  function setStatus(r, st) {
+    fetch(SUPA.url + "/rest/v1/market_fieldcheck?id=eq." + r.id, { method: "PATCH", headers: Object.assign(H(), { Prefer: "return=minimal" }), body: JSON.stringify({ status: st, checked_at: st === "open" ? null : new Date().toISOString() }) })
+      .then(function (x) { if (!x.ok) throw 0; r.status = st; drawFC(); showPanel(); }).catch(function () { fbody.insertBefore(el("div", "hs-errs", "저장하지 못했어요. 다시 시도해 주세요."), fbody.firstChild); });
+  }
+  function acts(r) {
+    var w = el("div", "hs-row"); [["done", "확인 완료"], ["skip", "건너뜀"], ["open", "다시 열기"]].forEach(function (a) { if (a[0] === r.status) return; var b = el("button", "hs-btn", a[1]); b.type = "button"; b.onclick = function () { setStatus(r, a[0]); }; w.appendChild(b); }); return w;
+  }
+  function drawFC() {
+    fbody.textContent = ""; var open = FC.filter(function (r) { return r.status === "open"; });
+    fsec.querySelector("summary").textContent = "현장 확인 목록 · 남은 " + open.length + "건 / 전체 " + FC.length + "건";
+    FC.forEach(function (r) {
+      var row = el("div", "hs-fci" + (r.status !== "open" ? " hs-done" : ""));
+      var label = (r.floor ? r.floor + "층 " + r.keys.join(", ") + "호" : "공통") + (r.status !== "open" ? " · " + (r.status === "done" ? "확인함" : "건너뜀") : "");
+      var b = el("button", "hs-fcgo", label); b.type = "button"; b.disabled = !r.floor;
+      b.onclick = function () { var i = U.data[r.floor].booths.findIndex(function (x) { return x[0] === r.keys[0]; }); if (i >= 0) U.selectBooth(r.floor, i); };
+      row.appendChild(b); row.appendChild(el("div", "hs-fcn", r.note)); if (!r.floor || true) row.appendChild(acts(r)); fbody.appendChild(row);
+    });
+    U.o.fc = fcMap(); U.redraw();
+  }
+  function showPanel() {
+    var sel = U.sel; if (!sel || !U.panelBox) return; var key = sel.f + ":" + U.data[sel.f].booths[sel.i][0], rs = fcFor(key); if (!rs.length) return;
+    var old = U.panelBox.querySelector(".hs-fcp"); if (old) old.remove();
+    var box = el("div", "hs-fcp"); box.appendChild(el("div", "hs-fct", "🔒 현장 확인 (관리자만 보여요)"));
+    rs.forEach(function (r) { box.appendChild(el("div", null, r.note + (r.status !== "open" ? " · " + (r.status === "done" ? "확인함" : "건너뜀") : ""))); box.appendChild(acts(r)); });
+    U.panelBox.insertBefore(box, U.panelBox.firstChild);
+  }
+  U.on("select", function (s) { if (s.type === "booth") showPanel(); });
+  fetch(SUPA.url + "/rest/v1/market_fieldcheck?market=eq.hansijang&select=*&order=id.asc", { headers: H() })
+    .then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) { if (!rows) { fbody.textContent = "현장 확인 표를 읽지 못했어요 (SQL universe131 실행 전일 수 있어요)."; return; } FC = rows; drawFC(); }).catch(function () {});
   document.dispatchEvent(new CustomEvent("hsj-admin-ready", { detail: U }));
 })(window);
