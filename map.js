@@ -9,7 +9,7 @@ const UDMAP = (() => {
   const CENTER = Object.fromEntries(CITIES.map(c => [c.id, c.geo]));
   const cityOf = id => CITIES.find(c => c.id === id) || {};
   const cityZoom = id => cityOf(id).zoom || 13;
-  const HOME_N = 20;                     // 첫 화면 가로 카드 수
+  const HOME_N = 50;                     // 첫 화면 가로 카드 · 지도 핀 수 (같은 목록)
   const CHIPS = {
     all: () => true,
     massage: s => s.cat === "massage" || s.cat === "spa",
@@ -32,11 +32,30 @@ const UDMAP = (() => {
   // ---------- 보여 줄 업체
   const homeCity = () => state.city !== "all" ? state.city : (mine() && nearCity(me)) || "danang";
   const homeFrom = () => mine() && nearCity(me) && (state.city === "all" || nearCity(me) === state.city) ? me : CENTER[homeCity()] || CENTER.danang;
-  // 첫 화면 카드: 보고 있는 도시의 ✦ 엉클 인증업체 먼저, 그다음 나머지 (각각 가까운 순 · 다른 도시 인증업체는 앞으로 안 당겨요)
+  // 같이 보기 도시 (cities.js 의 nearby · nearbyMin): 도시 칩을 따로 누르면 그 도시만 · '전체'에서는 서로 같이 (다낭 ↔ 호이안)
+  const linked = (id, both) => {
+    const out = new Map();
+    const add = (c, min) => { if (c && cityState(c) === "active" && c !== id && !out.has(c)) out.set(c, min); };
+    const me0 = cityOf(id); (me0.nearby || []).forEach(c => add(c, me0.nearbyMin || 15));
+    if (both) CITIES.forEach(d => { if ((d.nearby || []).includes(id)) add(d.id, d.nearbyMin || 15); });
+    return out;
+  };
+  // 첫 화면 카드 · 핀: 보고 있는 도시(와 같이 보는 도시)의 업체 중 ✦ 엉클 인증업체 먼저, 그다음 가까운 순 (다른 도시 인증업체는 앞으로 안 당겨요)
+  // 같이 보는 도시는 거리순으로는 자리가 안 나서(다낭 업체가 훨씬 많아요) 최소 nearbyMin 곳을 따로 채워 넣어요
   function homeList() {
     const from = homeFrom(), city = homeCity(), top = s => s.best && s.city === city ? 1 : 0;
-    return shops().filter(s => hasGeo(s) && (state.city === "all" || s.city === state.city))
-      .sort((a, b) => top(b) - top(a) || distKm(from, a.geo) - distKm(from, b.geo)).slice(0, HOME_N);
+    const group = linked(city, state.city === "all");              // 도시 칩을 누른 경우에는 그 도시의 nearby 만
+    const inScope = s => state.city === "all" ? s.city === city || group.has(s.city) : s.city === state.city || (city === state.city && group.has(s.city));
+    const rank = (a, b) => top(b) - top(a) || distKm(from, a.geo) - distKm(from, b.geo);
+    const all = shops().filter(s => hasGeo(s) && inScope(s)).sort(rank);
+    let pick = all.slice(0, HOME_N);
+    group.forEach((min, c) => {
+      const have = pick.filter(s => s.city === c).length, more = all.filter(s => s.city === c && !pick.includes(s));
+      const need = Math.min(min, have + more.length) - have; if (need <= 0) return;
+      const drop = [...pick].reverse().filter(s => s.city !== c).slice(0, need);   // 맨 뒤(가까운 순 끝)에서 빼요
+      pick = pick.filter(s => !drop.includes(s)).concat(more.slice(0, need));
+    });
+    return pick.sort(rank).slice(0, HOME_N);
   }
   const areaAll = () => shops().filter(s => s.city === area.city && CHIPS[area.cat](s));
   function areaList() {
@@ -58,7 +77,7 @@ const UDMAP = (() => {
     return dir && P.ids.includes(id) && !(P.miss[lang] || []).includes(id) ? "/" + dir + base : base + "?lang=" + encodeURIComponent(lang);
   }
   // 가로 카드 · 미리보기 카드 · 목록 카드 모두 카드 전체가 업체 상세 링크
-  function cardHtml(s, cls) {
+  function cardHtml(s, cls, cityFirst) {   // cityFirst = 두 도시가 섞인 목록: 도시 이름을 앞에 (줄이 길어 … 로 잘려도 어느 도시인지 보이게)
     const img = s.img ? `<img src="${s.img}" alt="" loading="lazy" decoding="async" style="object-position:${s.imgPos || "50% 50%"}">` : phCard(s);
     const cat = catDetail(s.cat) || catGroup(s.cat);
     const dist = me && hasGeo(s) && distKm(me, s.geo) < 100 ? `<b class="dist"><span class="pin">📍 </span>${distText(distKm(me, s.geo))}</b> · ` : "";
@@ -66,7 +85,7 @@ const UDMAP = (() => {
       <div class="mc-top"><div class="shop-media">${img}</div></div>
       <div class="mc-info">${hidBadge(s)}<b>${esc(tx(s.name))}</b>
         ${s.best ? `<span class="mc-cert">✦ ${esc(ui("certBadge"))}</span>` : ""}
-        <div class="mc-line"><div class="meta">${hasAddr(s) ? `${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(cityName(s.city))} · ${esc(tx(cat.name))}`}</div>
+        <div class="mc-line"><div class="meta">${hasAddr(s) || cityFirst ? `${cityFirst ? `${esc(cityName(s.city))} · ${dist}${esc(tx(cat.name))}` : `${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}`}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(cityName(s.city))} · ${esc(tx(cat.name))}`}</div>
           ${cardPrice(s)}</div>
         ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${+s.reviews || 0})</small></div>` : ""}
       </div>${ARROW}</a>`;
@@ -181,7 +200,10 @@ const UDMAP = (() => {
     gmap.setOptions({ gestureHandling: opt.view === "home" ? "cooperative" : "greedy", zoomControl: opt.view === "area",
       zoomControlOptions: google.maps.ControlPosition ? { position: google.maps.ControlPosition.RIGHT_TOP } : undefined });
     shown = opt.list; selId = opt.sel; onPick = opt.pick;
-    if (opt.center) { gmap.setCenter(ll(opt.center)); gmap.setZoom(opt.show ? zoomToShow(opt.center, opt.show, opt.zoom || 13, box) : opt.zoom || 13); }
+    if (opt.bounds) {                     // 두 도시가 같이 보일 때: 지금 보여 줄 핀이 모두 들어오게 (지도 위 버튼 자리는 더 비워요)
+      const bx = new google.maps.LatLngBounds(); opt.bounds.forEach(p => bx.extend(ll(p)));
+      gmap.fitBounds(bx, { top: 56, right: 70, bottom: 40, left: 40 });
+    } else if (opt.center) { gmap.setCenter(ll(opt.center)); gmap.setZoom(opt.show ? zoomToShow(opt.center, opt.show, opt.zoom || 13, box) : opt.zoom || 13); }
     drawPins(); drawMe();
   }
 
@@ -197,7 +219,7 @@ const UDMAP = (() => {
       const near = me && from === me ? ui("mapFromMe") : ui("mapFrom", { p: cityName(homeCity()) });
       el("hmNote").textContent = !withCards ? ui(me && !nearCity(me) ? "locFar" : perm === "denied" ? "nearDeniedHow" : "nearAsk") : list[0] && list[0].best ? ui("mapCertFirst") + " · " + near : near;
       el("hmNote").classList.toggle("ask", !withCards); el("hmCards").hidden = !withCards;
-      el("hmCards").innerHTML = list.length ? list.map(s => cardHtml(s, s.id === home.sel ? "on" : "")).join("") : `<p class="empty">${esc(ui("mapEmpty"))}</p>`;
+      el("hmCards").innerHTML = list.length ? list.map(s => cardHtml(s, s.id === home.sel ? "on" : "", new Set(list.map(x => x.city)).size > 1)).join("") : `<p class="empty">${esc(ui("mapEmpty"))}</p>`;
       el("hmCards").scrollLeft = 0;
     }
     howBtn();
@@ -209,7 +231,9 @@ const UDMAP = (() => {
     el("hmBox").hidden = !home.open; box.classList.toggle("open", home.open);
     if (view !== "home" || !home.open) return;      // 접혀 있으면 지도를 불러오지 않아요
     const mk = "home|" + home.key, first = home.list.find(s => s.id === home.sel);
-    paint({ view: "home", box: "hmCanvas", list: home.list, sel: home.sel, center: painted === mk ? null : from, zoom: cityZoom(homeCity()), show: first,
+    const multi = new Set(home.list.map(s => s.city)).size > 1;       // 다낭 + 호이안처럼 두 도시가 섞인 목록
+    const fresh = painted !== mk;
+    paint({ view: "home", box: "hmCanvas", list: home.list, sel: home.sel, center: fresh ? from : null, bounds: fresh && multi ? home.list.map(s => s.geo).concat(from === me ? [me] : []) : null, zoom: cityZoom(homeCity()), show: first,
       pick: id => { homeSelect(id, false); const c = homeCard(id); if (c) el("hmCards").scrollTo({ left: c.offsetLeft - el("hmCards").offsetLeft, behavior: "smooth" }); scrollT = -1; setTimeout(() => { scrollT = 0; }, 700); } })
       .then(() => { if (gmap && view === "home") painted = mk; });
   }
