@@ -29,3 +29,6 @@ private/
 
 # 원본 소개 영상(19MB)은 올리지 않아요 · 웹용은 videos/
 uncleday_intro.mp4
+
+# 캡처 · 시험 결과 · 작업 중 임시 파일은 uncleday/작업물/ 한 곳에만 (저장소에 안 올림)
+작업물/
