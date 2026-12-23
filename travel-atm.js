@@ -295,7 +295,7 @@
     $("taResult").hidden = !card; $("taFirst").hidden = !!card; $("taFirst").textContent = t("noPick");
     if (card) drawSummary(origin ? candidatesAll().filter(r => isFree(r.v)).length : 0);
     $("taWhere").textContent = origin ? (originName === "__me" ? t("fromMe") : t("fromCity", { c: originName })) : "";
-    $("taToggle").textContent = showAll ? t("onlyFree") : t("showAll");
+    $("taToggle").textContent = showAll ? t("onlyFree") : t("showAll"); $("taToggle").classList.toggle("free", showAll);
     $("taToggle").hidden = !card;
     $("taMapBtn").hidden = !(card && origin);
     $("taMapBtn").textContent = view === "map" ? t("mapOff") : t("map");
