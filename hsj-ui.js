@@ -66,7 +66,11 @@
     if (U.o.marks) o.marks = o.marks.concat(U.o.marks.filter(function (m) { return m.f == null || m.f === U.floor; }));
     if (U.o.routeSteps) {
       var st = U.o.routeSteps, cur = st.filter(function (s) { return s.f === U.floor; })[0];
-      if (cur) { o.route = cur.pts; o.routeStart = st[0] === cur; o.routeEnd = st[st.length - 1] === cur; }
+      if (cur) {
+        o.route = cur.pts; o.routeStart = st[0] === cur; o.routeEnd = st[st.length - 1] === cur;
+        var nx = st[st.indexOf(cur) + 1];   // 다른 층으로 이어지는 길이면 끝 점이 계단 · 거기에 '계단으로 N층' 안내
+        if (nx && cur.pts.length) { var lp = cur.pts[cur.pts.length - 1]; o.stairNote = { x: lp[0], y: lp[1], txt: "계단으로 " + nx.f + "층" }; }
+      }
     }
     o.you = U.o.youAt && U.o.youAt.f === U.floor ? [U.o.youAt.x, U.o.youAt.y] : null;
     return o;
@@ -89,10 +93,29 @@
       }
     });
   }
+  // 계단 이름표가 호수 번호 글자를 가리면 그 이름표만 숨겨요 (호수 번호 · 시설 표시가 먼저)
+  function fitStairTags() {
+    var L = gOver.getElementsByClassName("hs-stl"), N = gText.getElementsByClassName("hs-bn"), F = gOver.getElementsByClassName("hs-f"), i, j;
+    if (!L.length) return;
+    var rs = []; for (j = 0; j < N.length; j++) rs.push(N[j].getBoundingClientRect()); for (j = 0; j < F.length; j++) rs.push(F[j].getBoundingClientRect());
+    for (i = 0; i < L.length; i++) {
+      var r = L[i].getBoundingClientRect(), hit = false; L[i].style.visibility = "";
+      for (j = 0; j < rs.length && !hit; j++) { var t = rs[j]; if (r.left < t.right && r.right > t.left && r.top < t.bottom && r.bottom > t.top) hit = true; }
+      if (hit && !L[i].classList.contains("hs-stl-hot")) L[i].style.visibility = "hidden";
+    }
+    // 이름표끼리도 겹치면 하나만 (길 안내용 주황 표시가 먼저)
+    var keep = []; for (i = 0; i < L.length; i++) if (L[i].classList.contains("hs-stl-hot") && L[i].style.visibility !== "hidden") keep.push(L[i].getBoundingClientRect());
+    for (i = 0; i < L.length; i++) {
+      if (L[i].classList.contains("hs-stl-hot") || L[i].style.visibility === "hidden") continue;
+      var q = L[i].getBoundingClientRect(), ov = keep.some(function (t) { return q.left < t.right + 2 && q.right > t.left - 2 && q.top < t.bottom + 2 && q.bottom > t.top - 2; });
+      if (ov) L[i].style.visibility = "hidden"; else keep.push(q);
+    }
+  }
+  U.fitStairTags = fitStairTags;
   function redraw(force) {
     var key = U.floor + "|" + U.fcat;
     if (force || key !== baseKey) { gBase.innerHTML = HSJ.base(U.data, U.floor, { fcat: U.fcat }); baseKey = key; textKey = ""; }
-    drawText(); gOver.innerHTML = HSJ.overlay(U.data, U.floor, overOpts()); fitPx();
+    drawText(); gOver.innerHTML = HSJ.overlay(U.data, U.floor, overOpts()); fitPx(); fitStairTags();
     fire("redraw", U);
   }
   U.redraw = redraw; U.legend = legend; U.fitPx = fitPx; U.drawText = drawText;
@@ -182,7 +205,7 @@
       gg = ev.target.closest("g[data-s]"); if (gg) { U.sel = null; U.hm = -1; panel(U.floor + "층 " + U.data[U.floor].stairsNames[+gg.getAttribute("data-s")], []); redraw(); }
     });
     cam.on("change", fitPx);
-    cam.on("settle", function () { drawText(); });
+    cam.on("settle", function () { drawText(); fitStairTags(); });
   }
   function start(data) {
     U.data = data; skeleton();

@@ -2,6 +2,7 @@
    등각투영(쿼터뷰) · 뒤에서 앞으로 그리기 · 호수 검색 · 시설 심볼.
    쓰는 곳: hsj-ui.js (화면) · hsj-route.js (길 찾기는 같은 좌표를 읽어요)
    좌표는 평면도 px (data/hansijang.json).
+   회전: 평면 좌표(x,y)를 층 가운데 기준으로 돌린 뒤 투영해요(setRot) — 그림 전체를 돌리지 않아서 글자 · 아이콘은 늘 바로 서 있어요.
 
    층(레이어) 3개로 나눠 그려요:
      base    바닥 · 벽 · 호수 칸 · 계단   → 층 탭 · 구역 거름이 바뀔 때만 다시 그림
@@ -17,7 +18,7 @@
   };
   var FNAME = { gate: "출입구", door: "출입문", wc: "화장실", cafe: "카페", repair: "수선부스" };
   var FCOL = { wc: "#2F4C80", gate: "#C45100", door: "#4A5578", cafe: "#8A5A2B", repair: "#6F5190" };
-  var VW = 380, VH = 260, ZH = 3;
+  var VW = 380, VH = 260, ZH = 3, STH = 5;   // STH = 계단 맨 위 높이
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function f1(n) { return n.toFixed(1); }
 
@@ -31,15 +32,36 @@
   function badge(t, txt, sel) {
     return '<rect x="0" y="0" width="24" height="24" rx="6" fill="' + FCOL[t] + '" stroke="' + (sel ? "#0E2843" : "#fff") + '" stroke-width="' + (sel ? 2.4 : 1.6) + '"/>' + glyph(t, txt);
   }
-  // 평면도 → 화면 (z = 높이)
+  // 평면도 → 화면 (z = 높이) · 회전은 평면 좌표를 층 가운데 기준으로 돌린 뒤 투영해요
+  var ROT = 0, CS = 1, SN = 0;
+  function setRot(deg) { ROT = ((deg % 360) + 360) % 360; var r = ROT * Math.PI / 180; CS = Math.cos(r); SN = Math.sin(r); if (ROT === 0) { CS = 1; SN = 0; } }
+  function getRot() { return ROT; }
   function K(D) { return 340 / (D.size[0] + D.size[1]); }
-  function P(D, x, y, z) { var k = K(D); return [(x - y) * k + D.size[1] * k + 20, (x + y) * k / 2 + 30 - (z || 0)]; }
-  function S(a) { return a.map(function (p) { return f1(p[0]) + "," + f1(p[1]); }).join(" "); }
-  function blk(D, x, y, w, h, z, fill, st, extra, attr) {
-    var a = P(D, x, y, z), b = P(D, x + w, y, z), c = P(D, x + w, y + h, z), d = P(D, x, y + h, z), e = P(D, x, y + h, 0), f = P(D, x + w, y + h, 0), gg = P(D, x + w, y, 0);
-    var sty = 'style="fill:' + fill + ";stroke:" + st + ';stroke-width:0.4"';
-    return "<g" + (attr || "") + (extra || "") + '><polygon points="' + S([a, b, c, d]) + '" ' + sty + '/><polygon points="' + S([d, c, f, e]) + '" ' + sty + '/><polygon points="' + S([b, c, f, gg]) + '" ' + sty + '/><polygon points="' + S([d, c, f, e]) + '" style="fill:#000;fill-opacity:.1;stroke:none"/><polygon points="' + S([b, c, f, gg]) + '" style="fill:#000;fill-opacity:.2;stroke:none"/></g>';
+  function R(D, x, y) { if (!ROT) return [x, y]; var cx = D.size[0] / 2, cy = D.size[1] / 2, dx = x - cx, dy = y - cy; return [cx + dx * CS - dy * SN, cy + dx * SN + dy * CS]; }
+  function P(D, x, y, z) { var k = K(D); if (ROT) { var r = R(D, x, y); x = r[0]; y = r[1]; } return [(x - y) * k + D.size[1] * k + 20, (x + y) * k / 2 + 30 - (z || 0)]; }
+  // 화면 → 평면도 (높이 z 의 면 위에서) · 회전을 되돌려요 (시험 · 눌러서 위치 찾기용)
+  function unP(D, sx, sy, z) {
+    var k = K(D), a = (sx - D.size[1] * k - 20) / k, b = 2 * (sy - 30 + (z || 0)) / k, X = (a + b) / 2, Y = (b - a) / 2;
+    if (!ROT) return [X, Y];
+    var cx = D.size[0] / 2, cy = D.size[1] / 2, dx = X - cx, dy = Y - cy; return [cx + dx * CS + dy * SN, cy - dx * SN + dy * CS];
   }
+  function S(a) { return a.map(function (p) { return f1(p[0]) + "," + f1(p[1]); }).join(" "); }
+  // 상자 (z0~z1) · 눈에 보이는 옆면만 그려요 (바깥 방향 (nx,ny) 가 nx+ny>0 인 면 · 회전해도 같은 규칙) · 윗면에 밝기 얹기(lit)는 흰색 · 옆면은 검정 투명도로 명암만 바꿔요
+  function boxParts(D, x, y, w, h, z0, z1, fill, st, lit) {
+    var c = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], T = c.map(function (q) { return P(D, q[0], q[1], z1); }), B = c.map(function (q) { return P(D, q[0], q[1], z0); });
+    var N = [[0, -1], [1, 0], [0, 1], [-1, 0]], sty = 'style="fill:' + fill + ";stroke:" + st + ';stroke-width:0.4"', faces = [], out = "";
+    for (var i = 0; i < 4; i++) {
+      var nx = N[i][0] * CS - N[i][1] * SN, ny = N[i][0] * SN + N[i][1] * CS; if (nx + ny <= 0.01) continue;
+      faces.push({ d: nx + ny, i: i, sh: 0.15 + 0.05 * (nx - ny) });
+    }
+    faces.sort(function (p, q) { return p.d - q.d; });
+    faces.forEach(function (f) { var j = (f.i + 1) % 4, pts = S([T[f.i], T[j], B[j], B[f.i]]); out += '<polygon points="' + pts + '" ' + sty + '/><polygon points="' + pts + '" style="fill:#000;fill-opacity:' + (f.sh + (lit && lit.face || 0)).toFixed(3) + ';stroke:none"/>'; });
+    out += '<polygon points="' + S(T) + '" ' + sty + "/>"; if (lit && lit.top) out += '<polygon points="' + S(T) + '" style="fill:#fff;fill-opacity:' + lit.top + ';stroke:none"/>';
+    return out;
+  }
+  function blk(D, x, y, w, h, z, fill, st, extra, attr) { return "<g" + (attr || "") + (extra || "") + ">" + boxParts(D, x, y, w, h, 0, z, fill, st) + "</g>"; }
+  // 회전했을 때의 앞뒤 순서 (클수록 앞 = 나중에 그려요)
+  function depth(D, x, y) { var r = R(D, x, y); return r[0] + r[1]; }
   function label(n) { return n === "?" ? "번호 확인 중" : n; }
   // 호수 맞추기: 같은 글자 · "100-108" 같은 범위에 들어가는 숫자
   function match(n, q) {
@@ -59,14 +81,15 @@
 
   /* ── 화면에 보이는 범위 (지도 내용이 차지하는 사각형 · 층마다 한 번만 계산) ── */
   function bounds(D) {
-    if (D._bb) return D._bb;
+    if (D._bb && D._bbR === ROT) return D._bb;
     var W = D.size[0], H = D.size[1], pts = [P(D, 0, 0, 0), P(D, W, 0, 0), P(D, W, H, 0), P(D, 0, H, 0)];
     D.booths.forEach(function (b) { pts.push(P(D, b[2], b[3], ZH), P(D, b[2] + b[4], b[3] + b[5], 0), P(D, b[2], b[3] + b[5], 0), P(D, b[2] + b[4], b[3], ZH)); });
     D.facilities.forEach(function (m) { pts.push(P(D, m[2], m[3], 10)); });
+    D.stairs.forEach(function (w) { pts.push(P(D, w[0], w[1], STH + 3), P(D, w[0] + w[2], w[1], STH + 3), P(D, w[0] + w[2], w[1] + w[3], STH + 3), P(D, w[0], w[1] + w[3], STH + 3)); });
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     pts.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
     var mx = 12, my = 12;   // 작은 여백 (시설 아이콘이 가장자리에 걸치지 않게)
-    D._bb = { x: x0 - mx, y: y0 - my - 4, w: x1 - x0 + 2 * mx, h: y1 - y0 + 2 * my + 4 };
+    D._bbR = ROT; D._bb = { x: x0 - mx, y: y0 - my - 4, w: x1 - x0 + 2 * mx, h: y1 - y0 + 2 * my + 4 };
     return D._bb;
   }
   // 두 층의 범위를 합쳐서 (층을 바꿔도 지도 크기가 안 변하게)
@@ -75,19 +98,58 @@
     return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }
 
+  /* ── 계단 ──
+     계단 칸 하나 = 긴 쪽으로 단(5~8개)을 쌓은 등각 계단 · 낮은 쪽 → 높은 쪽 · 단마다 밝은 윗면 + 어두운 앞면 · 긴 두 변에 난간
+     올라가는 방향: 자료 칸 D.stairsDir[i] ("x+" "x-" "y+" "y-" = 높아지는 쪽 · 비어 있으면 평면 가장자리(벽)에 더 가까운 끝이 높고 통로 쪽이 낮아요) */
+  function isRim(D, i) { return D.stairsNames[i].indexOf("난간") >= 0; }
+  function stairInfo(D, i) {
+    var w = D.stairs[i], W = D.size[0], H = D.size[1], dir = D.stairsDir && D.stairsDir[i], ax = w[2] >= w[3] ? "x" : "y", sgn = 1, def = true;
+    if (/^[xy][+-]$/.test(dir || "")) { ax = dir.charAt(0); sgn = dir.charAt(1) === "-" ? -1 : 1; def = false; }
+    else {
+      var a = ax === "x" ? [w[0], w[1] + w[3] / 2] : [w[0] + w[2] / 2, w[1]], b = ax === "x" ? [w[0] + w[2], w[1] + w[3] / 2] : [w[0] + w[2] / 2, w[1] + w[3]];
+      function ed(q) { return Math.min(q[0], W - q[0], q[1], H - q[1]); }
+      sgn = ed(b) < ed(a) - 1e-6 ? 1 : ed(a) < ed(b) - 1e-6 ? -1 : 1;
+    }
+    var L = ax === "x" ? w[2] : w[3], n = Math.max(5, Math.min(8, Math.round(L / 14)));
+    var hi = ax === "x" ? [sgn > 0 ? w[0] + w[2] : w[0], w[1] + w[3] / 2] : [w[0] + w[2] / 2, sgn > 0 ? w[1] + w[3] : w[1]];
+    return { ax: ax, sgn: sgn, n: n, L: L, def: def, hi: hi, dir: ax + (sgn > 0 ? "+" : "-") };
+  }
+  function stairSteps(D, i) {
+    var w = D.stairs[i], I = stairInfo(D, i), out = [], n = I.n, short = I.ax === "x" ? w[3] : w[2], rw = Math.min(3, short / 8), fill = "#8E9AC0", st = "#4A5578";
+    for (var j = 0; j < n; j++) {
+      var a0 = I.sgn > 0 ? I.L * j / n : I.L - I.L * (j + 1) / n, len = I.L / n, z = STH * (j + 1) / n, r, r1, r2;
+      if (I.ax === "x") { r = [w[0] + a0, w[1], len, w[3]]; r1 = [r[0], w[1], len, rw]; r2 = [r[0], w[1] + w[3] - rw, len, rw]; }
+      else { r = [w[0], w[1] + a0, w[2], len]; r1 = [w[0], r[1], rw, len]; r2 = [w[0] + w[2] - rw, r[1], rw, len]; }
+      var html = '<g class="hs-stair" data-s="' + i + '">' + boxParts(D, r[0], r[1], r[2], r[3], 0, z, fill, st, { top: j % 2 ? 0.14 : 0.3, face: 0.06 }) +
+        boxParts(D, r1[0], r1[1], r1[2], r1[3], 0, z + 1.6, fill, st, { top: 0.4 }) + boxParts(D, r2[0], r2[1], r2[2], r2[3], 0, z + 1.6, fill, st, { top: 0.4 }) + "</g>";
+      out.push({ d: depth(D, r[0] + r[2] / 2, r[1] + r[3] / 2), h: html });
+    }
+    return out;
+  }
+  // 점 (x,y) 에서 가장 가까운 계단(난간 빼고) 번호
+  function stairNear(D, x, y) {
+    var best = -1, bd = 1e9;
+    D.stairs.forEach(function (w, i) { if (isRim(D, i)) return; var dx = Math.max(w[0] - x, 0, x - (w[0] + w[2])), dy = Math.max(w[1] - y, 0, y - (w[1] + w[3])), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+
   /* ── base: 바닥 · 벽 · 호수 칸 · 계단 ── */
   function base(DATA, floor, o) {
     o = o || {};
-    var D = DATA[floor], s = "", W = D.size[0], H = D.size[1], fcat = o.fcat == null ? -1 : o.fcat;
+    var D = DATA[floor], s = "", W = D.size[0], H = D.size[1], fcat = o.fcat == null ? -1 : o.fcat, items = [];
     s += '<polygon points="' + S([P(D, 0, 0), P(D, W, 0), P(D, W, H), P(D, 0, H)]) + '" class="hs-floor"/>';
     D.walls.forEach(function (w) { s += blk(D, w[0], w[1], w[2], w[3], 2, "#D9C7AC", "#BFA982", "", ""); });
     if (floor === 2) s += blk(D, 822, 150, 28, 495, 2, "#C9D0E3", "#7A86A8", "", "");
-    D.stairs.forEach(function (w, i) { var rim = D.stairsNames[i].indexOf("난간") >= 0; s += blk(D, w[0], w[1], w[2], w[3], rim ? 1 : 2, "#8E9AC0", "#4A5578", rim ? ' style="opacity:.45"' : "", ' data-s="' + i + '"'); });
-    var L = D.booths.map(function (b, i) { return { b: b, i: i }; }).sort(function (p, q) { return (p.b[2] + p.b[3] + (p.b[4] + p.b[5]) / 2) - (q.b[2] + q.b[3] + (q.b[4] + q.b[5]) / 2); });
-    L.forEach(function (ob) {
-      var b = ob.b, c = COL[floor][b[1]], dim = fcat >= 0 && b[1] !== fcat;
-      s += blk(D, b[2] + 1, b[3] + 1, b[4] - 2, b[5] - 2, ZH, c[0], c[1], dim ? ' style="opacity:.18"' : "", ' class="hs-b" data-i="' + ob.i + '"');
+    D.stairs.forEach(function (w, i) {
+      if (isRim(D, i)) s += blk(D, w[0], w[1], w[2], w[3], 1, "#8E9AC0", "#4A5578", ' style="opacity:.45"', ' data-s="' + i + '"');
+      else stairSteps(D, i).forEach(function (it) { items.push(it); });
     });
+    D.booths.forEach(function (b, i) {
+      var c = COL[floor][b[1]], dim = fcat >= 0 && b[1] !== fcat;
+      items.push({ d: depth(D, b[2] + b[4] / 2, b[3] + b[5] / 2), h: blk(D, b[2] + 1, b[3] + 1, b[4] - 2, b[5] - 2, ZH, c[0], c[1], dim ? ' style="opacity:.18"' : "", ' class="hs-b" data-i="' + i + '"') });
+    });
+    items.sort(function (p, q) { return p.d - q.d; });
+    items.forEach(function (it) { s += it.h; });
     return s;
   }
 
@@ -95,18 +157,31 @@
      칸 윗면(마름모) 안에 글자가 들어가는 가장 큰 크기(12→8px)를 골라요. 8px 에도 안 들어가면 그 칸은 비워요.
      너무 많은 칸이 비면(멀리서 볼 때) 통로(줄)마다 번호 범위 하나씩만 보여요. */
   function meta(D) {
-    if (D._meta) return D._meta;
-    var k = K(D);
+    if (D._meta && D._metaR === ROT) return D._meta;
+    D._metaR = ROT;
     D._meta = D.booths.map(function (b) {
-      var c = P(D, b[2] + b[4] / 2, b[3] + b[5] / 2, ZH), dW = (b[4] + b[5] - 4) * k;
-      return { cx: c[0], cy: c[1], dW: dW, dH: dW / 2 };
+      var c = P(D, b[2] + b[4] / 2, b[3] + b[5] / 2, ZH);
+      var poly = [[b[2] + 1, b[3] + 1], [b[2] + b[4] - 1, b[3] + 1], [b[2] + b[4] - 1, b[3] + b[5] - 1], [b[2] + 1, b[3] + b[5] - 1]].map(function (q) { var p = P(D, q[0], q[1], ZH); return [p[0] - c[0], p[1] - c[1]]; });
+      return { cx: c[0], cy: c[1], poly: poly };
     });
     return D._meta;
   }
   function tw(t, fs) { var w = 0; for (var i = 0; i < t.length; i++) { var ch = t.charCodeAt(i); w += (ch >= 48 && ch <= 57) ? 0.6 : (ch === 45 || ch === 126) ? 0.42 : 1; } return w * fs; }
+  // 글자 칸(가로 tw · 세로 0.72·글자크기)의 네 모서리가 칸 윗면(볼록 다각형) 안에 들어가는 가장 큰 크기(12→8px) · 0° 에서는 예전 마름모 식과 같아요
+  function inPoly(poly, px, py) {
+    var sg = 0;
+    for (var i = 0; i < poly.length; i++) {
+      var a = poly[i], b = poly[(i + 1) % poly.length], cr = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]);
+      if (Math.abs(cr) < 1e-9) continue; var q = cr > 0 ? 1 : -1; if (sg && q !== sg) return false; sg = q;
+    }
+    return true;
+  }
   function fitFont(txt, m, ppu) {
-    var dW = m.dW * ppu, dH = m.dH * ppu;
-    for (var fs = 12; fs >= 8; fs--) if (tw(txt, fs) / dW + 0.72 * fs / dH <= 1) return fs;
+    var poly = m.poly.map(function (q) { return [q[0] * ppu, q[1] * ppu]; });
+    for (var fs = 12; fs >= 8; fs--) {
+      var hw = tw(txt, fs) / 2, hh = 0.72 * fs / 2;
+      if (inPoly(poly, -hw, -hh) && inPoly(poly, hw, -hh) && inPoly(poly, hw, hh) && inPoly(poly, -hw, hh)) return fs;
+    }
     return 0;
   }
   function nums(name) { var r = []; String(name).replace(/\d+/g, function (d) { r.push(+d); }); return r; }
@@ -182,6 +257,10 @@
     var w = Math.max(44, tw(String(txt), 13) + 22);
     return '<g class="hs-bubble"><rect x="' + f1(-w / 2) + '" y="-40" width="' + f1(w) + '" height="26" rx="13"/><path d="M-6 -14.5 L0 -7 L6 -14.5z"/><text x="0" y="-21.5" text-anchor="middle" dominant-baseline="central">' + esc(txt) + "</text></g>";
   }
+  function stairTag(txt, hotTag) {
+    var w = Math.max(40, tw(String(txt), 10.5) + 14);
+    return '<rect x="' + f1(-w / 2) + '" y="-9" width="' + f1(w) + '" height="18" rx="9"/><text x="0" y="0" text-anchor="middle" dominant-baseline="central">' + esc(txt) + "</text>";
+  }
   function overlay(DATA, floor, o) {
     o = o || {};
     var D = DATA[floor], s = "", I;
@@ -198,6 +277,19 @@
       s += '<polyline points="' + S(pts) + '" class="hs-route-c"/><polyline points="' + S(pts) + '" class="hs-route"/>';
       if (o.routeStart) s += dot(pts[0][0], pts[0][1], 16, "hs-rs-c") + dot(pts[0][0], pts[0][1], 11, "hs-rs");
       if (o.routeEnd) { var e1 = pts[pts.length - 1]; s += dot(e1[0], e1[1], 16, "hs-re-c") + dot(e1[0], e1[1], 11, "hs-re"); }
+    }
+    // 계단 이름표 ('▲ 2층' · '▼ 1층') · 길이 이 계단을 지날 때는 '계단으로 N층' 안내가 대신해요
+    var note = o.stairNote, hot = note ? stairNear(D, note.x, note.y) : -1;
+    D.stairs.forEach(function (w, i) {
+      if (isRim(D, i) || i === hot || o.stairLabels === false) return;
+      var I = stairInfo(D, i), q = P(D, I.hi[0], I.hi[1], STH + 2);
+      s += pxg(q[0], q[1] - 9, stairTag(floor === 1 ? "▲ 2층" : "▼ 1층"), "hs-stl", 1, 0, ' style="pointer-events:none"');
+    });
+    if (hot >= 0) {
+      var hw = D.stairs[hot], hp = [[hw[0], hw[1]], [hw[0] + hw[2], hw[1]], [hw[0] + hw[2], hw[1] + hw[3]], [hw[0], hw[1] + hw[3]]].map(function (q) { return P(D, q[0], q[1], STH + 0.6); });
+      s += '<polygon points="' + S(hp) + '" class="hs-stair-hot"/>';
+      var hi = stairInfo(D, hot).hi, hq = P(D, hi[0], hi[1], STH + 2);
+      s += pxg(hq[0], hq[1] - 11, stairTag(note.txt, 1), "hs-stl hs-stl-hot", 1, 0, ' style="pointer-events:none"');
     }
     D.facilities.forEach(function (m, i) {
       var c = P(D, m[2], m[3], 10), txt = m[0] === "gate" ? m[1].replace(/\D/g, "") : "";
@@ -219,5 +311,5 @@
     if (f[0] === "door") return f[1].indexOf("정문") >= 0 ? "main" : f[1].indexOf("후문") >= 0 ? "rear" : "door" + i;
     return f[0] + (floor === 1 && f[0] === "cafe" ? "" : i);
   }
-  g.HSJ = { COL: COL, FNAME: FNAME, VW: VW, VH: VH, ZH: ZH, P: P, K: K, svg: svg, base: base, text: textLayer, overlay: overlay, bounds: bounds, bounds2: bounds2, meta: meta, lanes: lanes, bubble: bubble, pxg: pxg, badge: badge, viewBox: viewBox, match: match, find: find, label: label, facId: facId, esc: esc, tw: tw };
+  g.HSJ = { setRot: setRot, rot: getRot, unP: unP, stairInfo: stairInfo, stairNear: stairNear, isRim: isRim, STH: STH, COL: COL, FNAME: FNAME, VW: VW, VH: VH, ZH: ZH, P: P, K: K, svg: svg, base: base, text: textLayer, overlay: overlay, bounds: bounds, bounds2: bounds2, meta: meta, lanes: lanes, bubble: bubble, pxg: pxg, badge: badge, viewBox: viewBox, match: match, find: find, label: label, facId: facId, esc: esc, tw: tw };
 })(window);
