@@ -1597,7 +1597,9 @@ for cid in hubs:
         topic_urls += [f"{SITE}/p/{cid}/{u['slug']}/{v}" for u in UNC[cid] if u["rich"] for v in ("", "vi/")]
 if BLOG_OUT or PH_SL in keep_b: topic_urls += [f"{SITE}/blog/"] + ([f"{SITE}/blog/{PH_SL}/"] if PH_SL in keep_b else []) + [f"{SITE}/blog/{r[0]}/" for r in BLOG_OUT]
 for r in BLOG_OUT: mod[f"{SITE}/blog/{r[0]}/"] = r[3]
-urls = [f"{SITE}/", f"{SITE}/about/", f"{SITE}/travel/", f"{SITE}/travel/atm/"] + [f"{SITE}/c/{c}/" for c in hubs] + topic_urls + [f"{SITE}/c/{c}/guide/" for c in hubs if c in GUIDES] \
+_atm = json.load(open("data/atm-matrix.json", encoding="utf-8"))["banks"]
+ATM_BANK_URLS = [f"{SITE}/travel/atm/bank/{k}/" for k, b in _atm.items() if b.get("steps")]   # 은행 사용법 페이지 (tools/atm-bank-build.py)
+urls = [f"{SITE}/", f"{SITE}/about/", f"{SITE}/travel/", f"{SITE}/travel/atm/"] + ATM_BANK_URLS + [f"{SITE}/c/{c}/" for c in hubs] + topic_urls + [f"{SITE}/c/{c}/guide/" for c in hubs if c in GUIDES] \
      + [f"{SITE}/en/c/{c}/" for c in hubs] + [f"{SITE}/en/c/{c}/guide/" for c in hubs if c in GUIDES_EN] + [f"{SITE}/s/{x}/" for x in sorted(keep_s)] + [f"{SITE}/en/s/{x}/" for x in sorted(keep_en)]
 for K in ML_LANGS:
     for u in ML_OUT[K]:

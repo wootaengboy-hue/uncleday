@@ -2065,6 +2065,7 @@
     {"status": "done", "title": "[12/23] 여행자 정보 입구 다시 잡기 (첫 화면 카드 삭제 · 머리글 버튼 · 허브 /travel/)", "note": "첫 화면 ATM 카드 삭제 · 머리글 카톡 옆 '여행자 정보' 버튼(한국어만 · 좁으면 '여행정보' → 아이콘 · 320px 은 hd-5) · /travel/ 허브 카드 격자(data/travel-items.json 한 줄 = 항목) · ATM 페이지 '‹ 여행자 정보' · BreadcrumbList · 클릭 통계는 track 종류 travel 추가(다음 SQL) 필요", "memo": "common.js style.css i18n.js app.js index.html travel/ travel.css travel-hub.js data/travel-items.json CLAUDE.md"},
     {"status": "done", "title": "[12/24] ATM 찾기 카드 고르기 새 디자인 (카드 모양 타일 · 은행 묶음 · 엉클데이 조사 기준)", "note": "카드 타일 가로 넘기기(1.586:1) · ?card= 주소 · 결과 요약 · 은행 칩 · atm-matrix.json image 칸 · 문구 엉클데이 조사 기준", "memo": "travel-atm.js travel.css travel/atm/index.html data/atm-matrix.json admin-atm.js CLAUDE.md"},
     {"status": "done", "title": "[12/24] ATM 수수료 조사표 v3 · 카드 10종 × 은행 12곳 · 은행 로고 · 실물 카드 사진", "note": "4단계 판정(🟢🟡🔴⚪) · 조건부 무료 카드 조건 · 카드 해외 한도 · 은행 1회 한도 · ATM 사용법 · 먼저 만든 표와 다른 칸 35개는 확인 필요", "memo": "travel-atm.js travel.css travel/atm/index.html data/atm-matrix.json data/atm-vn.json admin-atm.js images/banks images/cards CLAUDE.md"},
-  {"id":"atm-card-photos-rail-bank-filter","title":"ATM 찾기: 카드·은행 사진, 움직이는 카드 줄, 은행 필터, 도보/차 시간, 차 부르기","date":"2026-12-24","status":"done"}
+  {"id":"atm-card-photos-rail-bank-filter","title":"ATM 찾기: 카드·은행 사진, 움직이는 카드 줄, 은행 필터, 도보/차 시간, 차 부르기","date":"2026-12-24","status":"done"},
+  {"id":"atm-bank-howto-pages","title":"은행별 ATM 사용법 카드뉴스 페이지 12곳","date":"2026-12-24","status":"done"}
   ]
 }

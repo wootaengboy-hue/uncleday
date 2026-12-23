@@ -53,7 +53,104 @@
       "t": "카드 → 영수증 → 현금 순서로 받아요"
      }
     ]
-   }
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 English 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt"
+     ],
+     "hit": "English"
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4",
+     "hit": "OK",
+     "d": "비밀번호 4자리를 누르고 OK 버튼이에요."
+    },
+    {
+     "k": "menu",
+     "t": "Withdrawal",
+     "d": "Withdrawal 을 눌러요.",
+     "scr": "Select transaction",
+     "opts": [
+      "Withdrawal",
+      "Balance inquiry",
+      "Transfer"
+     ],
+     "hit": "Withdrawal"
+    },
+    {
+     "k": "menu",
+     "t": "계좌 종류",
+     "d": "Current account 를 눌러요.",
+     "scr": "Select account",
+     "opts": [
+      "Current account",
+      "Saving account"
+     ],
+     "hit": "Current account"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "100,000 ~ 5,000,000 ₫ 중에서 골라요.",
+     "scr": "Select amount",
+     "opts": [
+      "100,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000",
+      "3,000,000",
+      "5,000,000"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "yesno",
+     "t": "영수증을 고르거나 건너뛰어요",
+     "d": "영수증이 필요하면 OK, 필요 없으면 NO 를 눌러요.",
+     "scr": "Print receipt?",
+     "opts": [
+      "OK",
+      "NO"
+     ],
+     "hit": "OK"
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "카드 → 영수증 → 현금 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "카드",
+      "영수증",
+      "현금"
+     ],
+     "slot": "all"
+    }
+   ]
   },
   "eximbank": {
    "ko": "Eximbank",
@@ -134,6 +231,103 @@
       "t": "연속 출금을 물어보면 YES(계속) 또는 NO(끝내고 카드 받기)"
      }
     ]
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "info",
+     "t": "언어 고르는 단계가 없어요",
+     "d": "화면에 베트남어와 영어가 함께 나와요. 바로 다음 단계로 가요.",
+     "scr": "Tiếng Việt / English",
+     "lines": [
+      "Nhập mã PIN",
+      "Enter your PIN"
+     ]
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4+00",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리 뒤에 00을 붙여 6자리를 눌러요. 그다음 녹색 ENTER 버튼이에요."
+    },
+    {
+     "k": "menu",
+     "t": "Current → Cash Withdrawal",
+     "d": "Current 을 누르고, 이어서 Cash Withdrawal 을 눌러요.",
+     "scr": "Select account",
+     "opts": [
+      "Current",
+      "Saving"
+     ],
+     "hit": "Current"
+    },
+    {
+     "k": "yesno",
+     "t": "영수증을 고르거나 건너뛰어요",
+     "d": "영수증이 필요하면 YES, 필요 없으면 NO 를 눌러요.",
+     "scr": "Print receipt?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "YES"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "100,000 ~ 2,000,000 ₫ · '기타' 버튼으로 3,000,000 ₫ 까지 가능해요.",
+     "scr": "Select amount",
+     "opts": [
+      "100,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000",
+      "Other"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "영수증 → 현금 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "영수증",
+      "현금"
+     ],
+     "slot": "all"
+    },
+    {
+     "k": "yesno",
+     "t": "한 번 더 뽑을지 물어봐요",
+     "d": "더 뽑지 않으면 NO 를 누르고 카드를 꼭 챙겨요.",
+     "scr": "Another transaction?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "NO",
+     "warn": true
+    }
+   ],
+   "flags": {
+    "serial": true
    }
   },
   "vietbank": {
@@ -182,7 +376,104 @@
       "t": "카드 → 현금 → 영수증 순서로 받아요"
      }
     ]
-   }
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 English 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt"
+     ],
+     "hit": "English"
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리를 누르고 ENTER 버튼이에요."
+    },
+    {
+     "k": "menu",
+     "t": "Cash Withdrawal",
+     "d": "Cash Withdrawal 을 눌러요.",
+     "scr": "Select transaction",
+     "opts": [
+      "Cash Withdrawal",
+      "Balance inquiry",
+      "Transfer"
+     ],
+     "hit": "Cash Withdrawal"
+    },
+    {
+     "k": "menu",
+     "t": "계좌 종류",
+     "d": "Saving account 를 눌러요.",
+     "scr": "Select account",
+     "opts": [
+      "Saving account",
+      "Current account"
+     ],
+     "hit": "Saving account"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "50,000 ~ 3,000,000 ₫ 중에서 골라요.",
+     "scr": "Select amount",
+     "opts": [
+      "50,000",
+      "100,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000",
+      "3,000,000"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "yesno",
+     "t": "영수증을 고르거나 건너뛰어요",
+     "d": "영수증이 필요하면 YES, 필요 없으면 NO 를 눌러요.",
+     "scr": "Print receipt?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "YES"
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "카드 → 현금 → 영수증 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "카드",
+      "현금",
+      "영수증"
+     ],
+     "slot": "all"
+    }
+   ]
   },
   "ocb": {
    "ko": "OCB",
@@ -231,6 +522,115 @@
       "t": "카드 → 현금 → 영수증 순서로 받아요"
      }
     ]
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 English 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt"
+     ],
+     "hit": "English"
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4+00",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리 뒤에 00을 붙여 6자리를 눌러요. 그다음 녹색 ENTER 버튼이에요."
+    },
+    {
+     "k": "menu",
+     "t": "Cash Withdrawal",
+     "d": "Cash Withdrawal 을 눌러요.",
+     "scr": "Select transaction",
+     "opts": [
+      "Cash Withdrawal",
+      "Balance inquiry"
+     ],
+     "hit": "Cash Withdrawal"
+    },
+    {
+     "k": "info",
+     "t": "수수료 안내 화면",
+     "d": "수수료 안내 화면이 나와요. 내용을 확인하고 YES 를 눌러요.",
+     "scr": "Fee notice",
+     "hit": "YES",
+     "lines": [
+      "Transaction fee",
+      "Continue?"
+     ]
+    },
+    {
+     "k": "menu",
+     "t": "계좌 종류",
+     "d": "Saving account 를 눌러요.",
+     "scr": "Select account",
+     "opts": [
+      "Saving account",
+      "Current account"
+     ],
+     "hit": "Saving account"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "100,000 ~ 3,000,000 ₫ 중에서 골라요.",
+     "scr": "Select amount",
+     "opts": [
+      "100,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000",
+      "3,000,000"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "yesno",
+     "t": "영수증을 고르거나 건너뛰어요",
+     "d": "영수증이 필요하면 YES, 필요 없으면 NO 를 눌러요.",
+     "scr": "Print receipt?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "YES"
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "카드 → 현금 → 영수증 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "카드",
+      "현금",
+      "영수증"
+     ],
+     "slot": "all"
+    }
+   ],
+   "flags": {
+    "fee": true
    }
   },
   "shinhan": {
@@ -281,7 +681,102 @@
       "t": "카드 → 영수증 → 현금 순서로 받아요"
      }
     ]
-   }
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 한국어 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt",
+      "한국어"
+     ],
+     "hit": "한국어"
+    },
+    {
+     "k": "info",
+     "t": "주의사항 화면",
+     "d": "자동화 코너 이용 시 주의사항 화면에서 확인 버튼을 눌러요.",
+     "scr": "Notice",
+     "hit": "확인",
+     "lines": [
+      "자동화 코너 이용 시 주의사항"
+     ]
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4+00",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리 뒤에 00을 붙여 6자리를 눌러요. 그다음 녹색 ENTER 버튼이에요."
+    },
+    {
+     "k": "menu",
+     "t": "출금",
+     "d": "출금 버튼 → 영수증 예/아니오 → 예금 출금 버튼 순서예요.",
+     "scr": "메뉴 선택",
+     "opts": [
+      "출금",
+      "잔액조회",
+      "이체"
+     ],
+     "hit": "출금"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "10만동 · 50만동 단위로 +/- 를 눌러 조절하고 확인을 눌러요. 최대 300만동이에요.",
+     "scr": "Select amount",
+     "opts": [
+      "+ 100,000",
+      "+ 500,000",
+      "- 100,000",
+      "- 500,000"
+     ],
+     "hit": "확인",
+     "ko": true
+    },
+    {
+     "k": "info",
+     "t": "지폐 매수 입력",
+     "d": "금액 확인 화면에서 입력 버튼을 누르고, 지폐 매수를 숫자 키패드로 누른 뒤 입력 버튼을 눌러요.",
+     "scr": "금액 확인",
+     "hit": "입력",
+     "lines": [
+      "금액 확인"
+     ]
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "카드 → 영수증 → 현금 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "카드",
+      "영수증",
+      "현금"
+     ],
+     "slot": "all"
+    }
+   ]
   },
   "abbank": {
    "ko": "ABBank",
@@ -330,6 +825,103 @@
       "t": "연속 출금을 물어보면 YES(계속) 또는 NO(끝내고 카드 받기)"
      }
     ]
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 English 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt"
+     ],
+     "hit": "English"
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4+00",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리 뒤에 00을 붙여 6자리를 눌러요. 그다음 녹색 ENTER 버튼이에요."
+    },
+    {
+     "k": "menu",
+     "t": "Cash Withdrawal → Saving account",
+     "d": "Cash Withdrawal 을 누르고 이어서 Saving account 를 눌러요.",
+     "scr": "Select account",
+     "opts": [
+      "Saving account",
+      "Current account"
+     ],
+     "hit": "Saving account"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "100,000 ~ 2,000,000 ₫ 중에서 골라요.",
+     "scr": "Select amount",
+     "opts": [
+      "100,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "yesno",
+     "t": "영수증을 고르거나 건너뛰어요",
+     "d": "영수증이 필요하면 YES, 필요 없으면 NO 를 눌러요.",
+     "scr": "Print receipt?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "YES"
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "현금 → 영수증 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "현금",
+      "영수증"
+     ],
+     "slot": "all"
+    },
+    {
+     "k": "yesno",
+     "t": "한 번 더 뽑을지 물어봐요",
+     "d": "더 뽑지 않으면 NO 를 누르고 카드를 꼭 챙겨요.",
+     "scr": "Another transaction?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "NO",
+     "warn": true
+    }
+   ],
+   "flags": {
+    "serial": true
    }
   },
   "scb": {
@@ -380,6 +972,103 @@
       "t": "연속 출금을 물어보면 YES(계속) 또는 NO(끝내고 카드 받기)"
      }
     ]
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 English 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt"
+     ],
+     "hit": "English"
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4+00",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리 뒤에 00을 붙여 6자리를 눌러요. 이 ATM은 ENTER 없이 자동으로 넘어가요.",
+     "auto": true
+    },
+    {
+     "k": "menu",
+     "t": "Cash Withdrawal → Default account",
+     "d": "Cash Withdrawal 을 누르고 이어서 Default account 를 눌러요.",
+     "scr": "Select account",
+     "opts": [
+      "Default account"
+     ],
+     "hit": "Default account"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "100,000 ~ 2,000,000 ₫ 중에서 골라요.",
+     "scr": "Select amount",
+     "opts": [
+      "100,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "yesno",
+     "t": "영수증을 고르거나 건너뛰어요",
+     "d": "영수증이 필요하면 YES, 필요 없으면 NO 를 눌러요.",
+     "scr": "Print receipt?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "YES"
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "현금 → 영수증 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "현금",
+      "영수증"
+     ],
+     "slot": "all"
+    },
+    {
+     "k": "yesno",
+     "t": "한 번 더 뽑을지 물어봐요",
+     "d": "더 뽑지 않으면 NO 를 누르고 카드를 꼭 챙겨요.",
+     "scr": "Another transaction?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "NO",
+     "warn": true
+    }
+   ],
+   "flags": {
+    "serial": true
    }
   },
   "bidv": {
@@ -430,6 +1119,105 @@
       "t": "카드 → 현금 순서로 받아요"
      }
     ]
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 한국어 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt",
+      "한국어"
+     ],
+     "hit": "한국어"
+    },
+    {
+     "k": "info",
+     "t": "복제 주의 안내",
+     "d": "카드 불법 복제 주의 안내 화면에서 다음을 눌러요. 기기에 따라 이 화면이 없어요.",
+     "scr": "Anti-skimming notice",
+     "hit": "다음",
+     "lines": [
+      "카드 불법 복제 주의"
+     ]
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "both",
+     "hit": "ENTER",
+     "d": "4자리 + ENTER(또는 OK), 4자리 + 00(6자리) + ENTER(또는 OK) 두 방식 모두 돼요."
+    },
+    {
+     "k": "menu",
+     "t": "수수료 안내 → 현금 인출",
+     "d": "Enter(수수료 안내) → 현금 인출 → 기본 계좌 순서예요.",
+     "scr": "Select transaction",
+     "opts": [
+      "현금 인출",
+      "잔액 조회"
+     ],
+     "hit": "현금 인출",
+     "fee": true
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "100,000 ~ 2,000,000 ₫ · 기타 버튼 3,000,000 ₫ · 터치식 ATM은 5,000,000 ₫ 까지예요.",
+     "scr": "Select amount",
+     "opts": [
+      "100,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000",
+      "기타"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "yesno",
+     "t": "영수증을 고르거나 건너뛰어요",
+     "d": "영수증이 필요하면 예, 필요 없으면 아니오 를 눌러요.",
+     "scr": "영수증 출력 (+500₫)",
+     "opts": [
+      "예",
+      "아니오"
+     ],
+     "hit": "아니오"
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "카드 → 현금 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "카드",
+      "현금"
+     ],
+     "slot": "all"
+    }
+   ],
+   "flags": {
+    "touch": true,
+    "fee": true
    }
   },
   "vietinbank": {
@@ -482,6 +1270,106 @@
       "t": "연속 출금을 물어보면 Continue(계속) 또는 Exit(취소 후 카드 받기)"
      }
     ]
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 English 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt",
+      "한국어"
+     ],
+     "hit": "English"
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4+00",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리 뒤에 00을 붙여 6자리를 눌러요. 그다음 녹색 ENTER 버튼이에요."
+    },
+    {
+     "k": "menu",
+     "t": "Cash Withdrawal → Checking",
+     "d": "Cash Withdrawal(인출)을 누르고 이어서 Checking(예금)을 눌러요.",
+     "scr": "Select account",
+     "opts": [
+      "Checking",
+      "Saving"
+     ],
+     "hit": "Checking"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "200,000 ~ 2,000,000 ₫ · 기타 버튼 3,000,000 ₫ 까지예요.",
+     "scr": "Select amount",
+     "opts": [
+      "200,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000",
+      "Other"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "yesno",
+     "t": "영수증 화면은 기기마다 달라요",
+     "d": "NEXT/CANCEL, YES/NO, 예/아니오 중 기기에 나온 말로 골라요.",
+     "scr": "Print receipt?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "YES"
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "현금 → 영수증 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "현금",
+      "영수증"
+     ],
+     "slot": "all"
+    },
+    {
+     "k": "yesno",
+     "t": "한 번 더 뽑을지 물어봐요",
+     "d": "Continue 는 계속, Exit 는 취소하고 카드를 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Continue?",
+     "opts": [
+      "Continue",
+      "Exit"
+     ],
+     "hit": "Exit",
+     "warn": true
+    }
+   ],
+   "flags": {
+    "serial": true,
+    "touch": true
    }
   },
   "agribank": {
@@ -532,7 +1420,96 @@
       "t": "카드 → 현금 → 영수증 순서로 받아요"
      }
     ]
-   }
+   },
+   "steps": [
+    {
+     "k": "idle",
+     "t": "카드를 넣기 전에는 화면을 누르지 않아요",
+     "d": "처음 화면에서는 아무 버튼도 누르지 말고 카드부터 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card",
+     "warn": true
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "menu",
+     "t": "언어를 골라요",
+     "d": "화면에 English 를 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "English",
+      "Tiếng Việt"
+     ],
+     "hit": "English"
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4+00",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리 뒤에 00을 붙여 6자리를 눌러요. 그다음 녹색 ENTER 버튼이에요."
+    },
+    {
+     "k": "menu",
+     "t": "Cash Withdrawal",
+     "d": "Cash Withdrawal 을 눌러요.",
+     "scr": "Select transaction",
+     "opts": [
+      "Cash Withdrawal",
+      "Balance inquiry"
+     ],
+     "hit": "Cash Withdrawal"
+    },
+    {
+     "k": "menu",
+     "t": "계좌 종류",
+     "d": "Default account 를 눌러요.",
+     "scr": "Select account",
+     "opts": [
+      "Default account"
+     ],
+     "hit": "Default account"
+    },
+    {
+     "k": "amount",
+     "t": "금액을 직접 눌러요",
+     "d": "300만동을 뽑으려면 키패드로 3,000,000 을 직접 누르고 YES 를 눌러요.",
+     "scr": "Enter amount",
+     "opts": [],
+     "keypad": "3,000,000",
+     "hit": "YES"
+    },
+    {
+     "k": "yesno",
+     "t": "영수증을 고르거나 건너뛰어요",
+     "d": "영수증이 필요하면 YES, 필요 없으면 NO 를 눌러요.",
+     "scr": "Print receipt?",
+     "opts": [
+      "YES",
+      "NO"
+     ],
+     "hit": "YES"
+    },
+    {
+     "k": "take",
+     "t": "순서대로 받아요",
+     "d": "카드 → 현금 → 영수증 순서로 받아요. 카드는 꼭 챙겨요.",
+     "scr": "Please take your card",
+     "order": [
+      "카드",
+      "현금",
+      "영수증"
+     ],
+     "slot": "all"
+    }
+   ]
   },
   "tpbank": {
    "ko": "TPBank",
@@ -575,6 +1552,83 @@
       "t": "영수증은 PRINT 또는 END"
      }
     ]
+   },
+   "steps": [
+    {
+     "k": "menu",
+     "t": "언어는 EN 을 먼저 골라요",
+     "d": "카드를 넣기 전에 화면 언어에서 EN 을 눌러요.",
+     "scr": "Select language",
+     "opts": [
+      "VN",
+      "EN"
+     ],
+     "hit": "EN"
+    },
+    {
+     "k": "idle",
+     "t": "카드를 넣어요",
+     "d": "카드를 카드 투입구에 끝까지 넣어요.",
+     "scr": "Please insert your card",
+     "slot": "card"
+    },
+    {
+     "k": "pin",
+     "t": "비밀번호를 눌러요",
+     "scr": "Enter your PIN",
+     "fmt": "4+00",
+     "hit": "ENTER",
+     "d": "비밀번호 4자리 뒤에 00을 붙여 6자리를 눌러요. 그다음 녹색 ENTER 버튼이에요."
+    },
+    {
+     "k": "info",
+     "t": "이용 수수료 안내",
+     "d": "기기에 따라 이용 수수료 안내 화면이 나올 수도, 안 나올 수도 있어요. 나오면 수수료를 확인하고 Agree & Continue 를 터치해요.",
+     "scr": "Fee notice",
+     "hit": "Agree & Continue",
+     "lines": [
+      "Service fee"
+     ]
+    },
+    {
+     "k": "amount",
+     "t": "금액을 골라요",
+     "d": "100,000 ~ 5,000,000 ₫ 중에서 골라요.",
+     "scr": "Select amount",
+     "opts": [
+      "100,000",
+      "500,000",
+      "1,000,000",
+      "2,000,000",
+      "5,000,000"
+     ],
+     "hit": ""
+    },
+    {
+     "k": "take",
+     "t": "카드를 받은 뒤 현금을 받아요",
+     "d": "카드 → 현금 순서로 받아요.",
+     "scr": "Please take your card",
+     "order": [
+      "카드",
+      "현금"
+     ],
+     "slot": "all"
+    },
+    {
+     "k": "yesno",
+     "t": "영수증은 PRINT 또는 END",
+     "d": "영수증이 필요하면 PRINT, 필요 없으면 END 를 눌러요.",
+     "scr": "Receipt",
+     "opts": [
+      "PRINT",
+      "END"
+     ],
+     "hit": "PRINT"
+    }
+   ],
+   "flags": {
+    "fee": true
    }
   },
   "hdbank": {
@@ -592,7 +1646,8 @@
    "limits": null,
    "logo": "/images/banks/hdbank.png",
    "pin": null,
-   "guide": {}
+   "guide": {},
+   "steps": []
   },
   "sacombank": {
    "ko": "Sacombank",

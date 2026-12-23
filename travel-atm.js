@@ -34,6 +34,7 @@
       warn: "이 안내는 참고용이에요. 실제와 다를 수 있어요. 맞지 않는 곳은 아래 ATM 목록의 [이 ATM에서 써 봤어요] 버튼으로 알려 주세요. 확인한 뒤 고칠게요.",
       bankPickH: "은행 골라서 보기", bankAll: "전체 은행", bankOnly: "{b} ATM만 보는 중 · 수수료 여부와 상관없이 모두 보여 드려요", walk: "도보", car: "차", estNote: "🚶 · 🚗 시간은 직선거리로 어림한 값이에요. 길 · 교통에 따라 달라져요.",
       share: "🔗 이 페이지 공유하기", shareCopied: "✅ 주소를 복사했어요", shareTitle: "내 카드로 수수료 없이 뽑는 ATM 찾기 · 엉클데이",
+      guideGo: "📖 그림으로 사용법 보기",
       rideTitle: "차 부르기 (이 ATM으로)", rideCopied: "✅ 도착지 좌표를 복사했어요. 앱에서 도착지에 붙여 넣어 주세요.", ridePc: "휴대폰에서 누르면 앱이 열려요. 좌표를 복사했어요.", rideNone: "이 은행 ATM은 목록에 없어요.",
       limitChip: "1회 {n}", limitUnk: "한도 확인 필요", prev: "이전 카드", next: "다음 카드", cardsAria: "내 카드 고르기",
     },
@@ -65,6 +66,7 @@
       warn: "This guide is for reference only and may differ from reality. If something is wrong, tap [I used this ATM] on an ATM below and tell us. We will check and fix it.",
       bankPickH: "Show one bank only", bankAll: "All banks", bankOnly: "Showing {b} ATMs only, with or without a fee", walk: "Walk", car: "Car", estNote: "🚶 · 🚗 times are rough estimates from straight-line distance. Roads and traffic change them.",
       share: "🔗 Share this page", shareCopied: "✅ Link copied", shareTitle: "Find fee-free ATMs for your card · Uncle Day",
+      guideGo: "📖 Step-by-step guide",
       rideTitle: "Call a ride to this ATM", rideCopied: "✅ Destination coordinates copied. Paste them into the app.", ridePc: "On a phone the app opens. Coordinates are copied.", rideNone: "This bank has no ATM in the list.",
       limitChip: "{n} per withdrawal", limitUnk: "Limit not confirmed", prev: "Previous cards", next: "Next cards", cardsAria: "Choose your card",
     },
@@ -169,7 +171,8 @@
   function bkChip(k, cls, withLimit) {
     const b = M.banks[k], lg = logoImg(k), lim = bankLimit(k);
     const limit = !withLimit || !b.table ? "" : `<small>${esc(lim ? t("limitChip", { n: limTxt(lim) }) : t("limitUnk"))}</small>`;
-    return `<li class="bk ${cls} ${lg ? "has-logo" : ""}">${lg || `<b>${esc(bankName(k))}</b>`}${limit}</li>`;
+    const hasG = b.steps && b.steps.length;
+    return `<li class="bk ${cls} ${lg ? "has-logo" : ""}"${hasG ? ` data-guide="${esc(k)}" tabindex="0" role="link" aria-label="${esc(bankName(k))} ${esc(t("guideGo"))}"` : ""}>${lg || `<b>${esc(bankName(k))}</b>`}${limit}</li>`;
   }
   const tableKeys = () => Object.keys(M.banks).filter(k => M.banks[k].table);
   function drawBanks() {
@@ -282,13 +285,14 @@
     return fam ? { fam, steps: b.guide[fam] } : null;
   }
   function howDetails(r) { return r.bank && M.banks[r.bank] && M.banks[r.bank].table ? `<details class="ta-how" data-bank="${esc(r.bank)}"><summary>${esc(t("howAtm"))}</summary><div class="ta-how-in"></div></details>` : ""; }
+  const guideHref = k => "/travel/atm/bank/" + k + "/" + (card ? "?card=" + encodeURIComponent(card.id) : "");
   function howFill(d) {
     const k = d.dataset.bank, b = M.banks[k], g = guideFor(k), box = d.querySelector(".ta-how-in");
     if (!g) { box.innerHTML = `<p class="ta-how-none">${esc(t("howNone"))}</p>`; return; }
     const pinT = b.pin && PINCLS[b.pin] ? `<p class="ta-pin"><span>🔑 ${esc(t("pinTitle"))}</span> <b>${esc(t(PINCLS[b.pin]))}</b></p>` : "";
     box.innerHTML = `<p class="ta-how-fam">${esc(t("howAtmFam", { f: t(g.fam === "union" ? "famUnion" : "famMv") }))}</p>${pinT}
       <ol class="ta-steps">${g.steps.map(x => `<li class="${x.warn ? "warn" : ""}">${x.pin ? `<span class="pinchip">${esc(t(PINCLS[b.pin] || "pin4"))}</span> ` : ""}${esc(x.t)}</li>`).join("")}</ol>
-      <p class="ta-how-pw">${esc(t("howNoPw"))}</p>`;
+      <p class="ta-how-pw">${esc(t("howNoPw"))}</p>${b.steps && b.steps.length ? `<a class="ta-guidelink" href="${guideHref(k)}">${esc(t("guideGo"))}</a>` : ""}`;
   }
   function draw() {
     drawCards(); drawBanks(); drawCond(); drawBankPick(); $("taEst").textContent = card && origin ? t("estNote") : "";
@@ -439,6 +443,7 @@
     drawNotice();
     const urlCard = new URLSearchParams(location.search).get("card"), saved = LS.get("ud_atm_card");   // 주소의 ?card= 가 먼저 · 없으면 이 기기에 기억해 둔 카드
     const first = M.cards.find(c => c.id === urlCard) || M.cards.find(c => c.id === saved); if (first) card = first;
+    { const qb = new URLSearchParams(location.search).get("bank"); if (qb && M.banks[qb]) bankSel = qb; }   // 은행 사용법 페이지에서 '가까운 ATM 찾기'로 오면 그 은행만
     $("taCards").onclick = e => { if ($("taCards").dataset.dragged) return; const b = e.target.closest("[data-c]"); if (b) { railHalt = true; pickCard(b.dataset.c, "click"); } };
     addEventListener("resize", railArrows);
     $("taPrev").onclick = () => { railHoldFor(3000); $("taCards").scrollBy({ left: -$("taCards").clientWidth * 0.8, behavior: "smooth" }); };
@@ -446,6 +451,8 @@
     addEventListener("popstate", () => { const id = new URLSearchParams(location.search).get("card"); card = M.cards.find(c => c.id === id) || null; stats = {}; shown = 30; draw(); focusTile(false); });
     $("taNear").onclick = () => useMe(false);
     $("taCity").onchange = e => { if (e.target.value) { $("taNote").textContent = ""; setCity(e.target.value); } };
+    document.addEventListener("click", e => { const c = e.target.closest("[data-guide]"); if (c) location.href = guideHref(c.dataset.guide); });
+    document.addEventListener("keydown", e => { if (e.key === "Enter") { const c = e.target.closest && e.target.closest("[data-guide]"); if (c) location.href = guideHref(c.dataset.guide); } });
     $("taShare").textContent = t("share");
     $("taShare").onclick = async () => {
       const url = location.href, st = $("taShareSt");
