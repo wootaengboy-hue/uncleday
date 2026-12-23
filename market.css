@@ -53,9 +53,9 @@
 .hs-fbar { display: none; }
 .hs-lock .chat-fab { display: none !important; }
 html.hs-lock, html.hs-lock body { overflow: hidden; }
-.hs-wrap.hs-full { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; gap: 8px; padding: 8px; height: 100vh; height: 100dvh; background: #FFF6EA; overflow-y: auto; overscroll-behavior: contain; }
+.hs-wrap.hs-full { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2000; display: flex; flex-direction: column; gap: 8px; padding: 8px; height: 100vh; height: 100dvh; background: #FFF6EA; overflow-y: auto; overscroll-behavior: contain; }
 .hs-full .hs-fbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--navy, #0E2843); }
-.hs-full .hs-mapbox { flex: 1 0 min(62dvh, 560px); aspect-ratio: auto; max-height: none; }
+.hs-full .hs-mapbox { flex: 1 0 420px; flex: 1 0 min(62dvh, 560px); aspect-ratio: auto; max-height: none; }
 .hs-full > * { flex-shrink: 0; }
 .hs-full > .hs-mapbox { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) { .hs-toast { transition: none; } }
@@ -152,19 +152,22 @@ html.hs-lock, html.hs-lock body { overflow: hidden; }
 .hs-after .hs-btn { padding: 0 8px; line-height: 1.25; }
 .hs-off { justify-self: start; min-height: 44px; font-size: 14px; color: #5f6b78; }
 /* 아래에서 올라오는 검색 창 */
-.hs-sheet { position: fixed; inset: 0; z-index: 3000; }
-.hs-sbg { position: absolute; inset: 0; background: rgba(14, 40, 67, .45); }
-.hs-sin { position: absolute; left: 0; right: 0; bottom: var(--kb, 0px); max-height: calc(var(--vvh, 100dvh) * .88); display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(14, 40, 67, .25); box-sizing: border-box; max-width: 720px; margin: 0 auto; }
+.hs-sheet { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 3000; }
+.hs-sbg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(14, 40, 67, .45); }
+.hs-sin { position: absolute; left: 0; right: 0; bottom: var(--kb, 0px); max-height: 88vh; max-height: calc(var(--vvh, 100vh) * .88); display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(14, 40, 67, .25); box-sizing: border-box; max-width: 720px; margin: 0 auto; }
 .hs-sh { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 17px; color: var(--navy, #0E2843); }
 .hs-sq { display: flex; gap: 8px; }
 .hs-sq input { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 12px; font: inherit; font-size: 16px; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; background: #FFF8E8; color: var(--navy, #0E2843); box-sizing: border-box; }
 .hs-sq .hs-btn { flex: 0 0 auto; min-height: 48px; }
 .hs-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .hs-key { min-height: 52px; font-size: 20px; font-weight: 800; padding: 0; }
-.hs-sl { flex: 1 1 auto; min-height: 120px; overflow-y: auto; display: grid; gap: 6px; align-content: start; overscroll-behavior: contain; }
-.hs-gh { margin: 6px 2px 0; font-size: 13px; font-weight: 800; color: #7A3300; }
-.hs-opt { display: grid; gap: 1px; text-align: left; width: 100%; min-height: 48px; padding: 8px 12px; font: inherit; color: var(--navy, #0E2843); background: #fff; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; }
-.hs-opt b { font-size: 16px; } .hs-opt small { font-size: 13px; color: #5f6b78; }
+.hs-sl { flex: 1 1 auto; min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #D9C9A8 transparent; }
+.hs-sl::-webkit-scrollbar { width: 6px; } .hs-sl::-webkit-scrollbar-thumb { background: #D9C9A8; border-radius: 3px; }
+.hs-gh { flex: 0 0 auto; margin: 0 2px; font-size: 13px; font-weight: 800; line-height: 1.35; color: #7A3300; }
+.hs-gh:not(:first-child) { margin-top: 10px; }
+.hs-opt { flex: 0 0 auto; display: block; box-sizing: border-box; height: auto; text-align: left; width: 100%; min-height: 48px; padding: 12px 14px; font: inherit; line-height: 1.35; color: var(--navy, #0E2843); background: #fff; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; cursor: pointer; overflow-wrap: anywhere; }
+.hs-opt b, .hs-opt small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.35; }
+.hs-opt b { font-size: 16px; font-weight: 800; } .hs-opt small { margin-top: 2px; font-size: 13px; font-weight: 400; color: #5f6b78; }
 .hs-opt:focus-visible, .hs-field:focus-visible, .hs-btn:focus-visible { outline: 3px solid #1B6EF3; outline-offset: 2px; }
 .hs-nores { padding: 10px 4px; color: #5f6b78; font-weight: 700; }
 .hs-fl2 { display: flex; gap: 8px; } .hs-flchip { flex: 1; min-height: 52px; font-size: 18px; font-weight: 800; }
@@ -172,6 +175,11 @@ html.hs-lock, html.hs-lock body { overflow: hidden; }
 .hs-sf { display: flex; gap: 8px; }
 .hs-sf .hs-btn { flex: 1; }
 html.hs-sheetopen, html.hs-sheetopen body { overflow: hidden; }
+@media (min-width: 701px) {
+  .hs-sheet { display: flex; align-items: center; justify-content: center; }
+  .hs-sheet[hidden] { display: none; }
+  .hs-sin { position: relative; left: auto; right: auto; bottom: auto; width: min(560px, calc(100vw - 32px)); max-width: 560px; max-height: 720px; max-height: min(80vh, 760px); border-radius: 18px; margin: 0; box-shadow: 0 12px 40px rgba(14, 40, 67, .35); }
+}
 /* 걷는 중 조작 · 현재 단계 글 (지도 안쪽) */
 .hs-wbar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 2; }
 .hs-wbar .hs-btn { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 14.5px; line-height: 1.25; box-shadow: 0 1px 3px rgba(14, 40, 67, .25); }
@@ -203,4 +211,4 @@ html.hs-sheetopen, html.hs-sheetopen body { overflow: hidden; }
 .hs-kiosk .hs-big { min-height: 68px; font-size: 24px; }
 .hs-kiosk .hs-key { min-height: 72px; font-size: 28px; }
 .hs-kiosk .hs-opt { min-height: 60px; } .hs-kiosk .hs-opt b { font-size: 20px; }
-.hs-kiosk .hs-sin { max-width: 980px; }
+.hs-kiosk .hs-sin { max-width: 980px; width: min(980px, calc(100vw - 32px)); }
