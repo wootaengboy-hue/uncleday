@@ -9,6 +9,10 @@
   var U = g.HSJUI; if (!U) return;
   var q = new URLSearchParams(location.search), FROM = (q.get("from") || "").trim(), KV = (q.get("kiosk") || "").trim(), KIOSK = !!KV;
   var LOCK = KIOSK && KV !== "1" ? KV : "";
+  /* 입구별 처음 지도 방향 (도) · 그 입구에서 시장 안쪽을 바라본 모습이 위쪽이 되게 · 45 씩 · 현장에서 보고 고치려면 이 숫자만 바꾸세요
+     (처음 방향 0 = 평면도 왼쪽 위 모서리가 위 · 시계 방향이 +) · 1층 위쪽 줄(03 04 05)은 안쪽이 아래쪽 · 아래쪽 줄(12 11 10 09)은 안쪽이 위쪽 · 정문(한강 쪽)은 안쪽이 왼쪽 · 후문은 안쪽이 오른쪽 */
+  var ENTRY_ROT = { gate03: 135, gate04: 135, gate05: 135, gate12: 315, gate11: 315, gate10: 315, gate09: 315, main: 45, rear: 225 };
+  g.HSJ_ENTRY_ROT = ENTRY_ROT;
   if (FROM || KIOSK) { var m = document.createElement("meta"); m.name = "robots"; m.content = "noindex,follow"; document.head.appendChild(m); }
   if (KIOSK) { U.kiosk = true; document.documentElement.classList.add("hs-kiosk"); }
   document.addEventListener("hsj-ready", function () {
@@ -20,6 +24,7 @@
         U.o.youAt = null; U.sel = null; U.hm = -1; U.fcat = -1;
         var id = LOCK || FROM, s = id && U.nav ? U.nav.starts.filter(function (x) { return x.id === id; })[0] : null; start = s || null;
         U.setFloor(s ? s.f : 1);
+        if (U.rotateTo) U.rotateTo(s && ENTRY_ROT[s.id] != null ? ENTRY_ROT[s.id] : 0, 0);   // 입구마다 처음 방향 · 60초 뒤 처음으로 돌아갈 때도 같아요
         var qi = document.getElementById("hsQ"); if (qi) qi.value = "";
         var e = document.getElementById("hsErr"); if (e) e.textContent = "";
         document.getElementById("hsExt").textContent = "";

@@ -99,16 +99,21 @@
       cam.flyTo(cam.fitTo(pts, 34, 6), 500);
     }
     function destPlace() { return A.to; }
+    // 도착 말풍선 · 도착 칸 표시를 지금 회전에 맞게 놓아요 (도착할 때 · 지도를 돌렸을 때)
+    function placeDest() {
+      var t = A.to, f = t.f, bpos = P3(f, t.x, t.y, 3);
+      if (t.k === "booth") { var b = U.data[f].booths[t.i]; bpos = HSJ.P(U.data[f], b[2] + b[4] / 2, b[3] + b[5] / 2, HSJ.ZH + 2); }
+      put(D.bub, bpos[0], bpos[1], 1.05); A.bpos = bpos;
+      if (t.k === "booth") {
+        var b2 = U.data[f].booths[t.i], pp = [HSJ.P(U.data[f], b2[2], b2[3], HSJ.ZH + 1.5), HSJ.P(U.data[f], b2[2] + b2[4], b2[3], HSJ.ZH + 1.5), HSJ.P(U.data[f], b2[2] + b2[4], b2[3] + b2[5], HSJ.ZH + 1.5), HSJ.P(U.data[f], b2[2], b2[3] + b2[5], HSJ.ZH + 1.5)];
+        D.destb.setAttribute("points", pp.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" "));
+      }
+    }
     function arrive() {
       A.phase = "arrive"; A.at = 0; setStep(A.stepCount - 1);
       var t = A.to, f = t.f, c = P3(f, t.x, t.y, 3);
-      var bpos = c; if (t.k === "booth") { var b = U.data[f].booths[t.i]; bpos = HSJ.P(U.data[f], b[2] + b[4] / 2, b[3] + b[5] / 2, HSJ.ZH + 2); }
-      D.bub.innerHTML = HSJ.bubble(t.short + " 도착!"); D.bub.style.display = ""; put(D.bub, bpos[0], bpos[1], 1.05);
-      A.bpos = bpos;
-      if (t.k === "booth") {   // 도착한 칸이 통통 뛰어요
-        var b2 = U.data[f].booths[t.i], pp = [HSJ.P(U.data[f], b2[2], b2[3], HSJ.ZH + 1.5), HSJ.P(U.data[f], b2[2] + b2[4], b2[3], HSJ.ZH + 1.5), HSJ.P(U.data[f], b2[2] + b2[4], b2[3] + b2[5], HSJ.ZH + 1.5), HSJ.P(U.data[f], b2[2], b2[3] + b2[5], HSJ.ZH + 1.5)];
-        D.destb.setAttribute("points", pp.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ")); D.destb.style.display = "";
-      }
+      D.bub.innerHTML = HSJ.bubble(t.short + " 도착!"); D.bub.style.display = ""; if (t.k === "booth") D.destb.style.display = "";
+      placeDest(); var bpos = A.bpos;
       var z = Math.min(HSJCAM.ZMAX, Math.max(2, CFG.arrivePpu / cam.ppu(1)));
       cam.flyTo({ z: z, cx: c[0], cy: c[1] }, 650);
       if (!reduced() && !A.instant) {
@@ -223,6 +228,13 @@
       A.raf = requestAnimationFrame(loop);
     }
     // 지도를 직접 움직이면 따라가기를 멈추고 [캐릭터 따라가기] 를 보여 줘요
+    // 지도를 돌리면: 캐릭터 · 도착 표시를 새 방향에 맞게 다시 놓고 발자국은 지워요 (걷는 중에도 방향은 그대로 이어서)
+    U.on("rotate", function () {
+      if (!A || !dynBuilt) return;
+      if (D.ch.style.display !== "none" && A.pos && A.pos[0] === U.floor) showChar(A.pos[0], A.pos[1], A.pos[2], null, A.scale == null ? 1 : A.scale);
+      D.foot.forEach(function (q) { q.t = -9; q.e.style.display = "none"; });
+      if ((A.phase === "arrive" || A.phase === "done") && D.bub.style.display !== "none") placeDest();
+    });
     cam.on("user", function () { if (A && A.phase !== "done" && A.phase !== "overview") { A.follow = false; if (D.follow) D.follow.hidden = false; } });
     document.addEventListener("visibilitychange", function () { if (A) A.last = 0; });
     cam.on("change", function () { if (A && D.ch && D.ch.style.display !== "none" && A.pos) { put(D.ch, A.pos[3], A.pos[4], CFG.charScale * (A.scale == null ? 1 : A.scale)); } });

@@ -9,7 +9,7 @@
   var $ = function (s, r) { return (r || root).querySelector(s); };
   var U = g.HSJUI = {
     data: null, floor: 1, sel: null, hm: -1, fcat: -1, o: {}, mount: root, cam: null, full: false, textInfo: null,
-    blocks: [], textHandler: null, hooks: { select: [], redraw: [], floor: [], full: [] }
+    blocks: [], textHandler: null, hooks: { select: [], redraw: [], floor: [], full: [], rotate: [] }, live: false
   };
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function on(ev, f) { U.hooks[ev].push(f); }
@@ -21,6 +21,9 @@
     reset: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
     expand: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
     search: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    rotL: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3M3.5 4v5h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    rotR: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.8-6.3M20.5 4v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    compass: '<svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" fill="#fff" stroke="#E8CDAA" stroke-width="1.4"/><g id="hsCmpN"><path d="M18 4.5 L23 18 H13Z" fill="#C45100"/><path d="M18 31.5 L13 18 H23Z" fill="#8A93AD"/><circle cx="18" cy="18" r="2" fill="#0E2843"/></g></svg>',
     route: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="6" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.6 18H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
   };
   U.icons = IC;
@@ -35,9 +38,10 @@
       '<form class="hs-search" role="search"><label for="hsQ" class="hs-sr">호수 찾기</label><input id="hsQ" type="search" inputmode="search" autocomplete="off" placeholder="호수 번호로 찾기 (예: 120)"><button type="submit" class="hs-btn hs-go" aria-label="찾기">' + IC.search + '<span>찾기</span></button></form>' +
       '<div class="hs-err" id="hsErr" aria-live="polite"></div>' +
       '<div class="hs-nav" id="hsNav"></div>' +
-      '<div class="hs-mapbox" id="hsFrame" tabindex="0" role="group" aria-label="한시장 호수 지도. 방향키로 옮기고 더하기 빼기 키로 확대해요"><svg id="hsSvg" role="img" preserveAspectRatio="xMidYMid meet"><title>한시장 호수 지도</title><desc>호수별 칸이 구역 색으로 표시된 쿼터뷰 지도</desc><g id="hsBase"></g><g id="hsText"></g><g id="hsOver"></g><g id="hsDyn"></g></svg>' +
+      '<div class="hs-mapbox" id="hsFrame" tabindex="0" role="group" aria-label="한시장 호수 지도. 방향키로 옮기고 더하기 빼기 키로 확대하고 Q E 키로 돌려요"><svg id="hsSvg" role="img" preserveAspectRatio="xMidYMid meet"><title>한시장 호수 지도</title><desc>호수별 칸이 구역 색으로 표시된 쿼터뷰 지도</desc><g id="hsBase"></g><g id="hsText"></g><g id="hsOver"></g><g id="hsDyn"></g></svg>' +
       '<button type="button" class="hs-btn hs-fullbtn" id="hsFull" aria-label="지도 크게 보기">' + IC.expand + '<span>크게 보기</span></button>' +
-      '<div class="hs-tools"><button type="button" class="hs-btn hs-ic" id="hsZi" aria-label="확대">' + IC.plus + '</button><button type="button" class="hs-btn hs-ic" id="hsZo" aria-label="축소">' + IC.minus + '</button><button type="button" class="hs-btn hs-ic" id="hsZr" aria-label="처음 화면으로 되돌리기">' + IC.reset + '</button></div>' +
+      '<button type="button" class="hs-btn hs-icb hs-cmp" id="hsCmp" aria-label="지도 방향 · 누르면 처음 방향으로"><span class="hs-ico">' + IC.compass + '</span></button>' +
+      '<div class="hs-tools"><button type="button" class="hs-btn hs-ic hs-zbtn" id="hsZi" aria-label="확대">' + IC.plus + '</button><button type="button" class="hs-btn hs-ic hs-zbtn" id="hsZo" aria-label="축소">' + IC.minus + '</button><button type="button" class="hs-btn hs-ic" id="hsRl" aria-label="지도 왼쪽으로 돌리기 (Q)">' + IC.rotL + '</button><button type="button" class="hs-btn hs-ic" id="hsRr" aria-label="지도 오른쪽으로 돌리기 (E)">' + IC.rotR + '</button><button type="button" class="hs-btn hs-ic" id="hsZr" aria-label="처음 화면으로 되돌리기">' + IC.reset + '</button></div>' +
       '<div class="hs-cap" id="hsCap" role="status" aria-live="polite" hidden></div><div class="hs-wbar" id="hsWalkCtl" role="group" aria-label="걷기 안내 조작" hidden></div><div class="hs-toast" id="hsToast" role="status" aria-live="polite"></div><div class="hs-edge" id="hsEdge" hidden aria-hidden="true"></div></div>' +
       '<div class="hs-fleg" id="hsFleg"></div><div class="hs-leg" id="hsLeg"></div>' +
       '<div class="hs-panel" id="hsPanel" aria-live="polite" aria-atomic="true">칸이나 심볼을 누르거나 호수를 찾아 보세요.</div>' +
@@ -76,6 +80,7 @@
     return o;
   }
   function drawText(force) {
+    if (U.live) return;
     var ppu = U.cam ? U.cam.ppu() : 1, key = U.floor + "|" + U.fcat + "|" + Math.round(Math.log(ppu) / Math.LN2 * 4);
     if (!force && key === textKey) return; textKey = key;
     var r = HSJ.text(U.data, U.floor, { ppu: ppu, fcat: U.fcat }); gText.innerHTML = r.svg; U.textInfo = r;
@@ -115,10 +120,52 @@
   function redraw(force) {
     var key = U.floor + "|" + U.fcat;
     if (force || key !== baseKey) { gBase.innerHTML = HSJ.base(U.data, U.floor, { fcat: U.fcat }); baseKey = key; textKey = ""; }
-    drawText(); gOver.innerHTML = HSJ.overlay(U.data, U.floor, overOpts()); fitPx(); fitStairTags();
+    if (U.live) { gText.textContent = ""; textKey = ""; } else drawText();
+    gOver.innerHTML = HSJ.overlay(U.data, U.floor, overOpts()); fitPx(); fitStairTags();
     fire("redraw", U);
   }
   U.redraw = redraw; U.legend = legend; U.fitPx = fitPx; U.drawText = drawText;
+  /* ── 회전 ──
+     평면 좌표를 돌린 뒤 투영해요(hsj-map.js setRot) · 그림을 통째로 돌리지 않아서 호수 번호 · 아이콘 · 캐릭터 · 내 위치는 늘 바로 서 있어요.
+     버튼은 90°씩 약 0.3초 · 두 손가락 비틀기는 자유 회전 뒤 45° 로 맞춰요(hsj-gest.js) · 돌리는 동안은 호수 번호를 잠시 숨기고 끝나면 다시 그려요
+     보고 있는 가운데 지점은 그대로 · 확대한 정도(화면 배율)도 그대로 · 길 · 선택 · 걷기는 평면 좌표라 그대로 이어져요 · 값은 이 탭에만 기억해요(sessionStorage · 서버로 안 보내요) */
+  var rotCur = 0, rotAnim = 0, rotPend = null;
+  function applyRot(deg, live) {
+    var cam = U.cam, D = U.data[U.floor], home = cam.z <= 1.03, ppu0 = cam.ppu(), c0 = HSJ.unP(D, cam.cx, cam.cy, HSJ.ZH);
+    HSJ.setRot(deg); cam.b = HSJ.bounds2(U.data);
+    var z = home ? 1 : Math.max(1, Math.min(HSJCAM.ZMAX, ppu0 / cam.ppu(1))), cx, cy;
+    if (home) { cx = cam.b.x + cam.b.w / 2; cy = cam.b.y + cam.b.h / 2; } else { var p = HSJ.P(D, c0[0], c0[1], HSJ.ZH); cx = p[0]; cy = p[1]; }
+    U.live = !!live; cam.set(z, cx, cy);
+    baseKey = ""; textKey = ""; redraw(true);
+    var n = document.getElementById("hsCmpN"); if (n) n.setAttribute("transform", "rotate(" + HSJ.rot().toFixed(1) + " 18 18)");
+    if (!live) { try { if (!U.kiosk) sessionStorage.setItem("hsj_rot", String(Math.round(HSJ.rot()))); } catch (e) {} }
+    fire("rotate", HSJ.rot());
+  }
+  function rotStop() { if (rotAnim) { cancelAnimationFrame(rotAnim); rotAnim = 0; } }
+  // 목표 각도(절대값)까지 가장 짧은 쪽으로 · ms 0 이면 바로
+  U.rotateTo = function (target, ms, exact) {
+    rotStop(); if (U.cam) U.cam.stop();
+    var from = rotCur, to = exact ? target : from + (((target - from) % 360 + 540) % 360 - 180);
+    if (ms == null) ms = 300;
+    if (!ms || HSJCAM.reduced() || Math.abs(to - from) < 0.01) { rotCur = to; applyRot(to, false); return; }
+    var t0 = null;
+    function step(now) {
+      if (t0 == null) t0 = now; var k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      rotCur = from + (to - from) * e;
+      if (k < 1) { applyRot(rotCur, true); rotAnim = requestAnimationFrame(step); } else { rotAnim = 0; rotCur = to; applyRot(to, false); }
+    }
+    rotAnim = requestAnimationFrame(step);
+  };
+  U.rotateBy = function (d, ms) { rotStop(); var base = Math.round(rotCur / 45) * 45; U.rotateTo(base + d, ms, true); };
+  // 두 손가락 비틀기 · 자유 회전(프레임마다 한 번만 그려요)
+  U.rotLive = function (deg) {
+    rotCur = deg; rotPend = deg; rotStop();
+    rotAnim = requestAnimationFrame(function () { rotAnim = 0; if (rotPend != null) { var d = rotPend; rotPend = null; applyRot(d, true); } });
+  };
+  U.rotSnap = function () { rotStop(); rotPend = null; var to = Math.round(rotCur / 45) * 45; U.rotateTo(to, 200, true); };
+  U.rotNow = function () { return HSJ.rot(); };
+  U.rotUnwrapped = function () { return rotCur; };
+  U.rotInit = function (deg) { rotCur = deg; HSJ.setRot(deg); };
   function panel(title, lines) {
     var p = $("#hsPanel"); p.textContent = "";
     p.appendChild(el("div", "hs-pt", title));
@@ -193,6 +240,7 @@
     var cam = U.cam, r = function () { var f = $("#hsFrame").getBoundingClientRect(); return [f.left + f.width / 2, f.top + f.height / 2]; };
     $("#hsZi").onclick = function () { cam.user(); cam.flyTo({ z: cam.z * 1.7 }, 260); };
     $("#hsZo").onclick = function () { cam.user(); cam.flyTo({ z: cam.z / 1.7 }, 260); };
+    $("#hsRl").onclick = function () { U.rotateBy(-90); }; $("#hsRr").onclick = function () { U.rotateBy(90); }; $("#hsCmp").onclick = function () { U.rotateTo(0, 300); };
     $("#hsZr").onclick = function () { U.sel = null; U.hm = -1; cam.user(); home(380); redraw(); };
     $("#hsFull").onclick = openFull; $("#hsClose").onclick = function () { closeFull(false); };
     g.addEventListener("popstate", function () { if (U.full) closeFull(true); });
@@ -210,8 +258,11 @@
   function start(data) {
     U.data = data; skeleton();
     gBase = $("#hsBase"); gText = $("#hsText"); gOver = $("#hsOver"); gDyn = $("#hsDyn"); U.svg = $("#hsSvg"); U.dyn = gDyn; U.frame = $("#hsFrame");
+    var r0 = 0; try { if (!/[?&](kiosk|from)=/.test(location.search)) r0 = +sessionStorage.getItem("hsj_rot") || 0; } catch (e) {}
+    U.rotInit(r0);
     U.cam = HSJCAM.create(U.svg, U.frame, HSJ.bounds2(data));
     bind(); setFloor(1);
+    var cn = document.getElementById("hsCmpN"); if (cn) cn.setAttribute("transform", "rotate(" + HSJ.rot().toFixed(1) + " 18 18)");
     document.dispatchEvent(new CustomEvent("hsj-ready", { detail: U }));
   }
   fetch("/data/hansijang.json?v=20261224a").then(function (r) { return r.json(); }).then(start).catch(function (e) { console.error(e); var n = root.querySelector(".mk-note"); if (n) n.textContent = "지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; });
