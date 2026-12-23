@@ -5,7 +5,7 @@
 import json, os, html
 from datetime import date
 SITE = "https://www.uncleday.com"
-V_CSS, V_JS = "20261224l", "20261224l"
+V_CSS, V_JS = "20261224p", "20261224p"
 M = json.load(open("data/atm-matrix.json", encoding="utf-8"))
 esc = lambda s: html.escape(str(s), quote=True)
 man = lambda n: (f"{n // 10000:,}만동" if n >= 10000 else f"{n:,}동")
