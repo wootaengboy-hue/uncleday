@@ -5,7 +5,7 @@
 - 손님은 엉클데이 사이트 채팅(한국어 · 영어 등 13개 언어 · 자동 번역)이나 카카오톡으로 상담하고, 엉클데이가 매장에 확인한 뒤 예약을 확정해요.
 - 엉클데이를 통해도 매장 가격 그대로예요. 손님이 엉클데이에 내는 추가 요금은 없고, 결제는 시술 후 매장에서 직접 해요.
 - 후기는 누구나 남길 수 있어요. 엉클데이가 확인한 뒤에 공개해요.
-- 등록 업체 414곳 · 정보 업데이트 2026-12-22
+- 등록 업체 414곳 · 정보 업데이트 2026-12-23
 
 ## 도시별 모아보기
 - [호치민 (Ho Chi Minh City) 46곳](https://www.uncleday.com/c/hcm/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
@@ -25,8 +25,8 @@
 - 다낭 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 22동~2,800,000동](https://www.uncleday.com/c/danang/price/massage/) · [발 마사지 1,330동~860,000동](https://www.uncleday.com/c/danang/price/foot/) · [페이셜 · 피부관리 1,330동~30,000,000동](https://www.uncleday.com/c/danang/price/facial/) · [젤네일 1,980동~1,000,000동](https://www.uncleday.com/c/danang/price/nail/) · [속눈썹 연장 27동~580,000동](https://www.uncleday.com/c/danang/price/lash/) · [헤어 (커트 · 펌 · 염색) 1,330동~1,300,000동](https://www.uncleday.com/c/danang/price/hair/) · [필러 · 보톡스 2,000,000동~10,000,000동](https://www.uncleday.com/c/danang/price/filler/)
 - 나트랑 주제별: [한국어 되는 마사지 15곳](https://www.uncleday.com/c/nhatrang/korean/) · [밤늦게 하는 마사지 15곳](https://www.uncleday.com/c/nhatrang/late/) · [짐 보관 되는 마사지 5곳](https://www.uncleday.com/c/nhatrang/luggage/) · [픽업 되는 마사지 2곳](https://www.uncleday.com/c/nhatrang/pickup/) · [커플 마사지 (커플룸) 12곳](https://www.uncleday.com/c/nhatrang/couple/) · [가족이 함께 받는 마사지 7곳](https://www.uncleday.com/c/nhatrang/family/) · [아이랑 받는 키즈 마사지 4곳](https://www.uncleday.com/c/nhatrang/kids/) · [임산부 마사지 3곳](https://www.uncleday.com/c/nhatrang/pregnant/) · [핫스톤 마사지 5곳](https://www.uncleday.com/c/nhatrang/hotstone/) · [타이 · 건식 마사지 4곳](https://www.uncleday.com/c/nhatrang/thai/) · [발 마사지 6곳](https://www.uncleday.com/c/nhatrang/foot/) · [팁 포함 마사지 6곳](https://www.uncleday.com/c/nhatrang/tipfree/) · [네일 · 속눈썹 6곳](https://www.uncleday.com/c/nhatrang/nail/) · [한국어 상담 되는 성형 · 피부과 13곳](https://www.uncleday.com/c/nhatrang/clinic/)
 - 나트랑 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 280,000동~1,880,000동](https://www.uncleday.com/c/nhatrang/price/massage/) · [발 마사지 150,000동~775,000동](https://www.uncleday.com/c/nhatrang/price/foot/) · [페이셜 · 피부관리 35,000동~1,000,000동](https://www.uncleday.com/c/nhatrang/price/facial/) · [젤네일 11,000동~600,000동](https://www.uncleday.com/c/nhatrang/price/nail/) · [헤어 (커트 · 펌 · 염색) 15,000동~490,000동](https://www.uncleday.com/c/nhatrang/price/hair/)
-- 호이안 주제별: [한국어 되는 마사지 22곳](https://www.uncleday.com/c/hoian/korean/) · [밤늦게 하는 마사지 38곳](https://www.uncleday.com/c/hoian/late/) · [픽업 되는 마사지 25곳](https://www.uncleday.com/c/hoian/pickup/) · [커플 마사지 (커플룸) 3곳](https://www.uncleday.com/c/hoian/couple/) · [핫스톤 마사지 36곳](https://www.uncleday.com/c/hoian/hotstone/) · [타이 · 건식 마사지 10곳](https://www.uncleday.com/c/hoian/thai/) · [발 마사지 2곳](https://www.uncleday.com/c/hoian/foot/) · [사우나 있는 스파 3곳](https://www.uncleday.com/c/hoian/sauna/) · [네일 · 속눈썹 31곳](https://www.uncleday.com/c/hoian/nail/) · [한국어 상담 되는 성형 · 피부과 9곳](https://www.uncleday.com/c/hoian/clinic/)
-- 호이안 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 250,000동~1,100,000동](https://www.uncleday.com/c/hoian/price/massage/) · [발 마사지 235,000동~499,000동](https://www.uncleday.com/c/hoian/price/foot/)
+- 호이안 주제별: [한국어 되는 마사지 22곳](https://www.uncleday.com/c/hoian/korean/) · [밤늦게 하는 마사지 38곳](https://www.uncleday.com/c/hoian/late/) · [픽업 되는 마사지 25곳](https://www.uncleday.com/c/hoian/pickup/) · [커플 마사지 (커플룸) 6곳](https://www.uncleday.com/c/hoian/couple/) · [가족이 함께 받는 마사지 8곳](https://www.uncleday.com/c/hoian/family/) · [아이랑 받는 키즈 마사지 7곳](https://www.uncleday.com/c/hoian/kids/) · [임산부 마사지 10곳](https://www.uncleday.com/c/hoian/pregnant/) · [핫스톤 마사지 38곳](https://www.uncleday.com/c/hoian/hotstone/) · [포핸드 마사지 8곳](https://www.uncleday.com/c/hoian/fourhands/) · [타이 · 건식 마사지 23곳](https://www.uncleday.com/c/hoian/thai/) · [발 마사지 8곳](https://www.uncleday.com/c/hoian/foot/) · [사우나 있는 스파 6곳](https://www.uncleday.com/c/hoian/sauna/) · [네일 · 속눈썹 40곳](https://www.uncleday.com/c/hoian/nail/) · [한국어 상담 되는 성형 · 피부과 9곳](https://www.uncleday.com/c/hoian/clinic/)
+- 호이안 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 175,000동~4,700,000동](https://www.uncleday.com/c/hoian/price/massage/) · [발 마사지 145,000동~1,690,000동](https://www.uncleday.com/c/hoian/price/foot/) · [페이셜 · 피부관리 199,000동~3,600,000동](https://www.uncleday.com/c/hoian/price/facial/) · [젤네일 8,000동~1,000,000동](https://www.uncleday.com/c/hoian/price/nail/) · [속눈썹 연장 175,000동~1,330,000동](https://www.uncleday.com/c/hoian/price/lash/) · [헤어 (커트 · 펌 · 염색) 50,000동~2,500,000동](https://www.uncleday.com/c/hoian/price/hair/)
 
 ## 호치민 업체
 - [골든 로터스 스파 & 사우나](https://www.uncleday.com/s/golden-lotus-spa/): 호치민에 있는 스파예요. 메뉴는 VIP 골든 로터스 마사지 등 7가지이고, 가격은 770,000동부터예요 (엉클데이 확인 참고가). 특징: 2006년 오픈, 사우나, 한국어 직원. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -270,8 +270,8 @@
 - [제이 스파](https://www.uncleday.com/s/j-spa/): 나트랑에 있는 마사지 숍이에요. 메뉴는 발 마사지 등 15가지이고, 가격은 530,000동부터예요 (엉클데이 확인 참고가). 특징: 신축급 시설, 해피아워 할인, 시내 중심. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [웰스파](https://www.uncleday.com/s/well-spa/): 나트랑에 있는 마사지 숍이에요. 메뉴는 웰 스파 시그니처 트리트먼트 등 19가지이고, 가격은 460,000동부터예요 (엉클데이 확인 참고가). 특징: 카톡 한국어 예약, 짐 보관·샤워, 개별 룸. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [그랜드 스파](https://www.uncleday.com/s/grand-spa-nhatrang/): 나트랑에 있는 마사지 숍이에요. 메뉴는 그랜드 스파 황제 마사지 (핫스톤+허브볼+아로마오일) 등 17가지이고, 가격은 540,000동부터예요 (엉클데이 확인 참고가). 특징: 대가족·단체, 족욕, 허브볼. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [더블유 네일 스파](https://www.uncleday.com/s/w-spa-nail/): 나트랑에 있는 네일 · 속눈썹 숍이에요. 메뉴는 네일 아트 (사진 디자인 재현)이고, 가격은 상담할 때 안내해 드려요. 특징: 토탈 뷰티, 왁싱. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [루미 럭스 네일 앤 스파](https://www.uncleday.com/s/lumi-lux-nail/): 나트랑에 있는 네일 · 속눈썹 숍이에요. 메뉴는 젤 네일 (20만~50만동) 등 3가지이고, 가격은 200,000동부터예요 (엉클데이 확인 참고가). 특징: 젤·아크릴, 네일 아트. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [더블유 네일 스파](https://www.uncleday.com/s/w-spa-nail/): 나트랑에 있는 네일 · 속눈썹 숍이에요. 메뉴는 네일 아트 (사진 디자인 재현) 등 13가지이고, 가격은 450,000동부터예요 (엉클데이 확인 참고가). 특징: 토탈 뷰티, 왁싱. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [루미 럭스 네일 앤 스파](https://www.uncleday.com/s/lumi-lux-nail/): 나트랑에 있는 네일 · 속눈썹 숍이에요. 메뉴는 아크릴 네일 등 18가지이고, 가격은 마사지 200,000동부터, 전체 메뉴는 80,000동부터예요 (엉클데이 확인 참고가). 특징: 젤·아크릴, 네일 아트. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [아람사 네일](https://www.uncleday.com/s/aramsa-nails/): 나트랑에 있는 네일 · 속눈썹 숍이에요. 메뉴는 아람사 시그니처 전신 마사지 등 48가지이고, 가격은 마사지 440,000동부터, 전체 메뉴는 11,000동부터예요 (엉클데이 확인 참고가). 특징: 키즈 네일, 반나절 패키지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [안나 스파 빈원더스](https://www.uncleday.com/s/anna-spa-vinwonders/): 나트랑에 있는 스파예요. 메뉴는 발 & 다리 릴렉스 테라피 등 33가지이고, 가격은 마사지 240,000동부터, 전체 메뉴는 50,000동부터예요 (엉클데이 확인 참고가). 특징: 발 · 다리 테라피, 스톤 바디 테라피, 콤보 메뉴. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [탐미비엔 BS 중 나짱](https://www.uncleday.com/s/tham-my-vien-bs-dung-nha-trang/): 나트랑에 있는 피부과예요. 메뉴는 내시경 가슴 확대 등 40가지이고, 가격은 상담할 때 안내해 드려요. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -318,34 +318,34 @@
 - [티니 키즈 & 패밀리 스파](https://www.uncleday.com/s/tyni-kid-family-spa/): 나트랑에 있는 스파예요. 메뉴는 발 마사지 등 47가지이고, 가격은 90동부터예요 (엉클데이 확인 참고가). 특징: 나트랑, 스파·바디케어, 가격표 공개. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 
 ## 호이안 업체
-- [라 시에스타 호이안 리조트 & 스파](https://www.uncleday.com/s/lasiesta-hoi-an-resort-spa/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [라 시에스타 호이안 리조트 & 스파](https://www.uncleday.com/s/lasiesta-hoi-an-resort-spa/): 호이안에 있는 스파예요. 메뉴는 팸퍼 패키지 등 39가지이고, 가격은 225,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [화이트 로즈 스파](https://www.uncleday.com/s/white-rose-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [세린 스파 앤 마사지 (호이안 가든점)](https://www.uncleday.com/s/serene-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [수남 스파 마사지 & 네일 호이안](https://www.uncleday.com/s/sunam-spa-massage-nails-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [파이브 센시스 스파 호이안](https://www.uncleday.com/s/five-senses-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [파이브 센시스 스파 호이안](https://www.uncleday.com/s/five-senses-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 베트남식 마사지 등 66가지이고, 가격은 마사지 395,000동부터, 전체 메뉴는 245,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [에런 스파](https://www.uncleday.com/s/aaron-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [더 리버사이드 스파 호이안](https://www.uncleday.com/s/riverside-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 강변, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [더 리버사이드 스파 호이안](https://www.uncleday.com/s/riverside-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 전통 타이 테라피 등 86가지이고, 가격은 마사지 490,000동부터, 전체 메뉴는 175,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 강변, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [Ni 스파 & 마사지 (호이안)](https://www.uncleday.com/s/ni-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [논 스파 호이안](https://www.uncleday.com/s/non-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [리버타운 호이안 리조트 & 스파](https://www.uncleday.com/s/rivertown-hoi-an-resort-spa/): 호이안에 있는 스파예요. 특징: 호이안 강변, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [릴랙산 웰니스 스파 호이안](https://www.uncleday.com/s/relaxanh-wellness-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [릴랙산 웰니스 스파 호이안](https://www.uncleday.com/s/relaxanh-wellness-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 풋 마사지 & 리플렉솔로지 등 68가지이고, 가격은 마사지 240,000동부터, 전체 메뉴는 145,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [호이안 센트럴 부티크 호텔 & 스파](https://www.uncleday.com/s/hoian-central-boutique-hotel-spa/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [호이안 메모리즈 리조트 & 스파](https://www.uncleday.com/s/hoi-an-memories-resort-spa/): 호이안에 있는 스파예요. 특징: 호이안 강변, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [나치 네일 & 스파 (호이안)](https://www.uncleday.com/s/nachi-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 올드타운, 네일·속눈썹, 네일. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [나치 네일 & 스파 (호이안)](https://www.uncleday.com/s/nachi-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 메뉴는 발 마사지 등 69가지이고, 가격은 마사지 480,000동부터, 전체 메뉴는 100,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 네일·속눈썹, 네일. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [콩 스파 호이안 (마사지 & 네일)](https://www.uncleday.com/s/cong-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [블루 기프트 스파](https://www.uncleday.com/s/blue-gift-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [몽 스파 호이안](https://www.uncleday.com/s/mong-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [블루 기프트 스파](https://www.uncleday.com/s/blue-gift-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 블루기프트 마사지 등 27가지이고, 가격은 320,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [몽 스파 호이안](https://www.uncleday.com/s/mong-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 베트남식 4핸드 마사지 등 63가지이고, 가격은 250,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [스파 베 응우옌](https://www.uncleday.com/s/spa-be-nguyen-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [메타 스파 호이안](https://www.uncleday.com/s/metta-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [메타 스파 호이안](https://www.uncleday.com/s/metta-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 베트남 마사지 등 30가지이고, 가격은 마사지 200,000동부터, 전체 메뉴는 100,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [닝이 스파 호이안](https://www.uncleday.com/s/ningy-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [빅토리아 호이안 비치 리조트 & 스파](https://www.uncleday.com/s/victoria-hoi-an-beach-resort-spa/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [샌디힐 스파 (안방 비치)](https://www.uncleday.com/s/sandy-hill-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안방 비치, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [호이안 비바 스파](https://www.uncleday.com/s/viva-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [호이안 에인션트 하우스 리조트 & 스파](https://www.uncleday.com/s/hoi-an-ancient-house-resort-spa/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [아트 스파 호이안 (전통 마사지)](https://www.uncleday.com/s/art-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [아트 스파 호이안 (전통 마사지)](https://www.uncleday.com/s/art-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 릴렉싱 바디 트리트먼트 등 46가지이고, 가격은 마사지 200,000동부터, 전체 메뉴는 8,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 안호이, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [미노 스파 (호이안)](https://www.uncleday.com/s/myno-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [코이 리조트 & 스파 호이안](https://www.uncleday.com/s/koi-resort-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [허벌 스파 호이안 (판쩌우찐점)](https://www.uncleday.com/s/herbal-spa-hoi-an-phan-chau-trinh/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [허벌 스파 호이안 (판쩌우찐점)](https://www.uncleday.com/s/herbal-spa-hoi-an-phan-chau-trinh/): 호이안에 있는 스파예요. 메뉴는 포핸드 바디 마사지 등 49가지이고, 가격은 마사지 500,000동부터, 전체 메뉴는 450,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [AB 안방 스파 호이안](https://www.uncleday.com/s/ab-an-bang-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안방 비치, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [오트 네일 스파 & 마사지 호이안](https://www.uncleday.com/s/oat-nails-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 올드타운, 네일·속눈썹, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [그린그라스 스파](https://www.uncleday.com/s/green-grass-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -359,7 +359,7 @@
 - [젠 네일 & 스파 마사지 호이안](https://www.uncleday.com/s/zen-nails-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 올드타운, 네일·속눈썹, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [트윈 스파 호이안](https://www.uncleday.com/s/twin-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [반 스파 뷰티 호이안](https://www.uncleday.com/s/van-spa-beauty-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 강변, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [라 스파 호이안](https://www.uncleday.com/s/la-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [라 스파 호이안](https://www.uncleday.com/s/la-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 팸퍼 패키지 등 39가지이고, 가격은 225,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [니르바나 스파 호이안 & 네일](https://www.uncleday.com/s/nirvana-spa-nail-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 안호이, 네일·속눈썹, 네일. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [세린 헤드 스파 & 마사지 (호이안 센트럴)](https://www.uncleday.com/s/serene-head-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [아비 스파 & 네일 호이안](https://www.uncleday.com/s/abi-spa-nail-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 끄어다이, 네일·속눈썹, 네일. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -370,7 +370,7 @@
 - [티 트리 스파 (아트 네일 호이안)](https://www.uncleday.com/s/tea-tree-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [루비 스파 (네일 & 마사지 호이안)](https://www.uncleday.com/s/ruby-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 올드타운, 네일·속눈썹, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [나우 스파 (네일·마사지·왁싱·헤어워시)](https://www.uncleday.com/s/nau-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [레몬그라스 플레이버 스파 2](https://www.uncleday.com/s/lemongrass-flavor-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [레몬그라스 플레이버 스파 2](https://www.uncleday.com/s/lemongrass-flavor-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 풋 리플렉솔로지 등 79가지이고, 가격은 마사지 350,000동부터, 전체 메뉴는 50,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [릴랙시 호이안 (풋 & 바디 케어)](https://www.uncleday.com/s/relaxy-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [티 티 스파 호이안](https://www.uncleday.com/s/thi-thi-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [솔 안방 비치 리조트 & 스파](https://www.uncleday.com/s/sol-an-bang-resort-spa/): 호이안에 있는 스파예요. 특징: 호이안 안방 비치, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -383,19 +383,19 @@
 - [손 호이안 스파](https://www.uncleday.com/s/son-hoi-an-spa/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [캄 사 스파](https://www.uncleday.com/s/cam-sa-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [로즈메리 스파 호이안](https://www.uncleday.com/s/rosemary-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [블루베리 스파 호이안](https://www.uncleday.com/s/blueberry-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [아트 스파 2 (커플 마사지 & 럭셔리 스파)](https://www.uncleday.com/s/art-spa-2-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [블루베리 스파 호이안](https://www.uncleday.com/s/blueberry-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 핫 스톤 마사지 등 55가지이고, 가격은 마사지 220,000동부터, 전체 메뉴는 200,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [아트 스파 2 (커플 마사지 & 럭셔리 스파)](https://www.uncleday.com/s/art-spa-2-hoi-an/): 호이안에 있는 스파예요. 메뉴는 릴렉싱 바디 트리트먼트 등 46가지이고, 가격은 마사지 200,000동부터, 전체 메뉴는 8,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [수나 스파 (헤드 스파·네일)](https://www.uncleday.com/s/suna-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 올드타운, 네일·속눈썹, 네일. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [M 스파 호이안 (네일 & 스파)](https://www.uncleday.com/s/m-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 올드타운, 네일·속눈썹, 네일. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [호아 리 스파 (무료 픽업)](https://www.uncleday.com/s/hoa-ly-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [트러스트 스파](https://www.uncleday.com/s/trust-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [만다라 웰니스 (마사지 & 스파 호이안)](https://www.uncleday.com/s/mandala-wellness-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [만다라 웰니스 (마사지 & 스파 호이안)](https://www.uncleday.com/s/mandala-wellness-hoi-an/): 호이안에 있는 스파예요. 메뉴는 허벌 헤어 워시 등 31가지이고, 가격은 마사지 199,000동부터, 전체 메뉴는 109,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 끄어다이, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [라 뷰티 & 스파 호이안 (마사지 & 네일)](https://www.uncleday.com/s/la-beauty-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 올드타운, 네일·속눈썹, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [김 투 스파](https://www.uncleday.com/s/kim-thu-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [김 투 스파](https://www.uncleday.com/s/kim-thu-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 풋 마사지 등 36가지이고, 가격은 마사지 200,000동부터, 전체 메뉴는 120,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [오존 알레그로 스파](https://www.uncleday.com/s/ozone-allegro-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [IMA 스파 & 리트리트 호이안](https://www.uncleday.com/s/ima-spa-retreat-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [IMA 스파 & 리트리트 호이안](https://www.uncleday.com/s/ima-spa-retreat-hoi-an/): 호이안에 있는 스파예요. 메뉴는 베이직 허벌 헤어 워시 등 4가지이고, 가격은 469,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 안호이, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [목 궤 스킨랩 & 스파 호이안](https://www.uncleday.com/s/moc-que-skinlab-spa-hoi-an/): 호이안에 있는 피부관리 숍이에요. 특징: 호이안 끄어다이, 피부관리, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [더 샌디 스파 & 네일 (안방 비치)](https://www.uncleday.com/s/the-sandy-spa-nail-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 안방 비치, 네일·속눈썹, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [더 샌디 스파 & 네일 (안방 비치)](https://www.uncleday.com/s/the-sandy-spa-nail-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 메뉴는 더 샌디 시그니처 마사지 등 40가지이고, 가격은 마사지 340,000동부터, 전체 메뉴는 140,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 안방 비치, 네일·속눈썹, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [더 터치 스파](https://www.uncleday.com/s/the-touch-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [NHAAN 리조트 & 스파 호이안 (타페스트리 컬렉션)](https://www.uncleday.com/s/nhaan-resort-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [스파 센 호이안](https://www.uncleday.com/s/spa-sen-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -422,7 +422,7 @@
 - [스파 탄 닷](https://www.uncleday.com/s/spa-thanh-dat-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [땀 주옌 스파](https://www.uncleday.com/s/tam-duyen-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [민 민 스파 호이안](https://www.uncleday.com/s/min-min-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [쩐 패밀리 스파](https://www.uncleday.com/s/tran-family-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [쩐 패밀리 스파](https://www.uncleday.com/s/tran-family-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 허벌 헤어 워시 (두피 케어) 등 28가지이고, 가격은 마사지 175,000동부터, 전체 메뉴는 70,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [올랄라 45 (호이안 릴렉스 스테이션)](https://www.uncleday.com/s/olala-45-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [꾸옌 페이셜케어 스킨케어 스파](https://www.uncleday.com/s/quyen-facialcare-spa-hoi-an/): 호이안에 있는 피부관리 숍이에요. 특징: 호이안 올드타운, 피부관리, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [체리 스파](https://www.uncleday.com/s/cherry-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 안호이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -434,15 +434,15 @@
 - [짜꿰 스파](https://www.uncleday.com/s/tra-que-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 짜꿰, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [더 가든 1975 스파](https://www.uncleday.com/s/the-garden-1975-spa/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [응아 쩐 뷰티 스파](https://www.uncleday.com/s/nga-tran-beauty-spa-hoi-an/): 호이안에 있는 피부관리 숍이에요. 특징: 호이안 올드타운, 피부관리, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [아이라 스파 안방](https://www.uncleday.com/s/aira-spa-an-bang/): 호이안에 있는 스파예요. 특징: 호이안 안방 비치, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [아이라 스파 안방](https://www.uncleday.com/s/aira-spa-an-bang/): 호이안에 있는 스파예요. 메뉴는 베이직 페이셜 등 42가지이고, 가격은 마사지 350,000동부터, 전체 메뉴는 325,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 안방 비치, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [미아 스파](https://www.uncleday.com/s/mya-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [호이안 헤라 스파 & 뷰티](https://www.uncleday.com/s/hoi-an-hera-spa/): 호이안에 있는 피부관리 숍이에요. 특징: 호이안 올드타운, 피부관리, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [아난타라 스파 호이안](https://www.uncleday.com/s/anantara-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [끄어다이 비치 스파](https://www.uncleday.com/s/cua-dai-beach-spa/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [스파 카멜](https://www.uncleday.com/s/spa-camel-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 끄어다이, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [시트러스 헬스 스파 호이안](https://www.uncleday.com/s/citrus-health-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 베트남 전통 마사지 등 27가지이고, 가격은 마사지 350,000동부터, 전체 메뉴는 290,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [허벌 스파 호이안 (바찌우점)](https://www.uncleday.com/s/herbal-spa-hoi-an-ba-trieu/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [비엣 허벌 스파 호이안](https://www.uncleday.com/s/viet-herbal-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [허벌 스파 호이안 (바찌우점)](https://www.uncleday.com/s/herbal-spa-hoi-an-ba-trieu/): 호이안에 있는 스파예요. 메뉴는 포핸드 바디 마사지 등 49가지이고, 가격은 마사지 500,000동부터, 전체 메뉴는 450,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [비엣 허벌 스파 호이안](https://www.uncleday.com/s/viet-herbal-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 베트남 테라피 (중간 압) 등 65가지이고, 가격은 마사지 400,000동부터, 전체 메뉴는 50,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 올드타운, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [블리스 스파 호이안 (네일·속눈썹)](https://www.uncleday.com/s/bliss-spa-hoi-an/): 호이안에 있는 네일 · 속눈썹 숍이에요. 특징: 호이안 올드타운, 네일·속눈썹, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [허벌 스파 안방 비치](https://www.uncleday.com/s/herbal-spa-an-bang-beach/): 호이안에 있는 스파예요. 특징: 호이안 안방 비치, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [깜 스파](https://www.uncleday.com/s/cam-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -467,16 +467,16 @@ Uncle Day also has English city pages and massage guides for international trave
 
 ## Other languages
 Shop and city pages translated from Uncle Day's own data (shop names, descriptions, menus):
-- 日本語 (ja): [ホーチミン](https://www.uncleday.com/ja/c/hcm/) · [ハノイ](https://www.uncleday.com/ja/c/hanoi/) · [ダナン](https://www.uncleday.com/ja/c/danang/) · [ニャチャン](https://www.uncleday.com/ja/c/nhatrang/) · 55 shop pages
-- 简体中文 (zh-CN): [胡志明市](https://www.uncleday.com/zh/c/hcm/) · [河内](https://www.uncleday.com/zh/c/hanoi/) · [岘港](https://www.uncleday.com/zh/c/danang/) · [芽庄](https://www.uncleday.com/zh/c/nhatrang/) · 55 shop pages
-- 繁體中文 (zh-TW): [胡志明市](https://www.uncleday.com/zh-tw/c/hcm/) · [河內](https://www.uncleday.com/zh-tw/c/hanoi/) · [峴港](https://www.uncleday.com/zh-tw/c/danang/) · [芽莊](https://www.uncleday.com/zh-tw/c/nhatrang/) · 55 shop pages
-- Русский (ru): [Хошимин](https://www.uncleday.com/ru/c/hcm/) · [Ханой](https://www.uncleday.com/ru/c/hanoi/) · [Дананг](https://www.uncleday.com/ru/c/danang/) · [Нячанг](https://www.uncleday.com/ru/c/nhatrang/) · 55 shop pages
-- Français (fr): [Hô Chi Minh-Ville](https://www.uncleday.com/fr/c/hcm/) · [Hanoï](https://www.uncleday.com/fr/c/hanoi/) · [Da Nang](https://www.uncleday.com/fr/c/danang/) · [Nha Trang](https://www.uncleday.com/fr/c/nhatrang/) · 54 shop pages
-- Deutsch (de): [Ho-Chi-Minh-Stadt](https://www.uncleday.com/de/c/hcm/) · [Hanoi](https://www.uncleday.com/de/c/hanoi/) · [Da Nang](https://www.uncleday.com/de/c/danang/) · [Nha Trang](https://www.uncleday.com/de/c/nhatrang/) · 55 shop pages
-- Español (es): [Ciudad Ho Chi Minh](https://www.uncleday.com/es/c/hcm/) · [Hanói](https://www.uncleday.com/es/c/hanoi/) · [Da Nang](https://www.uncleday.com/es/c/danang/) · [Nha Trang](https://www.uncleday.com/es/c/nhatrang/) · 55 shop pages
-- हिन्दी (hi): [हो ची मिन्ह सिटी](https://www.uncleday.com/hi/c/hcm/) · [हनोई](https://www.uncleday.com/hi/c/hanoi/) · [दा नांग](https://www.uncleday.com/hi/c/danang/) · [न्हा ट्रांग](https://www.uncleday.com/hi/c/nhatrang/) · 55 shop pages
-- ภาษาไทย (th): [โฮจิมินห์](https://www.uncleday.com/th/c/hcm/) · [ฮานอย](https://www.uncleday.com/th/c/hanoi/) · [ดานัง](https://www.uncleday.com/th/c/danang/) · [ญาจาง](https://www.uncleday.com/th/c/nhatrang/) · 55 shop pages
-- Bahasa Indonesia (id): [Kota Ho Chi Minh](https://www.uncleday.com/id/c/hcm/) · [Hanoi](https://www.uncleday.com/id/c/hanoi/) · [Da Nang](https://www.uncleday.com/id/c/danang/) · [Nha Trang](https://www.uncleday.com/id/c/nhatrang/) · 54 shop pages
+- 日本語 (ja): [ホーチミン](https://www.uncleday.com/ja/c/hcm/) · [ハノイ](https://www.uncleday.com/ja/c/hanoi/) · [ダナン](https://www.uncleday.com/ja/c/danang/) · [ニャチャン](https://www.uncleday.com/ja/c/nhatrang/) · [ホイアン](https://www.uncleday.com/ja/c/hoian/) · 414 shop pages
+- 简体中文 (zh-CN): [胡志明市](https://www.uncleday.com/zh/c/hcm/) · [河内](https://www.uncleday.com/zh/c/hanoi/) · [岘港](https://www.uncleday.com/zh/c/danang/) · [芽庄](https://www.uncleday.com/zh/c/nhatrang/) · [会安](https://www.uncleday.com/zh/c/hoian/) · 413 shop pages
+- 繁體中文 (zh-TW): [胡志明市](https://www.uncleday.com/zh-tw/c/hcm/) · [河內](https://www.uncleday.com/zh-tw/c/hanoi/) · [峴港](https://www.uncleday.com/zh-tw/c/danang/) · [芽莊](https://www.uncleday.com/zh-tw/c/nhatrang/) · [會安](https://www.uncleday.com/zh-tw/c/hoian/) · 414 shop pages
+- Русский (ru): [Хошимин](https://www.uncleday.com/ru/c/hcm/) · [Ханой](https://www.uncleday.com/ru/c/hanoi/) · [Дананг](https://www.uncleday.com/ru/c/danang/) · [Нячанг](https://www.uncleday.com/ru/c/nhatrang/) · [Хойан](https://www.uncleday.com/ru/c/hoian/) · 411 shop pages
+- Français (fr): [Hô Chi Minh-Ville](https://www.uncleday.com/fr/c/hcm/) · [Hanoï](https://www.uncleday.com/fr/c/hanoi/) · [Da Nang](https://www.uncleday.com/fr/c/danang/) · [Nha Trang](https://www.uncleday.com/fr/c/nhatrang/) · [Hội An](https://www.uncleday.com/fr/c/hoian/) · 414 shop pages
+- Deutsch (de): [Ho-Chi-Minh-Stadt](https://www.uncleday.com/de/c/hcm/) · [Hanoi](https://www.uncleday.com/de/c/hanoi/) · [Da Nang](https://www.uncleday.com/de/c/danang/) · [Nha Trang](https://www.uncleday.com/de/c/nhatrang/) · [Hoi An](https://www.uncleday.com/de/c/hoian/) · 414 shop pages
+- Español (es): [Ciudad Ho Chi Minh](https://www.uncleday.com/es/c/hcm/) · [Hanói](https://www.uncleday.com/es/c/hanoi/) · [Da Nang](https://www.uncleday.com/es/c/danang/) · [Nha Trang](https://www.uncleday.com/es/c/nhatrang/) · [Hoi An](https://www.uncleday.com/es/c/hoian/) · 414 shop pages
+- हिन्दी (hi): [हो ची मिन्ह सिटी](https://www.uncleday.com/hi/c/hcm/) · [हनोई](https://www.uncleday.com/hi/c/hanoi/) · [दा नांग](https://www.uncleday.com/hi/c/danang/) · [न्हा ट्रांग](https://www.uncleday.com/hi/c/nhatrang/) · [होई आन](https://www.uncleday.com/hi/c/hoian/) · 408 shop pages
+- ภาษาไทย (th): [โฮจิมินห์](https://www.uncleday.com/th/c/hcm/) · [ฮานอย](https://www.uncleday.com/th/c/hanoi/) · [ดานัง](https://www.uncleday.com/th/c/danang/) · [ญาจาง](https://www.uncleday.com/th/c/nhatrang/) · [ฮอยอัน](https://www.uncleday.com/th/c/hoian/) · 409 shop pages
+- Bahasa Indonesia (id): [Kota Ho Chi Minh](https://www.uncleday.com/id/c/hcm/) · [Hanoi](https://www.uncleday.com/id/c/hanoi/) · [Da Nang](https://www.uncleday.com/id/c/danang/) · [Nha Trang](https://www.uncleday.com/id/c/nhatrang/) · [Hoi An](https://www.uncleday.com/id/c/hoian/) · 407 shop pages
 
 ## 블로그 (엉클데이 업체 데이터로 쓴 글)
 - [마사지 · 스파에서 쓰는 베트남어](https://www.uncleday.com/blog/vietnamese-for-spa/): 세기 조절 · 아픈 곳 · 수건 · 결제 표현과 읽는 법
@@ -496,10 +496,10 @@ Shop and city pages translated from Uncle Day's own data (shop names, descriptio
 - [다낭 여행 준비물 체크리스트, 빠짐없이 챙기는 법](https://www.uncleday.com/blog/danang-guide-18/): 업체 6곳 · 정보 확인 2026-12-22
 - [한국어 되는 다낭 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-korean-19/): 업체 10곳 · 정보 확인 2026-12-22
 - [다낭 네일 · 속눈썹 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-nail-21/): 업체 10곳 · 정보 확인 2026-12-22
-- [환전하고 들르기 좋은 다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-22/): 업체 10곳 · 정보 확인 2026-12-22
+- [환전하고 들르기 좋은 다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-22/): 업체 10곳 · 정보 확인 2026-12-23
 - [다낭여행 마사지 편의 FAQ — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-23/): 업체 10곳 · 정보 확인 2026-12-22
 - [다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-32/): 업체 10곳 · 정보 확인 2026-12-22
 - [관광 후 피로 풀기 좋은 다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-46/): 업체 10곳 · 정보 확인 2026-12-22
 - [남자 피지관리 중요성, 다낭 여행 전에 알아둘 점](https://www.uncleday.com/blog/danang-guide-47/): 업체 10곳 · 정보 확인 2026-12-22
 - [다낭 발 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-foot-48/): 업체 10곳 · 정보 확인 2026-12-22
-- [다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-49/): 업체 10곳 · 정보 확인 2026-12-22
+- [다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-49/): 업체 10곳 · 정보 확인 2026-12-23
