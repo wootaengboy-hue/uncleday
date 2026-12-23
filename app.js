@@ -47,6 +47,19 @@ drawCommon();
 // 배너 (banner.js)
 initHero($("banner"));
 
+// 🧳 여행자 정보 입구 (한 줄 안의 항목 하나 · 나중에 환전소 · 시장 · 유심이 같은 줄에 들어와요) — TRAVEL_LANGS(data.js) 에 있는 언어에서만 보여요
+const TRAVEL_ITEMS = [{ href: "/travel/atm/", ic: "🏧", t: "travelEntryTitle", s: "travelEntrySub", aria: "travelEntryAria" }];
+function drawTravelEntry() {
+  const box = $("travelEntry"); if (!box) return;
+  if ($("footTravelP")) $("footTravelP").hidden = !travelOn();   // 맨 아래 '여행자 정보' 링크도 같은 언어에서만
+  if (!travelOn()) { box.hidden = true; box.innerHTML = ""; return; }
+  box.setAttribute("aria-label", ui("travelGroup"));
+  box.innerHTML = TRAVEL_ITEMS.map(x => `<a class="trv-item" href="${x.href}" aria-label="${ui(x.aria)}"><span class="trv-ic" aria-hidden="true">${x.ic}</span><span class="trv-tx"><b>${ui(x.t)}</b><small>${ui(x.s)}</small></span><span class="mc-arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M5.5 2.5 11 8l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>`).join("");
+  box.hidden = false;
+  box.onclick = e => { if (e.target.closest(".trv-item") && typeof LIVE !== "undefined" && LIVE.track) LIVE.track("travel"); };   // 통계 종류 'travel' 은 DB 에서 허용해야 숫자가 쌓여요 (지금은 무시됨)
+}
+drawTravelEntry();
+
 let cityMoreOpen = false;                 // '다른 도시 ▾' 목록이 펼쳐져 있는지
 function drawCities() {
   if (state.city !== "all" && cityState(state.city) === "hidden") state.city = "all";

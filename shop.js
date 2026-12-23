@@ -251,6 +251,7 @@ if (!shop) {
     ${shop.recommend && tx(shop.recommend) ? `<p class="reco">👍 <b>${ui("recoFor")}</b> ${tx(shop.recommend)}</p>` : ""}
     <p class="go-row">${shop.map ? `<a class="map-link" href="${shop.map}" target="_blank">🗺️ ${ui("map")}</a>` : ""}</p>
     ${rideRow(shop)}
+    ${travelOn() ? `<p class="near-atm"><a href="/travel/atm/">🏧 ${ui("travelNear")}</a></p>` : ""}
     ${tx(shop.notice) && tx(shop.notice).trim() ? `<div class="vn-box"><b>📌 ${ui("visitNote")}</b>${window.mdLooks && mdLooks(tx(shop.notice)) ? `<div class="md">${mdLite(tx(shop.notice))}</div>` : (L => L.length > 1 ? `<ul>${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div>${esc(L[0] || "")}</div>`)(tx(shop.notice).split("\n").map(x => x.trim()).filter(Boolean))}</div>` : ""}
     <div id="gBox"></div>
     ${guideBar(shop.city, "in-shop")}

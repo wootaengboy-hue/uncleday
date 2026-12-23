@@ -25,6 +25,7 @@ const CITY_GUIDES = {
 const guideBar = (city, cls) => { const g = CITY_GUIDES[city]; if (!g) return "";
   return `<a class="guide-bar ${cls || ""}" href="${lang === "ko" ? "" : "/en"}/c/${city}/guide/"><span class="gb-ic">📘</span><span><b>${ui("guide_" + city)}</b><small>${ui("guideSub")}</small></span><span class="gb-go">›</span></a>`; };
 const tx = v => (v && typeof v === "object" && !Array.isArray(v)) ? (v[lang] || v.en || v.ko || "") : (v ?? "");
+const travelOn = () => typeof TRAVEL_LANGS !== "undefined" && TRAVEL_LANGS.includes(lang);   // 여행자 정보 입구를 보일 언어인지 (data.js 의 TRAVEL_LANGS)
 const ui = (k, vars = {}) => {
   let s = (UI[lang] && UI[lang][k]) ?? UI.en[k] ?? UI.ko[k] ?? k;
   if (typeof s === "string") for (const x in vars) s = s.replace("{" + x + "}", vars[x]);

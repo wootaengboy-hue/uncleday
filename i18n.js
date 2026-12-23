@@ -647,3 +647,6 @@ refineUI("es", {"cityMore": "Otras ciudades"});
 refineUI("hi", {"cityMore": "अन्य शहर"});
 refineUI("th", {"cityMore": "เมืองอื่น ๆ"});
 refineUI("id", {"cityMore": "Kota lain"});
+// 🧳 여행자 정보 입구 (12/23) — 지금은 한국어만 보여요 (켜는 언어는 data.js 의 TRAVEL_LANGS) · 번역을 붙일 때는 아래에 언어별 refineUI 한 줄씩
+UI_PIN.push("travelGroup", "travelEntryTitle", "travelEntrySub", "travelEntryAria", "travelNear");
+refineUI("ko", {"travelGroup": "여행자 정보", "travelEntryTitle": "베트남 ATM, 수수료 없이 뽑는 곳", "travelEntrySub": "내 카드로 가까운 ATM 찾기", "travelEntryAria": "베트남 ATM, 수수료 없이 뽑는 곳 · 내 카드로 가까운 ATM 찾기", "travelNear": "이 근처 ATM 찾기 →"});
