@@ -21,22 +21,62 @@
 @media (max-width: 520px) { .mk-grid { grid-template-columns: 1fr; } }
 
 /* 한시장 호수 지도 (hsj-ui.js · hsj-map.js) */
-.hs-wrap { display: grid; gap: 8px; }
 .hs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .hs-btn { min-height: 44px; padding: 0 14px; font: inherit; font-weight: 700; color: var(--navy, #0E2843); background: #fff; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; cursor: pointer; }
 .hs-btn[aria-pressed="true"] { background: #FFE9D2; border-color: #C45100; color: #7A3300; }
-.hs-floors { display: flex; gap: 8px; }
-.hs-floors .hs-btn { flex: 1; }
-.hs-search { display: flex; gap: 8px; }
-.hs-search input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; background: #fff; color: var(--navy, #0E2843); }
-.hs-go { background: #F06000; border-color: #F06000; color: #fff; font-size: 16px; font-weight: 800; }
 .hs-go:hover { background: #D95700; }
 .hs-err { min-height: 18px; font-size: 13px; color: #B3261E; }
-.hs-mapbox { position: relative; background: #FFF6EA; border: 1px solid #E8CDAA; border-radius: 12px; padding: 6px; touch-action: pan-y; }
-.hs-mapbox svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
-.hs-tools { position: absolute; right: 10px; top: 10px; display: grid; gap: 6px; }
-.hs-ic { width: 44px; padding: 0; font-size: 20px; line-height: 1; box-shadow: 0 1px 3px rgba(14, 40, 67, .2); }
-.hs-pan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* PC 에서는 한시장 지도 칸만 본문보다 넓게 (호수 번호가 더 많이 보이도록) */
+@media (min-width: 1120px) { .mk-sec#hsjMap { width: 1040px; max-width: none; margin-left: calc((100% - 1040px) / 2); box-sizing: border-box; } }
+/* ── 지도 틀 · 넘침 방지: 격자 칸 · 자식은 모두 줄어들 수 있게(min-width:0) ── */
+.hs-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; box-sizing: border-box; max-width: 100%; }
+.hs-wrap > *, .hs-top > *, .hs-search > *, .hs-floors > * { min-width: 0; box-sizing: border-box; }
+.hs-top { display: flex; gap: 8px; }
+.hs-floors { display: flex; gap: 8px; flex: 1 1 auto; }
+.hs-floors .hs-btn { flex: 1 1 0; padding: 0 6px; }
+.hs-planbtn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border-color: #C45100; color: #7A3300; white-space: nowrap; }
+.hs-planbtn[aria-expanded="true"] { background: #FFE9D2; }
+.hs-search { display: flex; gap: 8px; flex-wrap: nowrap; }
+.hs-search input { flex: 1 1 0; min-width: 0; width: 100%; min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; background: #fff; color: var(--navy, #0E2843); box-sizing: border-box; }
+.hs-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; background: #F06000; border-color: #F06000; color: #fff; font-size: 16px; font-weight: 800; white-space: nowrap; }
+@media (max-width: 340px) { .hs-go span { display: none; } .hs-go { padding: 0 12px; min-width: 48px; } .hs-planbtn { padding: 0 10px; } .hs-planbtn span { font-size: 14px; } }
+/* 지도 틀: PC 는 지도 모양대로 · 휴대폰은 더 높게(3:2) 하되 화면 높이의 60% 까지 */
+.hs-mapbox { position: relative; background: #FFF6EA; border: 1px solid #E8CDAA; border-radius: 12px; overflow: hidden; aspect-ratio: 1.8 / 1; width: 100%; max-width: 100%; touch-action: pan-y; outline-offset: 2px; }
+@media (max-width: 700px) { .hs-mapbox { aspect-ratio: 3 / 2; max-height: 60vh; } }
+.hs-mapbox svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.hs-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+.hs-ic { width: 44px; min-width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(14, 40, 67, .22); }
+.hs-fullbtn { position: absolute; right: 8px; top: 8px; display: none; align-items: center; gap: 6px; white-space: nowrap; padding: 0 12px; box-shadow: 0 1px 3px rgba(14, 40, 67, .22); }
+@media (max-width: 700px) { .hs-fullbtn { display: inline-flex; } .hs-full .hs-fullbtn { display: none; } }
+.hs-toast { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 12px; background: rgba(14, 40, 67, .93); color: #fff; font-size: 13px; line-height: 1.45; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 3; }
+.hs-toast.on { opacity: 1; }
+.hs-fbar { display: none; }
+.hs-lock .chat-fab { display: none !important; }
+html.hs-lock, html.hs-lock body { overflow: hidden; }
+.hs-wrap.hs-full { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; gap: 8px; padding: 8px; height: 100vh; height: 100dvh; background: #FFF6EA; overflow-y: auto; overscroll-behavior: contain; }
+.hs-full .hs-fbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--navy, #0E2843); }
+.hs-full .hs-mapbox { flex: 1 0 280px; aspect-ratio: auto; max-height: none; }
+.hs-full > * { flex-shrink: 0; }
+.hs-full > .hs-mapbox { flex-shrink: 1; }
+@media (prefers-reduced-motion: reduce) { .hs-toast { transition: none; } }
+/* 호수 번호 · 길 · 표시 (SVG 안) */
+.hs-bn { fill: #0E2843; font-weight: 700; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-linejoin: round; pointer-events: none; font-family: inherit; font-variant-numeric: tabular-nums; }
+.hs-lane { font-weight: 800; }
+.hs-dt { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.hs-fcdot { stroke: #B3261E; }
+.hs-sdot { stroke: #116241; }
+.hs-you { stroke: #1B6EF3; } .hs-you-c { stroke: #fff; }
+.hs-rs { stroke: #116241; } .hs-rs-c { stroke: #fff; }
+.hs-re { stroke: #C45100; } .hs-re-c { stroke: #fff; }
+.hs-hl { fill: none; stroke: #0E2843; stroke-width: 2.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.hs-dest { fill: rgba(240, 96, 0, .2); stroke: #F06000; stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.hs-route-c, .hs-route { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.hs-route-c { stroke: #fff; stroke-width: 7.5px; }
+.hs-route { stroke: #C45100; stroke-width: 4px; }
+.hs-bub, .hs-bubble { pointer-events: none; }
+.hs-bubble rect, .hs-bubble path { fill: #0E2843; }
+.hs-bubble text { fill: #fff; font-size: 13px; font-weight: 800; font-family: inherit; }
+.hs-t { fill: #0E2843; pointer-events: none; font-family: inherit; }
 .hs-fleg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #5f6b78; }
 .hs-fl { display: inline-flex; align-items: center; gap: 5px; }
 .hs-leg { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -47,17 +87,10 @@
 .hs-pt { font-weight: 800; }
 .hs-pl { color: #5f6b78; }
 .hs-pb { margin-top: 8px; display: grid; gap: 8px; }
-.hs-ext:empty, .hs-nav:empty { display: none; }
+.hs-ext:empty, .hs-nav:empty, .hs-err:empty { display: none; }
 /* SVG 안 (CSS 변수 · 클래스) */
 .hs-floor { fill: #FFFDF8; stroke: #E8CDAA; stroke-width: .5; }
 .hs-b, .hs-f { cursor: pointer; }
-.hs-hl { fill: none; stroke: #0E2843; }
-.hs-t { fill: #0E2843; pointer-events: none; font-family: inherit; }
-.hs-route { fill: none; stroke: #C45100; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 0; pointer-events: none; }
-.hs-rs { fill: #116241; stroke: #fff; stroke-width: .8; pointer-events: none; }
-.hs-re { fill: #C45100; stroke: #fff; stroke-width: .8; pointer-events: none; }
-.hs-you { fill: #1B6EF3; stroke: #fff; stroke-width: 1; pointer-events: none; }
-.hs-sdot { fill: #116241; stroke: #fff; stroke-width: .3; pointer-events: none; }
 @media (max-width: 360px) { .hs-btn { padding: 0 10px; } }
 .hs-stall { background: #fff; border: 1px solid var(--line, #EEE2CB); border-radius: 10px; padding: 8px 10px; }
 .hs-sn { font-weight: 800; }
@@ -78,7 +111,6 @@
 .hs-out { font-size: 14px; }
 .hs-errs { margin: 6px 0; padding-left: 18px; color: #B3261E; font-size: 13px; }
 .hs-go:disabled { opacity: .45; cursor: default; }
-.hs-fcdot { fill: #B3261E; stroke: #fff; stroke-width: .4; pointer-events: none; }
 .hs-fcb { display: grid; gap: 8px; }
 .hs-fci { background: #fff; border: 1px solid #F1C7C3; border-radius: 10px; padding: 8px 10px; }
 .hs-fci.hs-done { opacity: .6; }
