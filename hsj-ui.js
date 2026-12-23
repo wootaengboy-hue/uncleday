@@ -9,7 +9,7 @@
   var $ = function (s, r) { return (r || root).querySelector(s); };
   var U = g.HSJUI = {
     data: null, floor: 1, sel: null, hm: -1, fcat: -1, o: {}, mount: root, cam: null, full: false, textInfo: null,
-    blocks: [], textHandler: null, hooks: { select: [], redraw: [], floor: [] }
+    blocks: [], textHandler: null, hooks: { select: [], redraw: [], floor: [], full: [] }
   };
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function on(ev, f) { U.hooks[ev].push(f); }

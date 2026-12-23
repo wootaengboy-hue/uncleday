@@ -55,9 +55,9 @@
 html.hs-lock, html.hs-lock body { overflow: hidden; }
 .hs-wrap.hs-full { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; gap: 8px; padding: 8px; height: 100vh; height: 100dvh; background: #FFF6EA; overflow-y: auto; overscroll-behavior: contain; }
 .hs-full .hs-fbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--navy, #0E2843); }
-.hs-full .hs-mapbox { flex: 1 0 280px; aspect-ratio: auto; max-height: none; }
+.hs-full .hs-mapbox { flex: 1 0 min(62dvh, 560px); aspect-ratio: auto; max-height: none; }
 .hs-full > * { flex-shrink: 0; }
-.hs-full > .hs-mapbox { flex-shrink: 1; }
+.hs-full > .hs-mapbox { flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) { .hs-toast { transition: none; } }
 /* 호수 번호 · 길 · 표시 (SVG 안) */
 .hs-bn { fill: #0E2843; font-weight: 700; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-linejoin: round; pointer-events: none; font-family: inherit; font-variant-numeric: tabular-nums; }
