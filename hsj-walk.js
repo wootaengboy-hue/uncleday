@@ -110,7 +110,7 @@
       }
     }
     function arrive() {
-      A.phase = "arrive"; A.at = 0; setStep(A.stepCount - 1);
+      A.phase = "arrive"; A.at = 0; setStep(A.stepCount - 1); if (U.flow) U.flow.hide();
       var t = A.to, f = t.f, c = P3(f, t.x, t.y, 3);
       D.bub.innerHTML = HSJ.bubble(t.short + " 도착!"); D.bub.style.display = ""; if (t.k === "booth") D.destb.style.display = "";
       placeDest(); var bpos = A.bpos;
@@ -135,7 +135,7 @@
     function update(dt, now) {
       A.t += dt;
       var real = A.realDt;
-      if (A.phase === "overview") { if (A.t >= CFG.overviewHold) { A.phase = "walk"; A.t = 0; cam.stop(); } return; }
+      if (A.phase === "overview") { if (U.flow) U.flow.walk(A.segs[0], 0, now); if (A.t >= CFG.overviewHold) { A.phase = "walk"; A.t = 0; cam.stop(); } return; }
       if (A.phase === "walk") {
         var seg = A.segs[A.i]; A.d += A.speed * A.mult * dt;
         if (A.d >= seg.len) A.d = seg.len;
@@ -147,7 +147,9 @@
           var c = P3(seg.f, p[0], p[1], 3), k = 1 - Math.exp(-CFG.followLerp * dt), zt = followZ();
           cam.set(cam.z + (zt - cam.z) * k * .7, cam.cx + (c[0] - cam.cx) * k, cam.cy + (c[1] - cam.cy) * k);
         }
+        if (U.flow) U.flow.walk(seg, A.d, now);   // 화살표는 걸은 거리 A.d 하나로만 움직여요
         if (A.d >= seg.len) {
+          if (U.flow) U.flow.hide();
           if (A.i < A.segs.length - 1) { A.i++; A.phase = "stair"; A.st = 0; A.sw = false; A.jumped = false; var s2 = A.segs[A.i]; setStep(s2.step); U.toast(s2.to + "층으로 " + (s2.to > s2.from ? "올라가요" : "내려가요"), 2200); pose(0, A.dir, false, 1); }
           else { pose(0, A.dir, false, 1); arrive(); }
         }
@@ -165,6 +167,7 @@
           }
         } else {
           var gs = Math.min(1, A.st / CFG.appear), nx2 = A.segs[A.i], q2 = nx2.pts[0]; showChar(nx2.f, q2[0], q2[1], A.dir, gs);
+          if (U.flow) U.flow.walk(nx2, 0, now);
           if (gs >= 1) { A.phase = "walk"; A.t = 0; }
         }
         return;
@@ -207,6 +210,7 @@
       arrive(); A.phase = "done"; if (D.edge) D.edge.hidden = true; done();
     }
     function hideAll() {
+      if (U.flow) U.flow.hide();
       if (!dynBuilt) return; D.ch.style.display = "none"; D.bub.style.display = "none"; D.cf.style.display = "none"; D.destb.style.display = "none"; if (D.edge) D.edge.hidden = true;
       D.foot.forEach(function (q) { q.t = -9; q.e.style.display = "none"; });
     }
@@ -238,6 +242,6 @@
     cam.on("user", function () { if (A && A.phase !== "done" && A.phase !== "overview") { A.follow = false; if (D.follow) D.follow.hidden = false; } });
     document.addEventListener("visibilitychange", function () { if (A) A.last = 0; });
     cam.on("change", function () { if (A && D.ch && D.ch.style.display !== "none" && A.pos) { put(D.ch, A.pos[3], A.pos[4], CFG.charScale * (A.scale == null ? 1 : A.scale)); } });
-    U.walk = { start: start, stop: stop, playing: function () { return !!(A && A.phase !== "done"); }, cfg: CFG, state: function () { return A ? { phase: A.phase, i: A.i, d: A.d, follow: A.follow, total: A.total, speed: A.speed } : null; } };
+    U.walk = { start: start, stop: stop, build: build, playing: function () { return !!(A && A.phase !== "done"); }, cfg: CFG, state: function () { return A ? { phase: A.phase, i: A.i, d: A.d, follow: A.follow, total: A.total, speed: A.speed } : null; } };
   });
 })(window);

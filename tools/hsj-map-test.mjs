@@ -100,7 +100,7 @@ if (want("rot")) {
       const U = HSJUI, D = U.data[1], i = HSJ.find(U.data, "120", 1)[1], b = D.booths[i], cx = b[2] + b[4] / 2, cy = b[3] + b[5] / 2;
       U.setFloor(1); U.sel = null; U.cam.home(0); U.o.youAt = { f: 1, x: cx, y: cy }; U.o.routeSteps = [{ f: 1, pts: [[cx - 60, cy], [cx, cy]] }]; U.redraw();
       const you = document.querySelector("#hsOver .hs-you"), rr = you.getBoundingClientRect(), sc = [rr.left + rr.width / 2, rr.top + rr.height / 2], sp = U.cam.toSvg(sc[0], sc[1]), pl = HSJ.unP(D, sp[0], sp[1], HSJ.ZH + 2);
-      const pts = document.querySelector("#hsOver polyline.hs-route").getAttribute("points").split(" ").map(t => t.split(",").map(Number)), want = HSJ.P(D, cx - 60, cy, HSJ.ZH + 1);
+      const pts = [document.querySelector("#hsOver path.hs-rs").getAttribute("d").slice(1).split("h")[0].split(" ").map(Number)], want = HSJ.P(D, cx - 60, cy, HSJ.ZH + 1);
       U.o.youAt = null; U.o.routeSteps = null; U.redraw();
       return { d: Math.hypot(pl[0] - cx, pl[1] - cy), rd: Math.hypot(pts[0][0] - want[0], pts[0][1] - want[1]) };
     });

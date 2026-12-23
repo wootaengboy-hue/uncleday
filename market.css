@@ -70,9 +70,14 @@ html.hs-lock, html.hs-lock body { overflow: hidden; }
 .hs-re { stroke: #C45100; } .hs-re-c { stroke: #fff; }
 .hs-hl { fill: none; stroke: #0E2843; stroke-width: 2.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
 .hs-dest { fill: rgba(240, 96, 0, .2); stroke: #F06000; stroke-width: 3px; vector-effect: non-scaling-stroke; pointer-events: none; }
-.hs-route-c, .hs-route { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
-.hs-route-c { stroke: #fff; stroke-width: 7.5px; }
-.hs-route { stroke: #C45100; stroke-width: 4px; }
+/* 길 안내 화살표 (선 대신 · hsj-flow.js · 크기는 화면 px 기준이라 확대해도 같아요) */
+.hs-flow, .hs-flow * { pointer-events: none; }
+.hs-ar-c, .hs-ar-o { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.hs-ar-c { stroke: #fff; stroke-width: 5.4px; }
+.hs-ar-o { stroke: #C45100; stroke-width: 3px; }
+.hs-flow.paused { animation: hsFlowBlink 1.8s ease-in-out infinite; }
+@keyframes hsFlowBlink { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .hs-flow.paused { animation: none; } }
 .hs-bub, .hs-bubble { pointer-events: none; }
 .hs-bubble rect, .hs-bubble path { fill: #0E2843; }
 .hs-bubble text { fill: #fff; font-size: 13px; font-weight: 800; font-family: inherit; }

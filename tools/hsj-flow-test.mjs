@@ -1,0 +1,68 @@
+// 한시장 길 안내 화살표 자동 시험 (안내 시작 전 흐름 · 걷는 중 앞쪽 화살표 · 층 바꿈 · 회전 · 일시정지 · 성능)
+//   사용: node tools/hsj-flow-test.mjs <walk|rot|floor|pause|preview|turn|reduced|kiosk|perf|all>   (TAG=before|after · SITE_ROOT=예전 폴더)
+//   화면은 실제 업체 자료이고, 캡처에는 "테스트 데이터" 표시가 붙어요. 전(경로선) 폴더에서는 화살표 검사가 '없음'으로 나와요.
+import { open, cap, R, finish, PAGE } from "./hsj-test-lib.mjs";
+const which = process.argv[2] || "all", TAG = process.env.TAG || "after", errs = [];
+const want = k => which === "all" || which === k;
+const SIZES = [[390, 844, "390"], [1440, 900, "1440"]];
+
+// 페이지 안에서 쓰는 부품 (문자열로 넣어요)
+const LIB = `
+window.T = {
+  route(from, to, f2) { const U = HSJUI, N = U.nav, st = N.starts.filter(s => s.id === from)[0]; N.setFrom(st); const i = HSJ.find(U.data, to, f2 || 1)[1]; N.setTo(N.place.booth(f2 || 1, i)); return N.state.res; },
+  arrows() { return [...document.querySelectorAll("#hsFlow .hs-ar")].filter(e => e.style.display !== "none"); },
+  tf(e) { const m = /translate\\(([-\\d.]+) ([-\\d.]+)\\) rotate\\(([-\\d.]+)\\) scale\\(([-\\d.]+)\\)/.exec(e.getAttribute("transform")); return { x: +m[1], y: +m[2], a: +m[3], k: +m[4] }; },
+  charAnchor() { const c = document.querySelector("#hsDyn .hs-char"); if (!c || c.style.display === "none") return null; return { x: +c.getAttribute("data-ax"), y: +c.getAttribute("data-ay") }; },
+  // 화면에 그려지는 길(독립 계산): 걷기 부품이 만든 꺾은선을 지금 회전으로 투영
+  path(f) { const U = HSJUI, b = U.walk.build(U.nav.state.res), seg = b.segs.filter(s => s.type === "walk" && s.f === f)[0]; return seg ? seg.pts.map(p => HSJ.P(U.data[f], p[0], p[1], HSJ.ZH + 1)) : null; },
+  nearSeg(pts, x, y) { let best = { d: 1e9, a: 0 }; for (let i = 1; i < pts.length; i++) { const ax = pts[i-1][0], ay = pts[i-1][1], bx = pts[i][0], by = pts[i][1], dx = bx - ax, dy = by - ay, L2 = dx*dx + dy*dy || 1, t = Math.max(0, Math.min(1, ((x-ax)*dx + (y-ay)*dy) / L2)), px = ax + dx*t, py = ay + dy*t, d = Math.hypot(x-px, y-py); if (d < best.d) best = { d, a: Math.atan2(dy, dx) * 180 / Math.PI, t, i }; } return best; }
+};`;
+const angDiff = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+
+async function startWalk(pg, from, to, f2, opts = {}) {
+  await pg.evaluate(([from, to, f2]) => { HSJUI.rotateTo(0, 0); HSJUI.setFloor(1); HSJUI.cam.home(0); T.route(from, to, f2); }, [from, to, f2]);
+  await pg.evaluate(() => document.getElementById("hsGo").click());
+}
+
+const { ctx, pg } = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true }, PAGE, errs);
+await pg.addScriptTag({ content: LIB });
+
+/* ── 길 선이 남아 있는지 · 걷는 중 화살표 ── */
+if (want("walk")) {
+  for (const rot of [0, 90, 180, 270]) {
+    await pg.evaluate(r => { HSJUI.rotateTo(r, 0); HSJUI.setFloor(1); HSJUI.cam.home(0); }, rot);
+    await startWalk(pg, "gate03", "150", 1);
+    await pg.waitForTimeout(400);
+    // 걷기를 초반 · 중간 · 후반 3번 세워서 검사 (일시정지로 같은 장면에서 여러 번 읽어요)
+    const samples = [];
+    for (let k = 0; k < 14; k++) {
+      await pg.waitForTimeout(260);
+      const s = await pg.evaluate(() => {
+        const U = HSJUI, st = U.walk.state(); if (!st || st.phase !== "walk") return { phase: st && st.phase };
+        const f = U.floor, pts = T.path(f), ar = T.arrows().map(T.tf), ch = T.charAnchor(), lines = document.querySelectorAll("#hsOver polyline").length;
+        const out = { phase: "walk", lines, n: ar.length, ch, rows: [] };
+        if (!pts || !ch) return out;
+        // 캐릭터가 서 있는 길 위 위치 (가장 가까운 점) → 그보다 앞 · 뒤
+        const cp = T.nearSeg(pts, ch.x, ch.y); let along = (p) => { const q = T.nearSeg(pts, p.x, p.y); let s = 0; for (let i = 1; i < q.i; i++) s += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); const a = pts[q.i-1], b = pts[q.i]; s += Math.hypot(b[0]-a[0], b[1]-a[1]) * q.t; return s; };
+        const cs = along(ch);
+        ar.forEach(a => { const q = T.nearSeg(pts, a.x, a.y), s = along(a); out.rows.push({ off: q.d, behind: s < cs - 0.5, ds: s - cs, da: q.a, a: a.a, k: a.k }); });
+        out.ppu = U.cam.ppu(); return out;
+      });
+      samples.push(s);
+    }
+    const w = samples.filter(s => s.phase === "walk");
+    R(`w1-${rot}`, `회전 ${rot}° 걷는 중 화면에 길 전체를 덮는 실선(polyline) 없음`, w.length > 5 && w.every(s => s.lines === 0), `표본 ${w.length}`);
+    R(`w2-${rot}`, `회전 ${rot}° 화살표 12개 이하 · 캐릭터 뒤쪽 0개`, w.length > 5 && w.every(s => s.n <= 12 && s.rows.every(r => !r.behind)) && w.some(s => s.n >= 4), `최대 ${Math.max(...w.map(s => s.n))}개 · 뒤쪽 ${w.reduce((a, s) => a + s.rows.filter(r => r.behind).length, 0)}개`);
+    let bad = 0, tot = 0, maxOff = 0;
+    w.forEach(s => s.rows.forEach(r => { tot++; maxOff = Math.max(maxOff, r.off * s.ppu); if (r.off * s.ppu > 1.5) bad++; }));
+    R(`w3-${rot}`, `회전 ${rot}° 화살표가 길 위에 (화면 1.5px 이내)`, tot > 20 && bad === 0, `${tot}개 확인 · 최대 어긋남 ${maxOff.toFixed(2)}px`);
+    // 방향: 꺾이는 점 가까이(2px)는 빼고 비교
+    let dbad = 0, dt = 0, maxd = 0;
+    w.forEach(s => s.rows.forEach(r => { dt++; const d = angDiff(r.da, r.a); maxd = Math.max(maxd, d); if (d > 2) dbad++; }));
+    R(`w4-${rot}`, `회전 ${rot}° 화살표 방향이 그 자리 길 방향과 2° 이내`, dt > 20 && dbad === 0, `${dt}개 · 최대 ${maxd.toFixed(2)}°`);
+    if (rot === 0 || rot === 90 || rot === 180) { await pg.evaluate(() => HSJUI.walk.cfg.speedPerSec = 190); await cap(pg, `hsj-flow-${TAG}-390-walk-r${rot}`, "frame"); }
+    await pg.evaluate(() => HSJUI.walk.stop(true)); await pg.waitForTimeout(150);
+  }
+}
+if (errs.length) R("e1", "화면 오류 없음", false, errs.slice(0, 3).join(" | ")); else R("e1", "화면 오류 없음", true);
+await ctx.close(); await finish();
