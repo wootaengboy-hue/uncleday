@@ -1,0 +1,128 @@
+// 📨 zalo-notify: 입점 업체에게 Zalo 로 예약 알림(새 예약 · 시간 변경 · 확정 · 취소 · 답 없을 때 다시 알림)을 보내요
+//  · 부르는 곳: DB 트리거 zalo_booking_ev (booking_events 에 새 줄이 생길 때) · 5분 점검 zalo_unanswered_tick · 관리자 [테스트 알림]
+//    모두 DB 의 net.http_post 로 부르고, 공유 비밀값 헤더 x-zalo-notify-secret 을 확인해요 (손님 · 브라우저에서는 못 불러요)
+//  · 이 함수 설정: Verify JWT 끄기 (DB 가 로그인 표 없이 부르기 때문)
+//  · 비밀값(Supabase → Edge Functions → Secrets): ZALO_NOTIFY_SECRET (직접 정한 긴 글자 · DB settings.zalo_fn.secret 과 같은 값)
+//      ZALO_BOT_TOKEN_1~3 (봇 토큰 · 앞뒤 공백 · 줄바꿈은 자동으로 지워요)
+//  · 보낼지 말지(꺼짐 · 테스트 예약 · 중복 · 한도)는 전부 DB 함수 zalo_claim_send 가 정해요. 이 함수는 글을 만들어 보내고 결과만 알려요.
+//  · 글에는 손님 연락처 · 요청사항 · 메모 · 가격이 없고, 예약 답하기 링크(partner.html)만 있어요. 로그에도 글 · 링크 · 토큰을 남기지 않아요.
+//  ⚠ 아래 buildMsg 는 관리자 화면의 shopMsg(admin.js) · shopConfirmMsg(admin-resv.js) 베트남어 글과 같은 모양으로 맞춰 두었어요.
+//    한쪽을 고치면 다른 쪽도 같은 모양으로 고쳐 주세요.
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const BOT_API = "https://bot-api.zaloplatforms.com";
+const SITE = "https://www.uncleday.com";
+
+function clean(v: string | undefined | null): string { return (v || "").replace(/[\s\u200b\ufeff]+/g, ""); }
+
+export function safeEq(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
+  let d = x.length ^ y.length;
+  const n = Math.max(x.length, y.length);
+  for (let i = 0; i < n; i++) d |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return d === 0;
+}
+
+// 메뉴판 JSON 어디에 있든 한국어 이름이 같은 항목을 찾아 베트남어 이름을 돌려줘요
+function findViName(menu: unknown, ko: string): string {
+  let hit = "";
+  const walk = (v: any) => {
+    if (hit || !v || typeof v !== "object") return;
+    if (Array.isArray(v)) { v.forEach(walk); return; }
+    if (v.name && typeof v.name === "object" && v.name.ko === ko) { hit = v.name.vi || v.name.en || ""; return; }
+    Object.values(v).forEach(walk);
+  };
+  walk(menu);
+  return hit;
+}
+
+type B = {
+  code: string; status: string; shop_token: string; visit_date: string | null; visit_time: string | null; people: number;
+  customer_name: string | null; menu_name: string | null; menu_min: number | null; items: any[] | null; shop_menu?: unknown;
+};
+
+function menuLines(b: B): string[] {
+  if (Array.isArray(b.items) && b.items.length > 1) {
+    return b.items.map((x: any) => {
+      const nm = (x.nm && (x.nm.vi || x.nm.en)) || findViName(b.shop_menu, x.menu) || x.menu || "-";
+      return `${nm}${x.min ? ` (${x.min} phút)` : ""} × ${x.qty} người`;
+    });
+  }
+  const ko = b.menu_name || "";
+  const nm = (ko && findViName(b.shop_menu, ko)) || ko || "-";
+  return [`${nm}${b.menu_min ? ` (${b.menu_min} phút)` : ""}`];
+}
+
+export function buildMsg(type: string, b: B): string {
+  const nm = String(b.customer_name || "").replace(/\S+@\S+/g, "").replace(/\+?\d[\d\s().-]{5,}\d/g, "").trim() || "-";
+  const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-", t = b.visit_time || "-";
+  const link = `${SITE}/partner.html?v=2#${b.shop_token}`;
+  const head: Record<string, string> = {
+    new: `[Uncle Day] Đặt lịch mới · ${b.code}`,
+    time: b.status === "confirmed" ? `[Uncle Day] 🔁 Lịch đã THAY ĐỔI · ${b.code}` : `[Uncle Day] 🔁 ĐỔI GIỜ – vui lòng xác nhận giờ MỚI · ${b.code}`,
+    confirmed: `[Uncle Day] ✅ Lịch đã XÁC NHẬN · ${b.code}`,
+    cancelled: `[Uncle Day] ❌ Lịch đã HỦY · ${b.code}`,
+    remind15: `[Uncle Day] ⏰ Nhắc: lịch chưa được trả lời · ${b.code}`,
+  };
+  const lines = [head[type] || head.new, `📅 ${d} lúc ${t}`];
+  if (type === "cancelled") return [...lines, `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`].join("\n").slice(0, 2000);
+  const ml = menuLines(b);
+  const askReply = type === "new" || type === "remind15" || (type === "time" && b.status !== "confirmed");
+  const out = [...lines, ...ml.map((x) => "💆 " + x), `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`];
+  if (askReply) out.push("👉 Vui lòng bấm link để NHẬN hoặc TỪ CHỐI lịch:", link);
+  else out.push("Xem lịch và nhập số tiền sau khi khách đến:", link);
+  return out.join("\n").slice(0, 2000);
+}
+
+export const TEST_MSG = "[Uncle Day] 🔔 Tin nhắn thử nghiệm. Nếu bạn thấy tin này, kết nối thông báo đặt lịch đã hoạt động.";
+
+async function sendMessage(token: string, chatId: string, text: string): Promise<{ ok: boolean; err?: string }> {
+  try {
+    const r = await fetch(`${BOT_API}/bot${clean(token)}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ chat_id: chatId, text: text.slice(0, 2000) }),
+    });
+    const j: any = await r.json().catch(() => ({}));
+    if (j && j.ok) return { ok: true };
+    return { ok: false, err: `http ${r.status} code ${j?.error_code ?? "?"}` };   // 글 · 토큰은 오류에 넣지 않아요
+  } catch { return { ok: false, err: "network" }; }
+}
+
+export async function handle(req: Request, deps: {
+  rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: any; error: any }>;
+  send: (slot: number, chatId: string, text: string) => Promise<{ ok: boolean; err?: string }>;
+  secret: string;
+}): Promise<Response> {
+  const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const got = clean(req.headers.get("x-zalo-notify-secret"));
+  const want = clean(deps.secret);
+  if (!want || !safeEq(got, want)) return json({ error: "unauthorized" }, 401);
+  let body: any = {};
+  try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
+  const type = String(body.event_type || "");
+  if (!["new", "time", "confirmed", "cancelled", "remind15", "test"].includes(type)) return json({ skip: "type" });
+  const claim = await deps.rpc("zalo_claim_send", {
+    p_type: type, p_booking: body.booking_id ?? null, p_event: body.event_id ?? null, p_shop: body.shop_id ?? null,
+  });
+  if (claim.error) return json({ error: "claim" }, 500);
+  const c = claim.data || {};
+  if (c.skip) return json({ skip: c.skip });
+  const text = type === "test" ? TEST_MSG : buildMsg(type, c.booking as B);
+  let sent = 0, failed = 0;
+  for (const r of c.recipients || []) {
+    const res = await deps.send(Number(r.slot), String(r.chat_id), text);
+    await deps.rpc("zalo_finish_send", { p_log: r.log_id, p_ok: res.ok, p_err: res.err ?? null });
+    if (res.ok) sent++; else failed++;
+  }
+  return json({ sent, failed });
+}
+
+if (import.meta.main) {
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  Deno.serve((req) => handle(req, {
+    rpc: (fn, args) => sb.rpc(fn, args) as unknown as Promise<{ data: any; error: any }>,
+    send: (slot, chatId, text) => sendMessage(Deno.env.get(`ZALO_BOT_TOKEN_${slot}`) || "", chatId, text),
+    secret: Deno.env.get("ZALO_NOTIFY_SECRET") || "",
+  }));
+}

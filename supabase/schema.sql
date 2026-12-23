@@ -15743,7 +15743,8 @@ begin
   return jsonb_build_object('recipients', recips, 'booking', jsonb_build_object(
     'code', b.code, 'status', b.status, 'shop_name', sname, 'shop_token', b.shop_token, 'visit_date', b.visit_date,
     'visit_time', b.visit_time, 'people', b.people, 'customer_name', b.customer_name, 'menu_name', b.menu_name,
-    'menu_min', b.menu_min, 'items', b.items));
+    'menu_min', b.menu_min, 'items', b.items,
+    'shop_menu', (select s2.data -> 'menu' from shops s2 where s2.id = sid)));
 end $$;
 revoke all on function public.zalo_claim_send(text, uuid, bigint, text) from public, anon, authenticated;
 grant execute on function public.zalo_claim_send(text, uuid, bigint, text) to service_role;
