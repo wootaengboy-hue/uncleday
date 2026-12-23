@@ -118,7 +118,16 @@
       [1, 2].forEach(function (f) { F[f].D.booths.forEach(function (b, bi) { res[f].n++; var rg = ring(f, bi), ok = false; if (rg) for (var k in rg) if (reach[k]) { ok = true; break; } if (!ok) res[f].bad.push(b[0]); }); });
       return res;
     }
-    return { route: route, snap: snap, stats: stats, links: stairPairs };
+    // 두 점 사이 직선이 막힌 칸(호수 · 벽 · 난간)을 안 지나는지 (걷기 연출에서 길을 곧게 펼 때만 써요 · 길 계산에는 영향 없음)
+    function clear(f, ax, ay, bx, by) {
+      var Ff = F[f], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, n = Math.max(1, Math.ceil(L / (C / 3))), nx = -dy / L * 1.6, ny = dx / L * 1.6;
+      for (var i = 0; i <= n; i++) {
+        var t = i / n, px = ax + dx * t, py = ay + dy * t;
+        for (var o = -1; o <= 1; o++) { var c = cellOf(f, px + nx * o, py + ny * o); if (Ff.blk[c[1] * Ff.w + c[0]]) return false; }
+      }
+      return true;
+    }
+    return { route: route, snap: snap, stats: stats, clear: clear, links: stairPairs };
   }
   g.HSJR = { build: build, CELL: C };
 })(window);

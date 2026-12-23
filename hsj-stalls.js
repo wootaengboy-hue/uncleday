@@ -16,7 +16,9 @@
           if (!Array.isArray(rows)) return; LIST = rows; STALL = {}; rows.forEach(function (r) { STALL[key(r)] = r; }); paint();
         }).catch(function () {});
     }
-    U.stalls = { reload: load, get: function (k) { return STALL[k]; } };
+    // 검색 창에서 쓰는 글자 검색 (이름 · 파는 것 · 태그) → [{floor, booth, name, items}]
+    function search(q) { var n = norm(q); return n ? LIST.filter(function (r) { return norm(r.name + " " + r.items + " " + (r.tags || []).join(" ")).indexOf(n) >= 0; }).slice(0, 30) : []; }
+    U.stalls = { reload: load, get: function (k) { return STALL[k]; }, search: search };
     U.on("select", function (s) {
       if (s.type !== "booth" || !U.panelBox) return;
       var r = STALL[s.key]; if (!r) return;

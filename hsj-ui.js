@@ -38,7 +38,7 @@
       '<div class="hs-mapbox" id="hsFrame" tabindex="0" role="group" aria-label="한시장 호수 지도. 방향키로 옮기고 더하기 빼기 키로 확대해요"><svg id="hsSvg" role="img" preserveAspectRatio="xMidYMid meet"><title>한시장 호수 지도</title><desc>호수별 칸이 구역 색으로 표시된 쿼터뷰 지도</desc><g id="hsBase"></g><g id="hsText"></g><g id="hsOver"></g><g id="hsDyn"></g></svg>' +
       '<button type="button" class="hs-btn hs-fullbtn" id="hsFull" aria-label="지도 크게 보기">' + IC.expand + '<span>크게 보기</span></button>' +
       '<div class="hs-tools"><button type="button" class="hs-btn hs-ic" id="hsZi" aria-label="확대">' + IC.plus + '</button><button type="button" class="hs-btn hs-ic" id="hsZo" aria-label="축소">' + IC.minus + '</button><button type="button" class="hs-btn hs-ic" id="hsZr" aria-label="처음 화면으로 되돌리기">' + IC.reset + '</button></div>' +
-      '<div class="hs-toast" id="hsToast" role="status" aria-live="polite"></div><div class="hs-edge" id="hsEdge" hidden aria-hidden="true"></div></div>' +
+      '<div class="hs-cap" id="hsCap" role="status" aria-live="polite" hidden></div><div class="hs-wbar" id="hsWalkCtl" role="group" aria-label="걷기 안내 조작" hidden></div><div class="hs-toast" id="hsToast" role="status" aria-live="polite"></div><div class="hs-edge" id="hsEdge" hidden aria-hidden="true"></div></div>' +
       '<div class="hs-fleg" id="hsFleg"></div><div class="hs-leg" id="hsLeg"></div>' +
       '<div class="hs-panel" id="hsPanel" aria-live="polite" aria-atomic="true">칸이나 심볼을 누르거나 호수를 찾아 보세요.</div>' +
       '<div class="hs-ext" id="hsExt"></div>';
