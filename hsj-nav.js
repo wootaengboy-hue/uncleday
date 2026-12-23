@@ -169,7 +169,7 @@
       });
       var vv = g.visualViewport;   // 글자판이 올라오면 검색 창이 그 위로 붙게
       function fit() { if (!vv) return; sheet.style.setProperty("--kb", Math.max(0, g.innerHeight - vv.height - vv.offsetTop) + "px"); sheet.style.setProperty("--vvh", vv.height + "px"); }
-      if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); }
+      sheet._fit = fit; if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); } g.addEventListener("resize", fit);
       g.addEventListener("popstate", function () { if (sheet && !sheet.hidden && !sheet._closing) { sheet._closing = true; closeSheet(false, true); sheet._closing = false; } });
     }
     function setKeypad(on) {
@@ -182,7 +182,7 @@
       titleEl.textContent = (w === "from" ? "출발지" : "도착지") + " 고르기"; inputEl.value = "";
       sheet.querySelector("#hsShMap").hidden = !!(U.kiosk);
       try { history.pushState({ hsSheet: 1 }, ""); sheet._pushed = true; } catch (e) {}
-      document.documentElement.classList.add("hs-sheetopen");
+      document.documentElement.classList.add("hs-sheetopen"); if (sheet._fit) sheet._fit();
       var kk = !!U.kiosk && w === "to"; setKeypad(kk); renderResults();
       if (!kk) setTimeout(function () { inputEl.focus(); }, 30);
     }

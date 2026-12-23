@@ -36,7 +36,7 @@
       }
       if (P.size !== 1) return;
       if (!drag) {
-        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 6) return;
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < (e.pointerType === "mouse" ? 6 : 12)) return;   // 손가락은 누를 때 조금 미끄러져서 12px 까지는 '누르기'
         if (e.pointerType === "touch" && cam.z <= 1.03 && !U.full) return;   // 확대 전 한 손가락은 페이지 스크롤에 맡겨요
         drag = true; cam.user(); try { frame.setPointerCapture(e.pointerId); } catch (x) {}
         lastX = e.clientX; lastY = e.clientY; return;
