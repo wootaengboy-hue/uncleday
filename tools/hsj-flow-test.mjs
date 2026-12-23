@@ -64,5 +64,27 @@ if (want("walk")) {
     await pg.evaluate(() => HSJUI.walk.stop(true)); await pg.waitForTimeout(150);
   }
 }
+
+/* ── 층 바꿈 ── */
+if (want("floor")) {
+  const booth2 = await pg.evaluate(() => { const D = HSJUI.data[2], b = D.booths.find(b => /^\d{3}$/.test(b[0])); return b[0]; });
+  await pg.evaluate(() => { HSJUI.rotateTo(0, 0); HSJUI.setFloor(1); HSJUI.cam.home(0); });
+  await pg.evaluate(([from, to]) => { T.route(from, to, 2); }, ["gate03", booth2]);
+  const hasStairNote = await pg.evaluate(() => !!document.querySelector("#hsOver .hs-stair-hot") && /계단으로 2층/.test(document.getElementById("hsOver").textContent));
+  R("f0", `1층 길에서 계단 칸이 강조되고 '계단으로 2층' 안내가 보임 (안내 시작 전)`, hasStairNote);
+  await pg.evaluate(() => { document.getElementById("hsGo").click(); HSJUI.walk.cfg.speedPerSec = 400; window.SAMP = []; const tick = () => { const st = HSJUI.walk.state(); if (!st) return; const U = HSJUI, ar = T.arrows().map(T.tf), seg = st.i; const pts = T.path(U.floor); let off = 0; if (pts) ar.forEach(a => { off = Math.max(off, T.nearSeg(pts, a.x, a.y).d * U.cam.ppu()); }); SAMP.push({ ph: st.phase, i: st.i, fl: U.floor, n: ar.length, off, vis: document.getElementById("hsFlow").style.display !== "none" }); if (st.phase !== "done") requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  await pg.waitForFunction(() => { const st = HSJUI.walk.state(); return !st || st.phase === "arrive" || st.phase === "done"; }, null, { timeout: 60000 });
+  await pg.waitForTimeout(300);
+  const S = await pg.evaluate(() => SAMP);
+  const stairSamples = S.filter(x => x.ph === "stair"), f2 = S.filter(x => x.fl === 2 && (x.ph === "walk" || x.ph === "appear"));
+  R("f1", "계단을 오르는 동안(캐릭터가 작아지는 중) 화살표 0개", stairSamples.length > 3 && stairSamples.every(x => x.n === 0), `표본 ${stairSamples.length}`);
+  R("f2", "2층에서 다시 걷기 시작하면 화살표가 이어서 나옴 · 길 위에 있음", f2.some(x => x.n >= 3) && f2.every(x => x.off < 1.5), `2층 표본 ${f2.length} · 최대 ${Math.max(...f2.map(x => x.n))}개 · 어긋남 ${Math.max(...f2.map(x => x.off)).toFixed(2)}px`);
+  const f1 = S.filter(x => x.fl === 1 && x.ph === "walk");
+  R("f3", "1층 걷는 동안 화살표가 1층 길 위에만", f1.length > 5 && f1.every(x => x.off < 1.5), `1층 표본 ${f1.length}`);
+  // 층이 바뀐 뒤 이전 층 자리에 남은 화살표가 없는지: 2층 표본에서 화살표 위치가 모두 2층 길 위 (f2 검사) + 도착 뒤 0개
+  const after = await pg.evaluate(() => ({ n: T.arrows().length, show: document.getElementById("hsFlow").style.display }));
+  R("f4", "도착하면 화살표가 모두 사라짐", after.n === 0, `남은 ${after.n}개`);
+  await pg.evaluate(() => HSJUI.walk.stop(true));
+}
 if (errs.length) R("e1", "화면 오류 없음", false, errs.slice(0, 3).join(" | ")); else R("e1", "화면 오류 없음", true);
 await ctx.close(); await finish();

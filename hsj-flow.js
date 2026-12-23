@@ -108,6 +108,9 @@
     }
     function hide() { W.on = false; hideFrom(0); show(false); }
 
+    // 층이 바뀌면(계단을 오른 뒤 · 손님이 층 버튼을 눌렀을 때) 다른 층의 화살표는 바로 지워요
+    U.on("floor", function () { if (W.on && W.seg && W.seg.f !== U.floor) hide(); });
+
     U.flow = {
       cfg: FLOW, walk: walk, hide: hide,
       state: function () { var r = []; arrows.forEach(function (q) { if (q.on) { r.push(q.e.getAttribute("transform")); } }); return { shown: r.length, tf: r }; }
