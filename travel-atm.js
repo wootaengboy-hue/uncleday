@@ -33,6 +33,7 @@
       noteAll: "수수료 정책은 카드사 · 은행 사정에 따라 바뀔 수 있어요. 인출 전 ATM 화면의 수수료 안내를 확인해 주세요.",
       warn: "이 안내는 참고용이에요. 실제와 다를 수 있어요. 맞지 않는 곳은 아래 ATM 목록의 [이 ATM에서 써 봤어요] 버튼으로 알려 주세요. 확인한 뒤 고칠게요.",
       bankPickH: "은행 골라서 보기", bankAll: "전체 은행", bankOnly: "{b} ATM만 보는 중 · 수수료 여부와 상관없이 모두 보여 드려요", walk: "도보", car: "차", estNote: "🚶 · 🚗 시간은 직선거리로 어림한 값이에요. 길 · 교통에 따라 달라져요.",
+      share: "🔗 이 페이지 공유하기", shareCopied: "✅ 주소를 복사했어요", shareTitle: "내 카드로 수수료 없이 뽑는 ATM 찾기 · 엉클데이",
       rideTitle: "차 부르기 (이 ATM으로)", rideCopied: "✅ 도착지 좌표를 복사했어요. 앱에서 도착지에 붙여 넣어 주세요.", ridePc: "휴대폰에서 누르면 앱이 열려요. 좌표를 복사했어요.", rideNone: "이 은행 ATM은 목록에 없어요.",
       limitChip: "1회 {n}", limitUnk: "한도 확인 필요", prev: "이전 카드", next: "다음 카드", cardsAria: "내 카드 고르기",
     },
@@ -63,6 +64,7 @@
       noteAll: "Fee policies may change. Check the fee notice on the ATM screen before you withdraw.",
       warn: "This guide is for reference only and may differ from reality. If something is wrong, tap [I used this ATM] on an ATM below and tell us. We will check and fix it.",
       bankPickH: "Show one bank only", bankAll: "All banks", bankOnly: "Showing {b} ATMs only, with or without a fee", walk: "Walk", car: "Car", estNote: "🚶 · 🚗 times are rough estimates from straight-line distance. Roads and traffic change them.",
+      share: "🔗 Share this page", shareCopied: "✅ Link copied", shareTitle: "Find fee-free ATMs for your card · Uncle Day",
       rideTitle: "Call a ride to this ATM", rideCopied: "✅ Destination coordinates copied. Paste them into the app.", ridePc: "On a phone the app opens. Coordinates are copied.", rideNone: "This bank has no ATM in the list.",
       limitChip: "{n} per withdrawal", limitUnk: "Limit not confirmed", prev: "Previous cards", next: "Next cards", cardsAria: "Choose your card",
     },
@@ -444,6 +446,14 @@
     addEventListener("popstate", () => { const id = new URLSearchParams(location.search).get("card"); card = M.cards.find(c => c.id === id) || null; stats = {}; shown = 30; draw(); focusTile(false); });
     $("taNear").onclick = () => useMe(false);
     $("taCity").onchange = e => { if (e.target.value) { $("taNote").textContent = ""; setCity(e.target.value); } };
+    $("taShare").textContent = t("share");
+    $("taShare").onclick = async () => {
+      const url = location.href, st = $("taShareSt");
+      try { if (navigator.share) { await navigator.share({ title: t("shareTitle"), url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
+      if (!ok) { const i = document.createElement("input"); i.value = url; document.body.appendChild(i); i.select(); try { ok = document.execCommand("copy"); } catch (e) {} i.remove(); }
+      st.textContent = ok ? t("shareCopied") : url; setTimeout(() => { st.textContent = ""; }, 3500);
+    };
     $("taToggle").onclick = () => { showAll = !showAll; shown = 30; draw(); };
     $("taMapBtn").onclick = () => { view = view === "map" ? "list" : "map"; $("taMap").hidden = view !== "map"; draw(); };
     $("taList").addEventListener("toggle", e => { const d = e.target; if (d.classList && d.classList.contains("ta-how") && d.open && !d.dataset.done) { d.dataset.done = "1"; howFill(d); } }, true);

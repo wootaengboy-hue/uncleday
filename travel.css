@@ -156,3 +156,11 @@ a.tg-card:hover { border-color: #b9c4d0; }
 .ta-rail { user-select: none; -webkit-user-select: none; }
 .ta-rail img { -webkit-user-drag: none; user-drag: none; }
 @media (hover: hover) and (pointer: fine) { .ta-rail { cursor: grab; } .ta-rail:active { cursor: grabbing; } }
+
+/* 구글 지도 · 이 ATM에서 써 봤어요 버튼 글자 가운데 */
+.ta-open, .ta-used { display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; min-height: 48px; }
+/* 수수료 없는 ATM 보기 버튼 = 수수료 없는 은행 칩과 같은 초록 */
+.ta-toggle { border-color: #1E9E5A; background: #F3FBF6; color: #14663A; }
+.ta-sharerow { margin: 0 0 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ta-share { min-height: 44px; padding: 9px 16px; border: 2px solid #d9dee4; border-radius: 999px; background: #fff; color: var(--navy, #0D2C47); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.ta-sharest { font-size: 13px; font-weight: 700; color: #14663A; word-break: break-all; }
