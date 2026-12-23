@@ -5,7 +5,7 @@
 (function (g) {
   "use strict";
   document.addEventListener("hsj-ready", function (ev) {
-    var U = ev.detail, R = null, N = { from: null, to: null, res: null, pick: null, open: false, locked: false, msg: "", step: 0, state: "idle" };
+    var U = ev.detail, R = null, N = { from: null, to: null, res: null, pick: null, open: false, locked: false, msg: "", step: 0, state: "idle", turn: "" };
     function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
     function router() { return R || (R = HSJR.build(U.data)); }
     function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, ""); }
@@ -45,7 +45,7 @@
     }
 
     /* ── 길 계산 ── */
-    function clearRoute() { N.res = null; U.o.routeSteps = null; U.o.marks = null; if (U.walk) U.walk.stop(true); }
+    function clearRoute() { N.turn = ""; N.res = null; U.o.routeSteps = null; U.o.marks = null; if (U.walk) U.walk.stop(true); }
     function compute() {
       clearRoute(); N.msg = ""; N.state = "idle";
       if (N.from && N.to) {
@@ -136,7 +136,7 @@
       plan.querySelector("#hsSwap2").hidden = N.locked;
       plan.querySelector(".hs-off").hidden = N.locked && !N.to;
       document.getElementById("hsWalkCtl").hidden = N.state !== "playing";
-      var cap = document.getElementById("hsCap"); cap.hidden = N.state !== "playing"; if (!cap.hidden) cap.textContent = L[N.step] || "";
+      var cap = document.getElementById("hsCap"); cap.hidden = N.state !== "playing"; if (!cap.hidden) cap.textContent = capTxt(L[N.step] || "");
       U.frame.classList.toggle("hs-walking", N.state === "playing");
     }
     function syncOpen() { bar.hidden = !N.open; planBtn.setAttribute("aria-expanded", N.open ? "true" : "false"); }
@@ -295,11 +295,13 @@
     function setTo(p) { N.open = true; N.to = p; compute(); syncOpen(); }
     function lockFrom(p) { N.locked = true; N.from = p; N.open = true; compute(); syncOpen(); }
     function unlock() { N.locked = false; }
-    function walkState(s, step) { N.state = s; if (step != null) N.step = step; if (s === "done") N.step = steps().length - 1; render(); }
-    function setStep(k) { N.step = k; var L = plan && plan.querySelectorAll(".hs-steps li"); if (!L) return; var cap = document.getElementById("hsCap"); if (cap && !cap.hidden && L[k]) cap.textContent = L[k].textContent; L.forEach(function (li, i) { li.classList.toggle("on", i === k); if (i === k) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); }); }
+    function capTxt(base) { return N.turn ? base + " · " + N.turn : base; }   // 꺾이는 곳 직전에는 '앞에서 오른쪽' 같은 안내를 단계 글 뒤에
+    function setTurn(t) { N.turn = t || ""; var cap = document.getElementById("hsCap"); if (cap && !cap.hidden) cap.textContent = capTxt(steps()[N.step] || ""); }
+    function walkState(s, step) { if (s !== "playing") N.turn = ""; N.state = s; if (step != null) N.step = step; if (s === "done") N.step = steps().length - 1; render(); }
+    function setStep(k) { N.step = k; var L = plan && plan.querySelectorAll(".hs-steps li"); if (!L) return; var cap = document.getElementById("hsCap"); if (cap && !cap.hidden && L[k]) cap.textContent = capTxt(L[k].textContent); L.forEach(function (li, i) { li.classList.toggle("on", i === k); if (i === k) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); }); }
     U.nav = {
       setFrom: setFrom, setTo: setTo, clear: function () { N.from = N.locked ? N.from : null; N.to = null; N.pick = null; N.open = N.locked; compute(); syncOpen(); }, starts: STARTS, state: N, lockFrom: lockFrom, unlock: unlock, pickMe: pickMe,
-      open: function () { N.open = true; render(); }, walkState: walkState, setStep: setStep, place: { booth: boothPlace, fac: facPlace }, openSheet: openSheet, router: router, steps: steps,
+      open: function () { N.open = true; render(); }, walkState: walkState, setStep: setStep, setTurn: setTurn, place: { booth: boothPlace, fac: facPlace }, openSheet: openSheet, router: router, steps: steps,
       stats: function () { var r = router(); return r.stats(STARTS.filter(function (s) { return s.type === "gate" || s.type === "door"; }).map(function (s) { return { f: s.f, x: s.x, y: s.y }; })); }
     };
     render(); syncOpen();

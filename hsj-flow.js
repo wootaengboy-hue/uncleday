@@ -23,6 +23,20 @@
       turnMinDeg: 25,        // 이 각도 넘게 꺾여야 '꺾이는 곳'
       wave: 0.22             // 걸을 때 화살표가 흐르는 듯한 옅어짐 폭 (0 이면 끔)
     };
+    // 꺾이는 곳 직전 안내 문구 (13개 언어 · 오른쪽 R · 왼쪽 L) · 언어는 페이지 lang (한시장 지도 화면은 한국어)
+    var TURN_T = {
+      ko: { R: "앞에서 오른쪽", L: "앞에서 왼쪽" }, en: { R: "Turn right ahead", L: "Turn left ahead" }, vi: { R: "Phía trước rẽ phải", L: "Phía trước rẽ trái" },
+      ja: { R: "この先を右へ", L: "この先を左へ" }, zh: { R: "前方右转", L: "前方左转" }, "zh-TW": { R: "前方右轉", L: "前方左轉" },
+      ru: { R: "Впереди направо", L: "Впереди налево" }, fr: { R: "Plus loin, à droite", L: "Plus loin, à gauche" }, de: { R: "Voraus rechts abbiegen", L: "Voraus links abbiegen" },
+      es: { R: "Más adelante, a la derecha", L: "Más adelante, a la izquierda" }, hi: { R: "आगे दाएँ मुड़ें", L: "आगे बाएँ मुड़ें" },
+      th: { R: "ข้างหน้าเลี้ยวขวา", L: "ข้างหน้าเลี้ยวซ้าย" }, id: { R: "Di depan belok kanan", L: "Di depan belok kiri" }
+    };
+    function turnText(side) {
+      var l = String(document.documentElement.lang || "ko"), k = /^zh-(tw|hk|hant)/i.test(l) ? "zh-TW" : l.slice(0, 2).toLowerCase();
+      return (TURN_T[k] || TURN_T.ko)[side];
+    }
+    var lastTurn = "";
+    function setTurn(t) { if (t === lastTurn) return; lastTurn = t; if (U.nav && U.nav.setTurn) U.nav.setTurn(t); }
     function reduced() { return HSJCAM.reduced(); }
     function svgEl(t, a) { var n = document.createElementNS(NS, t); for (var k in a) n.setAttribute(k, a[k]); return n; }
 
@@ -42,7 +56,7 @@
     function proj(seg) {
       var rk = HSJ.rot();
       if (cache && cache.seg === seg && cache.rk === rk) return cache;
-      var D = U.data[seg.f], pts = seg.pts.map(function (p) { return HSJ.P(D, p[0], p[1], HSJ.ZH + 1); }), pcum = [0], len = 0, k;
+      var D = U.data[seg.f], pts = seg.pts.map(function (p) { return HSJ.P(D, p[0], p[1], HSJ.ZH + 2); }), pcum = [0], len = 0, k;
       for (k = 1; k < pts.length; k++) { len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); pcum.push(len); }
       // 꺾이는 곳: 평면 좌표에서 들어오는 방향 → 나가는 방향 (회전과 상관없이 같은 왼쪽 · 오른쪽)
       var corn = [];
@@ -83,7 +97,7 @@
     function show(on) { grp.style.display = on ? "" : "none"; }
 
     /* ── 걷는 중: 캐릭터 앞쪽 구간만 ── */
-    var W = { seg: null, d: 0, on: false }, lastTurn = "";
+    var W = { seg: null, d: 0, on: false };
     function nearCorner(pr, s, ppu) {   // s 보다 앞 · 화면 turnNearPx 안쪽의 첫 꺾임
       var lim = FLOW.turnNearPx / ppu;
       for (var k = 0; k < pr.corn.length; k++) { var c = pr.corn[k]; if (c.s >= s - 0.001 && c.s - s <= lim) return c; if (c.s > s + lim) break; }
@@ -95,7 +109,8 @@
       var pr = proj(seg), ppu = cam.ppu(), s0 = sOf(pr, d), stepU = FLOW.walkStepPx / ppu, gapU = FLOW.walkGapPx / ppu, n = Math.min(FLOW.walkCount, FLOW.maxArrows), k, cnt = 0;
       show(true);
       if (reduced()) s0 = Math.floor(s0 / stepU) * stepU;   // 움직임 줄이기: 한 칸씩 바뀌어요
-      var tt = (now || 0) / 1000;
+      var tt = (now || 0) / 1000, tc = nearCorner(pr, s0, ppu);
+      setTurn(tc ? turnText(tc.side) : "");
       for (k = 0; k < n; k++) {
         var s = s0 + gapU + k * stepU; if (s > pr.len) break;
         pos(pr, s, tmp);
@@ -106,7 +121,8 @@
       }
       hideFrom(cnt);
     }
-    function hide() { W.on = false; stopPv(); hideFrom(0); show(false); }
+    function hide() { W.on = false; stopPv(); hideFrom(0); show(false); setTurn(""); grp.classList.remove("paused"); }
+    function pause(on) { grp.classList.toggle("paused", !!on); }   // 일시정지 중에는 제자리에서 은은하게 깜빡 (CSS)
 
     /* ── 안내 시작 전: 길 전체를 화살표가 천천히 흘러가요 (선은 안 그려요) ── */
     var PV = { res: null, segs: null, raf: 0, seg: null };
@@ -145,7 +161,7 @@
     U.on("floor", function () { if (W.on && W.seg && W.seg.f !== U.floor) hide(); });
 
     U.flow = {
-      cfg: FLOW, walk: walk, hide: hide, sync: sync,
+      cfg: FLOW, walk: walk, hide: hide, sync: sync, pause: pause, turnText: turnText,
       state: function () { var r = []; arrows.forEach(function (q) { if (q.on) { r.push(q.e.getAttribute("transform")); } }); return { shown: r.length, tf: r }; }
     };
   });

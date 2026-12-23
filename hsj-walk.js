@@ -18,7 +18,8 @@
       charScale: 0.8,        // 캐릭터 크기 (1 = 키 55px)
       stride: 26,            // 걸음 한 번의 길이 (평면도 px)
       shrink: 0.45, appear: 0.4,   // 계단: 작아지기 · 나타나기 (초)
-      bubbleMs: 2600, confetti: 12, foot: 10
+      bubbleMs: 2600, confetti: 12, foot: 10,
+      redTick: 0.4           // 움직임 줄이기: 이 간격(초)마다 한 칸씩 건너뛰며 걸어요 (다리 움직임 · 발자국 · 부드러운 카메라 없음)
     };
     function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
     function svgEl(t, attrs) { var n = document.createElementNS(NS, t); for (var k in attrs) n.setAttribute(k, attrs[k]); return n; }
@@ -137,17 +138,22 @@
       var real = A.realDt;
       if (A.phase === "overview") { if (U.flow) U.flow.walk(A.segs[0], 0, now); if (A.t >= CFG.overviewHold) { A.phase = "walk"; A.t = 0; cam.stop(); } return; }
       if (A.phase === "walk") {
-        var seg = A.segs[A.i]; A.d += A.speed * A.mult * dt;
+        var seg = A.segs[A.i], stepped = true, adv = A.speed * A.mult * dt;
+        if (reduced()) { A.rt = (A.rt || 0) + dt; stepped = false; adv = 0; if (A.rt >= CFG.redTick) { A.rt = 0; stepped = true; adv = A.speed * A.mult * CFG.redTick; } }
+        A.d += adv;
         if (A.d >= seg.len) A.d = seg.len;
         var p = at(seg, A.d), sh = p[2] - p[3], dirx = Math.abs(sh) < 0.01 ? A.dir : (sh >= 0 ? 1 : -1);   // 화면 가로 방향 = (dx - dy)
-        showChar(seg.f, p[0], p[1], dirx, 1); A.walked += A.speed * A.mult * dt;
-        pose(A.walked, A.dir, true, 1);
-        if (A.walked - A.lastFoot > CFG.stride * .55) { A.lastFoot = A.walked; dropFoot(seg.f, p[0], p[1], now); }
-        if (A.follow) {
+        showChar(seg.f, p[0], p[1], dirx, 1); A.walked += adv;
+        if (!reduced()) {
+          pose(A.walked, A.dir, true, 1);
+          if (A.walked - A.lastFoot > CFG.stride * .55) { A.lastFoot = A.walked; dropFoot(seg.f, p[0], p[1], now); }
+        }
+        if (A.follow && reduced()) { if (stepped) { var c0 = P3(seg.f, p[0], p[1], 3); cam.set(followZ(), c0[0], c0[1]); } }
+        else if (A.follow) {
           var c = P3(seg.f, p[0], p[1], 3), k = 1 - Math.exp(-CFG.followLerp * dt), zt = followZ();
           cam.set(cam.z + (zt - cam.z) * k * .7, cam.cx + (c[0] - cam.cx) * k, cam.cy + (c[1] - cam.cy) * k);
         }
-        if (U.flow) U.flow.walk(seg, A.d, now);   // 화살표는 걸은 거리 A.d 하나로만 움직여요
+        if (U.flow) { U.flow.pause(A.paused); U.flow.walk(seg, A.d, now); }   // 화살표는 걸은 거리 A.d 하나로만 움직여요
         if (A.d >= seg.len) {
           if (U.flow) U.flow.hide();
           if (A.i < A.segs.length - 1) { A.i++; A.phase = "stair"; A.st = 0; A.sw = false; A.jumped = false; var s2 = A.segs[A.i]; setStep(s2.step); U.toast(s2.to + "층으로 " + (s2.to > s2.from ? "올라가요" : "내려가요"), 2200); pose(0, A.dir, false, 1); }
@@ -227,7 +233,6 @@
       var first = A.segs[0]; if (U.floor !== first.f) U.setFloor(first.f, true);
       setStep(0); if (U.nav) U.nav.walkState("playing", 0);
       var p0 = first.pts[0]; showChar(first.f, p0[0], p0[1], 1, 1); pose(0, 1, false, 1);
-      if (reduced()) { A.instant = true; finishSkip(); return; }
       fitView(first.f, A.segs.length === 1 ? to : null);
       A.raf = requestAnimationFrame(loop);
     }
@@ -242,6 +247,6 @@
     cam.on("user", function () { if (A && A.phase !== "done" && A.phase !== "overview") { A.follow = false; if (D.follow) D.follow.hidden = false; } });
     document.addEventListener("visibilitychange", function () { if (A) A.last = 0; });
     cam.on("change", function () { if (A && D.ch && D.ch.style.display !== "none" && A.pos) { put(D.ch, A.pos[3], A.pos[4], CFG.charScale * (A.scale == null ? 1 : A.scale)); } });
-    U.walk = { start: start, stop: stop, build: build, playing: function () { return !!(A && A.phase !== "done"); }, cfg: CFG, state: function () { return A ? { phase: A.phase, i: A.i, d: A.d, follow: A.follow, total: A.total, speed: A.speed } : null; } };
+    U.walk = { start: start, stop: stop, build: build, playing: function () { return !!(A && A.phase !== "done"); }, cfg: CFG, state: function () { return A ? { phase: A.phase, i: A.i, d: A.d, follow: A.follow, total: A.total, speed: A.speed, segLen: A.segs[A.i] ? A.segs[A.i].len : 0 } : null; } };
   });
 })(window);
