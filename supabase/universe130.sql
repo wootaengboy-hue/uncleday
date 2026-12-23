@@ -1,0 +1,3 @@
+-- universe130: 한시장 호수 지도용 표 3개 (market_stalls · market_fieldcheck · market_geo_ref)
+-- 현장 확인 메모 · 위치 기준점 값이 들어가는 SQL 이라 저장소에 올리지 않고 대화로만 전달했어요.
+-- (대표님이 복사해서 Supabase SQL 편집기에 붙여 실행)

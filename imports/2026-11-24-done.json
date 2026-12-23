@@ -2068,6 +2068,7 @@
   {"id":"atm-card-photos-rail-bank-filter","title":"ATM 찾기: 카드·은행 사진, 움직이는 카드 줄, 은행 필터, 도보/차 시간, 차 부르기","date":"2026-12-24","status":"done"},
   {"id":"atm-bank-howto-pages","title":"은행별 ATM 사용법 카드뉴스 페이지 12곳","date":"2026-12-24","status":"done"},
   {"id":"share-previews-new-city-fix","title":"자동 갱신(share-previews) 실패 고침: 새 도시 영어 폴더 없을 때 멈추던 것","date":"2026-12-24","status":"done","note":"원인: 새 도시 사파에 공개 업체가 생겼는데 en/c/sapa 폴더가 없어 share-build.py 가 멈춤 · os.makedirs 한 줄로 고침","memo":"tools/share-build.py CLAUDE.md"},
-  {"id":"kpi-card-filter","title":"예약관리 숫자 요약 카드를 누르면 목록이 그 조건으로 걸러지게","date":"2026-12-24","status":"done","note":"카드 6개 + 업체 줄 · 한 번에 한 카드 · 해제 · 상태 칩과 겹치면 카드 해제 · 카드 숫자와 목록 건수 같은 함수 · 키보드 · 월별 보기 · 테스트 보관함에서는 숫자만","memo":"admin-resv.js admin.html CLAUDE.md"}
+  {"id":"kpi-card-filter","title":"예약관리 숫자 요약 카드를 누르면 목록이 그 조건으로 걸러지게","date":"2026-12-24","status":"done","note":"카드 6개 + 업체 줄 · 한 번에 한 카드 · 해제 · 상태 칩과 겹치면 카드 해제 · 카드 숫자와 목록 건수 같은 함수 · 키보드 · 월별 보기 · 테스트 보관함에서는 숫자만","memo":"admin-resv.js admin.html CLAUDE.md"},
+  {"id":"market-hub-intro-pages","title":"여행자 정보 > 시장 모음 · 소개 4곳 (한시장 지도는 자료 대기)","date":"2026-12-24","status":"done","note":"markets.json · market-build.py · 허브 카드 · 사이트맵 · 지도 단계는 hansijang-public.json 대기","memo":"data/markets.json tools/market-build.py market.css travel/market CLAUDE.md"}
   ]
 }

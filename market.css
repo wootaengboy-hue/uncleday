@@ -1,0 +1,21 @@
+/* 여행자 정보 · 시장 (모음 · 소개 · 한시장 지도 자리) */
+.mk-wrap { max-width: 720px; }
+.mk-back { margin: 0 0 8px; font-size: 14px; }
+.mk-back a { color: #5f6b78; text-decoration: none; }
+.mk-meta { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: #B04700; }
+.mk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
+.mk-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px; border: 1px solid #e6e0d0; border-radius: 16px; background: #fff; color: inherit; text-decoration: none; }
+.mk-card:hover { border-color: #b9c4d0; }
+.mk-card .mk-meta { margin: 0; }
+.mk-card b { font-size: 18px; line-height: 1.35; overflow-wrap: anywhere; }
+.mk-card small { font-size: 13.5px; line-height: 1.5; color: #5f6b78; overflow-wrap: anywhere; }
+.mk-badge { align-self: flex-start; margin-top: 8px; padding: 3px 10px; border-radius: 999px; background: #FFF4E6; border: 1px solid #C45100; color: #B04700; font-size: 12.5px; font-weight: 800; }
+.mk-sec { margin: 18px 0 0; padding: 16px; border: 1px solid #e6e0d0; border-radius: 16px; background: #fff; }
+.mk-sec h2 { margin: 0 0 8px; font-size: 18px; color: var(--navy, #0D2C47); }
+.mk-sec h3 { margin: 14px 0 4px; font-size: 15px; }
+.mk-sec p, .mk-sec li { font-size: 15px; line-height: 1.6; color: #2f3a46; overflow-wrap: anywhere; }
+.mk-sec ul { margin: 0; padding-left: 20px; }
+.mk-link { display: inline-block; padding: 10px 14px; border: 1px solid #cfc8b6; border-radius: 12px; background: #fff; color: #0D2C47; font-weight: 800; text-decoration: none; }
+.mk-note { color: #5f6b78; }
+.mk-credit { margin: 8px 0 0; font-size: 12.5px; color: #5f6b78; }
+@media (max-width: 520px) { .mk-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,60 @@
+{
+  "_help": "시장 목록 한 파일 관리 · 새 시장 = markets 에 한 객체 더하고 python tools/market-build.py · map 은 지도가 있는 시장만 값(지금은 hansijang) · hours 는 공식으로 확인된 것만(날짜와 함께) · 가격은 쓰지 않기 · place_id 로만 구글 지도 링크(사진 저장 금지)",
+  "checked": "2026-12-24",
+  "markets": [
+    {
+      "id": "hansijang", "slug": "hansijang", "name": "한시장", "vi": "Chợ Hàn", "city": "다낭", "kind": "재래시장", "map": "hansijang",
+      "one": "다낭 도심 한강 가까이에 있는 대표 시장이에요. 먹거리 · 말린 과일 · 기념품 · 옷을 한곳에서 봐요.",
+      "place_id": "ChIJDcx-OTIYQjERP4eyjItPspA",
+      "intro": ["한시장(Chợ Hàn)은 다낭 도심, 트란푸(Trần Phú) 거리와 박당(Bạch Đằng) 강변 거리 사이에 있는 시장이에요.", "다낭을 찾는 여행자가 가장 먼저 들르는 시장 가운데 하나예요. 입장은 무료예요."],
+      "where": "한강 쪽 박당 거리, 트란푸 · 훙브엉(Hùng Vương) · 응우옌타이혹(Nguyễn Thái Học) 거리로 둘러싸인 구역이에요. 한강 다리와 용다리 쪽에서 걸어서 갈 수 있는 거리예요.",
+      "go": ["그랩: 지도 링크의 위치를 도착지로 두면 돼요.", "도보: 한강변 산책길에서 이어져 있어 강변 호텔 · 카페 쪽에서 걸어가기 좋아요."],
+      "buy": ["말린 과일 · 견과 · 커피 · 차 같은 선물용 먹거리", "건어물 · 젓갈류와 현지 간식", "아오자이 · 원피스 · 모자 같은 옷과 잡화", "기념품 · 가방 · 라탄 소품"],
+      "tips": ["가격표가 없는 가게가 많아요. 사기 전에 가격을 먼저 물어보고, 흥정은 웃으면서 천천히 해요.", "사람이 많은 통로에서는 가방을 앞으로 메고 휴대폰은 손에 쥐고 걷지 않는 게 좋아요.", "현금(동)을 쓰는 가게가 많아요. 작은 단위 지폐를 챙겨 가세요."],
+      "hours": null
+    },
+    {
+      "id": "consijang", "slug": "consijang", "name": "꼰시장", "vi": "Chợ Cồn", "city": "다낭", "kind": "재래시장", "map": null,
+      "one": "현지 손님이 많이 찾는 다낭 대표 시장이에요. 신선 식재료와 먹거리 코너가 잘 알려져 있어요.",
+      "place_id": "ChIJu6FQjzUYQjER39TMpgQVRUs",
+      "intro": ["꼰시장(Chợ Cồn)은 다낭에서 규모가 큰 시장으로, 훙브엉(Hùng Vương) 거리와 옹익키엠(Ông Ích Khiêm) 거리가 만나는 모퉁이에 있어요.", "여행자보다 현지 손님이 더 많이 오는 시장이라 생활 분위기를 보기 좋아요. 입장은 무료예요."],
+      "where": "한강변보다는 도심 안쪽이에요. 훙브엉 · 옹익키엠 거리 교차로 근처에서 시계탑이 있는 건물이 눈에 띄어요.",
+      "go": ["그랩: 지도 링크 위치를 도착지로 두면 돼요. 한시장 쪽에서는 차로 오는 게 편해요.", "도보: 도심 숙소에서 걸으면 멀 수 있어요. 처음에는 그랩을 권해요."],
+      "buy": ["과일 · 채소 · 해산물 같은 신선 식재료 구경", "시장 안 먹거리 코너의 현지 음식", "현지 간식과 건어물", "옷감 · 잡화"],
+      "tips": ["신선 식품 구역은 바닥이 젖어 있을 수 있어요. 미끄럽지 않은 신발이 좋아요.", "가격표가 없는 곳이 많아요. 먼저 가격을 묻고 흥정은 가볍게 해요.", "소매치기에 대비해 가방은 앞으로 메고, 현금은 나눠서 가지고 다녀요."],
+      "hours": null
+    },
+    {
+      "id": "sontra-night", "slug": "sontra-night", "name": "선짜 야시장", "vi": "Chợ đêm Sơn Trà", "city": "다낭", "kind": "야시장", "map": null,
+      "one": "용다리 가까이에서 저녁에 열리는 작은 야시장이에요. 길거리 음식과 해산물 노점이 많아요.",
+      "place_id": "ChIJdfkGeAAZQjERkUL6TKEo0Y8",
+      "intro": ["선짜 야시장(Chợ đêm Sơn Trà)은 용다리(Cầu Rồng) 가까이, 리남데(Lý Nam Đế) 거리와 마이학데(Mai Hắc Đế) 거리가 만나는 곳에서 열리는 저녁 시장이에요.", "규모는 크지 않고, 길거리 음식을 가볍게 먹으며 구경하기 좋아요."],
+      "where": "용다리 동쪽(한강 건너편) 구역이에요. 용다리 쇼를 보러 가는 길에 함께 들르는 여행자가 많아요. 쇼 일정은 바뀔 수 있어서 따로 확인해 주세요.",
+      "go": ["그랩: 지도 링크 위치를 도착지로 두면 돼요. 저녁에는 도로가 막힐 수 있어요.", "도보: 용다리를 건너 걸어올 수 있어요."],
+      "buy": ["길거리 음식 · 간식", "해산물 구이 노점", "가벼운 기념품 · 잡화"],
+      "tips": ["가격표가 없는 노점이 있어요. 주문 전에 가격을 확인해요.", "저녁에는 사람이 몰려 소매치기에 신경 써요. 가방은 앞으로 메요.", "현금을 쓰는 노점이 많아요."],
+      "hours": null
+    },
+    {
+      "id": "hoian-night", "slug": "hoian-night", "name": "호이안 야시장", "vi": "Chợ đêm Hội An", "city": "호이안", "kind": "야시장", "map": null,
+      "one": "호이안 구시가 강변에서 저녁에 열려요. 등불 아래 기념품과 길거리 음식을 구경해요.",
+      "place_id": "ChIJadpkSQAPQjERGdDY0c8GGt0",
+      "intro": ["호이안 야시장(Chợ đêm Hội An)은 구시가 강변 쪽 응우옌호앙(Nguyễn Hoàng) 거리 일대에서 저녁에 열리는 시장이에요.", "등불이 켜지는 시간대에 분위기가 가장 좋아서, 저녁 산책과 함께 들르는 여행자가 많아요."],
+      "where": "구시가 강변 거리예요. 구시가 안에서 걸어서 이동하기 좋아요. 구글 지도에서 같은 이름의 장소가 여러 개 보일 수 있어, 링크로 위치를 먼저 확인해 주세요.",
+      "go": ["도보: 구시가 안 숙소나 식당에서 걸어가는 게 가장 편해요.", "그랩: 구시가 안은 차량 진입이 제한되는 구간이 있어요. 가까운 큰길에서 내려 걸어가요."],
+      "buy": ["등(랜턴) · 기념품 · 라탄 소품", "길거리 음식 · 간식", "가벼운 옷과 잡화"],
+      "tips": ["가격표가 없는 노점이 많아요. 먼저 가격을 묻고 흥정은 가볍게 해요.", "사람이 많은 시간대에는 소매치기에 신경 써요.", "현금(동)을 쓰는 곳이 많아요. 작은 단위 지폐를 챙겨 가세요."],
+      "hours": null
+    }
+  ],
+  "sources": [
+    {"for": ["hansijang"], "name": "베트남 관광 안내 사이트(vietnamtourism.com) 한시장 소개", "url": "https://www.vietnamtourism.com/vi/cho-han-o-da-nang-lich-su-huong-dan-tung-tang-va-meo-thuc-te"},
+    {"for": ["hansijang"], "name": "Trip.com 한시장 정보(주소)", "url": "https://www.trip.com/moments/poi-han-market-18688225/"},
+    {"for": ["consijang"], "name": "Hoi An Day Trip 꼰시장 소개(위치)", "url": "https://hoiandaytrip.com/con-market-da-nang/"},
+    {"for": ["consijang"], "name": "Da Nang Chill Ride 꼰시장 소개(입장 무료)", "url": "https://danangchillride.com/con-market-da-nang/"},
+    {"for": ["sontra-night"], "name": "Komoot 선짜 야시장(교차로 위치)", "url": "https://www.komoot.com/highlight/8239080"},
+    {"for": ["sontra-night"], "name": "Tripadvisor 선짜 야시장(용다리 쇼 정보)", "url": "https://www.tripadvisor.com/Attraction_Review-g17786366-d15852704-Reviews-Son_Tra_Night_Market-Son_Tra_Peninsula_Da_Nang.html"},
+    {"for": ["hoian-night"], "name": "VietnamNet 베트남 야시장 소개(호이안 응우옌호앙 거리)", "url": "https://vietnamnet.vn/en/well-known-night-markets-in-vietnam-E176951.html"},
+    {"for": ["hoian-night"], "name": "Between England and Iowa 호이안 야시장 가이드", "url": "https://betweenenglandandiowa.com/hoi-an-night-market/"}
+  ]
+}
