@@ -45,3 +45,21 @@
 .ta-tile b { display: block; font-size: 17px; line-height: 1.35; } .ta-tile small { display: block; margin-top: 2px; font-size: 13.5px; color: #5f6b78; line-height: 1.5; }
 .ta-ic { font-size: 30px; } .ta-tile i { margin-left: auto; font-style: normal; font-size: 22px; color: #8A94A0; }
 @media (max-width: 420px) { .ta-wrap h1 { font-size: 21px; } .ta-map { height: 300px; } }
+
+/* 🧳 허브 /travel/ — 항목 카드 격자 (DESIGN.md: 평평하게 · 카드 테두리와 모서리는 업체 카드와 같게 · 주황은 큰 버튼에만) */
+.tg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 22px; }
+.tg-card { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 16px; border: 1px solid #e6e0d0; border-radius: 16px; background: #fff; color: inherit; text-decoration: none; }
+a.tg-card:hover { border-color: #b9c4d0; }
+.tg-ic { font-size: 34px; line-height: 1.2; }
+.tg-card b { font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+.tg-card small { font-size: 13.5px; line-height: 1.5; color: #5f6b78; overflow-wrap: anywhere; }
+.tg-card.soon { opacity: .55; background: #faf7ef; cursor: default; }
+.tg-card.soon em { margin-top: 6px; align-self: flex-start; font-style: normal; font-size: 12.5px; font-weight: 700; color: #5f6b78; border: 1px solid #cfc8b6; border-radius: 999px; padding: 2px 9px; }
+.ta-help { margin: 8px 0 0; padding: 18px 16px; border: 1px solid #e6e0d0; border-radius: 16px; background: #fff; text-align: center; }
+.ta-help p { margin: 0 0 12px; font-size: 15px; line-height: 1.55; color: #3a4654; }
+.ta-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 26px; border-radius: 999px; background: var(--orange-btn, #F06000); color: #fff; font-size: 19px; font-weight: 800; text-decoration: none; line-height: 1.25; }
+.ta-cta:hover { background: var(--orange-btn-d, #D95700); }
+.ta-back { display: inline-block; margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--navy, #0D2C47); text-decoration: none; }
+.ta-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .tg-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 360px) { .tg-grid { grid-template-columns: 1fr; } }

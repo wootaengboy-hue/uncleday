@@ -199,6 +199,16 @@ function drawCommon() {
       if (!k) { k = document.createElement("a"); k.className = "btn kk-btn kakao-link"; k.target = "_blank"; k.rel = "noopener"; cs.after(k); }
       k.title = ui("kkTalkFull"); k.setAttribute("aria-label", ui("kkTalkFull"));
       k.innerHTML = `<img class="kk-ic" src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span class="kk-l">${esc(ui("kkTalk"))}</span>`; } }
+  // 🧳 여행자 정보 버튼 — 카톡 바로 옆(맨 오른쪽) · TRAVEL_LANGS(data.js) 에 있는 언어에서만 · 허브 /travel/ 로
+  { const top = document.querySelector(".top-in"), last = top && (top.querySelector(".kk-btn") || top.querySelector(".kakao-link[data-chat]"));
+    let b = top && top.querySelector(".trv-btn");
+    if (last && travelOn()) {
+      if (!b) { b = document.createElement("a"); b.className = "btn trv-btn"; b.href = "/travel/"; last.after(b);
+        b.addEventListener("click", () => { try { if (typeof LIVE !== "undefined" && LIVE.track) LIVE.track("travel"); } catch (e) {} }); }
+      b.setAttribute("aria-label", ui("travelBtnAria")); b.title = ui("travelBtn");
+      if (location.pathname.startsWith("/travel")) b.setAttribute("aria-current", "page");
+      b.innerHTML = `<span class="tb-ic" aria-hidden="true">🧳</span><span class="tb-l">${esc(ui("travelBtn"))}</span><span class="tb-s">${esc(ui("travelBtnS"))}</span>`;
+    } else if (b) b.remove(); }
   document.querySelectorAll(".kakao-link").forEach(a => a.href = SITE.kakao);
   // 🔗 관리자로 로그인해 둔 브라우저면 바로가기 바를 불러와요 (관리자가 아니면 서버가 빈 목록을 줘서 안 보여요)
   try { const ref = new URL(SUPA.url).hostname.split(".")[0];
@@ -336,7 +346,7 @@ const UD_TRAIL = (() => {
 })();
 
 // 📏 머리글 한 줄 유지: 러시아어처럼 글자가 긴 언어에서 버튼이 아랫줄로 밀리면 단계별로 줄여요
-//    hd-1 간격 · 글자 · 로고 작게 → hd-2 시술 기록만 아이콘 → hd-3 예약 조회 · 내 예약도 아이콘 → hd-4 카톡 · 언어도 짧게
+//    hd-1 간격 · 글자 · 로고 작게 (여행자 정보는 '여행정보') → hd-2 시술 기록 · 여행자 정보만 아이콘 → hd-3 예약 조회 · 내 예약도 아이콘 → hd-4 카톡 · 언어도 짧게 → hd-5 아주 좁은 폰(약 340px 이하): 로고 · 버튼을 조금 더 작게
 (function () {
   let t, wait = 0;
   const wrapped = () => {
@@ -346,8 +356,8 @@ const UD_TRAIL = (() => {
   const fit = () => {
     wait = 0;
     if (t.parentElement.classList.contains("slim")) return;   // 얇은 머리글일 때는 그대로 둬요
-    t.classList.remove("hd-1", "hd-2", "hd-3", "hd-4");
-    for (const c of ["hd-1", "hd-2", "hd-3", "hd-4"]) { if (!wrapped()) break; t.classList.add(c); }
+    t.classList.remove("hd-1", "hd-2", "hd-3", "hd-4", "hd-5");
+    for (const c of ["hd-1", "hd-2", "hd-3", "hd-4", "hd-5"]) { if (!wrapped()) break; t.classList.add(c); }
     t.querySelectorAll(".find-bk, .hist-btn, .acct-btn").forEach(b => { const l = b.querySelector(".fb-t, .hist-l, .acct-l"); if (l && l.textContent) { b.title = l.textContent; b.setAttribute("aria-label", l.textContent); } });
   };
   const later = () => { if (!wait) wait = requestAnimationFrame(fit); };

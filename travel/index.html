@@ -21,8 +21,9 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Poppins:wght@600;800&display=swap">
-<link rel="stylesheet" href="/style.css?v=20261223j">
-<link rel="stylesheet" href="/travel.css?v=20261223b">
+<link rel="stylesheet" href="/style.css?v=20261223l">
+<link rel="stylesheet" href="/travel.css?v=20261223c">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"엉클데이","item":"https://www.uncleday.com/"},{"@type":"ListItem","position":2,"name":"베트남 여행자 정보","item":"https://www.uncleday.com/travel/"}]}</script>
 </head>
 <body>
 <header class="top">
@@ -36,9 +37,14 @@
 
 <main class="wrap ta-wrap">
   <h1>베트남 여행자 정보</h1>
-  <p class="ta-sub">베트남 여행 중 자주 막히는 것을 한곳에 모아 가고 있어요.</p>
-  <a class="ta-tile" href="/travel/atm/"><span class="ta-ic">🏧</span><span><b>내 카드로 수수료 없이 뽑을 수 있는 ATM 찾기</b><small>카드를 고르면 가까운 ATM의 수수료 여부를 알려 드려요</small></span><i aria-hidden="true">›</i></a>
-  <p class="ta-fine">더 많은 정보는 차례로 더해 갈게요.</p>
+  <p class="ta-sub">베트남 여행 중 자주 막히는 것을 한곳에 모았어요.</p>
+  <div class="tg-grid" id="trvGrid">
+    <a class="tg-card" href="/travel/atm/" data-trv="atm"><span class="tg-ic" aria-hidden="true">🏧</span><b>ATM 수수료 없이 뽑기</b><small>내 카드를 고르면 수수료 없는 ATM을 가까운 순으로 보여 드려요</small></a>
+  </div>
+  <div class="ta-help">
+    <p>궁금한 점이 있으면 채팅으로 편하게 물어보세요.</p>
+    <a class="ta-cta kakao-link" data-chat>상담하기</a>
+  </div>
 </main>
 
 <footer>
@@ -53,13 +59,14 @@
 <script src="/config.js?v=20261111b"></script>
 <script>const SHOPS = [];</script>
 <script src="/live.js?v=20261220c"></script>
-<script src="/i18n.js?v=20261223j"></script>
+<script src="/i18n.js?v=20261223k"></script>
 <script src="/notranslate.js?v=20261111b"></script>
-<script src="/common.js?v=20261223i"></script>
+<script src="/common.js?v=20261223k"></script>
 <script src="/i18n-live.js?v=20261220c"></script>
 
 <script>drawCommon();</script>
 <script src="/account.js?v=20261220c"></script>
 <script src="/chat.js?v=20261222a"></script>
+<script src="/travel-hub.js?v=20261223a"></script>
 </body>
 </html>
