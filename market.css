@@ -42,11 +42,11 @@
 @media (max-width: 340px) { .hs-go span { display: none; } .hs-go { padding: 0 12px; min-width: 48px; } .hs-planbtn { padding: 0 10px; } .hs-planbtn span { font-size: 14px; } }
 /* 지도 틀: PC 는 지도 모양대로 · 휴대폰은 더 높게(3:2) 하되 화면 높이의 60% 까지 */
 .hs-mapbox { position: relative; background: #FFF6EA; border: 1px solid #E8CDAA; border-radius: 12px; overflow: hidden; aspect-ratio: 1.8 / 1; width: 100%; max-width: 100%; touch-action: pan-y; outline-offset: 2px; }
-@media (max-width: 700px) { .hs-mapbox { aspect-ratio: 3 / 2; max-height: 60vh; } }
+@media (max-width: 700px) { .hs-mapbox { aspect-ratio: 3 / 2; max-height: 60vh; min-height: 230px; } }   /* 작은 휴대폰에서도 버튼 줄(위 오른쪽 2줄)이 채팅 버튼 자리에 안 닿게 */
 .hs-mapbox svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .hs-tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
 .hs-ic { width: 44px; min-width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(14, 40, 67, .22); }
-.hs-fullbtn { position: absolute; right: 8px; top: 8px; display: none; align-items: center; gap: 6px; white-space: nowrap; padding: 0 12px; box-shadow: 0 1px 3px rgba(14, 40, 67, .22); }
+.hs-fullbtn { display: none; align-items: center; gap: 6px; white-space: nowrap; padding: 0 12px; box-shadow: 0 1px 3px rgba(14, 40, 67, .22); }
 @media (max-width: 700px) { .hs-fullbtn { display: inline-flex; } .hs-full .hs-fullbtn { display: none; } }
 .hs-toast { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 12px; background: rgba(14, 40, 67, .93); color: #fff; font-size: 13px; line-height: 1.45; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 3; }
 .hs-toast.on { opacity: 1; }
@@ -224,5 +224,11 @@ html.hs-sheetopen, html.hs-sheetopen body { overflow: hidden; }
 .hs-stair-hot { fill: none; stroke: #C45100; stroke-width: 3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
 .hs-icb { position: relative; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; color: var(--navy, #0E2843); cursor: pointer; }
 .hs-icb .hs-ico { width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 1px solid var(--line, #EEE2CB); box-shadow: 0 1px 3px rgba(14, 40, 67, .22); display: flex; align-items: center; justify-content: center; }
-.hs-cmp { position: absolute; right: 4px; top: 4px; z-index: 2; }
-@media (max-width: 700px) { .hs-cmp { top: 56px; } .hs-full .hs-cmp { top: 4px; } }
+.hs-cluster { position: absolute; right: 8px; top: 8px; z-index: 2; display: grid; grid-template-columns: auto auto; justify-content: end; justify-items: end; gap: 8px; }
+.hs-mapbox .hs-btn svg { width: auto; height: auto; flex: none; }   /* 버튼 안 아이콘은 글자 크기대로 (지도 그림 규칙 width 100% 가 번지지 않게) */
+.hs-cluster .hs-fullbtn { grid-column: 1 / -1; order: 0; justify-self: end; width: max-content; }
+.hs-cluster .hs-zr { order: 1; }
+.hs-cluster .hs-cmp { order: 2; }
+@media (max-width: 700px) { .hs-cap { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; } }
+.hs-tools { gap: 8px; }
+@media (pointer: coarse) { .hs-zbtn { display: none; } .hs-tools { right: auto; left: 8px; } }

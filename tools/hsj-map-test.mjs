@@ -45,7 +45,7 @@ if (want("rot")) {
   for (const rot of [0, 90, 180, 270]) {
     await pg.evaluate(r => HSJUI.rotateTo(r, 0), rot); await pg.waitForTimeout(150);
     const cur = await pg.evaluate(() => HSJ.rot()); R(`r0-${rot}`, `회전 ${rot}° 로 바뀜`, Math.abs(cur - rot) < 0.01, "지금 " + cur);
-    if (rot === 90 || rot === 180) { for (const f of [1, 2]) { await pg.evaluate(f => { HSJUI.setFloor(f); HSJUI.cam.home(0); }, f); await pg.waitForTimeout(250); await cap(pg, `hsj-rot-${TAG}-1440-f${f}-r${rot}`, "frame"); } }
+    { for (const f of (rot === 90 || rot === 180 ? [1, 2] : [1])) { await pg.evaluate(f => { HSJUI.setFloor(f); HSJUI.cam.home(0); }, f); await pg.waitForTimeout(250); await cap(pg, `hsj-rot-${TAG}-1440-f${f}-r${rot}`, "frame"); } }
     for (const f of [1, 2]) {
       await pg.evaluate(f => { HSJUI.setFloor(f); HSJUI.cam.home(0); }, f); await pg.waitForTimeout(250);
       // 가림 · 잘림: 지도 전체가 틀 안에 있는지
@@ -186,6 +186,73 @@ if (want("kiosk")) {
   { const { ctx, pg } = await open({ viewport: { width: 1280, height: 900 } }, PAGE, errs);
     await pg.evaluate(() => { HSJUI.rotateTo(90, 0); }); await pg.reload({ waitUntil: "load" }); await pg.waitForFunction(() => window.HSJUI && HSJUI.cam); await pg.waitForTimeout(500);
     const r = await pg.evaluate(() => ({ rot: HSJ.rot(), ss: sessionStorage.getItem("hsj_rot"), ls: localStorage.getItem("hsj_rot") })); R("k-keep", "일반 화면: 돌려 둔 방향을 새로고침해도 이 탭에서만 기억(sessionStorage) · localStorage 에는 없음", Math.abs(r.rot - 90) < .6 && r.ss === "90" && r.ls == null, JSON.stringify(r)); await ctx.close(); }
+}
+
+/* ── 5. 휴대폰 버튼 정리 (터치 · 390×844 · 320×480) / PC 는 + − 그대로 ── */
+if (want("phone")) {
+  const IDS = ["hsZi", "hsZo", "hsZr", "hsRl", "hsRr", "hsCmp", "hsFull"], NAMES = { hsZi: "＋", hsZo: "－", hsZr: "처음 화면", hsRl: "↺", hsRr: "↻", hsCmp: "나침반", hsFull: "크게 보기" };
+  const measure = () => pg0.evaluate(ids => {
+    const out = {}, fab = document.querySelector(".chat-fab"), fr = HSJUI.frame.getBoundingClientRect(), rect = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
+    ids.forEach(id => { const e = document.getElementById(id); if (!e) return; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden") return; const hit = rect(e); if (!hit.w) return; const ico = e.querySelector(".hs-ico"); out[id] = { hit, vis: ico ? rect(ico) : hit }; });
+    return { out, fab: fab && getComputedStyle(fab).display !== "none" ? rect(fab) : null, fr: rect(HSJUI.frame), coarse: matchMedia("(pointer: coarse)").matches };
+  }, IDS);
+  let pg0 = null;
+  const inter = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  const gap = (a, b) => Math.max(Math.max(a.l - b.r, b.l - a.r), Math.max(a.t - b.b, b.t - a.b));
+  for (const [w, h, name] of [[390, 844, "390x844"], [320, 480, "320x480"]]) {
+    const { ctx, pg } = await open({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, PAGE, errs); pg0 = pg;
+    for (const place of ["center", "end"]) {
+      await pg.evaluate(p => { HSJUI.cam.home(0); HSJUI.frame.scrollIntoView({ block: p }); }, place); await pg.waitForTimeout(450);
+      const m = await measure(), ids = Object.keys(m.out), f = (n) => Math.round(n * 10) / 10;
+      const sizes = ids.map(i => `${NAMES[i]} 보임 ${f(m.out[i].vis.w)}×${f(m.out[i].vis.h)} · 누름 ${f(m.out[i].hit.w)}×${f(m.out[i].hit.h)}`);
+      console.log(`[${TAG}] ${name} ${place} (pointer:coarse=${m.coarse}) → ` + sizes.join(" | "));
+      let ov = 0, mg = 1e9; for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) { const x = m.out[ids[a]].hit, y = m.out[ids[b]].hit; ov += inter(x, y) > 0.5 ? 1 : 0; mg = Math.min(mg, gap(x, y)); }
+      const fabOv = m.fab ? ids.filter(i => inter(m.out[i].hit, m.fab) > 0.5).length : 0;
+      const clipped = ids.filter(i => { const x = m.out[i].hit; return x.l < m.fr.l - 0.5 || x.r > m.fr.r + 0.5 || x.t < m.fr.t - 0.5 || x.b > m.fr.b + 0.5; });
+      console.log(`[${TAG}] ${name} ${place}: 버튼 ${ids.length}개 · 서로 겹침 ${ov} · 가장 가까운 간격 ${f(mg)}px · 채팅 버튼과 겹침 ${fabOv} · 틀 밖으로 잘림 ${clipped.length}`);
+      if (TAG === "after") {
+        R(`p1-${name}-${place}`, `${name}(${place}) 터치 화면: ＋ － 숨김`, !m.out.hsZi && !m.out.hsZo, "보이는 버튼 " + ids.map(i => NAMES[i]).join(" "));
+        R(`p2-${name}-${place}`, `${name}(${place}) 처음 화면 · 나침반 · ↺ ↻ · 크게 보기: 보이는 크기 32~36px · 누르는 칸 44px 이상`, ["hsZr", "hsCmp", "hsRl", "hsRr"].every(i => m.out[i] && m.out[i].vis.w >= 32 && m.out[i].vis.w <= 36.5 && m.out[i].hit.w >= 43.5 && m.out[i].hit.h >= 43.5) && m.out.hsFull.hit.h >= 43.5, sizes.join(" · "));
+        R(`p3-${name}-${place}`, `${name}(${place}) 버튼끼리 겹치지 않고 8px 이상 떨어짐`, ov === 0 && mg >= 7.9, `겹침 ${ov} · 간격 ${f(mg)}`);
+        R(`p4-${name}-${place}`, `${name}(${place}) 채팅 버튼과 안 겹치고 틀 밖으로 안 잘림`, fabOv === 0 && clipped.length === 0, `채팅과 겹침 ${fabOv}${m.fab ? "" : "(채팅 버튼 없음)"} · 잘림 ${clipped.join(",")}`);
+      }
+    }
+    if (TAG === "after") {
+      // 고른 칸 · 길 안내 글을 안 가려요
+      await pg.evaluate(() => { HSJUI.setFloor(1); HSJUI.cam.home(0); HSJUI.frame.scrollIntoView({ block: "center" }); }); await pg.waitForTimeout(250);
+      await pg.fill("#hsQ", "120"); await pg.press("#hsQ", "Enter"); await pg.waitForTimeout(900);
+      const sel = await pg.evaluate(() => { const U = HSJUI, b = U.data[U.sel.f].booths[U.sel.i], c = HSJ.P(U.data[U.sel.f], b[2] + b[4] / 2, b[3] + b[5] / 2, HSJ.ZH), s = U.cam.toScreen(c[0], c[1]); return s; });
+      const m2 = await measure(); const cover = Object.keys(m2.out).filter(i => sel[0] >= m2.out[i].hit.l && sel[0] <= m2.out[i].hit.r && sel[1] >= m2.out[i].hit.t && sel[1] <= m2.out[i].hit.b);
+      R(`p5-${name}`, `${name} 호수 찾아 확대했을 때 고른 칸 가운데를 버튼이 안 덮음`, cover.length === 0, "덮은 버튼 " + cover.join(","));
+      await pg.evaluate(() => { HSJUI.sel = null; HSJUI.cam.home(0); HSJUI.rotateTo(0, 0); });
+      await pg.evaluate(() => { const U = HSJUI, N = U.nav; N.setFrom(N.starts.filter(s => s.id === "gate03")[0]); N.setTo(N.place.booth(1, HSJ.find(U.data, "150", 1)[1])); if (N.state.res) U.walk.start(N.state.res, N.state.from, N.state.to); });
+      await pg.waitForTimeout(2300);
+      const m3 = await pg.evaluate(() => { const r = e => { if (!e || e.hidden) return null; const b = e.getBoundingClientRect(); return b.width ? { l: b.left, t: b.top, r: b.right, b: b.bottom } : null; }; return { cap: r(document.getElementById("hsCap")), wbar: r(document.getElementById("hsWalkCtl")) }; });
+      const m4 = await measure(); const hit = []; for (const [k, v] of Object.entries(m3)) if (v) for (const i of Object.keys(m4.out)) if (inter(m4.out[i].hit, v) > 0.5) hit.push(NAMES[i] + "↔" + k);
+      R(`p6-${name}`, `${name} 길 안내 중 안내 글 · 조작 줄을 버튼이 안 덮음`, !!(m3.cap && m3.wbar) && hit.length === 0, (m3.cap ? "안내 글 있음" : "안내 글 없음") + " · 겹침 " + (hit.join(",") || "없음"));
+      await cap(pg, `hsj-phone-${TAG}-${name}-walk`, "frame");
+    }
+    await pg.evaluate(() => { try { HSJUI.walk.stop(true); } catch (e) {} HSJUI.cam.home(0); HSJUI.frame.scrollIntoView({ block: "center" }); }); await pg.waitForTimeout(300);
+    await cap(pg, `hsj-phone-${TAG}-${name}`);
+    if (name === "390x844") {   // 크게 보기 화면도
+      await pg.evaluate(() => HSJUI.openFull()); await pg.waitForTimeout(400);
+      const m = await measure(), ids = Object.keys(m.out); let ov = 0, mg = 1e9; for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) { ov += inter(m.out[ids[a]].hit, m.out[ids[b]].hit) > .5 ? 1 : 0; mg = Math.min(mg, gap(m.out[ids[a]].hit, m.out[ids[b]].hit)); }
+      console.log(`[${TAG}] ${name} 크게 보기 화면: 버튼 ${ids.map(i => NAMES[i]).join(" ")} · 겹침 ${ov} · 간격 ${Math.round(mg * 10) / 10}px`);
+      if (TAG === "after") R("p7", "390 크게 보기 화면에서도 버튼이 안 겹치고 8px 이상 떨어짐", ov === 0 && mg >= 7.9, `겹침 ${ov} · 간격 ${Math.round(mg * 10) / 10}`);
+      await cap(pg, `hsj-phone-${TAG}-${name}-full`); await pg.evaluate(() => HSJUI.closeFull(false));
+    }
+    await ctx.close();
+  }
+  if (TAG === "after") {   // PC 는 ＋ － 그대로 · Ctrl+스크롤 확대 그대로
+    const { ctx, pg } = await open({ viewport: { width: 1440, height: 900 } }, PAGE, errs); pg0 = pg;
+    await pg.evaluate(() => { HSJUI.cam.home(0); HSJUI.frame.scrollIntoView({ block: "center" }); }); await pg.waitForTimeout(300);
+    const m = await measure(); R("p8", "PC(마우스): ＋ － 보이고 · 처음 화면 · 나침반 · ↺ ↻ 도 보임", !!(m.out.hsZi && m.out.hsZo && m.out.hsZr && m.out.hsCmp && m.out.hsRl && m.out.hsRr) && !m.coarse, "보이는 버튼 " + Object.keys(m.out).map(i => NAMES[i]).join(" "));
+    const z0 = await pg.evaluate(() => HSJUI.cam.z); await pg.keyboard.down("Control"); await pg.mouse.move(700, 450); await pg.mouse.wheel(0, -240); await pg.keyboard.up("Control"); await pg.waitForTimeout(250);
+    const z1 = await pg.evaluate(() => HSJUI.cam.z); R("p9", "PC: Ctrl+스크롤 확대는 그대로", z1 > z0 * 1.2, `배율 ${z0.toFixed(2)} → ${z1.toFixed(2)}`);
+    await pg.click("#hsZi"); await pg.waitForTimeout(400); const z2 = await pg.evaluate(() => HSJUI.cam.z); R("p10", "PC: ＋ 버튼 확대 그대로", z2 > z1 * 1.3, `배율 ${z1.toFixed(2)} → ${z2.toFixed(2)}`);
+    await pg.click("#hsZr"); await pg.waitForTimeout(600); const z3 = await pg.evaluate(() => HSJUI.cam.z); R("p11", "PC: 처음 화면 버튼 → 배율 1", Math.abs(z3 - 1) < .02, "배율 " + z3.toFixed(2));
+    await cap(pg, `hsj-phone-${TAG}-1440`, "frame"); await ctx.close();
+  }
 }
 
 R("err", "화면 오류 없음", errs.length === 0, errs.slice(0, 3).join(" | "));
