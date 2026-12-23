@@ -292,7 +292,7 @@ window.addEventListener("popstate", () => {
   try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = ["cust", "trash"].includes(v) ? v : "inq"; showTab(t); } }
   finally { NAV_QUIET = false; }
 });
-const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "esign", "shops", "syn", "rv", "uni", "acc"];
+const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "esign", "atm", "shops", "syn", "rv", "uni", "acc"];
 /* ===== 탭 · 앱 스크립트 처음 열 때 불러오기 (admin.html 의 UD_V 에 파일별 버전) =====
    - 파일은 한 번만 붙여요 (같은 파일을 두 번 붙이면 'already declared' 오류가 나요)
    - 한 묶음 안의 파일은 적힌 순서대로 실행돼요 (예전 admin.html 순서와 같게)
@@ -304,7 +304,7 @@ const UD_LAZY = (() => {
     guide: ["admin-seo", "admin-guide"], brand: ["admin-brand"], udlib: ["admin-udlib"],
     con: ["admin-seo", "admin-console"], crawl: ["admin-crawl", "admin-blog"], blog: ["admin-crawl", "admin-blog"],
     field: ["admin-field"], links: ["vendor/qrcode-generator-1.4.4", "admin-links"], syn: ["admin-syn"],
-    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-esign"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
+    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-esign"], atm: ["admin-atm"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
     shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-contract", "sigpad", "admin-esign", "admin-owner"]
   };
   const F = {}, D = new Set();   // 파일 → Promise (한 번만) · 다 불러온 파일
@@ -339,8 +339,13 @@ function showTab(t) {
   const lazyDraw = (g, fn) => () => { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; udEnsure(g).then(() => { if (TAB === t) fn(); }).catch(() => {}); };
   if (t === "home" || t === "work") staleWork();
   if (BG_BUSY && BG_TABS.includes(t)) { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; BG.then(() => { if (TAB === t) showTab(t); }); drawCounts(); return; }
-  ({ home: drawPortal, dash: drawDash, work: drawWork, bk: drawBookings, chat: drawChat, crm: drawCrm, settle: drawSettle, shops: drawList, syn: lazyDraw("syn", () => drawSyn()), esign: lazyDraw("esign", () => drawEsign()), rv: drawReviews, uni: lazyDraw("uni", () => drawUniverse()), acc: drawAccount })[t]();
+  ({ home: drawPortal, dash: drawDash, work: drawWork, bk: drawBookings, chat: drawChat, crm: drawCrm, settle: drawSettle, shops: drawList, syn: lazyDraw("syn", () => drawSyn()), atm: lazyDraw("atm", () => drawAtm()), esign: lazyDraw("esign", () => drawEsign()), rv: drawReviews, uni: lazyDraw("uni", () => drawUniverse()), acc: drawAccount })[t]();
   drawCounts();
+}
+// 🏧 ATM 제보 대기 숫자 (탭 숫자 · 파일은 탭을 열 때 불러오고, 숫자만 먼저 가볍게 물어봐요 · 현장 영업 계정 제외 · 표가 없으면 조용히 멈춰요)
+async function atmBadge() {
+  const b = $("cntAtm"); if (!b || IS_FIELD()) return;
+  try { const r = await sb.from("atm_reports").select("id", { count: "exact", head: true }).eq("status", "pending"); b.textContent = !r.error && r.count ? r.count : ""; } catch (e) {}
 }
 function drawCounts() {
   const n = BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length;
@@ -1665,6 +1670,7 @@ async function afterLogin(session) {
   const [h, hv] = location.hash.slice(1).split("/");
   if (h === "home" && hv) PORTAL.view = hv;
   if (h === "crm" && ["inq", "cust", "trash"].includes(hv) && typeof crmView !== "undefined") crmView = hv;
+  atmBadge(); setInterval(atmBadge, 300000);
   NAV_QUIET = true; showTab(TABS_ALL.includes(h) ? h : "home"); NAV_QUIET = false;
   // 슬랙 알림의 링크(#chat/대화번호)로 들어오면 그 손님 대화를 바로 열어요
   if (h === "chat" && hv) BG.then(() => { if (TAB === "chat") openThread(hv).then(() => setTimeout(() => $("tab-chat").scrollIntoView({ block: "start" }), 300)); });

@@ -4,7 +4,7 @@ name: share-previews
 on:
   push:
     branches: [main]
-    paths-ignore: ["s/**", "og/**", "c/**", "en/**", "p/**", "blog/**", "about/**", "ja/**", "zh/**", "zh-tw/**", "ru/**", "fr/**", "de/**", "es/**", "hi/**", "th/**", "id/**", "data/osm.json", "sitemap.xml", "llms.txt", "images/pins/**"]
+    paths-ignore: ["s/**", "og/**", "c/**", "en/**", "p/**", "blog/**", "about/**", "ja/**", "zh/**", "zh-tw/**", "ru/**", "fr/**", "de/**", "es/**", "hi/**", "th/**", "id/**", "data/osm.json", "data/atm-vn.json", "sitemap.xml", "llms.txt", "images/pins/**"]
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -57,6 +57,8 @@ jobs:
           curl -s -m 30 -X POST "$U/rest/v1/rpc/survey_remind" -H "apikey: $K" ${A:+-H "$A"} -H "Content-Type: application/json" -d '{}' || true; echo
       - name: 미입점 업체 공개 지도 정보 (오픈스트리트맵, 일주일에 한 번)
         run: python3 tools/osm-fetch.py || echo "OSM 건너뜀"
+      - name: 여행자 정보 · ATM 위치 (오픈스트리트맵, 일주일에 한 번 · 실패하면 지난 자료 그대로)
+        run: python3 tools/atm-fetch.py || echo "ATM 건너뜀"
       - name: 미리보기 만들기
         run: |
           node tools/share-dump.js "$RUNNER_TEMP/share.json"
@@ -64,7 +66,7 @@ jobs:
           python3 tools/pin-thumbs.py "$RUNNER_TEMP/share.json" || echo "지도 핀 사진 건너뜀"
       - name: 바뀐 것만 올리기
         run: |
-          git add -A s og c en p blog about sitemap.xml llms.txt index.html; if [ -d images/pins ]; then git add -A images/pins; fi; for L in ja zh zh-tw ru fr de es hi th id; do if [ -d "$L" ]; then git add -A "$L"; fi; done; [ -f data/osm.json ] && git add data/osm.json
+          git add -A s og c en p blog about sitemap.xml llms.txt index.html; if [ -d images/pins ]; then git add -A images/pins; fi; for L in ja zh zh-tw ru fr de es hi th id; do if [ -d "$L" ]; then git add -A "$L"; fi; done; [ -f data/osm.json ] && git add data/osm.json; [ -f data/atm-vn.json ] && git add data/atm-vn.json
           if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
           git diff --cached --name-only > "$RUNNER_TEMP/changed.txt"
           git config user.name "uncleday-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

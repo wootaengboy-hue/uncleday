@@ -356,9 +356,9 @@ Object.entries(UI_FIXED).forEach(([l, v]) => { if (v.vChat) (UI[l] || (UI[l] = {
 Object.entries(UI_FIXED).forEach(([l, v]) => { UI[l] = Object.assign(UI[l] || {}, v); });
 // 맨 아래 소개 · 블로그 줄 — 13개 언어 (소개 · 블로그 글 자체는 아직 한국어)
 Object.entries({
-  "ko": { footAbout: "엉클데이 소개", footBlog: "엉클데이 블로그", footBlogSub: "장소 근처 · 시술별 실제 가격 정리" },
-  "en": { footAbout: "About Uncle Day", footBlog: "Uncle Day blog", footBlogSub: "real prices by area and treatment" },
-  "vi": { footAbout: "Giới thiệu Uncle Day", footBlog: "Blog Uncle Day", footBlogSub: "giá thực tế theo khu vực và dịch vụ" },
+  "ko": { footTravel: "베트남 여행자 정보 · ATM 수수료", footAbout: "엉클데이 소개", footBlog: "엉클데이 블로그", footBlogSub: "장소 근처 · 시술별 실제 가격 정리" },
+  "en": { footTravel: "Vietnam travel info · ATM fees", footAbout: "About Uncle Day", footBlog: "Uncle Day blog", footBlogSub: "real prices by area and treatment" },
+  "vi": { footTravel: "Thông tin du lịch Việt Nam · phí ATM", footAbout: "Giới thiệu Uncle Day", footBlog: "Blog Uncle Day", footBlogSub: "giá thực tế theo khu vực và dịch vụ" },
   "ja": { footAbout: "Uncle Dayについて", footBlog: "Uncle Day ブログ", footBlogSub: "エリア別・施術別の実際の料金まとめ" },
   "zh": { footAbout: "关于 Uncle Day", footBlog: "Uncle Day 博客", footBlogSub: "按地点和项目整理的实际价格" },
   "zh-TW": { footAbout: "關於 Uncle Day", footBlog: "Uncle Day 部落格", footBlogSub: "依地點和項目整理的實際價格" },
