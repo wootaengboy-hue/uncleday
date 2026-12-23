@@ -1035,7 +1035,7 @@
     "#0A4F57",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/travelog-union.webp",
    "abroad": {
     "atm": {
      "once": [
@@ -1094,7 +1094,8 @@
     "scb": "fee",
     "hdbank": "fee",
     "ocb": "fee"
-   }
+   },
+   "imageRot": true
   },
   {
    "id": "travelgo-visa",
@@ -1106,7 +1107,7 @@
     "#3A4F86",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/travelgo-visa.webp",
    "abroad": {
     "atm": {
      "once": [
@@ -1165,7 +1166,8 @@
     "bidv": "fee",
     "agribank": "fee",
     "shinhan": "fee"
-   }
+   },
+   "imageRot": true
   },
   {
    "id": "dokkaebi-master",
@@ -1177,7 +1179,7 @@
     "#2B5B3A",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/dokkaebi-master.webp",
    "abroad": {
     "atm": {
      "once": [
@@ -1225,7 +1227,8 @@
     "agribank": "fee",
     "tpbank": "fee"
    },
-   "prev": {}
+   "prev": {},
+   "imageRot": true
   },
   {
    "id": "travelwallet-visa",
@@ -1237,7 +1240,7 @@
     "#26323F",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/travelwallet-visa.webp",
    "cond": {
     "monthlyUsd": 500,
     "ratePct": 2,
@@ -1302,7 +1305,8 @@
     "bidv": "fee",
     "agribank": "fee",
     "shinhan": "fee"
-   }
+   },
+   "imageRot": true
   },
   {
    "id": "shinhan-sol-master",
@@ -1314,7 +1318,7 @@
     "#0F3B78",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/shinhan-sol-master.webp",
    "abroad": {
     "atm": {
      "day": [
@@ -1373,7 +1377,8 @@
     "shinhan": "free",
     "eximbank": "fee",
     "vietinbank": "fee"
-   }
+   },
+   "imageRot": true
   },
   {
    "id": "toss-master",
@@ -1385,7 +1390,7 @@
     "#3D47B5",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/toss-master.webp",
    "cond": {
     "monthlyCount": 5,
     "monthlyUsd": 700,
@@ -1452,7 +1457,8 @@
     "bidv": "fee",
     "agribank": "fee",
     "shinhan": "fee"
-   }
+   },
+   "imageRot": true
   },
   {
    "id": "wibe-master",
@@ -1464,7 +1470,7 @@
     "#1C63B0",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/wibe-master.webp",
    "abroad": {
     "atm": {
      "day": [
@@ -1523,7 +1529,8 @@
     "bidv": "fee",
     "agribank": "fee",
     "shinhan": "fee"
-   }
+   },
+   "imageRot": true
   },
   {
    "id": "travelus-master",
@@ -1535,7 +1542,7 @@
     "#68409B",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/travelus-master.webp",
    "cond": {
     "freeCount": 10,
     "ratePct": 1,
@@ -1600,7 +1607,8 @@
     "bidv": "fee",
     "agribank": "fee",
     "shinhan": "fee"
-   }
+   },
+   "imageRot": true
   },
   {
    "id": "travelly-master",
@@ -1612,7 +1620,7 @@
     "#A04E1B",
     "#FFFFFF"
    ],
-   "image": "",
+   "image": "/images/cards/travelly-master.webp",
    "cond": {
     "freeCount": 10,
     "text": "ATM은 한 달에 10회까지만 무료예요."
@@ -1675,7 +1683,8 @@
     "bidv": "fee",
     "agribank": "fee",
     "shinhan": "fee"
-   }
+   },
+   "imageRot": true
   }
  ],
  "conflicts": [

@@ -6,12 +6,13 @@
 .ta-notice { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: #EEF4FA; font-size: 13.5px; line-height: 1.6; color: #25384a; }
 .ta-notice p { margin: 0 0 6px; } .ta-notice p:last-child { margin: 0; }
 .ta-src { font-weight: 700; } .ta-src.old { color: #B04700; }
-.ta-box { margin: 0 0 14px; padding: 14px; border-radius: 16px; background: #fff; border: 1px solid #e6e0d0; }
+.ta-box { margin: 0 0 14px; padding: 14px; border-radius: 16px; background: #FFFBF1; border: 1px solid #eadfc6; }
 .ta-box h2 { margin: 0 0 6px; font-size: 16px; }
 /* 🪪 카드 고르기: 신용카드 비율(1.586:1) 타일을 옆으로 넘겨 봐요 (직접 그린 CSS 디자인 · 카드사 로고 · 실제 카드 그림 없음) */
 .ta-railwrap { position: relative; }
-.ta-rail { display: flex; gap: 12px; margin: 0 -14px; padding: 6px 14px 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 14px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-.ta-card { position: relative; flex: 0 0 calc((100% - 24px) / 2.3); aspect-ratio: 1.586 / 1; min-width: 0; box-sizing: border-box; scroll-snap-align: start; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; padding: 8px 10px; border: 3px solid transparent; border-radius: 14px; background: var(--cbg, #26323F); color: var(--cink, #fff); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: filter .15s, border-color .15s; }
+.ta-rail { display: flex; gap: 12px; margin: 0 -14px; padding: 6px 14px 12px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.ta-item { flex: 0 0 calc((100% - 24px) / 2.3); min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ta-card { position: relative; width: 100%; aspect-ratio: 1.586 / 1; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; padding: 8px 10px; border: 3px solid transparent; border-radius: 14px; background: var(--cbg, #26323F); color: var(--cink, #fff); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: filter .15s, border-color .15s; }
 .ta-card::before { content: ""; position: absolute; right: -26%; top: -46%; width: 92%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.08); pointer-events: none; }
 .ta-card::after { content: ""; position: absolute; left: -18%; bottom: -58%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.06); pointer-events: none; }
 .ta-card > span { position: relative; z-index: 1; }
@@ -23,21 +24,23 @@
 .tc-bot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 .tc-brand { padding: 1px 9px; border: 1.5px solid rgba(255,255,255,.8); border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .tc-chip { flex: none; width: 24px; height: 18px; border-radius: 4px; background: linear-gradient(135deg, #E9D58E, #C9A84C); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
-.ta-card.img { padding: 0; background: #fff; border-color: #e6e0d0; }
+.ta-card.img { padding: 0; background: transparent; border-color: #e3d8bd; }
+.ta-cap { display: block; padding: 0 2px; font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--navy, #0D2C47); text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.ta-item.on .ta-cap { color: #B04700; }
 .ta-card.img::before, .ta-card.img::after { display: none; }
 .ta-card.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ta-card.img .tc-ck { position: absolute; top: 6px; right: 6px; margin: 0; }
 .ta-card .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ta-card.on { border-color: #F06000; }
-.ta-rail.has-pick .ta-card:not(.on) { filter: saturate(.55); }
+.ta-rail.has-pick .ta-item:not(.on) .ta-card { filter: saturate(.6); }
 .ta-card:focus-visible, .ta-arrow:focus-visible, .ta-card:hover { outline: 3px solid #0D2C47; outline-offset: 2px; }
 .ta-card:hover:not(:focus-visible) { outline-width: 0; }
 .ta-arrow { position: absolute; top: calc(50% - 28px); z-index: 2; width: 44px; height: 44px; border: 1.5px solid #d9dee4; border-radius: 50%; background: #fff; color: var(--navy, #0D2C47); font-size: 26px; font-weight: 700; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; }
 .ta-arrow[hidden] { display: none; } .ta-arrow:disabled { opacity: .35; cursor: default; }
 .ta-arrow.prev { left: -6px; } .ta-arrow.next { right: -6px; }
-@media (min-width: 760px) { .ta-card { flex-basis: 196px; } .tc-name { font-size: 19px; } }
+@media (min-width: 760px) { .ta-item { flex-basis: 196px; } .tc-name { font-size: 19px; } }
 @media (max-width: 420px) { .tc-name { font-size: 16px; } .tc-brand, .tc-iss { font-size: 12px; } }
-@media (max-width: 359px) { .ta-card { flex-basis: calc((100% - 12px) / 2.05); padding: 6px 8px; } .tc-name { font-size: 15px; } .tc-chip { width: 20px; height: 15px; } }
+@media (max-width: 359px) { .ta-item { flex-basis: calc((100% - 12px) / 2.05); } .ta-card { padding: 6px 8px; } .tc-name { font-size: 15px; } .tc-chip { width: 20px; height: 15px; } }
 /* 결과 영역 */
 .ta-first { margin: 0 0 14px; }
 .ta-sum { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #e6e0d0; font-size: 13.5px; line-height: 1.55; color: #3a4654; }
@@ -110,7 +113,7 @@ a.tg-card:hover { border-color: #b9c4d0; }
 .ta-card.img.rot img { position: absolute; top: 50%; left: 50%; width: 63.05%; height: 158.6%; transform: translate(-50%, -50%) rotate(-90deg); object-fit: cover; }
 .ta-card.img { background: #F4F5F7; }
 .bk.has-logo { padding: 5px 12px; gap: 2px 8px; align-items: center; }
-.bk-logo { display: block; height: 22px; width: auto; max-width: 84px; object-fit: contain; }
+.bk-logo { display: block; height: 24px; width: auto; max-width: 110px; object-fit: contain; }
 .bk.cond { border-color: #C98A00; background: #FFFBEA; color: #6B4A00; }
 .bk-cond { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #FFF6D6; font-size: 13.5px; line-height: 1.55; color: #5a4100; } .bk-cond b { font-weight: 800; }
 .bk-unk h4 { margin: 8px 0 2px; font-size: 14px; }
@@ -134,3 +137,18 @@ a.tg-card:hover { border-color: #b9c4d0; }
 .ta-steps { margin: 0 0 8px; padding-left: 22px; font-size: 14px; line-height: 1.55; } .ta-steps li { margin: 0 0 3px; } .ta-steps li.warn { color: #9A3412; font-weight: 700; }
 .pinchip { display: inline-block; padding: 0 8px; border-radius: 999px; background: #0D2C47; color: #fff; font-size: 12.5px; font-weight: 700; }
 .ta-how-pw, .ta-how-none { margin: 0; font-size: 12.5px; line-height: 1.5; color: #5f6b78; }
+
+/* 상단 안내 · 은행 골라 보기 · 걸어서 · 차로 · 차 부르기 */
+.ta-warn { margin: 0 0 14px; padding: 12px 14px; border: 1.5px solid #E8B64A; border-radius: 12px; background: #FFF3D1; font-size: 14.5px; font-weight: 700; line-height: 1.55; color: #5a4100; }
+.ta-bankpick h3 { margin: 6px 0 6px; font-size: 15px; }
+.bp-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+.bp { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 6px 12px; border: 2px solid #e3d8bd; border-radius: 999px; background: #fff; color: var(--navy, #0D2C47); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.bp img { display: block; height: 22px; width: auto; max-width: 92px; object-fit: contain; }
+.bp.on { border-color: #F06000; background: #FFF1E3; }
+.bp:focus-visible { outline: 3px solid #0D2C47; outline-offset: 2px; }
+.bp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bp-only { margin: 0 0 8px; font-size: 13px; color: #B04700; font-weight: 700; }
+.ta-est { margin: 0 0 8px; font-size: 12.5px; color: #5f6b78; } .ta-est:empty { display: none; }
+.ta-eta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; font-size: 14px; color: #3a4654; } .ta-eta b { font-weight: 800; color: var(--navy, #0D2C47); }
+.ta-ride { margin: 4px 0 8px; } .ta-ride .rr-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ta-ride .rr-b { height: 40px; }
+.ta-ridest { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: #14663A; font-weight: 700; } .ta-ridest:empty { display: none; }

@@ -31,6 +31,9 @@
       howAtm: "이 은행 ATM 사용법", howAtmFam: "{f} 카드 기준 안내", famMv: "마스터 · 비자", famUnion: "유니온페이", pinTitle: "비밀번호", pin4: "4자리 + OK", pin400: "4자리 + 00 (6자리)", pinBoth: "4자리 또는 4자리 + 00 · 기기마다 달라요", howNoPw: "이 사이트는 카드 비밀번호를 받거나 저장하지 않아요. ATM 기계에서만 눌러 주세요.", howNone: "이 은행의 사용 안내는 아직 없어요. ATM 화면의 안내를 따라 주세요.",
       gFree: "수수료 없이 뽑는 은행", gFee: "수수료가 생기는 은행", gUnk: "표에 없는 은행은 확인 필요", gUnkBody: "아래 은행은 아직 조사하지 못해서 수수료 여부를 알려 드릴 수 없어요. ATM 화면의 수수료 안내를 꼭 확인해 주세요.",
       noteAll: "수수료 정책은 카드사 · 은행 사정에 따라 바뀔 수 있어요. 인출 전 ATM 화면의 수수료 안내를 확인해 주세요.",
+      warn: "이 안내는 참고용이에요. 실제와 다를 수 있어요. 맞지 않는 곳은 아래 ATM 목록의 [이 ATM에서 써 봤어요] 버튼으로 알려 주세요. 확인한 뒤 고칠게요.",
+      bankPickH: "은행 골라서 보기", bankAll: "전체 은행", bankOnly: "{b} ATM만 보는 중 · 수수료 여부와 상관없이 모두 보여 드려요", walk: "도보", car: "차", estNote: "🚶 · 🚗 시간은 직선거리로 어림한 값이에요. 길 · 교통에 따라 달라져요.",
+      rideTitle: "차 부르기 (이 ATM으로)", rideCopied: "✅ 도착지 좌표를 복사했어요. 앱에서 도착지에 붙여 넣어 주세요.", ridePc: "휴대폰에서 누르면 앱이 열려요. 좌표를 복사했어요.", rideNone: "이 은행 ATM은 목록에 없어요.",
       limitChip: "1회 {n}", limitUnk: "한도 확인 필요", prev: "이전 카드", next: "다음 카드", cardsAria: "내 카드 고르기",
     },
     en: {
@@ -58,6 +61,9 @@
       howAtm: "How to use this bank's ATM", howAtmFam: "Steps for {f} cards", famMv: "Mastercard / Visa", famUnion: "UnionPay", pinTitle: "PIN", pin4: "4 digits + OK", pin400: "4 digits + 00 (6 digits)", pinBoth: "4 digits, or 4 digits + 00 (depends on the machine)", howNoPw: "This site never asks for or stores your PIN. Type it only on the ATM.", howNone: "No guide for this bank yet. Please follow the ATM screen.",
       gFree: "Banks with no fee", gFee: "Banks that charge a fee", gUnk: "Banks not in our table: not confirmed", gUnkBody: "We have not checked the banks below yet, so we cannot tell whether a fee applies. Please check the fee notice on the ATM screen.",
       noteAll: "Fee policies may change. Check the fee notice on the ATM screen before you withdraw.",
+      warn: "This guide is for reference only and may differ from reality. If something is wrong, tap [I used this ATM] on an ATM below and tell us. We will check and fix it.",
+      bankPickH: "Show one bank only", bankAll: "All banks", bankOnly: "Showing {b} ATMs only, with or without a fee", walk: "Walk", car: "Car", estNote: "🚶 · 🚗 times are rough estimates from straight-line distance. Roads and traffic change them.",
+      rideTitle: "Call a ride to this ATM", rideCopied: "✅ Destination coordinates copied. Paste them into the app.", ridePc: "On a phone the app opens. Coordinates are copied.", rideNone: "This bank has no ATM in the list.",
       limitChip: "{n} per withdrawal", limitUnk: "Limit not confirmed", prev: "Previous cards", next: "Next cards", cardsAria: "Choose your card",
     },
   };
@@ -67,7 +73,7 @@
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const hav = (a, b) => { const p = Math.PI / 180, x = (b[1] - a[1]) * p * Math.cos((a[0] + b[0]) / 2 * p), y = (b[0] - a[0]) * p; return 6371 * Math.hypot(x, y); };
 
-  let M = null, D = null, card = null, origin = null, originName = "", showAll = false, shown = 30, stats = {}, view = "list", gmap = null, markers = [], loadP = null, locState = "";
+  let bankSel = "", M = null, D = null, card = null, origin = null, originName = "", showAll = false, shown = 30, stats = {}, view = "list", gmap = null, markers = [], loadP = null, locState = "";
 
   /* ───── 판정 (카드 × 운영은행) ───── */
   // 표 판정(c.v)이 기본 · 먼저 만든 표와 이번 표가 다른 칸(conflicts)은 resolved 가 정해지기 전까지 ⚪ 확인 필요
@@ -102,25 +108,57 @@
   const cardFull = c => L === "ko" ? c.name : (c.en || c.name);
   const BRAND_EN = { "마스터": "Master", "유니온": "Union", "비자": "Visa" };
   const brandName = c => L === "ko" ? c.brand : (BRAND_EN[c.brand] || c.brand);
-  function tileHtml(c) {
+  function tileHtml(c, clone) {
     const on = card && card.id === c.id, col = c.color || ["#26323F", "#FFFFFF"];
-    const check = `<span class="tc-ck" aria-hidden="true">✓</span>`;
-    if (c.image) return `<button type="button" class="ta-card img ${c.imageRot ? "rot" : ""} ${on ? "on" : ""}" data-c="${esc(c.id)}" aria-pressed="${on ? "true" : "false"}"><img src="${esc(c.image)}" alt="" loading="lazy">${check}<span class="sr">${esc(cardFull(c))}</span></button>`;
-    return `<button type="button" class="ta-card ${on ? "on" : ""}" data-c="${esc(c.id)}" aria-pressed="${on ? "true" : "false"}" style="--cbg:${esc(col[0])};--cink:${esc(col[1])}">
+    const check = `<span class="tc-ck" aria-hidden="true">✓</span>`, cap = `<span class="ta-cap" data-c="${esc(c.id)}">${esc(cardFull(c))}</span>`;
+    const cl = clone ? ` data-clone="1" tabindex="-1" aria-hidden="true"` : "";
+    const btn = c.image ? `<button type="button" class="ta-card img ${c.imageRot ? "rot" : ""} ${on ? "on" : ""}" data-c="${esc(c.id)}" aria-pressed="${on ? "true" : "false"}"${cl}><img src="${esc(c.image)}" alt="">${check}<span class="sr">${esc(cardFull(c))}</span></button>`
+      : `<button type="button" class="ta-card ${on ? "on" : ""}" data-c="${esc(c.id)}" aria-pressed="${on ? "true" : "false"}"${cl} style="--cbg:${esc(col[0])};--cink:${esc(col[1])}">
       <span class="tc-top"><span class="tc-iss">${esc(c.issuer || "")}</span>${check}</span>
       <span class="tc-name">${esc(cardName(c))}</span>
       <span class="tc-bot"><span class="tc-brand">${esc(brandName(c))}</span><span class="tc-chip" aria-hidden="true"></span></span></button>`;
+    return `<div class="ta-item ${on ? "on" : ""}">${btn}${cap}</div>`;
   }
   function drawCards() {
     const box = $("taCards");
     box.setAttribute("aria-label", t("cardsAria")); box.classList.toggle("has-pick", !!card);
-    box.innerHTML = M.cards.map(tileHtml).join("");
-    railArrows();
+    // 똑같은 묶음 3개를 이어 붙여 끝없이 흘러가요 (진짜는 첫 묶음 · 나머지는 장식)
+    box.innerHTML = M.cards.map(c => tileHtml(c, false)).join("") + M.cards.map(c => tileHtml(c, true)).join("") + M.cards.map(c => tileHtml(c, true)).join("");
+    railArrows(); railRun();
   }
   function railArrows() {
-    const r = $("taCards"), fine = matchMedia("(hover: hover) and (pointer: fine)").matches, more = r.scrollWidth > r.clientWidth + 4;
-    $("taPrev").hidden = $("taNext").hidden = !(fine && more);
-    $("taPrev").disabled = r.scrollLeft < 4; $("taNext").disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4;
+    const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    $("taPrev").hidden = $("taNext").hidden = !fine; $("taPrev").disabled = $("taNext").disabled = false;
+  }
+  // 엉클데이와 함께하는 곳 띠처럼 저절로 흘러가요 · 손 · 마우스를 올리면 멈추고 잠시 뒤 다시 · '움직임 줄이기'면 손으로만
+  let railOn = false, railHalt = false, railHold = 0;
+  const railHoldFor = ms => { railHold = Math.max(railHold, performance.now() + ms); };
+  const railUnit = () => { const r = $("taCards"); return (r.scrollWidth + (parseFloat(getComputedStyle(r).columnGap) || 0)) / 3; };
+  function railRun() {
+    if (railOn) return; railOn = true;
+    const r = $("taCards"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+    let pos = null, last = 0, hover = false, touching = false, drag = null;
+    r.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
+    r.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hover = false; railHoldFor(1200); } });
+    r.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+    r.addEventListener("touchend", () => { touching = false; railHoldFor(2500); }, { passive: true });
+    r.addEventListener("touchcancel", () => { touching = false; railHoldFor(2500); }, { passive: true });
+    r.addEventListener("wheel", () => railHoldFor(2500), { passive: true });
+    r.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) drag = { x: e.clientX, s: r.scrollLeft, moved: false }; });
+    addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true; if (drag.moved) r.scrollLeft = drag.s - dx; });
+    addEventListener("pointerup", () => { if (drag) { const m = drag.moved; drag = null; railHoldFor(2500); if (m) r.dataset.dragged = "1", setTimeout(() => delete r.dataset.dragged, 80); } });
+    const frame = now => {
+      requestAnimationFrame(frame);
+      const dt = Math.min(now - (last || now), 64) / 1000; last = now;
+      if (!r.clientWidth || calm.matches) { pos = null; return; }
+      const u = railUnit(); if (u <= 0) return;
+      if (pos === null) { pos = u + (r.scrollLeft % u); r.scrollLeft = pos; return; }
+      const x = r.scrollLeft, idle = !hover && !touching && !drag && now > railHold && !railHalt && !r.querySelector(":focus-visible");
+      if (!idle || Math.abs(x - pos) > 2) { pos = x; } else { pos += dt * 26; r.scrollLeft = pos; }   // 소수점 위치는 따로 들고 있어요 (scrollLeft 는 정수로 잘릴 수 있어서)
+      const max = r.scrollWidth - r.clientWidth;
+      if (x < u * .5 || x > u * 2.5 || x < 20 || x > max - 20) { pos = ((x % u) + u) % u + u; r.scrollLeft = pos; }   // 같은 그림 자리로 옮겨 끊김 없이
+    };
+    requestAnimationFrame(frame);
   }
   // 은행 묶음: 🟢 수수료 없음 / 🟡 조건부 무료(카드 조건 문장) / 🔴 수수료 발생 / ⚪ 확인 필요(접어 둠) — 판정은 verdict() 와 같은 표를 읽어요
   const limTxt = n => L === "ko" ? (n >= 10000 ? (n / 10000) + "만동" : n + "동") : "₫" + n.toLocaleString("en-US");
@@ -163,6 +201,14 @@
       <h4>${esc(t("cdAuto"))}</h4><ul>${li(auto, "")}</ul>
       <p class="cd-fine">${esc(t("cdFootnote"))}</p></div></details>`;
   }
+  function drawBankPick() {
+    const box = $("taBankPick"); if (!card) { box.innerHTML = ""; return; }
+    const tb = tableKeys().filter(k => D.atms.some(x => x[3] === k && !x[6]));
+    box.innerHTML = `<h3>${esc(t("bankPickH"))}</h3><div class="bp-row" role="group" aria-label="${esc(t("bankPickH"))}"><button type="button" class="bp ${bankSel ? "" : "on"}" data-b="" aria-pressed="${bankSel ? "false" : "true"}">${esc(t("bankAll"))}</button>${tb.map(k => {
+      const b = M.banks[k], on = bankSel === k;
+      return `<button type="button" class="bp ${on ? "on" : ""}" data-b="${esc(k)}" aria-pressed="${on}" aria-label="${esc(bankName(k))}">${b.logo ? `<img src="${esc(b.logo)}" alt="" loading="lazy"><span class="sr">${esc(bankName(k))}</span>` : esc(bankName(k))}</button>`; }).join("")}</div>`
+      + (bankSel ? `<p class="bp-only">${esc(t("bankOnly", { b: bankName(bankSel) }))}</p>` : "");
+  }
   function drawSummary(freeN) {
     const nf = tableKeys().filter(k => isFree(verdict(card, k))).length;
     $("taSummary").innerHTML = origin
@@ -177,12 +223,39 @@
     for (const x of D.atms) {
       if (x[6]) continue;                                             // 지도에서 사라진 것(gone)은 안 보여요
       const d = hav(origin, [x[1], x[2]]); if (d > 15) continue;
-      const v = verdict(card, x[3]); if (!showAll && !isFree(v)) continue;
+      if (bankSel && x[3] !== bankSel) continue;
+      const v = verdict(card, x[3]); if (!showAll && !bankSel && !isFree(v)) continue;
       rows.push({ id: x[0], lat: x[1], lon: x[2], bank: x[3], op: x[4], d, v });
     }
     rows.sort((a, b) => a.d - b.d); return rows;
   }
   const fmtD = d => d < 1 ? Math.round(d * 100) * 10 + "m" : d.toFixed(1) + "km";
+  // 🚶 도보 · 🚗 자동차 시간: 직선거리 × 1.3(길 굽음)을 속도로 나눈 어림값이에요
+  const etaMin = (d, kmh) => { const m = Math.max(1, Math.round(d * 1.3 / kmh * 60)); return m >= 60 ? Math.floor(m / 60) + (L === "ko" ? "시간 " : "h ") + (m % 60 ? (m % 60) + (L === "ko" ? "분" : "m") : "") : m + (L === "ko" ? "분" : " min"); };
+  const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const RIDES = [{ id: "grab", n: "Grab", c: "#509A4A" }, { id: "indrive", n: "inDrive", c: "#32291E", pkg: "sinet.startup.inDriver", ios: "https://apps.apple.com/app/id780125801" }, { id: "maxim", n: "Maxim", c: "#F4CD45", pkg: "com.taxsee.taxsee", ios: "https://apps.apple.com/app/id579985456" }, { id: "xanhsm", n: "Xanh SM", c: "#67BABE", pkg: "com.gsm.customer", ios: "https://apps.apple.com/app/id6446425595" }];
+  const rideName = r => (r.bank ? bankName(r.bank) : (r.op || "")) + " ATM";
+  function grabLink(r) {
+    const p = new URLSearchParams({ screenType: "BOOKING", dropOffLatitude: String(r.lat), dropOffLongitude: String(r.lon), dropOffAddress: rideName(r), dropOffKeywords: rideName(r) });
+    const u = new URL("https://grab.onelink.me/2695613898");
+    u.search = new URLSearchParams({ pid: "organic_web", af_force_deeplink: "true", af_dp: "grab://open?" + p.toString().replace(/\+/g, "%20") }).toString(); return u.href;
+  }
+  function rideLink(a, r) {
+    if (a.id === "grab") return grabLink(r);
+    if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) return a.ios;
+    return `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${a.pkg};S.browser_fallback_url=${encodeURIComponent("https://play.google.com/store/apps/details?id=" + a.pkg)};end`;
+  }
+  function rideHtml(r) {
+    return `<div class="ride-row ta-ride"><small class="rr-h">🚕 ${esc(t("rideTitle"))}</small><div class="rr-btns">${RIDES.map(a => {
+      const inner = `<img src="/images/ride/${a.id}.png?v=1" alt="${esc(a.n)}">`, st = `style="--c:${a.c}"`;
+      return MOBILE ? `<a class="rr-b" ${st} data-ride="${a.id}" href="${esc(rideLink(a, r))}" rel="noopener noreferrer" aria-label="${esc(a.n)}">${inner}</a>`
+        : `<button type="button" class="rr-b" ${st} data-ride="${a.id}" aria-label="${esc(a.n)}">${inner}</button>`; }).join("")}</div><p class="ta-ridest" aria-live="polite"></p></div>`;
+  }
+  function copyCoord(r) {
+    const txt = r.lat.toFixed(6) + ", " + r.lon.toFixed(6);
+    try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).catch(() => {}); return true; } } catch (e) {}
+    const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} ta.remove(); return ok;
+  }
   function atmHtml(r) {
     const b = M.banks[r.bank], st = stats[r.id];
     const bl = r.bank ? bankLimit(r.bank) : null, lim = bl ? t("limit", { n: bl.toLocaleString("en-US") }) : t("limitNone");
@@ -191,7 +264,9 @@
       ${r.v === "cond" && card.cond && card.cond.text ? `<p class="ta-condline">${esc(card.cond.text)}</p>` : ""}
       <h3>${esc(r.bank ? bankName(r.bank) : (r.op ? r.op : t("noBank")))}</h3>
       <p class="ta-meta"><b>${esc(fmtD(r.d))}</b> · ${esc(lim)}</p>
+      <p class="ta-eta"><span>🚶 ${esc(t("walk"))} <b>${etaMin(r.d, 4.8)}</b></span><span>🚗 ${esc(t("car"))} <b>${etaMin(r.d, 20)}</b></span></p>
       ${st && (st.free_n || st.fee_n) ? `<p class="ta-stat">${esc(t("stat", { a: st.free_n, b: st.fee_n }))}<small>${esc(t("statNote"))}</small></p>` : ""}
+      ${rideHtml(r)}
       ${howDetails(r)}
       <div class="ta-act"><a class="ta-open" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}" target="_blank" rel="noopener noreferrer">${esc(t("open"))}</a>
       <button type="button" class="ta-used" data-id="${r.id}">${esc(t("used"))}</button></div></article>`;
@@ -213,7 +288,7 @@
       <p class="ta-how-pw">${esc(t("howNoPw"))}</p>`;
   }
   function draw() {
-    drawCards(); drawBanks(); drawCond();
+    drawCards(); drawBanks(); drawCond(); drawBankPick(); $("taEst").textContent = card && origin ? t("estNote") : "";
     $("taResult").hidden = !card; $("taFirst").hidden = !!card; $("taFirst").textContent = t("noPick");
     if (card) drawSummary(origin ? candidatesAll().filter(r => isFree(r.v)).length : 0);
     $("taWhere").textContent = origin ? (originName === "__me" ? t("fromMe") : t("fromCity", { c: originName })) : "";
@@ -348,37 +423,45 @@
   /* ───── 시작 ───── */
   async function init() {
     document.title = t("title") + " | " + (L === "ko" ? "엉클데이 Uncle Day" : "Uncle Day");
-    $("taTitle").textContent = t("title"); $("taSub").textContent = t("sub"); $("taPick").textContent = t("pickCard"); $("taPrev").setAttribute("aria-label", t("prev")); $("taNext").setAttribute("aria-label", t("next"));
+    $("taTitle").textContent = t("title"); $("taWarn").textContent = "⚠️ " + t("warn"); $("taSub").textContent = t("sub"); $("taPick").textContent = t("pickCard"); $("taPrev").setAttribute("aria-label", t("prev")); $("taNext").setAttribute("aria-label", t("next"));
     $("taNear").textContent = t("near"); $("taIntroH").textContent = t("introH"); $("taIntroP").textContent = t("introP"); $("taOsm").textContent = t("osm");
     try {
       [M, D] = await Promise.all([fetch("/data/atm-matrix.json").then(r => r.json()), fetch("/data/atm-vn.json").then(r => r.json())]);
     } catch (e) { $("taList").innerHTML = `<p class="ta-empty">${esc(t("repErr"))}</p>`; return; }
-    window.UDATM = { verdict, bankLimit, guideFor, matrix: M, data: D, state: () => ({ card, origin, showAll }), pick: id => pickCard(id), setCity, setShowAll: v => { showAll = v; draw(); } };
+    window.UDATM = { setBank: k => { bankSel = k; draw(); }, etaMin, verdict, bankLimit, guideFor, matrix: M, data: D, state: () => ({ card, origin, showAll }), pick: id => pickCard(id), setCity, setShowAll: v => { showAll = v; draw(); } };
     $("taCity").innerHTML = `<option value="">${esc(t("cityPick"))}</option>` + Object.keys(D.cities).filter(id => D.atms.some(x => x[5] === id && !x[6])).map(id => `<option value="${id}">${esc(cityName(id))}</option>`).join("");
     $("taTotal").textContent = t("total", { n: D.atms.filter(x => !x[6]).length.toLocaleString("en-US") });
     drawNotice();
     const urlCard = new URLSearchParams(location.search).get("card"), saved = LS.get("ud_atm_card");   // 주소의 ?card= 가 먼저 · 없으면 이 기기에 기억해 둔 카드
     const first = M.cards.find(c => c.id === urlCard) || M.cards.find(c => c.id === saved); if (first) card = first;
-    $("taCards").onclick = e => { const b = e.target.closest(".ta-card"); if (b) pickCard(b.dataset.c, "click"); };
-    $("taCards").addEventListener("scroll", railArrows, { passive: true }); addEventListener("resize", railArrows);
-    $("taPrev").onclick = () => $("taCards").scrollBy({ left: -$("taCards").clientWidth * 0.8, behavior: "smooth" });
-    $("taNext").onclick = () => $("taCards").scrollBy({ left: $("taCards").clientWidth * 0.8, behavior: "smooth" });
+    $("taCards").onclick = e => { if ($("taCards").dataset.dragged) return; const b = e.target.closest("[data-c]"); if (b) { railHalt = true; pickCard(b.dataset.c, "click"); } };
+    addEventListener("resize", railArrows);
+    $("taPrev").onclick = () => { railHoldFor(3000); $("taCards").scrollBy({ left: -$("taCards").clientWidth * 0.8, behavior: "smooth" }); };
+    $("taNext").onclick = () => { railHoldFor(3000); $("taCards").scrollBy({ left: $("taCards").clientWidth * 0.8, behavior: "smooth" }); };
     addEventListener("popstate", () => { const id = new URLSearchParams(location.search).get("card"); card = M.cards.find(c => c.id === id) || null; stats = {}; shown = 30; draw(); focusTile(false); });
     $("taNear").onclick = () => useMe(false);
     $("taCity").onchange = e => { if (e.target.value) { $("taNote").textContent = ""; setCity(e.target.value); } };
     $("taToggle").onclick = () => { showAll = !showAll; shown = 30; draw(); };
     $("taMapBtn").onclick = () => { view = view === "map" ? "list" : "map"; $("taMap").hidden = view !== "map"; draw(); };
     $("taList").addEventListener("toggle", e => { const d = e.target; if (d.classList && d.classList.contains("ta-how") && d.open && !d.dataset.done) { d.dataset.done = "1"; howFill(d); } }, true);
+    $("taList").addEventListener("click", e => {   // 🚕 차 부르기: 좌표를 복사하고(Grab 은 도착지가 채워진 채로 열려요) 앱을 열어요
+      const b = e.target.closest(".rr-b"); if (!b) return; const art = b.closest(".ta-atm"), r = candidatesAll().find(x => x.id === art.dataset.id); if (!r) return;
+      const ok = copyCoord(r); if (typeof LIVE !== "undefined" && LIVE.track) LIVE.track("map", "atm");
+      art.querySelector(".ta-ridest").textContent = ok ? (MOBILE ? t("rideCopied") : t("ridePc")) : "";
+    });
+    $("taBankPick").onclick = e => { const b = e.target.closest(".bp"); if (!b) return; bankSel = b.dataset.b || ""; shown = 30; stats = {}; draw(); };
     $("taList").onclick = e => { const u = e.target.closest(".ta-used"); if (u) openReport(u.dataset.id); if (e.target.id === "taMore") { shown += 30; draw(); } };
     $("taNote").onclick = () => { if ($("taNote").classList.contains("how")) openHow(); };
     draw(); focusTile(false);
     // 위치를 이미 허용한 손님만 저절로 · 처음 오는 손님에게 먼저 묻지 않아요
     try { const p = await navigator.permissions.query({ name: "geolocation" }); if (p.state === "granted" && card) useMe(true); else { const c = LS.get("ud_atm_city"); if (c && D.cities[c] && card) setCity(c); } } catch (e) { const c = LS.get("ud_atm_city"); if (c && D.cities[c] && card) setCity(c); }
   }
-  function focusTile(keepFocus) {   // 고른 타일이 줄 가운데로 오게 (페이지는 안 움직여요)
-    const on = document.querySelector("#taCards .ta-card.on"); if (!on) return;
-    const r = $("taCards"); r.scrollTo({ left: on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2, behavior: keepFocus ? "smooth" : "auto" });
-    if (keepFocus) on.focus({ preventScroll: true });
+  function focusTile(keepFocus) {   // 고른 타일(가운데 묶음의 진짜)이 줄 가운데로 오게 (페이지는 안 움직여요)
+    const on = document.querySelector("#taCards .ta-item.on:not([data-clone])"); if (!on) return;
+    const r = $("taCards"), u = railUnit(), rr = r.getBoundingClientRect(), orc = on.getBoundingClientRect();
+    let left = r.scrollLeft + (orc.left - rr.left) - (r.clientWidth - orc.width) / 2 + u;   // 가운데 묶음 같은 자리
+    r.scrollTo({ left, behavior: keepFocus ? "smooth" : "auto" });
+    if (keepFocus) { const b = on.querySelector(".ta-card"); if (b) b.focus({ preventScroll: true }); }
   }
   function pickCard(id, from) {
     card = M.cards.find(c => c.id === id) || null; if (card) LS.set("ud_atm_card", card.id);
