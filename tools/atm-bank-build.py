@@ -44,7 +44,7 @@ def page(k, b):
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "엉클데이", "item": SITE + "/"}, {"@type": "ListItem", "position": 2, "name": "여행자 정보", "item": SITE + "/travel/"},
         {"@type": "ListItem", "position": 3, "name": "ATM 찾기", "item": SITE + "/travel/atm/"}, {"@type": "ListItem", "position": 4, "name": f"{name} ATM 사용법", "item": url}]}
-    others = "".join(f'<a class="tb-oth" href="/travel/atm/bank/{o}/">{esc(ob["ko"])}</a>' for o, ob in M["banks"].items() if ob.get("steps") and o != k)
+    others = "".join(f'<a class="tb-oth" href="/travel/atm/bank/{o}/" aria-label="{esc(ob["ko"])} 사용법">' + (f'<img src="{esc(ob["logo"])}?v={V_JS}" alt="" loading="lazy">' if ob.get("logo") else esc(ob["ko"])) + '</a>' for o, ob in M["banks"].items() if ob.get("steps") and o != k)
     call = "".join(f'<li><span aria-hidden="true">{i}</span><div><b>{esc(t)}</b><p>{esc(d)}</p></div></li>' for i, t, d in callouts(b))
     if steps:
         stage = f'<ol class="tb-plain">' + "".join(f"<li><b>{esc(s['t'])}</b> — {esc(s['d'])}</li>" for s in steps) + "</ol>"
@@ -92,12 +92,11 @@ def page(k, b):
   <section class="tb-stagebox" aria-label="사용 순서"><div id="tbStage">{stage}</div></section>
   <section class="ta-box tb-call"><h2>헷갈리기 쉬운 곳</h2><ul>{call}</ul></section>
   <section class="ta-box tb-more"><h2>{esc(name)} 정보</h2>
-    <ul><li>1회 출금 한도: <b>{esc(limtxt)}</b></li><li>연속 출금: <b>{"물어봐요 (한 번 더 뽑을지 선택)" if b.get("flags", {}).get("serial") else "확인 필요"}</b></li><li id="tbCardLim"></li></ul>
+    <ul><li>1회 출금 한도: <b>{esc(limtxt)}</b></li><li>연속 출금: <b>{"물어봐요 (한 번 더 뽑을지 선택)" if b.get("flags", {}).get("serial") else "확인 필요"}</b></li><li id="tbCardLim" hidden></li></ul>
     <p><a class="tb-link" id="tbFind" href="/travel/atm/?bank={k}">📍 가까운 {esc(name)} ATM 찾기</a></p>
     <h3>다른 은행 사용법</h3><p class="tb-others">{others}</p>
   </section>
   <p class="ta-warn tb-foot" role="note">⚠️ 은행 · ATM 기종에 따라 화면이 조금 다를 수 있어요. 화면에 나오는 수수료 안내를 꼭 확인하세요. 이 안내는 엉클데이 조사 기준({esc(M.get("checked", ""))} 확인)이고, 카드사 · 은행과는 관계가 없어요. 비밀번호와 카드 번호는 이 페이지에 입력하지 않아요.</p>
-  <p class="tb-ask">궁금한 게 있으면 사이트 채팅으로 물어보세요. <button type="button" class="btn tb-chat" data-chat>상담하기</button></p>
 </main>
 {FOOT}{SCRIPTS}<script src="/travel-bank.js?v={V_JS}"></script>
 {TAIL}"""

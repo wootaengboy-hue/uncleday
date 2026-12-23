@@ -225,3 +225,5 @@ a.tg-card:hover { border-color: #b9c4d0; }
 .ta-guidelink { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 6px 0 0; padding: 0 12px; border: 2px solid #F06000; border-radius: 999px; color: #B04700; font-weight: 800; font-size: 14px; text-decoration: none; text-align: center; }
 .bk[data-guide] { cursor: pointer; } .bk[data-guide]:focus-visible { outline: 3px solid #F06000; outline-offset: 2px; }
 .ta-banknav { margin: 14px 0; } .ta-banknav h2 { margin: 0 0 8px; font-size: 16px; }
+.tb-oth img { display: block; height: 24px; width: auto; max-width: 96px; object-fit: contain; }
+.tb-oth:has(img) { padding: 0 12px; }

@@ -88,7 +88,7 @@
     $("tbBadge").innerHTML = `<span class="tb-bd ${v}">${T[v]}</span> <small>${esc(nm)} 카드 기준 · <a href="/travel/atm/?card=${encodeURIComponent(c.id)}">카드 바꾸기</a></small>`;
     $("tbBack").href = "/travel/atm/?card=" + encodeURIComponent(c.id);
     $("tbFind").href = "/travel/atm/?card=" + encodeURIComponent(c.id) + "&bank=" + bank;
-    if (c.cond && c.cond.text) $("tbCardLim").innerHTML = "이 카드 조건: <b>" + esc(c.cond.text) + "</b>";
+    if (c.cond && c.cond.text) { $("tbCardLim").hidden = false; $("tbCardLim").innerHTML = "이 카드 조건: <b>" + esc(c.cond.text) + "</b>"; }
   }
   async function init() {
     try { M = await (await fetch("/data/atm-matrix.json")).json(); } catch (e) { return; }
