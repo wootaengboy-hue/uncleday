@@ -1244,6 +1244,7 @@ for cid in hubs:
         os.makedirs(f"c/{cid}/{t['id']}", exist_ok=True); open(f"c/{cid}/{t['id']}/index.html", "w").write(topic_page(cid, t, xs, sc))
         os.makedirs(f"en/c/{cid}/{t['id']}", exist_ok=True); open(f"en/c/{cid}/{t['id']}/index.html", "w").write(en_topic_page(cid, t, xs, sc))
     for base in (f"c/{cid}", f"en/c/{cid}"):
+        os.makedirs(base, exist_ok=True)   # 새 도시는 영어 도시 페이지가 아직 없어서 폴더부터 (없으면 listdir 이 멈춤)
         for f in os.listdir(base):
             if f not in tk: shutil.rmtree(f"{base}/{f}", ignore_errors=True)
 for f in os.listdir("c"):
