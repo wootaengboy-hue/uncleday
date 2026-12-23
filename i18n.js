@@ -632,3 +632,18 @@ refineUI("es", {"ppMix": "Un tratamiento distinto por persona", "ppSame": "El mi
 refineUI("hi", {"ppMix": "हर मेहमान के लिए अलग मेन्यू", "ppSame": "सभी के लिए एक ही मेन्यू", "ppNth": "मेहमान {n} का मेन्यू", "ppHint": "ऊपर का मेन्यू मेहमान 1 के लिए है"});
 refineUI("th", {"ppMix": "เลือกเมนูต่างกันแต่ละคน", "ppSame": "ทุกคนเมนูเดียวกัน", "ppNth": "เมนูของผู้เข้าใช้คนที่ {n}", "ppHint": "เมนูด้านบนคือของคนที่ 1"});
 refineUI("id", {"ppMix": "Pilih menu berbeda tiap tamu", "ppSame": "Menu sama untuk semua", "ppNth": "Menu tamu ke-{n}", "ppHint": "Menu di atas untuk tamu ke-1"});
+// 🏙️ '다른 도시 ▾' (12/23)
+UI_PIN.push("cityMore");
+refineUI("ko", {"cityMore": "다른 도시"});
+refineUI("en", {"cityMore": "More cities"});
+refineUI("vi", {"cityMore": "Thành phố khác"});
+refineUI("ja", {"cityMore": "他の都市"});
+refineUI("zh", {"cityMore": "其他城市"});
+refineUI("zh-TW", {"cityMore": "其他城市"});
+refineUI("ru", {"cityMore": "Другие города"});
+refineUI("fr", {"cityMore": "Autres villes"});
+refineUI("de", {"cityMore": "Weitere Städte"});
+refineUI("es", {"cityMore": "Otras ciudades"});
+refineUI("hi", {"cityMore": "अन्य शहर"});
+refineUI("th", {"cityMore": "เมืองอื่น ๆ"});
+refineUI("id", {"cityMore": "Kota lain"});

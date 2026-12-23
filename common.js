@@ -222,6 +222,8 @@ const cityName = id => tx((CITIES.find(c => c.id === id) || {}).name || "");
 const cityShopN = id => (typeof SHOPS !== "undefined" ? SHOPS : []).filter(s => s.city === id && s.published !== false && !s._hidden).length;
 const cityState = id => { const c = CITIES.find(x => x.id === id); if (!c || c.status === "hidden") return "hidden"; if (c.status === "active") return "active"; return c.auto && cityShopN(id) > 0 ? "active" : "coming"; };
 const shownCities = () => CITIES.filter(c => cityState(c.id) !== "hidden");
+// 칩 · 드롭다운 순서: 열려 있는(active) 도시 먼저 · 준비 중(coming)은 뒤에 (각각 cities.js 순서)
+const cityOrder = () => { const l = shownCities(); return [...l.filter(c => cityState(c.id) === "active"), ...l.filter(c => cityState(c.id) === "coming")]; };
 
 // 편집 권한이 있는 사람에게만 머리글에 '관리자' 버튼을 보여줘요 (손님에게는 안 보여요)
 (async () => {

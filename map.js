@@ -265,7 +265,7 @@ const UDMAP = (() => {
     el("amBack").textContent = "‹ " + ui("backHome");
     el("amCat").innerHTML = ["all", "massage", "barber", "nail"].map(c => `<option value="${c}"${area.cat === c ? " selected" : ""}>${esc(c === "all" ? ui("all") : ui("mapCat_" + c))}</option>`).join("");   // 분야 · 도시는 드롭다운 (한 줄)
     el("amCat").setAttribute("aria-label", ui("all") + " · " + ui("mapCat_massage"));
-    el("amCity").innerHTML = shownCities().map(({ id: c }) => `<option value="${c}"${area.city === c ? " selected" : ""}>${esc(cityName(c))}${cityState(c) === "coming" ? " · " + esc(ui("citySoon")) : ""}</option>`).join("");
+    el("amCity").innerHTML = cityOrder().map(({ id: c }) => `<option value="${c}"${area.city === c ? " selected" : ""}>${esc(cityName(c))}${cityState(c) === "coming" ? " · " + esc(ui("citySoon")) : ""}</option>`).join("");
     el("amCity").setAttribute("aria-label", ui("tabArea"));
     const mode = failed ? "list" : area.mode;
     el("amModes").hidden = failed;

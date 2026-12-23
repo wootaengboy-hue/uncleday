@@ -47,20 +47,26 @@ drawCommon();
 // 배너 (banner.js)
 initHero($("banner"));
 
+let cityMoreOpen = false;                 // '다른 도시 ▾' 목록이 펼쳐져 있는지
 function drawCities() {
   if (state.city !== "all" && cityState(state.city) === "hidden") state.city = "all";
-  const all = [{ id: "all", name: ui("all") }, ...shownCities()];
-  $("cities").innerHTML = all.map(c => { const soon = c.id !== "all" && cityState(c.id) === "coming";
-    return `<button class="chip ${c.id === state.city ? "on" : ""}${soon ? " soon" : ""}" data-c="${c.id}">${tx(c.name)}${soon ? ` · ${ui("citySoon")}` : ""}</button>`; }).join("");
+  const list = cityOrder(), act = list.filter(c => cityState(c.id) === "active"), soon = list.filter(c => cityState(c.id) === "coming");
+  const cur = soon.find(c => c.id === state.city);   // 준비 중인 도시를 골랐으면 그 칩은 줄에 남겨 둬요
+  const chip = (c, soonCls) => `<button class="chip ${c.id === state.city ? "on" : ""}${soonCls ? " soon" : ""}" data-c="${c.id}">${tx(c.name)}${soonCls ? ` · ${ui("citySoon")}` : ""}</button>`;
+  const rest = soon.filter(c => c !== cur);
+  $("cities").innerHTML = [`<button class="chip ${state.city === "all" ? "on" : ""}" data-c="all">${ui("all")}</button>`, ...act.map(c => chip(c)), cur ? chip(cur, true) : "",
+    rest.length ? `<button class="chip more${cityMoreOpen ? " open" : ""}" data-more aria-expanded="${cityMoreOpen}">${ui("cityMore")} ▾</button>` : "",
+    rest.length && cityMoreOpen ? `<div class="cities-more">${rest.map(c => chip(c, true)).join("")}</div>` : ""].join("");
   $("cities").querySelectorAll("button").forEach(el =>
     el.onclick = () => {
+      if (el.hasAttribute("data-more")) { cityMoreOpen = !cityMoreOpen; drawCities(); return; }
+      cityMoreOpen = false;
       state.city = el.dataset.c;
       if (!$("detail").hidden) location.hash = "";
       // 다른 도시를 고르면 그 도시와 맞지 않는 기준 장소는 해제
       if (state.from && state.fromName !== "me" && state.city !== "all" && PLACES[+state.fromName].city !== state.city) { state.from = null; state.fromName = ""; }
       drawCities(); drawNear(); drawShops(); UDMAP.sync(); });
 }
-
 let catHtml = "";
 function drawCats() {
   const gImg = c => catImg(c.id) || c.members.map(catImg).find(Boolean) || "";

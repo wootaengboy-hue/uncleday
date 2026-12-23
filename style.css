@@ -18,7 +18,10 @@ b { font-weight: 700; }
 .logo { font-weight: 800; font-size: 20px; color: var(--main); text-decoration: none; white-space: nowrap; }
 #search { flex: 1; padding: 10px 14px; border: 1px solid #ddd; border-radius: 20px; min-width: 0; }
 .btn { background: var(--main); color: #fff; padding: 10px 16px; border-radius: 20px; text-decoration: none; white-space: nowrap; font-weight: 700; }
-.cities { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; }
+.cities { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }   /* 칩이 많아져도 옆으로 숨지 않고 다음 줄로 */
+.cities .chip.more { border-style: dashed; color: #5b6472; }
+.cities .chip.more.open { border-style: solid; color: var(--main); border-color: var(--main); }
+.cities .cities-more { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 2px; }   /* 🏙️ 준비 중인 도시 목록 ('다른 도시') */
 .cities .chip.soon:not(.on) { border-style: dashed; color: #5b6472; }   /* 🏙️ 준비 중인 도시 */
 
 .chip { border: 1px solid #ddd; background: #fff; border-radius: 16px; padding: 6px 14px; cursor: pointer; font-size: 14px; white-space: nowrap; }
@@ -1164,7 +1167,8 @@ header.top:has(+ main#home) #langs { display: inline-block; min-height: 44px; mi
 @media (max-width: 700px) { header.top:has(+ main#home) #langs { min-height: 36px; min-width: 36px; } }
 #home #catGrid:empty { display: block; min-height: 100vh; }
 .with-us.wu-wait[hidden] { display: block !important; visibility: hidden; height: 207px; }
-header.top:has(+ main#home) #cities { box-sizing: border-box; height: 44px; align-items: flex-start; }
+header.top:has(+ main#home) #cities { box-sizing: border-box; min-height: 44px; align-items: flex-start; }   /* 한 줄 높이는 미리 잡아 두고, 줄이 늘면 아래로 늘어나요 (옆으로 숨기지 않음) */
+@media (max-width: 700px) { header.top:has(+ main#home) #cities { min-height: 86px; } }   /* 휴대폰은 두 줄 자리 */
 @media (max-width: 700px) { header.top:has(+ main#home) #search { box-sizing: border-box; height: 38px; } header.top:has(+ main#home) #langs { height: 36px; } header.top:has(+ main#home) .top-in { box-sizing: border-box; height: 108px; align-content: center; } }
 
 /* 📏 머리글이 두 줄이 되려 하면 (common.js 가 붙이는 단계) */
