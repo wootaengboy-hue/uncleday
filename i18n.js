@@ -650,3 +650,18 @@ refineUI("id", {"cityMore": "Kota lain"});
 // 🧳 여행자 정보 입구 (12/23) — 지금은 한국어만 보여요 (켜는 언어는 data.js 의 TRAVEL_LANGS) · 번역을 붙일 때는 아래에 언어별 refineUI 한 줄씩
 UI_PIN.push("travelBtn", "travelBtnS", "travelBtnAria", "travelNear");
 refineUI("ko", {"travelBtn": "여행자 정보", "travelBtnS": "여행정보", "travelBtnAria": "베트남 여행자 정보 보기", "travelNear": "이 근처 ATM 찾기 →"});
+// 🪜 한시장 지도 계단 안내 문장 (12/24) — 내려가요 · 올라가요 · {n} = 도착 층
+UI_PIN.push("stDown", "stUp");
+refineUI("ko", {"stDown": "계단으로 {n}층으로 내려가세요", "stUp": "계단으로 {n}층으로 올라가세요"});
+refineUI("en", {"stDown": "Take the stairs down to floor {n}", "stUp": "Take the stairs up to floor {n}"});
+refineUI("vi", {"stDown": "Đi cầu thang xuống tầng {n}", "stUp": "Đi cầu thang lên tầng {n}"});
+refineUI("ja", {"stDown": "階段で{n}階へ下りてください", "stUp": "階段で{n}階へ上がってください"});
+refineUI("zh", {"stDown": "请走楼梯下到{n}楼", "stUp": "请走楼梯上到{n}楼"});
+refineUI("zh-TW", {"stDown": "請走樓梯下到{n}樓", "stUp": "請走樓梯上到{n}樓"});
+refineUI("ru", {"stDown": "Спуститесь по лестнице на {n}-й этаж", "stUp": "Поднимитесь по лестнице на {n}-й этаж"});
+refineUI("fr", {"stDown": "Descendez l'escalier au niveau {n}", "stUp": "Montez l'escalier au niveau {n}"});
+refineUI("de", {"stDown": "Gehen Sie die Treppe hinunter in Etage {n}", "stUp": "Gehen Sie die Treppe hinauf in Etage {n}"});
+refineUI("es", {"stDown": "Baje por las escaleras a la planta {n}", "stUp": "Suba por las escaleras a la planta {n}"});
+refineUI("hi", {"stDown": "सीढ़ियों से मंज़िल {n} पर नीचे जाइए", "stUp": "सीढ़ियों से मंज़िल {n} पर ऊपर जाइए"});
+refineUI("th", {"stDown": "ลงบันไดไปชั้น {n}", "stUp": "ขึ้นบันไดไปชั้น {n}"});
+refineUI("id", {"stDown": "Turun lewat tangga ke lantai {n}", "stUp": "Naik tangga ke lantai {n}"});

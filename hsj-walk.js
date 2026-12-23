@@ -156,7 +156,7 @@
         if (U.flow) { U.flow.pause(A.paused); U.flow.walk(seg, A.d, now); }   // 화살표는 걸은 거리 A.d 하나로만 움직여요
         if (A.d >= seg.len) {
           if (U.flow) U.flow.hide();
-          if (A.i < A.segs.length - 1) { A.i++; A.phase = "stair"; A.st = 0; A.sw = false; A.jumped = false; var s2 = A.segs[A.i]; setStep(s2.step); U.toast(s2.to + "층으로 " + (s2.to > s2.from ? "올라가요" : "내려가요"), 2200); pose(0, A.dir, false, 1); }
+          if (A.i < A.segs.length - 1) { A.i++; A.phase = "stair"; A.st = 0; A.sw = false; A.jumped = false; var s2 = A.segs[A.i]; setStep(s2.step); U.toast(U.stairText(s2.from, s2.to), 2200); pose(0, A.dir, false, 1); }
           else { pose(0, A.dir, false, 1); arrive(); }
         }
         return;
@@ -165,7 +165,7 @@
         A.st += real;   // 계단은 배속과 상관없이 같은 시간 (층 바뀌는 깜빡임 시간이 고정이라서)
         var s = A.segs[A.i];
         if (A.phase === "stair") {
-          var sc = Math.max(0, 1 - A.st / CFG.shrink); put(D.ch, A.pos[3], A.pos[4], CFG.charScale * sc);
+          var sc = Math.max(0, 1 - A.st / CFG.shrink), sk = s.to < s.from ? 9 * Math.min(1, A.st / CFG.shrink) : 0; put(D.ch, A.pos[3], A.pos[4] + sk, CFG.charScale * sc);   // 내려갈 때는 구멍 깊이(9)만큼 가라앉으면서 작아져요
           if (!A.sw && A.st >= CFG.shrink) { A.sw = true; D.foot.forEach(function (q) { q.t = -9; q.e.style.display = "none"; }); U.fadeFloor(s.to, true); }
           if (A.st >= CFG.shrink + .3) {
             A.i++; var nx = A.segs[A.i]; A.d = 0; A.phase = "appear"; A.st = 0; var q = nx.pts[0], c2 = P3(nx.f, q[0], q[1], 3);

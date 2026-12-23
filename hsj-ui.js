@@ -75,7 +75,7 @@
       if (cur) {
         o.route = cur.pts; o.routeStart = st[0] === cur; o.routeEnd = st[st.length - 1] === cur;
         var nx = st[st.indexOf(cur) + 1];   // 다른 층으로 이어지는 길이면 끝 점이 계단 · 거기에 '계단으로 N층' 안내
-        if (nx && cur.pts.length) { var lp = cur.pts[cur.pts.length - 1]; o.stairNote = { x: lp[0], y: lp[1], txt: "계단으로 " + nx.f + "층" }; }
+        if (nx && cur.pts.length) { var lp = cur.pts[cur.pts.length - 1]; o.stairNote = { x: lp[0], y: lp[1], txt: (nx.f < cur.f ? "▼ " : "▲ ") + "계단으로 " + nx.f + "층" }; }
       }
     }
     o.you = U.o.youAt && U.o.youAt.f === U.floor ? [U.o.youAt.x, U.o.youAt.y] : null;
@@ -175,6 +175,8 @@
     return p;
   }
   U.panel = panel;
+  // 계단 안내 문장 (13개 언어 · i18n.js stDown / stUp) · 내려갈 때 '아래(1층)로' · 올라갈 때 '위(2층)로'
+  U.stairText = function (from, to) { var k = to < from ? "stDown" : "stUp"; return typeof ui === "function" ? ui(k, { n: to }) : "계단으로 " + to + "층으로 " + (to < from ? "내려가세요" : "올라가세요"); };
   U.toast = function (msg, ms) {
     var t = $("#hsToast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._t);
     t._t = setTimeout(function () { t.classList.remove("on"); }, ms || 3400);
