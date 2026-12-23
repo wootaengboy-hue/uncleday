@@ -22,7 +22,7 @@ TOP = tpl[tpl.index("<body>"):tpl.index("<main")]
 def mapurl(pid): return f"https://www.google.com/maps/place/?q=place_id:{pid}"
 def ul(xs): return "<ul>" + "".join(f"<li>{e(x)}</li>" for x in xs) + "</ul>"
 
-EXTRA_JS = "".join(f'<script src="/{f}?v={V_JS}"></script>\n' for f in ["hsj-map.js", "hsj-route.js", "hsj-ui.js", "hsj-stalls.js"])   # 한시장 지도 스크립트 (한시장 페이지에만)
+EXTRA_JS = "".join(f'<script src="/{f}?v={V_JS}"></script>\n' for f in ["hsj-map.js", "hsj-route.js", "hsj-ui.js", "hsj-stalls.js", "hsj-nav.js"])   # 한시장 지도 스크립트 (한시장 페이지에만)
 MAPPAGE = False
 def page(title, desc, path, body, ld):
     h = head_pre + f"<title>{e(title)}</title>\n<meta name=\"description\" content=\"{e(desc)}\">\n<link rel=\"canonical\" href=\"{SITE}{path}\">\n"
