@@ -96,3 +96,7 @@
 .hs-nerr { color: #B3261E; font-size: 14px; }
 .hs-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; }
 .hs-lk { font: inherit; text-align: left; background: none; border: 0; padding: 0; min-height: 44px; display: inline-flex; align-items: center; color: #B04700; text-decoration: underline; cursor: pointer; }
+.hs-gf { display: grid; gap: 8px; margin-top: 8px; }
+.hs-gf input { min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; border: 1px solid var(--line, #EEE2CB); border-radius: 10px; }
+.hs-pickd { font-weight: 700; font-size: 14px; }
+.hs-me { background: #E8F0FE; border-color: #1B6EF3; }

@@ -114,5 +114,31 @@
   U.on("select", function (s) { if (s.type === "booth") showPanel(); });
   fetch(SUPA.url + "/rest/v1/market_fieldcheck?market=eq.hansijang&select=*&order=id.asc", { headers: H() })
     .then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) { if (!rows) { fbody.textContent = "현장 확인 표를 읽지 못했어요 (SQL universe131 실행 전일 수 있어요)."; return; } FC = rows; drawFC(); }).catch(function () {});
+  // ── 위치 기준점 (market_geo_ref): 지도의 한 칸 ↔ 그 자리 위도 · 경도 · 3개 이상이면 손님 화면에 '내 위치' 버튼 ──
+  var gsec = el("details", "hs-geo"); gsec.appendChild(el("summary", null, "위치 기준점 (내 위치 버튼용)")); host.appendChild(gsec);
+  var gb = el("div", "hs-gb"); gsec.appendChild(gb); var GR = [], pick = null;
+  function drawGeo() {
+    gsec.querySelector("summary").textContent = "위치 기준점 · " + GR.length + "개 " + (GR.length >= 3 ? "(손님 화면에 내 위치 버튼이 보여요)" : "(3개 이상이면 내 위치 버튼이 생겨요)");
+    gb.textContent = "";
+    GR.forEach(function (r) { var row = el("div", "hs-fci"); row.appendChild(el("div", "hs-fcn", (r.label || "기준점") + " · 지도 " + Math.round(r.x) + "," + Math.round(r.y) + " · " + r.lat.toFixed(6) + ", " + r.lng.toFixed(6))); var d = el("button", "hs-btn", "삭제"); d.type = "button"; d.onclick = function () { fetch(SUPA.url + "/rest/v1/market_geo_ref?id=eq." + r.id, { method: "DELETE", headers: H() }).then(function () { loadGeo(); }); }; row.appendChild(d); gb.appendChild(row); });
+    var f = el("div", "hs-gf");
+    f.innerHTML = '<p class="hs-hint">1) 지도에서 기준으로 삼을 칸이나 시설을 눌러요. 2) 그 자리에 서서 [지금 GPS로 채우기]를 누르거나 위도 · 경도를 직접 적어요. 3) 저장. 서로 멀리 떨어진 곳 3개 이상이 좋아요.</p><div class="hs-pickd" id="hsPickD">고른 곳: 없음</div><label class="hs-sr" for="hsGl">이름</label><input id="hsGl" placeholder="이름 (예: 게이트 03 앞)"><label class="hs-sr" for="hsGa">위도</label><input id="hsGa" inputmode="decimal" placeholder="위도 (예: 16.0678)"><label class="hs-sr" for="hsGo">경도</label><input id="hsGo" inputmode="decimal" placeholder="경도 (예: 108.2247)"><div class="hs-row"><button type="button" class="hs-btn" id="hsGg">지금 GPS로 채우기</button><button type="button" class="hs-btn hs-go" id="hsGs">저장</button></div><div class="hs-out" id="hsGm" aria-live="polite"></div>';
+    gb.appendChild(f);
+    f.querySelector("#hsGg").onclick = function () { var m = f.querySelector("#hsGm"); if (!navigator.geolocation) { m.textContent = "이 브라우저에서는 위치를 쓸 수 없어요."; return; } m.textContent = "위치 확인 중…"; navigator.geolocation.getCurrentPosition(function (p) { f.querySelector("#hsGa").value = p.coords.latitude.toFixed(6); f.querySelector("#hsGo").value = p.coords.longitude.toFixed(6); m.textContent = "채웠어요 (오차 약 " + Math.round(p.coords.accuracy) + "m). 오차가 크면 밖에서 다시 눌러 보세요."; }, function () { m.textContent = "위치를 읽지 못했어요."; }, { enableHighAccuracy: true, timeout: 15000 }); };
+    f.querySelector("#hsGs").onclick = function () {
+      var m = f.querySelector("#hsGm"), lat = parseFloat(f.querySelector("#hsGa").value), lng = parseFloat(f.querySelector("#hsGo").value);
+      if (!pick) { m.textContent = "먼저 지도에서 칸이나 시설을 눌러 주세요."; return; } if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) { m.textContent = "위도 · 경도를 숫자로 적어 주세요."; return; }
+      fetch(SUPA.url + "/rest/v1/market_geo_ref", { method: "POST", headers: Object.assign(H(), { Prefer: "return=minimal" }), body: JSON.stringify({ market: "hansijang", floor: pick.f, label: f.querySelector("#hsGl").value.trim() || pick.label, lat: lat, lng: lng, x: pick.x, y: pick.y }) })
+        .then(function (r) { if (!r.ok) throw 0; loadGeo(); if (U.gps) U.gps.reload(); }).catch(function () { m.textContent = "저장하지 못했어요 (SQL universe131 실행 전일 수 있어요)."; });
+    };
+    if (pick) f.querySelector("#hsPickD").textContent = "고른 곳: " + pick.label + " (지도 " + Math.round(pick.x) + "," + Math.round(pick.y) + ")";
+  }
+  function loadGeo() { fetch(SUPA.url + "/rest/v1/market_geo_ref?market=eq.hansijang&select=*&order=id.asc", { headers: H() }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) { GR = Array.isArray(rows) ? rows : []; drawGeo(); }).catch(function () {}); }
+  U.on("select", function (s) {
+    if (s.type === "booth") { var b = U.data[s.f].booths[s.i]; pick = { f: s.f, x: b[2] + b[4] / 2, y: b[3] + b[5] / 2, label: s.f + "층 " + b[0] + "호" }; }
+    else { var m = U.data[s.f].facilities[s.i]; pick = { f: s.f, x: m[2], y: m[3], label: s.f + "층 " + m[1] }; }
+    var d = document.getElementById("hsPickD"); if (d) d.textContent = "고른 곳: " + pick.label + " (지도 " + Math.round(pick.x) + "," + Math.round(pick.y) + ")";
+  });
+  loadGeo();
   document.dispatchEvent(new CustomEvent("hsj-admin-ready", { detail: U }));
 })(window);
