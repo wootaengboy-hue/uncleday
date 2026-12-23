@@ -16010,3 +16010,36 @@ end $$;
 --   public.zalo_month_count(int), public.zalo_enabled(), public.zalo_cfg_num(text,int), public.zalo_alert(text);
 -- drop table if exists public.zalo_bad_tries, public.zalo_seen_msgs, public.zalo_notify_logs, public.zalo_link_codes, public.shop_zalo;
 -- delete from public.settings where key in ('zalo_cfg', 'zalo_fn', 'zalo_bots');
+
+-- ===== universe133: Zalo 테스트 알림 결과 보기 =====
+create or replace function public.zalo_test(p_shop text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare fn jsonb; rid bigint; sl int; non boolean;
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  select value into fn from settings where key = 'zalo_fn';
+  if fn is null or coalesce(fn ->> 'url', '') !~ '^https://' or coalesce(fn ->> 'secret', '') = '' then
+    return jsonb_build_object('ok', false, 'why', 'no_fn');
+  end if;
+  select bot_slot, notify_on into sl, non from shop_zalo where shop_id = p_shop and active order by id limit 1;
+  if sl is null then return jsonb_build_object('ok', false, 'why', 'not_linked'); end if;
+  rid := net.http_post(url := fn ->> 'url',
+    body := jsonb_build_object('event_type', 'test', 'shop_id', p_shop),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-zalo-notify-secret', fn ->> 'secret'));
+  return jsonb_build_object('ok', true, 'req', rid, 'slot', sl, 'notify_on', non, 'enabled', public.zalo_enabled());
+end $$;
+revoke all on function public.zalo_test(text) from public, anon;
+grant execute on function public.zalo_test(text) to authenticated;
+
+create or replace function public.zalo_test_result(p_req bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  select status_code, left(coalesce(content, ''), 300) as body, timed_out, left(coalesce(error_msg, ''), 200) as err
+    into r from net._http_response where id = p_req;
+  if not found then return jsonb_build_object('done', false); end if;
+  return jsonb_build_object('done', true, 'status', r.status_code, 'body', r.body, 'timed_out', coalesce(r.timed_out, false), 'err', r.err);
+end $$;
+revoke all on function public.zalo_test_result(bigint) from public, anon;
+grant execute on function public.zalo_test_result(bigint) to authenticated;

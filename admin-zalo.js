@@ -50,11 +50,29 @@
       document.getElementById("zlCpGuide").onclick = () => copy(g, "안내 문구를");
     };
     document.getElementById("zlTest").onclick = async e => {
-      e.target.disabled = true;
-      const r = await sb.rpc("zalo_test", { p_shop: shopId });
-      e.target.disabled = false;
-      const why = r.data && r.data.why;
-      out.innerHTML = `<p class="hint">${r.error ? "보내지 못했어요" : r.data && r.data.ok ? "테스트 알림을 요청했어요. 업체 Zalo 에 도착했는지 확인해 주세요 (이 화면의 '최근' 줄은 다시 열면 갱신돼요)." : why === "no_fn" ? "함수 주소 · 비밀값이 설정에 없어요 (README 참고)." : "연결된 업체가 없어요."}</p>`;
+      const btn = e.currentTarget, show = (msg, ok) => { out.innerHTML = `<p class="hint" role="status" style="font-weight:700;color:${ok === true ? "#0a7a3b" : ok === false ? "#b00" : "inherit"}">${msg}</p>`; };
+      btn.disabled = true; show("테스트 알림을 보내는 중…");
+      try {
+        const r = await sb.rpc("zalo_test", { p_shop: shopId });
+        if (r.error) { show(/function .*zalo_test|does not exist|Could not find/i.test(r.error.message || "") ? "DB 함수가 없어요 · supabase/universe133.sql 을 실행해 주세요." : "보내지 못했어요 (" + esc(String(r.error.message || r.error.code || "").slice(0, 80)) + ")", false); return; }
+        const d = r.data || {};
+        if (!d.ok) { show(d.why === "no_fn" ? "함수 주소 · 비밀값이 DB 설정(zalo_fn)에 없어요." : "연결 안 됨 · 이 업체가 봇에 연결돼 있지 않거나 연결이 꺼져 있어요.", false); return; }
+        const note = (d.enabled ? "" : " (전체 스위치는 꺼져 있지만 테스트는 보내요)");
+        if (d.req == null) { show("요청을 보냈어요. 결과는 확인할 수 없어요 (universe133.sql 실행 필요)." + note); return; }
+        let res = null;
+        for (let i = 0; i < 15 && !res; i++) { await new Promise(s => setTimeout(s, 1000)); const q = await sb.rpc("zalo_test_result", { p_req: d.req }); if (q.data && q.data.done) res = q.data; }
+        if (!res) { show("함수에서 대답이 없어요 (15초). 함수 주소가 맞는지, zalo-notify 가 올라가 있는지 확인해 주세요.", false); return; }
+        let body = {}; try { body = JSON.parse(res.body || "{}"); } catch (x) {}
+        if (res.timed_out || res.err) show("함수에 닿지 못했어요: " + esc(res.err || "시간 초과") + " · 함수 주소를 확인해 주세요.", false);
+        else if (res.status === 401) show("비밀값 오류 · Secrets 의 ZALO_NOTIFY_SECRET 과 DB zalo_fn.secret 이 달라요.", false);
+        else if (res.status === 404) show("함수를 찾지 못했어요 (404) · 함수 주소와 배포를 확인해 주세요.", false);
+        else if (res.status >= 500) show("함수 오류 (" + res.status + ") · Supabase 함수 로그를 확인해 주세요.", false);
+        else if (body.sent > 0 && !body.failed) show("보냈어요 ✓ (봇 " + d.slot + ")" + note, true);
+        else if (body.failed > 0) show("Zalo 가 받아 주지 않았어요 · 봇 토큰(ZALO_BOT_TOKEN_" + d.slot + ")과 연결을 확인해 주세요. 자세한 내용은 아래 '최근' 줄에 남아요.", false);
+        else if (body.skip === "no_recipient") show("건너뜀 · 받을 사람이 없어요 (연결이 꺼졌거나 이번 달 한도에 닿았어요).", false);
+        else show("건너뜀 (" + esc(String(body.skip || body.error || res.status)) + ")", false);
+      } catch (x) { show("보내지 못했어요 (화면 오류)", false); }
+      finally { btn.disabled = false; }
     };
     document.getElementById("zlUnlink").onclick = async () => {
       if (!confirm("이 업체의 Zalo 연결을 해제할까요? 알림이 더 이상 가지 않아요.")) return;
