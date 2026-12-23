@@ -114,17 +114,61 @@
     var hi = ax === "x" ? [sgn > 0 ? w[0] + w[2] : w[0], w[1] + w[3] / 2] : [w[0] + w[2] / 2, sgn > 0 ? w[1] + w[3] : w[1]];
     return { ax: ax, sgn: sgn, n: n, L: L, def: def, hi: hi, dir: ax + (sgn > 0 ? "+" : "-") };
   }
-  function stairSteps(D, i) {
+  function stairSteps(D, i, flat) {
     var w = D.stairs[i], I = stairInfo(D, i), out = [], n = I.n, short = I.ax === "x" ? w[3] : w[2], rw = Math.min(3, short / 8), fill = "#8E9AC0", st = "#4A5578";
     for (var j = 0; j < n; j++) {
-      var a0 = I.sgn > 0 ? I.L * j / n : I.L - I.L * (j + 1) / n, len = I.L / n, z = STH * (j + 1) / n, r, r1, r2;
+      var a0 = I.sgn > 0 ? I.L * j / n : I.L - I.L * (j + 1) / n, len = I.L / n, z = flat ? 1.4 : STH * (j + 1) / n, r, r1, r2;
       if (I.ax === "x") { r = [w[0] + a0, w[1], len, w[3]]; r1 = [r[0], w[1], len, rw]; r2 = [r[0], w[1] + w[3] - rw, len, rw]; }
       else { r = [w[0], w[1] + a0, w[2], len]; r1 = [w[0], r[1], rw, len]; r2 = [w[0] + w[2] - rw, r[1], rw, len]; }
-      var html = '<g class="hs-stair" data-s="' + i + '">' + boxParts(D, r[0], r[1], r[2], r[3], 0, z, fill, st, { top: j % 2 ? 0.14 : 0.3, face: 0.06 }) +
+      var html = '<g class="hs-stair" data-s="' + i + '"' + (flat ? ' data-k="neutral"' : "") + ">" + boxParts(D, r[0], r[1], r[2], r[3], 0, z, fill, st, { top: j % 2 ? 0.14 : 0.3, face: 0.06 }) +
         boxParts(D, r1[0], r1[1], r1[2], r1[3], 0, z + 1.6, fill, st, { top: 0.4 }) + boxParts(D, r2[0], r2[1], r2[2], r2[3], 0, z + 1.6, fill, st, { top: 0.4 }) + "</g>";
       out.push({ d: depth(D, r[0] + r[2] / 2, r[1] + r[3] / 2), h: html });
     }
     return out;
+  }
+  /* 계단 방향 (지금 보는 층 기준): 1층 = 위(up) · 2층 = 같은 이름의 1층 계단이 있으면 아래(down) · 짝이 없으면 단정하지 않음(neutral) · 난간은 계단이 아니라 null */
+  function stairKind(DATA, floor, i) {
+    var D = DATA[floor]; if (isRim(D, i)) return null;
+    if (floor === 1) return "up";
+    var nm = D.stairsNames[i], o = DATA[1], k;
+    for (k = 0; o && k < o.stairsNames.length; k++) if (!isRim(o, k) && o.stairsNames[k] === nm) return "down";
+    return "neutral";
+  }
+  // 같은 색의 밝기만 바꿔요 (검정과 섞기)
+  function shade(hex, f) { var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { return Math.max(0, Math.min(255, Math.round(v * f))); }); return "#" + c.map(function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
+  function lum(hex) { var n = parseInt(hex.slice(1), 16); return +(0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)).toFixed(1); }
+  var PIT = 9, LW = 2, CID = 0;
+  // 아래로 내려가는 계단 = 바닥에 뚫린 구멍: 구멍 안(어두운 벽 · 내려가는 단)은 구멍 모양으로 잘라 그리고, 난간 · 가장자리 턱은 바닥 위에 세워 부스와 같이 앞뒤를 가려요
+  function stairPit(D, i) {
+    var w = D.stairs[i], I = stairInfo(D, i), lw = Math.min(LW, Math.min(w[2], w[3]) / 8), n = I.n, fill = "#8E9AC0", st = "#4A5578", x0 = w[0], y0 = w[1], x1 = w[0] + w[2], y1 = w[1] + w[3], entFace, items = [];
+    if (I.ax === "x") { y0 += lw; y1 -= lw; if (I.sgn > 0) { x0 += lw; entFace = 1; } else { x1 -= lw; entFace = 3; } }
+    else { x0 += lw; x1 -= lw; if (I.sgn > 0) { y0 += lw; entFace = 2; } else { y1 -= lw; entFace = 0; } }
+    var c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], id = "hsc" + (++CID), Lo = I.ax === "x" ? x1 - x0 : y1 - y0, len = Lo / n;
+    var g = '<g class="hs-pit" data-s="' + i + '" data-k="down"><clipPath id="' + id + '"><polygon points="' + S(c.map(function (q) { return P(D, q[0], q[1], 0); })) + '"/></clipPath><g clip-path="url(#' + id + ')">';
+    g += '<polygon points="' + S(c.map(function (q) { return P(D, q[0], q[1], 0); })) + '" style="fill:' + shade(st, 0.4) + ';stroke:none"/>';
+    var N = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    for (var f = 0; f < 4; f++) {   // 안쪽 벽: 등을 돌린 면(안에서 보이는 먼 벽) · 들어가는 쪽은 열려 있어요
+      var nx = N[f][0] * CS - N[f][1] * SN, ny = N[f][0] * SN + N[f][1] * CS; if (nx + ny >= -0.01 || f === entFace) continue;
+      var a = c[f], b = c[(f + 1) % 4], m = -PIT * 0.45;
+      g += '<polygon points="' + S([P(D, a[0], a[1], 0), P(D, b[0], b[1], 0), P(D, b[0], b[1], m), P(D, a[0], a[1], m)]) + '" style="fill:' + shade(st, 0.62) + ';stroke:none"/>' +
+        '<polygon points="' + S([P(D, a[0], a[1], m), P(D, b[0], b[1], m), P(D, b[0], b[1], -PIT), P(D, a[0], a[1], -PIT)]) + '" style="fill:' + shade(st, 0.36) + ';stroke:none"/>';
+    }
+    var steps = [];
+    for (var j = 0; j < n; j++) {
+      var sx = I.ax === "x" ? (I.sgn > 0 ? x1 - (j + 1) * len : x0 + j * len) : x0, sy = I.ax === "x" ? y0 : (I.sgn > 0 ? y1 - (j + 1) * len : y0 + j * len),
+        sw = I.ax === "x" ? len : x1 - x0, sh = I.ax === "x" ? y1 - y0 : len, zt = -PIT * (j + 1) / n, fc = n > 1 ? 0.95 - 0.55 * j / (n - 1) : 0.8, fl = shade(fill, fc), sk = shade(st, fc);
+      steps.push({ d: depth(D, sx + sw / 2, sy + sh / 2), h: '<g class="hs-dstep" data-j="' + j + '" data-lum="' + lum(fl) + '">' + boxParts(D, sx, sy, sw, sh, -PIT, zt, fl, sk, { top: 0.08 }) + "</g>" });
+    }
+    steps.sort(function (p, q) { return p.d - q.d; });
+    steps.forEach(function (t) { g += t.h; });
+    g += "</g></g>";
+    // 바닥 위: 긴 두 변 난간 + 안쪽 끝 턱
+    var rw = lw, ax = I.ax, rails = [], lip;
+    if (ax === "x") { rails = [[w[0], w[1], w[2], rw], [w[0], w[1] + w[3] - rw, w[2], rw]]; lip = I.sgn > 0 ? [w[0], w[1] + rw, rw, w[3] - 2 * rw] : [w[0] + w[2] - rw, w[1] + rw, rw, w[3] - 2 * rw]; }
+    else { rails = [[w[0], w[1], rw, w[3]], [w[0] + w[2] - rw, w[1], rw, w[3]]]; lip = I.sgn > 0 ? [w[0] + rw, w[1], w[2] - 2 * rw, rw] : [w[0] + rw, w[1] + w[3] - rw, w[2] - 2 * rw, rw]; }
+    rails.forEach(function (r) { items.push({ d: depth(D, r[0] + r[2] / 2, r[1] + r[3] / 2), h: '<g class="hs-rail" data-s="' + i + '">' + boxParts(D, r[0], r[1], r[2], r[3], 0, 1.8, fill, st, { top: 0.4 }) + "</g>" }); });
+    items.push({ d: depth(D, lip[0] + lip[2] / 2, lip[1] + lip[3] / 2), h: '<g class="hs-lip" data-s="' + i + '">' + boxParts(D, lip[0], lip[1], lip[2], lip[3], 0, 0.9, shade(fill, 1.0), st, { top: 0.3 }) + "</g>" });
+    return { pit: g, items: items };
   }
   // 점 (x,y) 에서 가장 가까운 계단(난간 빼고) 번호
   function stairNear(D, x, y) {
@@ -136,14 +180,19 @@
   /* ── base: 바닥 · 벽 · 호수 칸 · 계단 ── */
   function base(DATA, floor, o) {
     o = o || {};
-    var D = DATA[floor], s = "", W = D.size[0], H = D.size[1], fcat = o.fcat == null ? -1 : o.fcat, items = [];
+    var D = DATA[floor], s = "", W = D.size[0], H = D.size[1], fcat = o.fcat == null ? -1 : o.fcat, items = [], pits = "";
     s += '<polygon points="' + S([P(D, 0, 0), P(D, W, 0), P(D, W, H), P(D, 0, H)]) + '" class="hs-floor"/>';
     D.walls.forEach(function (w) { s += blk(D, w[0], w[1], w[2], w[3], 2, "#D9C7AC", "#BFA982", "", ""); });
     if (floor === 2) s += blk(D, 822, 150, 28, 495, 2, "#C9D0E3", "#7A86A8", "", "");
     D.stairs.forEach(function (w, i) {
       if (isRim(D, i)) s += blk(D, w[0], w[1], w[2], w[3], 1, "#8E9AC0", "#4A5578", ' style="opacity:.45"', ' data-s="' + i + '"');
-      else stairSteps(D, i).forEach(function (it) { items.push(it); });
+      else {
+        var kd = stairKind(DATA, floor, i);
+        if (kd === "down") { var pt = stairPit(D, i); pits += pt.pit; pt.items.forEach(function (it) { items.push(it); }); }
+        else stairSteps(D, i, kd === "neutral").forEach(function (it) { items.push(it); });
+      }
     });
+    s += pits;
     D.booths.forEach(function (b, i) {
       var c = COL[floor][b[1]], dim = fcat >= 0 && b[1] !== fcat;
       items.push({ d: depth(D, b[2] + b[4] / 2, b[3] + b[5] / 2), h: blk(D, b[2] + 1, b[3] + 1, b[4] - 2, b[5] - 2, ZH, c[0], c[1], dim ? ' style="opacity:.18"' : "", ' class="hs-b" data-i="' + i + '"') });
@@ -283,7 +332,8 @@
     D.stairs.forEach(function (w, i) {
       if (isRim(D, i) || i === hot || o.stairLabels === false) return;
       var I = stairInfo(D, i), q = P(D, I.hi[0], I.hi[1], STH + 2);
-      s += pxg(q[0], q[1] - 9, stairTag(floor === 1 ? "▲ 2층" : "▼ 1층"), "hs-stl", 1, 0, ' style="pointer-events:none"');
+      var kd = stairKind(DATA, floor, i);
+      s += pxg(q[0], q[1] - 9, stairTag(kd === "up" ? "▲ 2층" : kd === "down" ? "▼ 1층" : "계단"), "hs-stl", 1, 0, ' style="pointer-events:none"');
     });
     if (hot >= 0) {
       var hw = D.stairs[hot], hp = [[hw[0], hw[1]], [hw[0] + hw[2], hw[1]], [hw[0] + hw[2], hw[1] + hw[3]], [hw[0], hw[1] + hw[3]]].map(function (q) { return P(D, q[0], q[1], STH + 0.6); });
@@ -311,5 +361,5 @@
     if (f[0] === "door") return f[1].indexOf("정문") >= 0 ? "main" : f[1].indexOf("후문") >= 0 ? "rear" : "door" + i;
     return f[0] + (floor === 1 && f[0] === "cafe" ? "" : i);
   }
-  g.HSJ = { setRot: setRot, rot: getRot, unP: unP, stairInfo: stairInfo, stairNear: stairNear, isRim: isRim, STH: STH, COL: COL, FNAME: FNAME, VW: VW, VH: VH, ZH: ZH, P: P, K: K, svg: svg, base: base, text: textLayer, overlay: overlay, bounds: bounds, bounds2: bounds2, meta: meta, lanes: lanes, bubble: bubble, pxg: pxg, badge: badge, viewBox: viewBox, match: match, find: find, label: label, facId: facId, esc: esc, tw: tw };
+  g.HSJ = { setRot: setRot, rot: getRot, unP: unP, stairInfo: stairInfo, stairKind: stairKind, stairNear: stairNear, isRim: isRim, STH: STH, COL: COL, FNAME: FNAME, VW: VW, VH: VH, ZH: ZH, P: P, K: K, svg: svg, base: base, text: textLayer, overlay: overlay, bounds: bounds, bounds2: bounds2, meta: meta, lanes: lanes, bubble: bubble, pxg: pxg, badge: badge, viewBox: viewBox, match: match, find: find, label: label, facId: facId, esc: esc, tw: tw };
 })(window);
