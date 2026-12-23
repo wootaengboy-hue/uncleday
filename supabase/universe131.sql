@@ -1,0 +1,3 @@
+-- universe131: 한시장 지도 — 상점 정보(market_stalls) · 현장 확인(market_fieldcheck) · 위치 기준점(market_geo_ref)
+-- 내용에 현장 확인 메모가 들어가서 저장소에는 올리지 않고 대화로 전달함 (대표님이 복사해서 Supabase SQL 편집기에서 실행)
+-- 새 표 3개만 만들어서 되돌리기는 대화로 받은 SQL 끝의 drop table 주석 참고
