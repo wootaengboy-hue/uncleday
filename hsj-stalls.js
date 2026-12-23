@@ -49,7 +49,7 @@
     load();
     // 관리자(full) 로그인 브라우저에서만 관리 도구를 불러와요 (손님 화면에는 안 보임)
     function gate() {
-      var tok = g.UD_TOKEN; if (!tok || typeof SUPA === "undefined" || U.adminLoaded) return;
+      var tok = g.UD_TOKEN; if (!tok || typeof SUPA === "undefined" || U.adminLoaded || U.kiosk) return;   // 안내판(키오스크)에서는 관리 도구를 안 불러요
       fetch(SUPA.url + "/rest/v1/rpc/my_role", { method: "POST", headers: { apikey: SUPA.key, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: "{}" })
         .then(function (r) { return r.json(); }).then(function (role) {
           if (role !== "full" || U.adminLoaded) return; U.adminLoaded = true;

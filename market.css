@@ -100,3 +100,13 @@
 .hs-gf input { min-height: 44px; padding: 0 12px; font: inherit; font-size: 16px; border: 1px solid var(--line, #EEE2CB); border-radius: 10px; }
 .hs-pickd { font-weight: 700; font-size: 14px; }
 .hs-me { background: #E8F0FE; border-color: #1B6EF3; }
+/* 키오스크 (?kiosk=1) — 큰 화면 · 지도만 */
+.hs-kiosk header.top, .hs-kiosk footer, .hs-kiosk .chat-fab, .hs-kiosk .mk-back, .hs-kiosk h1, .hs-kiosk .mk-wrap > section:not(#hsjMap), .hs-kiosk .mk-wrap > p, .hs-kiosk .mk-wrap > .ta-help { display: none !important; }
+.hs-kiosk .mk-wrap { max-width: 980px; padding-top: 8px; }
+.hs-kiosk #hsjMap > h2, .hs-kiosk .mk-credit { font-size: 13px; }
+.hs-kiosk .hs-btn, .hs-kiosk .hs-chip, .hs-kiosk .hs-search input, .hs-kiosk .hs-nrow select { min-height: 56px; font-size: 18px; }
+.hs-kiosk .hs-ic { width: 56px; }
+.hs-kiosk .hs-res { min-height: 56px; font-size: 17px; }
+.hs-kbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.hs-kt { font-size: 24px; font-weight: 800; color: var(--navy, #0E2843); }
+.hs-kr { padding: 0 24px; }
