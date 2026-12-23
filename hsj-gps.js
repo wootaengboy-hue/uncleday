@@ -26,18 +26,29 @@
     }
     U.gps = { fit: fit, model: function () { return M; } };
     function msg(t) { var e = document.getElementById("hsErr"); if (e) e.textContent = t; }
+    // 위치를 한 번 읽어 지도 좌표로 (cb(xy, err) · xy 는 시장 안일 때만 · err: 'none' 기능 없음 · 1 거부 · 'out' 시장 밖 · 'noref' 기준점 없음 · 그 밖 오류) · 저장 · 전송 없음
+    function locateXY(cb) {
+      if (!navigator.geolocation) { cb(null, "none"); return; }
+      if (!M) { cb(null, "noref"); return; }
+      navigator.geolocation.getCurrentPosition(function (p) {
+        var xy = M(p.coords.latitude, p.coords.longitude), W = U.data[1].size[0], H = U.data[1].size[1], mg = 60;
+        if (!(xy[0] > -mg && xy[1] > -mg && xy[0] < W + mg && xy[1] < H + mg)) { cb(null, "out"); return; }
+        xy[0] = Math.max(0, Math.min(W, xy[0])); xy[1] = Math.max(0, Math.min(H, xy[1]));
+        cb(xy, null, p.coords.accuracy);
+      }, function (e) { cb(null, e && e.code === 1 ? 1 : "fail"); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
+    }
+    U.gps.locateXY = locateXY;
+    U.gps.ready = function () { return !!M; };
     function locate() {
       if (!navigator.geolocation) { msg("이 브라우저에서는 위치를 쓸 수 없어요."); return; }
       msg("위치를 확인하는 중이에요…");
-      navigator.geolocation.getCurrentPosition(function (p) {
-        var xy = M(p.coords.latitude, p.coords.longitude), W = U.data[1].size[0], H = U.data[1].size[1], mg = 60;
-        if (!(xy[0] > -mg && xy[1] > -mg && xy[0] < W + mg && xy[1] < H + mg)) { U.o.youAt = null; U.redraw(); msg("시장 안이 아닌 것 같아요. 시장 안에서 다시 눌러 보세요."); return; }
-        xy[0] = Math.max(0, Math.min(W, xy[0])); xy[1] = Math.max(0, Math.min(H, xy[1]));
+      locateXY(function (xy, err) {
+        if (err) { U.o.youAt = null; U.redraw(); msg(err === "out" ? "시장 안이 아닌 것 같아요. 시장 안에서 다시 눌러 보세요." : err === 1 ? "위치 사용이 꺼져 있어요. 브라우저 설정에서 허용하면 쓸 수 있어요." : "위치를 찾지 못했어요. 잠시 뒤 다시 눌러 보세요."); return; }
         msg(""); U.o.youAt = { f: U.floor, x: xy[0], y: xy[1] }; U.youXY = xy;
-        var c = HSJ.P(U.data[U.floor], xy[0], xy[1], 3); U.vz = Math.max(U.vz, 2.5); U.vcx = c[0]; U.vcy = c[1]; U.redraw();
+        var c = HSJ.P(U.data[U.floor], xy[0], xy[1], 3); U.cam.user(); U.cam.flyTo({ z: Math.max(U.cam.z, 2.5), cx: c[0], cy: c[1] }, 420); U.redraw();
         var box = el("div", "hs-pb"); U.panel("📍 내 위치", ["지도의 파란 점이에요. 층은 위치로 알 수 없어서 보고 있는 층에 표시했어요.", "위치는 저장하거나 보내지 않아요."]).appendChild(box);
-        if (U.nav) { var b = el("button", "hs-btn", "여기서 출발"); b.type = "button"; b.onclick = function () { U.nav.setFrom({ id: "_me", custom: true, f: U.floor, x: xy[0], y: xy[1], label: "내 위치 (" + U.floor + "층)", short: "내 위치" }); }; box.appendChild(b); }
-      }, function (e) { msg(e && e.code === 1 ? "위치 사용이 꺼져 있어요. 브라우저 설정에서 허용하면 쓸 수 있어요." : "위치를 찾지 못했어요. 잠시 뒤 다시 눌러 보세요."); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 });
+        if (U.nav && U.nav.pickMe) { var b = el("button", "hs-btn", "여기서 출발"); b.type = "button"; b.onclick = function () { U.nav.pickMe(xy, U.floor); }; box.appendChild(b); }
+      });
     }
     function load() {
       if (typeof SUPA === "undefined" || !SUPA.url) return;

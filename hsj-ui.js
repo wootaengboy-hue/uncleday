@@ -1,29 +1,44 @@
-/* 한시장 호수 지도 · 화면 (엔진은 hsj-map.js · 길 찾기는 hsj-route.js · 따로 붙는 기능은 HSJUI 에 걸어요)
-   이 파일에는 업체 · 손님 연락처, 현장 확인 내용이 없어요. 관리자 전용 기능은 hsj-admin.js (관리자 로그인 때만 불러옴) */
+/* 한시장 호수 지도 · 화면 (엔진은 hsj-map.js · 카메라는 hsj-cam.js · 손동작은 hsj-gest.js · 길 찾기는 hsj-route.js · hsj-nav.js · 걷기는 hsj-walk.js)
+   이 파일에는 업체 · 손님 연락처, 현장 확인 내용이 없어요. 관리자 전용 기능은 hsj-admin.js (관리자 로그인 때만 불러옴)
+
+   층(레이어): #hsBase 호수 칸(층 · 구역 거름이 바뀔 때만) · #hsText 호수 번호(확대 단계가 바뀔 때만) · #hsOver 시설 · 길 · 표시(상태가 바뀔 때만) · #hsDyn 걷는 캐릭터(걷기 모듈이 직접 움직임)
+   확대 · 이동 = U.cam (viewBox 만 바꿈) · 화면 크기가 고정인 것(.hs-px)은 transform 만 고쳐요 */
 (function (g) {
   "use strict";
   var root = document.getElementById("hsjMap"); if (!root) return;
   var $ = function (s, r) { return (r || root).querySelector(s); };
   var U = g.HSJUI = {
-    data: null, floor: 1, vz: 1, vcx: 190, vcy: 130, sel: null, hm: -1, fcat: -1, o: {}, mount: root,
+    data: null, floor: 1, sel: null, hm: -1, fcat: -1, o: {}, mount: root, cam: null, full: false, textInfo: null,
     blocks: [], textHandler: null, hooks: { select: [], redraw: [], floor: [] }
   };
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function on(ev, f) { U.hooks[ev].push(f); }
   U.on = on;
   function fire(ev, a) { U.hooks[ev].forEach(function (f) { try { f(a); } catch (e) { console.error(e); } }); }
+  var IC = {
+    plus: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
+    minus: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>',
+    reset: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    expand: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+    search: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    route: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="6" r="2.6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.6 18H14a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h5.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+  };
+  U.icons = IC;
 
   function skeleton() {
     var h2 = root.querySelector("h2"), cred = root.querySelector(".mk-credit");
     root.textContent = ""; if (h2) root.appendChild(h2);
-    var w = el("div", "hs-wrap");
+    var w = el("div", "hs-wrap"); U.wrap = w;
     w.innerHTML =
-      '<div class="hs-floors" role="group" aria-label="층 고르기"><button type="button" class="hs-btn" data-fl="1" aria-pressed="true">1층</button><button type="button" class="hs-btn" data-fl="2" aria-pressed="false">2층</button></div>' +
-      '<form class="hs-search" role="search"><label for="hsQ" class="hs-sr">호수 찾기</label><input id="hsQ" type="search" inputmode="search" autocomplete="off" placeholder="호수 번호로 찾기 (예: 120)"><button type="submit" class="hs-btn hs-go">찾기</button></form>' +
+      '<div class="hs-fbar"><strong>한시장 호수 지도</strong><button type="button" class="hs-btn" id="hsClose">닫기</button></div>' +
+      '<div class="hs-top"><div class="hs-floors" role="group" aria-label="층 고르기"><button type="button" class="hs-btn" data-fl="1" aria-pressed="true">1층</button><button type="button" class="hs-btn" data-fl="2" aria-pressed="false">2층</button></div><button type="button" class="hs-btn hs-planbtn" id="hsPlanBtn" aria-expanded="false" aria-controls="hsNav">' + IC.route + '<span>길 찾기</span></button></div>' +
+      '<form class="hs-search" role="search"><label for="hsQ" class="hs-sr">호수 찾기</label><input id="hsQ" type="search" inputmode="search" autocomplete="off" placeholder="호수 번호로 찾기 (예: 120)"><button type="submit" class="hs-btn hs-go" aria-label="찾기">' + IC.search + '<span>찾기</span></button></form>' +
       '<div class="hs-err" id="hsErr" aria-live="polite"></div>' +
       '<div class="hs-nav" id="hsNav"></div>' +
-      '<div class="hs-mapbox"><svg id="hsSvg" width="100%" viewBox="0 0 380 260" role="img"><title>한시장 호수 지도</title><desc>호수별 칸이 구역 색으로 표시된 쿼터뷰 지도</desc></svg><div class="hs-tools"><button type="button" class="hs-btn hs-ic" id="hsZi" aria-label="확대">＋</button><button type="button" class="hs-btn hs-ic" id="hsZo" aria-label="축소">－</button><button type="button" class="hs-btn hs-ic" id="hsZr" aria-label="처음 화면">⟲</button></div></div>' +
-      '<div class="hs-pan" role="group" aria-label="지도 옮기기"><button type="button" class="hs-btn" data-pan="-1,0" aria-label="왼쪽">←</button><button type="button" class="hs-btn" data-pan="0,-1" aria-label="위">↑</button><button type="button" class="hs-btn" data-pan="0,1" aria-label="아래">↓</button><button type="button" class="hs-btn" data-pan="1,0" aria-label="오른쪽">→</button></div>' +
+      '<div class="hs-mapbox" id="hsFrame" tabindex="0" role="group" aria-label="한시장 호수 지도. 방향키로 옮기고 더하기 빼기 키로 확대해요"><svg id="hsSvg" role="img" preserveAspectRatio="xMidYMid meet"><title>한시장 호수 지도</title><desc>호수별 칸이 구역 색으로 표시된 쿼터뷰 지도</desc><g id="hsBase"></g><g id="hsText"></g><g id="hsOver"></g><g id="hsDyn"></g></svg>' +
+      '<button type="button" class="hs-btn hs-fullbtn" id="hsFull" aria-label="지도 크게 보기">' + IC.expand + '<span>크게 보기</span></button>' +
+      '<div class="hs-tools"><button type="button" class="hs-btn hs-ic" id="hsZi" aria-label="확대">' + IC.plus + '</button><button type="button" class="hs-btn hs-ic" id="hsZo" aria-label="축소">' + IC.minus + '</button><button type="button" class="hs-btn hs-ic" id="hsZr" aria-label="처음 화면으로 되돌리기">' + IC.reset + '</button></div>' +
+      '<div class="hs-toast" id="hsToast" role="status" aria-live="polite"></div><div class="hs-edge" id="hsEdge" hidden aria-hidden="true"></div></div>' +
       '<div class="hs-fleg" id="hsFleg"></div><div class="hs-leg" id="hsLeg"></div>' +
       '<div class="hs-panel" id="hsPanel" aria-live="polite" aria-atomic="true">칸이나 심볼을 누르거나 호수를 찾아 보세요.</div>' +
       '<div class="hs-ext" id="hsExt"></div>';
@@ -40,25 +55,47 @@
       leg.appendChild(b);
     });
     var types = U.floor === 1 ? ["wc", "gate", "door", "cafe"] : ["repair"], f = $("#hsFleg"); f.textContent = "";
-    types.forEach(function (t) { var s = el("span", "hs-fl"); s.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + (function () { var tmp = ""; return tmp; })() + "</svg>"; s.querySelector("svg").innerHTML = badgeSvg(t); s.appendChild(document.createTextNode(HSJ.FNAME[t])); f.appendChild(s); });
+    types.forEach(function (t) { var s = el("span", "hs-fl"); s.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + HSJ.badge(t, "03", false) + "</svg>"; s.appendChild(document.createTextNode(HSJ.FNAME[t])); f.appendChild(s); });
   }
-  function badgeSvg(t) { // 범례용 작은 심볼 (엔진의 시설 모양과 같음)
-    var tmp = HSJ.svg({ 1: { size: [10, 10], booths: [], walls: [], stairs: [], stairsNames: [], cats: [], facilities: [[t, "03", 5, 5]] } }, 1, { vz: 1 });
-    var m = /<g data-f="0"[^>]*>(.*)<\/g>/.exec(tmp); return m ? m[1] : "";
-  }
-  function redraw() {
-    var svg = $("#hsSvg"), title = svg.querySelector("title").outerHTML + svg.querySelector("desc").outerHTML;
-    var marks = [], o = { vz: U.vz, hm: U.hm, fcat: U.fcat, marks: [] };
-    if (U.sel && U.sel.f === U.floor) o.marks.push({ i: U.sel.i, cls: "hs-hl" });
-    for (var k in U.o) o[k] = U.o[k];
+
+  /* ── 그리기: 층별로 필요할 때만 ── */
+  var gBase, gText, gOver, gDyn, baseKey = "", textKey = "";
+  function overOpts() {
+    var o = { hm: U.hm, marks: [], fc: U.o.fc, stallSet: U.o.stallSet };
+    if (U.sel && U.sel.f === U.floor) { o.marks.push({ i: U.sel.i, cls: "hs-hl" }); var b = U.data[U.floor].booths[U.sel.i]; o.bubble = { i: U.sel.i, txt: HSJ.label(b[0]) + (b[0] === "?" ? "" : "호") }; }
     if (U.o.marks) o.marks = o.marks.concat(U.o.marks.filter(function (m) { return m.f == null || m.f === U.floor; }));
-    if (U.o.routeSteps) { var st = U.o.routeSteps.filter(function (s) { return s.f === U.floor; })[0]; o.route = st ? st.pts : null; }
-    if (U.o.youAt && U.o.youAt.f === U.floor) o.you = [U.o.youAt.x, U.o.youAt.y]; else o.you = null;
-    svg.innerHTML = title + HSJ.svg(U.data, U.floor, o);
-    svg.setAttribute("viewBox", HSJ.viewBox(U.vz, U.vcx, U.vcy));
+    if (U.o.routeSteps) {
+      var st = U.o.routeSteps, cur = st.filter(function (s) { return s.f === U.floor; })[0];
+      if (cur) { o.route = cur.pts; o.routeStart = st[0] === cur; o.routeEnd = st[st.length - 1] === cur; }
+    }
+    o.you = U.o.youAt && U.o.youAt.f === U.floor ? [U.o.youAt.x, U.o.youAt.y] : null;
+    return o;
+  }
+  function drawText(force) {
+    var ppu = U.cam ? U.cam.ppu() : 1, key = U.floor + "|" + U.fcat + "|" + Math.round(Math.log(ppu) / Math.LN2 * 4);
+    if (!force && key === textKey) return; textKey = key;
+    var r = HSJ.text(U.data, U.floor, { ppu: ppu, fcat: U.fcat }); gText.innerHTML = r.svg; U.textInfo = r;
+  }
+  function facPx(ppu) { return Math.min(22, 13 + ppu * 3.6); }
+  // 화면 크기가 고정인 묶음의 transform (확대할 때마다 · 개수가 적어요)
+  function fitPx() {
+    var ppu = U.cam ? U.cam.ppu() : 1;
+    [gOver, gDyn].forEach(function (gr) {
+      var L = gr.getElementsByClassName("hs-px");
+      for (var i = 0; i < L.length; i++) {
+        var e = L[i], s = +e.getAttribute("data-s"), c = +e.getAttribute("data-c");
+        if (e.classList.contains("hs-f")) s = facPx(ppu) / 24;
+        e.setAttribute("transform", "translate(" + e.getAttribute("data-ax") + " " + e.getAttribute("data-ay") + ") scale(" + (s / ppu).toFixed(4) + ")" + (c ? " translate(-" + c + " -" + c + ")" : ""));
+      }
+    });
+  }
+  function redraw(force) {
+    var key = U.floor + "|" + U.fcat;
+    if (force || key !== baseKey) { gBase.innerHTML = HSJ.base(U.data, U.floor, { fcat: U.fcat }); baseKey = key; textKey = ""; }
+    drawText(); gOver.innerHTML = HSJ.overlay(U.data, U.floor, overOpts()); fitPx();
     fire("redraw", U);
   }
-  U.redraw = redraw; U.legend = legend;
+  U.redraw = redraw; U.legend = legend; U.fitPx = fitPx; U.drawText = drawText;
   function panel(title, lines) {
     var p = $("#hsPanel"); p.textContent = "";
     p.appendChild(el("div", "hs-pt", title));
@@ -66,17 +103,29 @@
     return p;
   }
   U.panel = panel;
+  U.toast = function (msg, ms) {
+    var t = $("#hsToast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove("on"); }, ms || 3400);
+  };
+  function home(ms) { U.cam.home(ms); }
   function setFloor(f, keep) {
     U.floor = f;
-    if (!keep) { U.sel = null; U.hm = -1; U.fcat = -1; U.vz = 1; U.vcx = 190; U.vcy = 130; $("#hsPanel").textContent = "칸이나 심볼을 누르거나 호수를 찾아 보세요."; }
+    if (!keep) { U.sel = null; U.hm = -1; U.fcat = -1; U.cam.set(1, U.cam.b.x + U.cam.b.w / 2, U.cam.b.y + U.cam.b.h / 2); $("#hsPanel").textContent = "칸이나 심볼을 누르거나 호수를 찾아 보세요."; }
     [1, 2].forEach(function (i) { $('[data-fl="' + i + '"]').setAttribute("aria-pressed", i === f ? "true" : "false"); });
     legend(); redraw(); fire("floor", f);
   }
   U.setFloor = setFloor;
+  // 층 바뀔 때 깜빡이지 않게 부드럽게 (걷기 · 계단)
+  U.fadeFloor = function (f, keep) {
+    var s = $("#hsSvg"); if (HSJCAM.reduced()) { setFloor(f, keep); return; }
+    s.style.transition = "opacity .22s"; s.style.opacity = ".25";
+    setTimeout(function () { setFloor(f, keep); s.style.opacity = "1"; }, 230);
+  };
+  U.boothZ = function (b, ppuTarget) { return Math.min(HSJCAM.ZMAX, Math.max(1.6, (ppuTarget || 4.2) / U.cam.ppu(1))); };
   function focusBooth(f, i, zoom) {
     var b = U.data[f].booths[i], c = HSJ.P(U.data[f], b[2] + b[4] / 2, b[3] + b[5] / 2, 3);
     if (f !== U.floor) setFloor(f, true);
-    U.vz = zoom || 4; U.vcx = c[0]; U.vcy = c[1]; U.fcat = -1; legend();
+    U.fcat = -1; legend(); U.cam.flyTo({ z: U.boothZ(b), cx: c[0], cy: c[1] }, 420);
   }
   function selectBooth(f, i, zoom) {
     if (zoom !== false) focusBooth(f, i, zoom); else if (f !== U.floor) setFloor(f, true);
@@ -101,34 +150,46 @@
     if (U.textHandler && U.textHandler(q)) return;
     e.textContent = /^[\d\-]+[a-z]?$/i.test(q) ? q + "호를 찾지 못했어요. 번호를 다시 확인해 주세요." : "'" + q + "'에 맞는 곳을 찾지 못했어요.";
   }
+  /* 휴대폰 크게 보기: 지도가 화면 전체 · 위에 닫기 · 뒤로 가기로도 닫혀요 · 확대 위치는 그대로 */
+  function openFull() {
+    if (U.full) return; U.full = true; U.wrap.classList.add("hs-full"); document.documentElement.classList.add("hs-lock");
+    try { history.pushState({ hsFull: 1 }, ""); } catch (e) {}
+    $("#hsFrame").style.touchAction = "none"; if (U.gest) U.gest.refresh();
+    var c = $("#hsClose"); if (c) c.focus({ preventScroll: true }); fire("full", true);
+  }
+  function closeFull(fromPop) {
+    if (!U.full) return; U.full = false; U.wrap.classList.remove("hs-full"); document.documentElement.classList.remove("hs-lock");
+    if (!fromPop && history.state && history.state.hsFull) { try { history.back(); } catch (e) {} }
+    if (U.gest) U.gest.refresh(); var b = $("#hsFull"); if (b) b.focus({ preventScroll: true }); fire("full", false);
+  }
+  U.openFull = openFull; U.closeFull = closeFull;
   function bind() {
     $(".hs-search").addEventListener("submit", function (ev) { ev.preventDefault(); search(); });
     $("#hsQ").addEventListener("input", function () { $("#hsErr").textContent = ""; });
     root.querySelectorAll("[data-fl]").forEach(function (b) { b.onclick = function () { setFloor(+b.getAttribute("data-fl")); }; });
-    $("#hsZi").onclick = function () { U.vz = Math.min(8, U.vz * 1.6); redraw(); };
-    $("#hsZo").onclick = function () { U.vz = Math.max(1, U.vz / 1.6); if (U.vz < 1.05) { U.vz = 1; U.vcx = 190; U.vcy = 130; } redraw(); };
-    $("#hsZr").onclick = function () { U.vz = 1; U.vcx = 190; U.vcy = 130; U.sel = null; U.hm = -1; redraw(); };
-    root.querySelectorAll("[data-pan]").forEach(function (b) { b.onclick = function () { var d = b.getAttribute("data-pan").split(","); U.vcx += d[0] * 60 / U.vz; U.vcy += d[1] * 40 / U.vz; redraw(); }; });
-    var svg = $("#hsSvg"), drag = null, moved = false;
-    svg.addEventListener("pointerdown", function (ev) { drag = { x: ev.clientX, y: ev.clientY, cx: U.vcx, cy: U.vcy }; moved = false; });
-    svg.addEventListener("pointermove", function (ev) {
-      if (!drag) return; var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
-      if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return; moved = true;
-      var k = (HSJ.VW / U.vz) / svg.clientWidth; U.vcx = drag.cx - dx * k; U.vcy = drag.cy - dy * k;
-      svg.setAttribute("viewBox", HSJ.viewBox(U.vz, U.vcx, U.vcy));
-    });
-    function end() { drag = null; }
-    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end); svg.addEventListener("pointerleave", end);
+    var cam = U.cam, r = function () { var f = $("#hsFrame").getBoundingClientRect(); return [f.left + f.width / 2, f.top + f.height / 2]; };
+    $("#hsZi").onclick = function () { cam.user(); cam.flyTo({ z: cam.z * 1.7 }, 260); };
+    $("#hsZo").onclick = function () { cam.user(); cam.flyTo({ z: cam.z / 1.7 }, 260); };
+    $("#hsZr").onclick = function () { U.sel = null; U.hm = -1; cam.user(); home(380); redraw(); };
+    $("#hsFull").onclick = openFull; $("#hsClose").onclick = function () { closeFull(false); };
+    g.addEventListener("popstate", function () { if (U.full) closeFull(true); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && U.full && !document.querySelector(".hs-sheet.on")) closeFull(false); });
+    var svg = $("#hsSvg");
     svg.addEventListener("click", function (ev) {
-      if (moved) { moved = false; return; }
+      if (U.suppress && Date.now() < U.suppress) return;
       var gg = ev.target.closest("g[data-i]"); if (gg) { selectBooth(U.floor, +gg.getAttribute("data-i"), false); return; }
       gg = ev.target.closest("g[data-f]"); if (gg) { selectFac(U.floor, +gg.getAttribute("data-f")); return; }
       gg = ev.target.closest("g[data-s]"); if (gg) { U.sel = null; U.hm = -1; panel(U.floor + "층 " + U.data[U.floor].stairsNames[+gg.getAttribute("data-s")], []); redraw(); }
     });
+    cam.on("change", fitPx);
+    cam.on("settle", function () { drawText(); });
   }
   function start(data) {
-    U.data = data; skeleton(); bind(); setFloor(1);
+    U.data = data; skeleton();
+    gBase = $("#hsBase"); gText = $("#hsText"); gOver = $("#hsOver"); gDyn = $("#hsDyn"); U.svg = $("#hsSvg"); U.dyn = gDyn; U.frame = $("#hsFrame");
+    U.cam = HSJCAM.create(U.svg, U.frame, HSJ.bounds2(data));
+    bind(); setFloor(1);
     document.dispatchEvent(new CustomEvent("hsj-ready", { detail: U }));
   }
-  fetch("/data/hansijang.json?v=20261224a").then(function (r) { return r.json(); }).then(start).catch(function () { var n = root.querySelector(".mk-note"); if (n) n.textContent = "지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; });
+  fetch("/data/hansijang.json?v=20261224a").then(function (r) { return r.json(); }).then(start).catch(function (e) { console.error(e); var n = root.querySelector(".mk-note"); if (n) n.textContent = "지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; });
 })(window);

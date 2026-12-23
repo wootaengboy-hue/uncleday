@@ -21,7 +21,7 @@
         var e = document.getElementById("hsErr"); if (e) e.textContent = "";
         document.getElementById("hsExt").textContent = "";
         if (s) {
-          U.nav.setFrom(s); var c = HSJ.P(U.data[s.f], s.x, s.y, 3); U.vz = 2.5; U.vcx = c[0]; U.vcy = c[1];
+          U.nav.setFrom(s); var c = HSJ.P(U.data[s.f], s.x, s.y, 3); U.cam.set(2.5, c[0], c[1]);
           U.panel("📍 지금 여기: " + s.short, ["가려는 호수를 아래 칸에 적거나 지도에서 눌러 주세요. 길을 그려 드려요."]); U.redraw();
         }
       }

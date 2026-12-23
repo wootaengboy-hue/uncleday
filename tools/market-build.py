@@ -5,8 +5,8 @@ import json, os, html, re
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 M = json.load(open("data/markets.json", encoding="utf-8"))
 SITE = "https://www.uncleday.com"
-V_CSS = "20261224b"
-V_JS = "20261224a"
+V_CSS = "20261224c"
+V_JS = "20261224c"
 e = html.escape
 HAS_MAP = os.path.exists("data/hansijang.json")
 tpl = open("travel/index.html", encoding="utf-8").read()
@@ -22,7 +22,7 @@ TOP = tpl[tpl.index("<body>"):tpl.index("<main")]
 def mapurl(pid): return f"https://www.google.com/maps/place/?q=place_id:{pid}"
 def ul(xs): return "<ul>" + "".join(f"<li>{e(x)}</li>" for x in xs) + "</ul>"
 
-EXTRA_JS = "".join(f'<script src="/{f}?v={V_JS}"></script>\n' for f in ["hsj-map.js", "hsj-route.js", "hsj-ui.js", "hsj-entry.js", "hsj-stalls.js", "hsj-nav.js", "hsj-gps.js"])   # 한시장 지도 스크립트 (한시장 페이지에만)
+EXTRA_JS = "".join(f'<script src="/{f}?v={V_JS}"></script>\n' for f in ["hsj-map.js", "hsj-route.js", "hsj-cam.js", "hsj-gest.js", "hsj-ui.js", "hsj-entry.js", "hsj-stalls.js", "hsj-nav.js", "hsj-walk.js", "hsj-gps.js"])   # 한시장 지도 스크립트 (한시장 페이지에만)
 MAPPAGE = False
 def page(title, desc, path, body, ld):
     h = head_pre + f"<title>{e(title)}</title>\n<meta name=\"description\" content=\"{e(desc)}\">\n<link rel=\"canonical\" href=\"{SITE}{path}\">\n"
