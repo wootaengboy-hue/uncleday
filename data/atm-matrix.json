@@ -1,9 +1,9 @@
 {
  "version": 2,
- "source": "대표님 조사 기준",
+ "source": "엉클데이 조사 기준",
  "checked": "2026-12-23",
  "staleDays": 90,
- "note": "판정은 [카드 × ATM 운영은행]만 봐요. free = 현지 ATM 수수료 없음 · fee = 수수료 발생 · 둘 다 아니면 '확인 필요'. 카드를 더하려면 cards 에 한 줄, 은행을 더하려면 banks 에 한 줄 (limit · table 은 표에 있는 은행만).",
+ "note": "판정은 [카드 × ATM 운영은행]만 봐요. free = 현지 ATM 수수료 없음 · fee = 수수료 발생 · 둘 다 아니면 '확인 필요'. 카드를 더하려면 cards 에 한 줄, 은행을 더하려면 banks 에 한 줄 (limit · table 은 표에 있는 은행만). 카드 타일: color(바탕 · 글자색) · issuer(카드사 · 확실한 곳만) · image(허락받은 카드 이미지 주소 · 비우면 직접 그린 타일).",
  "banks": {
   "tpbank": {
    "ko": "TPBank",
@@ -516,7 +516,13 @@
     "bidv",
     "agribank",
     "shinhan"
-   ]
+   ],
+   "issuer": "하나카드",
+   "color": [
+    "#0B6B5D",
+    "#FFFFFF"
+   ],
+   "image": ""
   },
   {
    "id": "travelog-union",
@@ -536,7 +542,13 @@
     "scb",
     "hdbank",
     "ocb"
-   ]
+   ],
+   "issuer": "하나카드",
+   "color": [
+    "#0A4F57",
+    "#FFFFFF"
+   ],
+   "image": ""
   },
   {
    "id": "travelgo-visa",
@@ -556,7 +568,13 @@
     "bidv",
     "agribank",
     "shinhan"
-   ]
+   ],
+   "issuer": "",
+   "color": [
+    "#3A4F86",
+    "#FFFFFF"
+   ],
+   "image": ""
   },
   {
    "id": "wibe-master",
@@ -576,7 +594,13 @@
     "bidv",
     "agribank",
     "shinhan"
-   ]
+   ],
+   "issuer": "우리카드",
+   "color": [
+    "#1C63B0",
+    "#FFFFFF"
+   ],
+   "image": ""
   },
   {
    "id": "toss-master",
@@ -596,7 +620,13 @@
     "bidv",
     "agribank",
     "shinhan"
-   ]
+   ],
+   "issuer": "토스뱅크",
+   "color": [
+    "#3D47B5",
+    "#FFFFFF"
+   ],
+   "image": ""
   },
   {
    "id": "travelus-master",
@@ -616,7 +646,13 @@
     "bidv",
     "agribank",
     "shinhan"
-   ]
+   ],
+   "issuer": "",
+   "color": [
+    "#68409B",
+    "#FFFFFF"
+   ],
+   "image": ""
   },
   {
    "id": "travelly-master",
@@ -636,7 +672,13 @@
     "bidv",
     "agribank",
     "shinhan"
-   ]
+   ],
+   "issuer": "",
+   "color": [
+    "#A04E1B",
+    "#FFFFFF"
+   ],
+   "image": ""
   },
   {
    "id": "travelwallet-visa",
@@ -656,7 +698,13 @@
     "bidv",
     "agribank",
     "shinhan"
-   ]
+   ],
+   "issuer": "트래블월렛",
+   "color": [
+    "#26323F",
+    "#FFFFFF"
+   ],
+   "image": ""
   },
   {
    "id": "shinhan-sol-master",
@@ -676,7 +724,13 @@
    "fee": [
     "eximbank",
     "vietinbank"
-   ]
+   ],
+   "issuer": "신한카드",
+   "color": [
+    "#0F3B78",
+    "#FFFFFF"
+   ],
+   "image": ""
   }
  ]
 }

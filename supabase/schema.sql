@@ -15422,7 +15422,7 @@ end $do$;
 --  · 표에는 직접 쓰기가 막혀 있고(RLS 정책 없음) 손님은 atm_report_submit 으로만 남길 수 있어요
 --  · 같은 기기 · 같은 ATM · 같은 카드는 24시간에 1번, 한 기기는 24시간에 10건까지
 --  · 화면에는 '승인된 제보'만 보여요 (atm_report_stats) · 승인 · 거절은 관리자만 (atm_report_decide)
---  · 표의 판정(대표님 조사)을 제보가 덮어쓰지 않아요 · 어긋남은 관리자 화면에서만 알려요
+--  · 표의 판정(엉클데이 조사)을 제보가 덮어쓰지 않아요 · 어긋남은 관리자 화면에서만 알려요
 --  · 이 SQL 에는 연락처 · 개인정보가 없어서 저장소에 올려도 돼요
 create table if not exists public.atm_reports (
   id          bigserial primary key,

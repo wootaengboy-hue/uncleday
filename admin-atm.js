@@ -1,6 +1,6 @@
 /* 🏧 ATM 제보 (관리자 · universe129)
    - 손님이 /travel/atm/ 에서 남긴 '이 ATM에서 써 봤어요' 제보를 승인 · 거절해요 (승인된 것만 손님 화면에 숫자로 보여요)
-   - 표의 판정(대표님 조사 · data/atm-matrix.json)은 제보가 덮어쓰지 않아요 → 어긋나면 이 화면에서만 '표와 어긋남'으로 알려 줘요
+   - 표의 판정(엉클데이 조사 · data/atm-matrix.json)은 제보가 덮어쓰지 않아요 → 어긋나면 이 화면에서만 '표와 어긋남'으로 알려 줘요
      (같은 카드 × 같은 ATM 에서 승인된 제보가 표와 반대인 것이 3건 이상이고, 표와 같은 제보보다 많을 때)
    - 이름 · 연락처는 받지 않아요 (제보에는 카드 · 결과 · 수수료 금액 · 기기 해시만) */
 const AT = { rows: [], loaded: false, err: "", st: "pending", view: "list", sel: new Set(), M: null, D: null, byAtm: null };
@@ -45,7 +45,7 @@ async function drawAtm() {
   const list = AT.rows.filter(r => r.status === AT.st);
   const misKey = new Set(mis.map(m => m.atm + "|" + m.card));
   box.innerHTML = `<div class="box"><h3>🏧 ATM 제보 <small class="hint">손님이 '이 ATM에서 써 봤어요'로 남긴 제보 · 승인된 것만 손님 화면에 숫자로 보여요</small></h3>
-    <p class="at-note">표의 판정(대표님 조사)은 제보로 바뀌지 않아요. 제보는 참고 숫자이고, 표와 어긋나면 아래에 알려 드려요. 이름 · 연락처는 받지 않아요.</p>
+    <p class="at-note">표의 판정(엉클데이 조사)은 제보로 바뀌지 않아요. 제보는 참고 숫자이고, 표와 어긋나면 아래에 알려 드려요. 이름 · 연락처는 받지 않아요.</p>
     ${AT.err ? `<p class="at-warn">${esc(AT.err)}</p>` : ""}
     ${mis.length ? `<div class="box" style="background:#fff4e5"><b class="at-warn">⚠ 표와 어긋난 제보 ${mis.length}건</b> · 승인된 제보 3건 이상이 표와 반대예요. 표를 다시 확인해 보세요.
       <table class="at-tb"><thead><tr><th>카드</th><th>ATM · 은행</th><th>표</th><th>승인 제보</th></tr></thead><tbody>${mis.map(m => `<tr class="mis"><td>${esc((atCard(m.card) || {}).name || m.card)}</td><td>${esc(m.atm)} · ${esc(atBankName(m.bank))}</td><td><span class="at-chip ${m.v}">${m.v === "free" ? "수수료 없음" : "수수료 발생"}</span></td><td>없었다 ${m.free} · 있었다 ${m.fee}</td></tr>`).join("")}</tbody></table></div>` : ""}

@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Poppins:wght@600;800&display=swap">
 <link rel="stylesheet" href="/style.css?v=20261223l">
-<link rel="stylesheet" href="/travel.css?v=20261223c">
+<link rel="stylesheet" href="/travel.css?v=20261224c">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"엉클데이","item":"https://www.uncleday.com/"},{"@type":"ListItem","position":2,"name":"베트남 여행자 정보","item":"https://www.uncleday.com/travel/"},{"@type":"ListItem","position":3,"name":"ATM 수수료 없이 뽑기","item":"https://www.uncleday.com/travel/atm/"}]}</script>
 </head>
 <body>
@@ -39,18 +39,28 @@
   <a class="ta-back" href="/travel/">‹ 여행자 정보</a>
   <h1 id="taTitle">내 카드로 수수료 없이 뽑을 수 있는 ATM</h1>
   <p class="ta-sub" id="taSub"></p>
-  <div class="ta-notice" id="taNotice"></div>
-
-  <section class="ta-box"><h2 id="taPick"></h2><div class="ta-cards" id="taCards"></div></section>
-
-  <section class="ta-box">
-    <div class="ta-loc"><button type="button" class="btn ta-near" id="taNear"></button><select id="taCity" aria-label="도시"></select></div>
-    <p class="ta-note" id="taNote"></p>
-    <p class="ta-where" id="taWhere"></p>
-    <div class="ta-tools"><button type="button" class="ta-toggle" id="taToggle" hidden></button><button type="button" class="ta-mapbtn" id="taMapBtn" hidden></button></div>
-    <div id="taMap" class="ta-map" hidden></div>
-    <div id="taList" class="ta-list"><p class="ta-empty">…</p></div>
+  <section class="ta-box ta-pickbox"><h2 id="taPick"></h2>
+    <div class="ta-railwrap">
+      <button type="button" class="ta-arrow prev" id="taPrev" aria-label="이전 카드" hidden>‹</button>
+      <div class="ta-rail" id="taCards" role="group" aria-labelledby="taPick"></div>
+      <button type="button" class="ta-arrow next" id="taNext" aria-label="다음 카드" hidden>›</button>
+    </div>
   </section>
+
+  <div id="taResult" hidden>
+    <p class="ta-sum" id="taSummary" role="status" aria-live="polite"></p>
+    <section class="ta-box ta-banks" id="taBanks"></section>
+    <section class="ta-box">
+      <div class="ta-loc"><button type="button" class="btn ta-near" id="taNear"></button><select id="taCity" aria-label="도시"></select></div>
+      <p class="ta-note" id="taNote"></p>
+      <p class="ta-where" id="taWhere"></p>
+      <div class="ta-tools"><button type="button" class="ta-toggle" id="taToggle" hidden></button><button type="button" class="ta-mapbtn" id="taMapBtn" hidden></button></div>
+      <div id="taMap" class="ta-map" hidden></div>
+      <div id="taList" class="ta-list"><p class="ta-empty">…</p></div>
+    </section>
+    <div class="ta-notice" id="taNotice"></div>
+  </div>
+  <p class="ta-empty ta-first" id="taFirst"></p>
 
   <section class="ta-intro"><h2 id="taIntroH"></h2><p id="taIntroP"></p><p class="ta-fine"><span id="taTotal"></span> · <span id="taOsm"></span></p></section>
 </main>
@@ -71,7 +81,7 @@
 <script src="/notranslate.js?v=20261111b"></script>
 <script src="/common.js?v=20261223k"></script>
 <script src="/i18n-live.js?v=20261220c"></script>
-<script src="/travel-atm.js?v=20261223a"></script>
+<script src="/travel-atm.js?v=20261224a"></script>
 <script src="/account.js?v=20261220c"></script>
 <script src="/chat.js?v=20261222a"></script>
 </body>
