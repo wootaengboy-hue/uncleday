@@ -152,16 +152,21 @@ html.hs-lock, html.hs-lock body { overflow: hidden; }
 .hs-after .hs-btn { padding: 0 8px; line-height: 1.25; }
 .hs-off { justify-self: start; min-height: 44px; font-size: 14px; color: #5f6b78; }
 /* 아래에서 올라오는 검색 창 */
-.hs-sheet { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 3000; }
-.hs-sbg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(14, 40, 67, .45); }
-.hs-sin { position: absolute; left: 0; right: 0; bottom: var(--kb, 0px); max-height: 88vh; max-height: calc(var(--vvh, 100vh) * .88); display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(14, 40, 67, .25); box-sizing: border-box; max-width: 720px; margin: 0 auto; }
+.hs-sheet { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 3000; touch-action: pinch-zoom; }
+.hs-sbg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(14, 40, 67, .6); }
+.hs-sin { position: absolute; left: 0; right: 0; bottom: 0; height: 70%; max-height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -6px 24px rgba(14, 40, 67, .25); box-sizing: border-box; max-width: 720px; margin: 0 auto; transition: height .18s ease; touch-action: pan-y pinch-zoom; }
+.hs-sh, .hs-sq, .hs-ehint, .hs-keys, .hs-sf { flex: 0 0 auto; }
+.hs-ehint { margin: -4px 2px 0; font-size: 13px; line-height: 1.35; color: #5f6b78; }
+.hs-sheet.kbopen .hs-ehint { display: none; }
+.hs-sheet.kbopen .hs-sin { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .hs-sin { transition: none; } }
 .hs-sh { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 17px; color: var(--navy, #0E2843); }
 .hs-sq { display: flex; gap: 8px; }
 .hs-sq input { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 12px; font: inherit; font-size: 16px; border: 1px solid var(--line, #EEE2CB); border-radius: 12px; background: #FFF8E8; color: var(--navy, #0E2843); box-sizing: border-box; }
 .hs-sq .hs-btn { flex: 0 0 auto; min-height: 48px; }
 .hs-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .hs-key { min-height: 52px; font-size: 20px; font-weight: 800; padding: 0; }
-.hs-sl { flex: 1 1 auto; min-height: 120px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #D9C9A8 transparent; }
+.hs-sl { flex: 1 1 0; min-height: 0; padding: 6px 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 8px, #000 calc(100% - 8px), transparent 100%); touch-action: pan-y pinch-zoom; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #D9C9A8 transparent; }
 .hs-sl::-webkit-scrollbar { width: 6px; } .hs-sl::-webkit-scrollbar-thumb { background: #D9C9A8; border-radius: 3px; }
 .hs-gh { flex: 0 0 auto; margin: 0 2px; font-size: 13px; font-weight: 800; line-height: 1.35; color: #7A3300; }
 .hs-gh:not(:first-child) { margin-top: 10px; }
@@ -178,7 +183,8 @@ html.hs-sheetopen, html.hs-sheetopen body { overflow: hidden; }
 @media (min-width: 701px) {
   .hs-sheet { display: flex; align-items: center; justify-content: center; }
   .hs-sheet[hidden] { display: none; }
-  .hs-sin { position: relative; left: auto; right: auto; bottom: auto; width: min(560px, calc(100vw - 32px)); max-width: 560px; max-height: 720px; max-height: min(80vh, 760px); border-radius: 18px; margin: 0; box-shadow: 0 12px 40px rgba(14, 40, 67, .35); }
+  .hs-sl { flex: 1 1 auto; min-height: 120px; }
+  .hs-sin { position: relative; left: auto; right: auto; bottom: auto; height: auto; transition: none; width: min(560px, calc(100vw - 32px)); max-width: 560px; max-height: 720px; max-height: min(80vh, 760px); border-radius: 18px; margin: 0; box-shadow: 0 12px 40px rgba(14, 40, 67, .35); }
 }
 /* 걷는 중 조작 · 현재 단계 글 (지도 안쪽) */
 .hs-wbar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 2; }

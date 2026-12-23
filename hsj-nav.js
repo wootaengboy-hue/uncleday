@@ -150,16 +150,20 @@
     function buildSheet() {
       sheet = el("div", "hs-sheet"); sheet.hidden = true;
       sheet.innerHTML = '<div class="hs-sbg"></div><div class="hs-sin" role="dialog" aria-modal="true" aria-labelledby="hsShT"><div class="hs-sh"><strong id="hsShT"></strong><button type="button" class="hs-btn hs-ic" id="hsShX" aria-label="닫기">×</button></div>' +
-        '<div class="hs-sq"><label for="hsShQ" class="hs-sr">호수 · 이름 · 파는 것 검색</label><input id="hsShQ" type="search" inputmode="search" autocomplete="off" placeholder="호수 · 시설 · 파는 것 (예: 120, 화장실, 과일)" aria-controls="hsShL"><button type="button" class="hs-btn" id="hsShNum" aria-pressed="false">숫자</button></div>' +
-        '<div class="hs-keys" id="hsKeys" hidden></div><div class="hs-sl" id="hsShL" role="listbox" aria-label="검색 결과"></div><div class="hs-live hs-sr" id="hsShLive" aria-live="polite"></div>' +
+        '<div class="hs-sq"><label for="hsShQ" class="hs-sr">호수 · 이름 · 파는 것 검색</label><input id="hsShQ" type="search" inputmode="search" autocomplete="off" placeholder="호수나 이름으로 찾기" aria-controls="hsShL"><button type="button" class="hs-btn" id="hsShNum" aria-pressed="false">숫자</button></div>' +
+        '<div class="hs-ehint" id="hsHint">예: 120, 화장실, 과일</div><div class="hs-keys" id="hsKeys" hidden></div><div class="hs-sl" id="hsShL" role="listbox" aria-label="검색 결과"></div><div class="hs-live hs-sr" id="hsShLive" aria-live="polite"></div>' +
         '<div class="hs-sf"><button type="button" class="hs-btn" id="hsShMap">지도에서 선택</button></div></div>';
       document.body.appendChild(sheet);
       inputEl = sheet.querySelector("#hsShQ"); listEl = sheet.querySelector("#hsShL"); keysEl = sheet.querySelector("#hsKeys"); titleEl = sheet.querySelector("#hsShT"); liveEl = sheet.querySelector("#hsShLive");
       sheet.querySelector(".hs-sbg").onclick = function () { closeSheet(true); };
       sheet.querySelector("#hsShX").onclick = function () { closeSheet(true); };
       sheet.querySelector("#hsShMap").onclick = function () { var w = which; closeSheet(false); N.pick = w; N.open = true; render(); U.toast("지도에서 " + (w === "from" ? "출발" : "도착") + " 지점을 눌러 주세요", 3000); };
-      sheet.querySelector("#hsShNum").onclick = function () { setKeypad(!keypad); };
+      sheet.querySelector("#hsShNum").onclick = function () { if (kioskTo()) { setKeypad(!keypad); return; } setNumeric(!numeric); };
       inputEl.addEventListener("input", function () { renderResults(); });
+      // 목록을 손가락으로 쓸면 글자판을 내려서 목록이 보이게
+      var sy = 0; listEl.addEventListener("touchstart", function (e) { sy = e.touches[0].clientY; }, { passive: true });
+      listEl.addEventListener("touchmove", function (e) { if (document.activeElement === inputEl && Math.abs(e.touches[0].clientY - sy) > 8) inputEl.blur(); }, { passive: true });
+      inputEl.addEventListener("focus", function () { setTimeout(fit, 120); }); inputEl.addEventListener("blur", function () { setTimeout(fit, 120); });
       inputEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var f = listEl.querySelector(".hs-opt"); if (f) f.click(); } });
       sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.stopPropagation(); closeSheet(true); } });
       "123456789-0".split("").concat(["⌫"]).forEach(function (k) {
@@ -167,27 +171,47 @@
         b.onclick = function () { inputEl.value = k === "⌫" ? inputEl.value.slice(0, -1) : inputEl.value + k; renderResults(); };
         keysEl.appendChild(b);
       });
-      var vv = g.visualViewport;   // 글자판이 올라오면 검색 창이 그 위로 붙게
-      function fit() { if (!vv) return; sheet.style.setProperty("--kb", Math.max(0, g.innerHeight - vv.height - vv.offsetTop) + "px"); sheet.style.setProperty("--vvh", vv.height + "px"); }
-      sheet._fit = fit; if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); } g.addEventListener("resize", fit);
+      // 창 위치 · 크기는 '실제로 보이는 영역'(visualViewport) 기준. 글자판이 올라오면 그 위까지 꽉 채움. 지원이 약한 브라우저는 innerHeight
+      var vv = g.visualViewport, base = 0, baseW = 0;
+      function fit() {
+        var h = vv ? vv.height : g.innerHeight, t = vv ? vv.offsetTop : 0, w = vv ? vv.width : g.innerWidth;
+        if (Math.abs(w - baseW) > 40) { base = 0; baseW = w; }   // 가로 · 세로 전환 · 분할 화면이면 기준을 다시
+        if (!sheet.classList.contains("on")) base = 0;
+        base = Math.max(base, h);
+        var kb = (base - h) > Math.max(120, base * 0.15), mobile = g.matchMedia ? g.matchMedia("(max-width: 700px)").matches : true;
+        sheet.style.top = t + "px"; sheet.style.height = h + "px"; sheet.style.bottom = "auto";
+        sheet.classList.toggle("kbopen", kb);
+        var sin = sheet.querySelector(".hs-sin");
+        if (mobile) sin.style.height = Math.round(kb ? h - 8 : Math.max(h * 0.7, Math.min(h - 8, 380))) + "px"; else sin.style.height = "";
+      }
+      sheet._fit = fit; if (vv) { vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); } g.addEventListener("resize", fit); g.addEventListener("orientationchange", function () { setTimeout(fit, 250); });
       g.addEventListener("popstate", function () { if (sheet && !sheet.hidden && !sheet._closing) { sheet._closing = true; closeSheet(false, true); sheet._closing = false; } });
     }
-    function setKeypad(on) {
+    var numeric = false;
+    function kioskTo() { return !!U.kiosk && which === "to"; }
+    function setNumeric(on) {   // 숫자 자판 ↔ 일반 자판 (다시 포커스를 줘야 폰 키보드가 바뀌어요)
+      numeric = on; sheet.querySelector("#hsShNum").setAttribute("aria-pressed", on ? "true" : "false");
+      inputEl.setAttribute("inputmode", on ? "numeric" : "search"); inputEl.readOnly = false; inputEl.blur(); setTimeout(function () { inputEl.focus(); }, 30);
+    }
+    function setKeypad(on, quiet) {   // 키오스크 도착 입력: 화면 안 숫자판 (소프트 키보드 없음)
       keypad = on; keysEl.hidden = !on; sheet.querySelector("#hsShNum").setAttribute("aria-pressed", on ? "true" : "false");
       inputEl.setAttribute("inputmode", on ? "none" : "search"); inputEl.readOnly = !!on;
-      if (!on) inputEl.focus({ preventScroll: true });
+      if (!on && !quiet) inputEl.focus({ preventScroll: true });
     }
+    var lockY = 0;
     function openSheet(w) {
-      if (!sheet) buildSheet(); which = w; sheet.hidden = false; sheet.classList.add("on");
-      titleEl.textContent = (w === "from" ? "출발지" : "도착지") + " 고르기"; inputEl.value = "";
+      if (!sheet) buildSheet(); which = w; lockY = g.pageYOffset; sheet.hidden = false; sheet.classList.add("on");
+      titleEl.textContent = (w === "from" ? "출발지" : "도착지") + " 고르기"; inputEl.value = ""; numeric = false; inputEl.setAttribute("inputmode", "search");
       sheet.querySelector("#hsShMap").hidden = !!(U.kiosk);
       try { history.pushState({ hsSheet: 1 }, ""); sheet._pushed = true; } catch (e) {}
       document.documentElement.classList.add("hs-sheetopen"); if (sheet._fit) sheet._fit();
-      var kk = !!U.kiosk && w === "to"; setKeypad(kk); renderResults();
-      if (!kk) setTimeout(function () { inputEl.focus(); }, 30);
+      var kk = kioskTo(); setKeypad(kk, true); sheet.querySelector("#hsShNum").setAttribute("aria-pressed", "false"); renderResults();
+      var touch = g.matchMedia && g.matchMedia("(pointer: coarse)").matches;   // 폰은 목록이 먼저 · 입력칸을 누르면 그때 글자판
+      if (!kk && !touch) setTimeout(function () { inputEl.focus(); }, 30);
     }
     function closeSheet(back, fromPop) {
-      if (!sheet || sheet.hidden) return; sheet.hidden = true; sheet.classList.remove("on"); document.documentElement.classList.remove("hs-sheetopen");
+      if (!sheet || sheet.hidden) return; try { inputEl.blur(); } catch (e) {} sheet.hidden = true; sheet.classList.remove("on", "kbopen"); document.documentElement.classList.remove("hs-sheetopen");
+      if (g.pageYOffset !== lockY) g.scrollTo(0, lockY);
       if (sheet._pushed) { sheet._pushed = false; if (back && !fromPop && history.state && history.state.hsSheet) { try { history.back(); } catch (e) {} } }
       var b = bar.querySelector('[data-w="' + which + '"]'); if (back && b) b.focus({ preventScroll: true });
     }
