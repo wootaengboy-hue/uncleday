@@ -152,3 +152,7 @@ a.tg-card:hover { border-color: #b9c4d0; }
 .ta-eta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; font-size: 14px; color: #3a4654; } .ta-eta b { font-weight: 800; color: var(--navy, #0D2C47); }
 .ta-ride { margin: 4px 0 8px; } .ta-ride .rr-btns { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ta-ride .rr-b { height: 40px; }
 .ta-ridest { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: #14663A; font-weight: 700; } .ta-ridest:empty { display: none; }
+
+.ta-rail { user-select: none; -webkit-user-select: none; }
+.ta-rail img { -webkit-user-drag: none; user-drag: none; }
+@media (hover: hover) and (pointer: fine) { .ta-rail { cursor: grab; } .ta-rail:active { cursor: grabbing; } }

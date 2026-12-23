@@ -143,6 +143,7 @@
     r.addEventListener("touchstart", () => { touching = true; }, { passive: true });
     r.addEventListener("touchend", () => { touching = false; railHoldFor(2500); }, { passive: true });
     r.addEventListener("touchcancel", () => { touching = false; railHoldFor(2500); }, { passive: true });
+    r.addEventListener("dragstart", e => e.preventDefault());   // 사진을 끌면 사진이 따로 끌려 나가지 않게
     r.addEventListener("wheel", () => railHoldFor(2500), { passive: true });
     r.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0) drag = { x: e.clientX, s: r.scrollLeft, moved: false }; });
     addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 5) drag.moved = true; if (drag.moved) r.scrollLeft = drag.s - dx; });
@@ -427,6 +428,8 @@
     $("taNear").textContent = t("near"); $("taIntroH").textContent = t("introH"); $("taIntroP").textContent = t("introP"); $("taOsm").textContent = t("osm");
     try {
       [M, D] = await Promise.all([fetch("/data/atm-matrix.json").then(r => r.json()), fetch("/data/atm-vn.json").then(r => r.json())]);
+      // 사진을 바꿔도 예전 사진이 남아 보이지 않게 주소 뒤에 버전을 붙여요
+      const IV = "?v=20261224h"; Object.values(M.banks).forEach(b => { if (b.logo) b.logo += IV; }); M.cards.forEach(c => { if (c.image) c.image += IV; });
     } catch (e) { $("taList").innerHTML = `<p class="ta-empty">${esc(t("repErr"))}</p>`; return; }
     window.UDATM = { setBank: k => { bankSel = k; draw(); }, etaMin, verdict, bankLimit, guideFor, matrix: M, data: D, state: () => ({ card, origin, showAll }), pick: id => pickCard(id), setCity, setShowAll: v => { showAll = v; draw(); } };
     $("taCity").innerHTML = `<option value="">${esc(t("cityPick"))}</option>` + Object.keys(D.cities).filter(id => D.atms.some(x => x[5] === id && !x[6])).map(id => `<option value="${id}">${esc(cityName(id))}</option>`).join("");
