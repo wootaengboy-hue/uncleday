@@ -14,7 +14,13 @@ const AT = { rows: [], loaded: false, err: "", st: "pending", view: "list", sel:
   @media (max-width:760px){.at-tb thead{display:none}.at-tb,.at-tb tbody,.at-tb tr,.at-tb td{display:block;width:100%}.at-tb tr{border:1px solid var(--line,#e5e7eb);border-radius:12px;margin:0 0 10px;padding:6px}.at-tb td{border:0;padding:3px 6px}}`;
   document.head.appendChild(s);
 })();
-const atVerdict = (card, bank) => !card || !bank ? "unk" : card.free.includes(bank) ? "free" : card.fee.includes(bank) ? "fee" : "unk";
+// v3 표: card.v[은행] = free | cond | fee (cond 는 무료 쪽으로 봐요) · 표가 서로 다른 칸(conflicts)은 resolved 전까지 확인 필요
+const atVerdict = (card, bank) => {
+  if (!card || !bank) return "unk";
+  const x = ((AT.M && AT.M.conflicts) || []).find(c => c.kind === "verdict" && c.card === card.id && c.bank === bank);
+  const v = x ? x.resolved : (card.v || {})[bank];
+  return v === "free" || v === "cond" ? "free" : v === "fee" ? "fee" : "unk";
+};
 const atCard = id => AT.M && AT.M.cards.find(c => c.id === id);
 const atBankName = k => (AT.M && AT.M.banks[k] && AT.M.banks[k].ko) || k || "은행 미확인";
 async function atLoad() {

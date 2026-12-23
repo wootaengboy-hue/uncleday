@@ -1,22 +1,10 @@
 {
- "version": 2,
+ "version": 3,
  "source": "엉클데이 조사 기준",
  "checked": "2026-12-23",
  "staleDays": 90,
- "note": "판정은 [카드 × ATM 운영은행]만 봐요. free = 현지 ATM 수수료 없음 · fee = 수수료 발생 · 둘 다 아니면 '확인 필요'. 카드를 더하려면 cards 에 한 줄, 은행을 더하려면 banks 에 한 줄 (limit · table 은 표에 있는 은행만). 카드 타일: color(바탕 · 글자색) · issuer(카드사 · 확실한 곳만) · image(허락받은 카드 이미지 주소 · 비우면 직접 그린 타일).",
+ "note": "판정은 [카드 × ATM 운영은행]만 봐요. cards[].v = 이번 표의 판정(free 무료 · cond 조건부 무료 · fee 수수료 발생). cards[].prev = 먼저 만든 표의 판정. conflicts = 두 표가 다른 칸 (resolved 가 비어 있으면 화면에는 '확인 필요' · 맞는 쪽을 resolved 에 free / cond / fee (한도는 숫자)로 적으면 확정돼요). 카드를 더하려면 cards 에 한 줄 · 은행을 더하려면 banks 에 한 줄 (table 은 표에 있는 은행만). 카드 타일: color · issuer · image(허락받은 카드 이미지 · 비우면 직접 그린 타일).",
  "banks": {
-  "tpbank": {
-   "ko": "TPBank",
-   "en": "TPBank",
-   "aliases": [
-    "tpbank",
-    "tp bank",
-    "tien phong",
-    "tien phong bank"
-   ],
-   "limit": 5000000,
-   "table": true
-  },
   "vpbank": {
    "ko": "VPBank",
    "en": "VPBank",
@@ -26,20 +14,175 @@
     "viet nam thinh vuong"
    ],
    "limit": 5000000,
-   "table": true
+   "table": true,
+   "limits": {
+    "atm": 5000000,
+    "cdm": 20000000
+   },
+   "logo": "/images/banks/vpbank.png",
+   "pin": "4",
+   "guide": {
+    "mv": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 English"
+     },
+     {
+      "t": "비밀번호 4자리를 누르고 OK",
+      "pin": true
+     },
+     {
+      "t": "Withdrawal"
+     },
+     {
+      "t": "Current account"
+     },
+     {
+      "t": "금액을 골라요 (10만~500만동)"
+     },
+     {
+      "t": "영수증은 OK 또는 NO"
+     },
+     {
+      "t": "카드 → 영수증 → 현금 순서로 받아요"
+     }
+    ]
+   }
   },
-  "hdbank": {
-   "ko": "HDBank",
-   "en": "HDBank",
+  "eximbank": {
+   "ko": "Eximbank",
+   "en": "Eximbank",
    "aliases": [
-    "hdbank",
-    "hd bank",
-    "phat trien thanh pho ho chi minh",
-    "phat trien tp ho chi minh",
-    "phat trien tphcm"
+    "eximbank",
+    "exim bank",
+    "xuat nhap khau"
    ],
-   "limit": 5000000,
-   "table": true
+   "limit": 3000000,
+   "table": true,
+   "limits": {
+    "atm": 3000000,
+    "serial": true
+   },
+   "logo": "/images/banks/eximbank.png",
+   "pin": "4+00",
+   "guide": {
+    "mv": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "화면에 베트남어와 영어가 함께 나와요 (언어를 고르는 단계가 없어요)"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르고 녹색 ENTER",
+      "pin": true
+     },
+     {
+      "t": "Current → Cash Withdrawal 순서로 골라요"
+     },
+     {
+      "t": "영수증은 YES 또는 NO"
+     },
+     {
+      "t": "금액을 골라요 (10만~200만동 · 기타 버튼으로 300만동까지)"
+     },
+     {
+      "t": "영수증 → 현금 순서로 받아요"
+     },
+     {
+      "t": "연속 출금을 물어보면 YES(계속) 또는 NO(끝내고 카드 받기)"
+     }
+    ],
+    "union": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "화면에 베트남어와 영어가 함께 나와요 (언어를 고르는 단계가 없어요)"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르고 녹색 ENTER",
+      "pin": true
+     },
+     {
+      "t": "Current → Cash Withdrawal 순서로 골라요"
+     },
+     {
+      "t": "영수증은 YES 또는 NO"
+     },
+     {
+      "t": "금액을 골라요 (10만~200만동 · 기타 버튼으로 300만동까지)"
+     },
+     {
+      "t": "영수증 → 현금 순서로 받아요"
+     },
+     {
+      "t": "연속 출금을 물어보면 YES(계속) 또는 NO(끝내고 카드 받기)"
+     }
+    ]
+   }
+  },
+  "vietbank": {
+   "ko": "VietBank",
+   "en": "VietBank",
+   "aliases": [
+    "vietbank",
+    "viet nam thuong tin"
+   ],
+   "table": true,
+   "limit": 3000000,
+   "limits": {
+    "atm": 3000000
+   },
+   "logo": "/images/banks/vietbank.png",
+   "pin": "4",
+   "guide": {
+    "mv": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 English"
+     },
+     {
+      "t": "비밀번호 4자리를 누르고 녹색 ENTER",
+      "pin": true
+     },
+     {
+      "t": "Cash Withdrawal"
+     },
+     {
+      "t": "Saving account"
+     },
+     {
+      "t": "금액을 골라요 (5만~300만동)"
+     },
+     {
+      "t": "영수증은 YES 또는 NO"
+     },
+     {
+      "t": "카드 → 현금 → 영수증 순서로 받아요"
+     }
+    ]
+   }
   },
   "ocb": {
    "ko": "OCB",
@@ -50,54 +193,45 @@
     "phuong dong"
    ],
    "limit": 3000000,
-   "table": true
-  },
-  "eximbank": {
-   "ko": "Eximbank",
-   "en": "Eximbank",
-   "aliases": [
-    "eximbank",
-    "exim bank",
-    "xuat nhap khau"
-   ],
-   "limit": 2000000,
-   "table": true
-  },
-  "vietinbank": {
-   "ko": "VietinBank",
-   "en": "VietinBank",
-   "aliases": [
-    "vietinbank",
-    "viet in bank",
-    "vietin bank",
-    "cong thuong viet nam",
-    "industry and trade"
-   ],
-   "limit": 2000000,
-   "table": true
-  },
-  "bidv": {
-   "ko": "BIDV",
-   "en": "BIDV",
-   "aliases": [
-    "bidv",
-    "dau tu va phat trien",
-    "investment and development"
-   ],
-   "limit": 2000000,
-   "table": true
-  },
-  "agribank": {
-   "ko": "Agribank",
-   "en": "Agribank",
-   "aliases": [
-    "agribank",
-    "nong nghiep va phat trien nong thon",
-    "ngan hang nong nghiep",
-    "agriculture and rural development"
-   ],
-   "limit": 3000000,
-   "table": true
+   "table": true,
+   "limits": {
+    "atm": 3000000
+   },
+   "logo": "/images/banks/ocb.png",
+   "pin": "4+00",
+   "guide": {
+    "mv": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 English"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르고 녹색 ENTER",
+      "pin": true
+     },
+     {
+      "t": "Cash Withdrawal을 고른 뒤, 다음 화면(수수료 안내)에서 YES"
+     },
+     {
+      "t": "Saving account"
+     },
+     {
+      "t": "금액을 골라요 (10만~300만동)"
+     },
+     {
+      "t": "영수증은 YES 또는 NO"
+     },
+     {
+      "t": "카드 → 현금 → 영수증 순서로 받아요"
+     }
+    ]
+   }
   },
   "shinhan": {
    "ko": "신한은행",
@@ -109,7 +243,356 @@
     "ngan hang shinhan"
    ],
    "limit": 3000000,
-   "table": true
+   "table": true,
+   "limits": {
+    "atm": 3000000
+   },
+   "logo": "/images/banks/shinhan.png",
+   "pin": "4+00",
+   "guide": {
+    "mv": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 한국어"
+     },
+     {
+      "t": "자동화 코너 이용 시 주의사항 화면에서 확인 버튼"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르고 녹색 ENTER",
+      "pin": true
+     },
+     {
+      "t": "출금 버튼 → 영수증 예/아니오 → 예금 출금 버튼 순서"
+     },
+     {
+      "t": "금액을 골라요 (10만동 · 50만동 단위로 +/- 조절 후 확인 · 최대 300만동)"
+     },
+     {
+      "t": "금액 확인 화면에서 입력 버튼, 이어서 지폐 매수를 숫자 키패드로 누르고 입력 버튼"
+     },
+     {
+      "t": "카드 → 영수증 → 현금 순서로 받아요"
+     }
+    ]
+   }
+  },
+  "abbank": {
+   "ko": "ABBank",
+   "en": "ABBank",
+   "aliases": [
+    "abbank",
+    "ab bank",
+    "an binh"
+   ],
+   "table": true,
+   "limit": 2000000,
+   "limits": {
+    "atm": 2000000
+   },
+   "logo": "/images/banks/abbank.png",
+   "pin": "4+00",
+   "guide": {
+    "mv": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 English"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르고 녹색 ENTER",
+      "pin": true
+     },
+     {
+      "t": "Cash Withdrawal → Saving account"
+     },
+     {
+      "t": "금액을 골라요 (10만~200만동)"
+     },
+     {
+      "t": "영수증은 YES 또는 NO"
+     },
+     {
+      "t": "현금 → 영수증 순서로 받아요"
+     },
+     {
+      "t": "연속 출금을 물어보면 YES(계속) 또는 NO(끝내고 카드 받기)"
+     }
+    ]
+   }
+  },
+  "scb": {
+   "ko": "SCB",
+   "en": "SCB",
+   "aliases": [
+    "scb",
+    "tmcp sai gon",
+    "thuong mai co phan sai gon"
+   ],
+   "limit": 2000000,
+   "table": true,
+   "limits": {
+    "atm": 2000000,
+    "serial": true
+   },
+   "logo": "/images/banks/scb.png",
+   "pin": "4+00",
+   "guide": {
+    "mv": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 English"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르면 ENTER 없이 자동으로 넘어가요",
+      "pin": true
+     },
+     {
+      "t": "Cash Withdrawal → Default account"
+     },
+     {
+      "t": "금액을 골라요 (10만~200만동)"
+     },
+     {
+      "t": "영수증은 YES 또는 NO"
+     },
+     {
+      "t": "현금 → 영수증 순서로 받아요"
+     },
+     {
+      "t": "연속 출금을 물어보면 YES(계속) 또는 NO(끝내고 카드 받기)"
+     }
+    ]
+   }
+  },
+  "bidv": {
+   "ko": "BIDV",
+   "en": "BIDV",
+   "aliases": [
+    "bidv",
+    "dau tu va phat trien",
+    "investment and development"
+   ],
+   "limit": 3000000,
+   "table": true,
+   "limits": {
+    "atm": 3000000,
+    "touch": 5000000
+   },
+   "logo": "/images/banks/bidv.png",
+   "pin": "both",
+   "guide": {
+    "union": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 한국어"
+     },
+     {
+      "t": "카드 불법 복제 주의 안내 화면에서 다음 (기기에 따라 이 화면이 없어요)"
+     },
+     {
+      "t": "비밀번호는 4자리 + ENTER(또는 OK), 4자리 + 00(6자리) + ENTER(또는 OK) 두 방식 모두 돼요",
+      "pin": true
+     },
+     {
+      "t": "Enter(수수료 안내) → 현금 인출 → 기본 계좌 순서"
+     },
+     {
+      "t": "금액을 골라요 (10만~200만동 · 기타 버튼 300만동 · 터치식 ATM은 500만동까지)"
+     },
+     {
+      "t": "영수증은 예 또는 아니오 (영수증을 뽑으면 500동이 붙어요)"
+     },
+     {
+      "t": "카드 → 현금 순서로 받아요"
+     }
+    ]
+   }
+  },
+  "vietinbank": {
+   "ko": "VietinBank",
+   "en": "VietinBank",
+   "aliases": [
+    "vietinbank",
+    "viet in bank",
+    "vietin bank",
+    "cong thuong viet nam",
+    "industry and trade"
+   ],
+   "limit": 3000000,
+   "table": true,
+   "limits": {
+    "atm": 3000000,
+    "serial": true
+   },
+   "logo": "/images/banks/vietinbank.png",
+   "pin": "4+00",
+   "guide": {
+    "union": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 English 또는 한국어 (기기마다 달라요)"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르고 녹색 ENTER (버튼식 · 터치식 기기마다 차이가 있어요)",
+      "pin": true
+     },
+     {
+      "t": "Cash Withdrawal(인출) → Checking(예금)"
+     },
+     {
+      "t": "금액을 골라요 (20만~200만동 · 기타 버튼 300만동)"
+     },
+     {
+      "t": "영수증 화면: NEXT/CANCEL, YES/NO, 예/아니오 (기기마다 달라요)"
+     },
+     {
+      "t": "현금 → 영수증 순서로 받아요"
+     },
+     {
+      "t": "연속 출금을 물어보면 Continue(계속) 또는 Exit(취소 후 카드 받기)"
+     }
+    ]
+   }
+  },
+  "agribank": {
+   "ko": "Agribank",
+   "en": "Agribank",
+   "aliases": [
+    "agribank",
+    "nong nghiep va phat trien nong thon",
+    "ngan hang nong nghiep",
+    "agriculture and rural development"
+   ],
+   "limit": 3000000,
+   "table": true,
+   "limits": {
+    "atm": 3000000
+   },
+   "logo": "/images/banks/agribank.png",
+   "pin": "4+00",
+   "guide": {
+    "union": [
+     {
+      "t": "카드를 넣기 전에는 화면 버튼을 누르지 마세요",
+      "warn": true
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "언어는 English"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르고 녹색 ENTER",
+      "pin": true
+     },
+     {
+      "t": "Cash Withdrawal"
+     },
+     {
+      "t": "Default account"
+     },
+     {
+      "t": "금액을 골라요 (300만동 가능 · 키패드로 3,000,000을 직접 누르고 YES)"
+     },
+     {
+      "t": "영수증은 YES 또는 NO"
+     },
+     {
+      "t": "카드 → 현금 → 영수증 순서로 받아요"
+     }
+    ]
+   }
+  },
+  "tpbank": {
+   "ko": "TPBank",
+   "en": "TPBank",
+   "aliases": [
+    "tpbank",
+    "tp bank",
+    "tien phong",
+    "tien phong bank"
+   ],
+   "limit": 5000000,
+   "table": true,
+   "limits": {
+    "atm": 5000000
+   },
+   "logo": "/images/banks/tpbank.png",
+   "pin": "4+00",
+   "guide": {
+    "union": [
+     {
+      "t": "언어는 EN을 먼저 골라요"
+     },
+     {
+      "t": "카드를 넣어요"
+     },
+     {
+      "t": "비밀번호 4자리 뒤에 00을 붙여 6자리로 누르고 ENTER",
+      "pin": true
+     },
+     {
+      "t": "기기에 따라 이용 수수료 안내 화면이 나올 수도, 안 나올 수도 있어요 — 나오면 Agree & Continue 터치"
+     },
+     {
+      "t": "금액을 골라요 (10만~500만동)"
+     },
+     {
+      "t": "카드를 받은 뒤 현금을 받아요"
+     },
+     {
+      "t": "영수증은 PRINT 또는 END"
+     }
+    ]
+   }
+  },
+  "hdbank": {
+   "ko": "HDBank",
+   "en": "HDBank",
+   "aliases": [
+    "hdbank",
+    "hd bank",
+    "phat trien thanh pho ho chi minh",
+    "phat trien tp ho chi minh",
+    "phat trien tphcm"
+   ],
+   "limit": null,
+   "table": true,
+   "limits": null,
+   "logo": "",
+   "pin": null,
+   "guide": {}
   },
   "sacombank": {
    "ko": "Sacombank",
@@ -135,17 +618,6 @@
     "sai gon cong thuong",
     "saigon bank"
    ]
-  },
-  "scb": {
-   "ko": "SCB",
-   "en": "SCB",
-   "aliases": [
-    "scb",
-    "tmcp sai gon",
-    "thuong mai co phan sai gon"
-   ],
-   "limit": 5000000,
-   "table": true
   },
   "vietcombank": {
    "ko": "Vietcombank",
@@ -237,15 +709,6 @@
     "nam a"
    ]
   },
-  "abbank": {
-   "ko": "ABBank",
-   "en": "ABBank",
-   "aliases": [
-    "abbank",
-    "ab bank",
-    "an binh"
-   ]
-  },
   "bacabank": {
    "ko": "BacABank",
    "en": "BacABank",
@@ -281,14 +744,6 @@
     "vietabank",
     "viet a bank",
     "viet a"
-   ]
-  },
-  "vietbank": {
-   "ko": "VietBank",
-   "en": "VietBank",
-   "aliases": [
-    "vietbank",
-    "viet nam thuong tin"
    ]
   },
   "baovietbank": {
@@ -503,234 +958,1071 @@
    "ko": "트래블로그",
    "brand": "마스터",
    "name": "트래블로그 (마스터)",
-   "free": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb"
-   ],
-   "fee": [
-    "eximbank",
-    "vietinbank",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
-   "issuer": "하나카드",
+   "issuer": "하나은행",
    "color": [
     "#0B6B5D",
     "#FFFFFF"
    ],
-   "image": ""
+   "image": "/images/cards/travelog-master.webp",
+   "abroad": {
+    "atm": {
+     "once": [
+      1000,
+      "USD"
+     ],
+     "day": [
+      6000,
+      "USD"
+     ],
+     "month": [
+      10000,
+      "USD"
+     ]
+    },
+    "pay": {
+     "day": [
+      5000,
+      "USD"
+     ],
+     "month": [
+      10000,
+      "USD"
+     ],
+     "free": true
+    },
+    "topup": {
+     "max": [
+      3000000,
+      "KRW"
+     ]
+    },
+    "auto": null
+   },
+   "v": {
+    "vpbank": "free",
+    "eximbank": "free",
+    "vietbank": "free",
+    "ocb": "free",
+    "scb": "free",
+    "abbank": "fee",
+    "shinhan": "fee",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {
+    "tpbank": "free",
+    "vpbank": "free",
+    "scb": "free",
+    "hdbank": "free",
+    "ocb": "free",
+    "eximbank": "fee",
+    "vietinbank": "fee",
+    "bidv": "fee",
+    "agribank": "fee",
+    "shinhan": "fee"
+   },
+   "imageRot": true
   },
   {
    "id": "travelog-union",
    "ko": "트래블로그",
    "brand": "유니온",
    "name": "트래블로그 (유니온)",
-   "free": [
-    "eximbank",
-    "vietinbank",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
-   "fee": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb"
-   ],
-   "issuer": "하나카드",
+   "issuer": "하나은행",
    "color": [
     "#0A4F57",
     "#FFFFFF"
    ],
-   "image": ""
+   "image": "",
+   "abroad": {
+    "atm": {
+     "once": [
+      1000,
+      "USD"
+     ],
+     "day": [
+      6000,
+      "USD"
+     ],
+     "month": [
+      10000,
+      "USD"
+     ]
+    },
+    "pay": {
+     "day": [
+      5000,
+      "USD"
+     ],
+     "month": [
+      10000,
+      "USD"
+     ],
+     "free": true
+    },
+    "topup": {
+     "max": [
+      3000000,
+      "KRW"
+     ]
+    },
+    "auto": "yes"
+   },
+   "v": {
+    "vpbank": "fee",
+    "eximbank": "fee",
+    "vietbank": "fee",
+    "ocb": "fee",
+    "scb": "fee",
+    "abbank": "fee",
+    "shinhan": "fee",
+    "bidv": "free",
+    "vietinbank": "free",
+    "agribank": "free",
+    "tpbank": "free"
+   },
+   "prev": {
+    "eximbank": "free",
+    "vietinbank": "free",
+    "bidv": "free",
+    "agribank": "free",
+    "shinhan": "free",
+    "tpbank": "fee",
+    "vpbank": "fee",
+    "scb": "fee",
+    "hdbank": "fee",
+    "ocb": "fee"
+   }
   },
   {
    "id": "travelgo-visa",
-   "ko": "트래블고",
+   "ko": "트래블GO",
    "brand": "비자",
-   "name": "트래블고 (비자)",
-   "free": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb"
-   ],
-   "fee": [
-    "eximbank",
-    "vietinbank",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
-   "issuer": "",
+   "name": "트래블GO (비자)",
+   "issuer": "하나은행",
    "color": [
     "#3A4F86",
     "#FFFFFF"
    ],
-   "image": ""
+   "image": "",
+   "abroad": {
+    "atm": {
+     "once": [
+      1000,
+      "USD"
+     ],
+     "day": [
+      6000,
+      "USD"
+     ],
+     "month": [
+      10000,
+      "USD"
+     ]
+    },
+    "pay": {
+     "day": [
+      5000,
+      "USD"
+     ],
+     "month": [
+      10000,
+      "USD"
+     ],
+     "free": true
+    },
+    "topup": {
+     "max": [
+      3000000,
+      "KRW"
+     ]
+    },
+    "auto": "yes"
+   },
+   "v": {
+    "vpbank": "free",
+    "eximbank": "free",
+    "vietbank": "free",
+    "ocb": "free",
+    "scb": "free",
+    "abbank": "free",
+    "shinhan": "fee",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {
+    "tpbank": "free",
+    "vpbank": "free",
+    "scb": "free",
+    "hdbank": "free",
+    "ocb": "free",
+    "eximbank": "fee",
+    "vietinbank": "fee",
+    "bidv": "fee",
+    "agribank": "fee",
+    "shinhan": "fee"
+   }
   },
   {
-   "id": "wibe-master",
-   "ko": "위비트래블",
+   "id": "dokkaebi-master",
+   "ko": "트래블제로",
    "brand": "마스터",
-   "name": "위비트래블 (마스터)",
-   "free": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb"
-   ],
-   "fee": [
-    "eximbank",
-    "vietinbank",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
-   "issuer": "우리카드",
+   "name": "도깨비 트래블제로 (마스터)",
+   "issuer": "도깨비 카드",
    "color": [
-    "#1C63B0",
+    "#2B5B3A",
     "#FFFFFF"
    ],
-   "image": ""
-  },
-  {
-   "id": "toss-master",
-   "ko": "토스뱅크",
-   "brand": "마스터",
-   "name": "토스뱅크 (마스터)",
-   "free": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb"
-   ],
-   "fee": [
-    "eximbank",
-    "vietinbank",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
-   "issuer": "토스뱅크",
-   "color": [
-    "#3D47B5",
-    "#FFFFFF"
-   ],
-   "image": ""
-  },
-  {
-   "id": "travelus-master",
-   "ko": "트래블리스",
-   "brand": "마스터",
-   "name": "트래블리스 (마스터)",
-   "free": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb"
-   ],
-   "fee": [
-    "eximbank",
-    "vietinbank",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
-   "issuer": "",
-   "color": [
-    "#68409B",
-    "#FFFFFF"
-   ],
-   "image": ""
-  },
-  {
-   "id": "travelly-master",
-   "ko": "트래블리",
-   "brand": "마스터",
-   "name": "트래블리 (마스터)",
-   "free": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb"
-   ],
-   "fee": [
-    "eximbank",
-    "vietinbank",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
-   "issuer": "",
-   "color": [
-    "#A04E1B",
-    "#FFFFFF"
-   ],
-   "image": ""
+   "image": "",
+   "abroad": {
+    "atm": {
+     "once": [
+      1000000,
+      "KRW"
+     ],
+     "day": [
+      6000000,
+      "KRW"
+     ],
+     "month": [
+      10000000,
+      "KRW"
+     ]
+    },
+    "pay": {
+     "day": [
+      6000000,
+      "KRW"
+     ],
+     "month": [
+      20000000,
+      "KRW"
+     ],
+     "free": true
+    },
+    "topup": {
+     "max": [
+      2000000,
+      "KRW"
+     ]
+    },
+    "auto": "yes"
+   },
+   "v": {
+    "vpbank": "free",
+    "eximbank": "free",
+    "vietbank": "free",
+    "ocb": "free",
+    "scb": "free",
+    "abbank": "fee",
+    "shinhan": "fee",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {}
   },
   {
    "id": "travelwallet-visa",
    "ko": "트래블월렛",
    "brand": "비자",
    "name": "트래블월렛 (비자)",
-   "free": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb"
-   ],
-   "fee": [
-    "eximbank",
-    "vietinbank",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
    "issuer": "트래블월렛",
    "color": [
     "#26323F",
     "#FFFFFF"
    ],
-   "image": ""
+   "image": "",
+   "cond": {
+    "monthlyUsd": 500,
+    "ratePct": 2,
+    "base": "total",
+    "text": "ATM에서 한 달에 500달러 이상 뽑으면 총 출금액에 2% 수수료가 붙어요."
+   },
+   "abroad": {
+    "atm": {
+     "once": [
+      400,
+      "USD"
+     ],
+     "day": [
+      1000,
+      "USD"
+     ],
+     "month": [
+      2000,
+      "USD"
+     ]
+    },
+    "pay": {
+     "day": [
+      100000,
+      "USD"
+     ],
+     "month": [
+      100000,
+      "USD"
+     ],
+     "free": true
+    },
+    "topup": {
+     "max": [
+      3000000,
+      "KRW"
+     ]
+    },
+    "auto": "partial"
+   },
+   "v": {
+    "vpbank": "cond",
+    "eximbank": "cond",
+    "vietbank": "cond",
+    "ocb": "cond",
+    "scb": "cond",
+    "abbank": "cond",
+    "shinhan": "fee",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {
+    "tpbank": "free",
+    "vpbank": "free",
+    "scb": "free",
+    "hdbank": "free",
+    "ocb": "free",
+    "eximbank": "fee",
+    "vietinbank": "fee",
+    "bidv": "fee",
+    "agribank": "fee",
+    "shinhan": "fee"
+   }
   },
   {
    "id": "shinhan-sol-master",
-   "ko": "신한 쏠",
+   "ko": "신한 SOL",
    "brand": "마스터",
-   "name": "신한 쏠 (마스터)",
-   "free": [
-    "tpbank",
-    "vpbank",
-    "scb",
-    "hdbank",
-    "ocb",
-    "bidv",
-    "agribank",
-    "shinhan"
-   ],
-   "fee": [
-    "eximbank",
-    "vietinbank"
-   ],
-   "issuer": "신한카드",
+   "name": "신한 SOL (마스터)",
+   "issuer": "신한은행",
    "color": [
     "#0F3B78",
     "#FFFFFF"
    ],
-   "image": ""
+   "image": "",
+   "abroad": {
+    "atm": {
+     "day": [
+      10000,
+      "USD"
+     ],
+     "month": [
+      10000,
+      "USD"
+     ]
+    },
+    "pay": {
+     "day": [
+      6000,
+      "USD"
+     ],
+     "month": [
+      20000,
+      "USD"
+     ],
+     "free": true
+    },
+    "topup": {
+     "day": [
+      5000,
+      "USD"
+     ],
+     "balance": [
+      50000,
+      "USD"
+     ]
+    },
+    "auto": "yes"
+   },
+   "v": {
+    "vpbank": "free",
+    "eximbank": "free",
+    "vietbank": "free",
+    "ocb": "free",
+    "scb": "free",
+    "abbank": "fee",
+    "shinhan": "free",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {
+    "tpbank": "free",
+    "vpbank": "free",
+    "scb": "free",
+    "hdbank": "free",
+    "ocb": "free",
+    "bidv": "free",
+    "agribank": "free",
+    "shinhan": "free",
+    "eximbank": "fee",
+    "vietinbank": "fee"
+   }
+  },
+  {
+   "id": "toss-master",
+   "ko": "토스",
+   "brand": "마스터",
+   "name": "토스 (마스터)",
+   "issuer": "토스뱅크",
+   "color": [
+    "#3D47B5",
+    "#FFFFFF"
+   ],
+   "image": "",
+   "cond": {
+    "monthlyCount": 5,
+    "monthlyUsd": 700,
+    "ratePct": 1,
+    "fixedUsd": 3,
+    "payFee": true,
+    "text": "ATM에서 한 달에 5회, 700달러 이상 뽑으면 출금액의 1% + 3달러 수수료가 붙어요. 두 조건이 함께인지 따로인지는 확인이 필요해요. 오프라인 결제에도 수수료가 붙어요."
+   },
+   "abroad": {
+    "atm": {
+     "day": [
+      1500,
+      "USD"
+     ],
+     "month": [
+      3000,
+      "USD"
+     ]
+    },
+    "pay": {
+     "day": [
+      6000000,
+      "KRW"
+     ],
+     "month": [
+      20000000,
+      "KRW"
+     ],
+     "free": false
+    },
+    "topup": {
+     "day": [
+      10000000,
+      "KRW"
+     ],
+     "unlabeled": [
+      100000000,
+      "KRW"
+     ]
+    },
+    "auto": "yes"
+   },
+   "v": {
+    "vpbank": "cond",
+    "eximbank": "cond",
+    "vietbank": "cond",
+    "ocb": "cond",
+    "scb": "cond",
+    "abbank": "fee",
+    "shinhan": "fee",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {
+    "tpbank": "free",
+    "vpbank": "free",
+    "scb": "free",
+    "hdbank": "free",
+    "ocb": "free",
+    "eximbank": "fee",
+    "vietinbank": "fee",
+    "bidv": "fee",
+    "agribank": "fee",
+    "shinhan": "fee"
+   }
+  },
+  {
+   "id": "wibe-master",
+   "ko": "위비트래블",
+   "brand": "마스터",
+   "name": "위비트래블 (마스터)",
+   "issuer": "우리은행",
+   "color": [
+    "#1C63B0",
+    "#FFFFFF"
+   ],
+   "image": "",
+   "abroad": {
+    "atm": {
+     "day": [
+      5000000,
+      "KRW"
+     ],
+     "month": [
+      30000000,
+      "KRW"
+     ]
+    },
+    "pay": {
+     "day": [
+      6000000,
+      "KRW"
+     ],
+     "month": [
+      20000000,
+      "KRW"
+     ],
+     "free": true
+    },
+    "topup": {
+     "day": [
+      10000,
+      "USD"
+     ],
+     "balance": [
+      50000,
+      "USD"
+     ]
+    },
+    "auto": "yes"
+   },
+   "v": {
+    "vpbank": "free",
+    "eximbank": "free",
+    "vietbank": "free",
+    "ocb": "free",
+    "scb": "free",
+    "abbank": "fee",
+    "shinhan": "fee",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {
+    "tpbank": "free",
+    "vpbank": "free",
+    "scb": "free",
+    "hdbank": "free",
+    "ocb": "free",
+    "eximbank": "fee",
+    "vietinbank": "fee",
+    "bidv": "fee",
+    "agribank": "fee",
+    "shinhan": "fee"
+   }
+  },
+  {
+   "id": "travelus-master",
+   "ko": "트래블러스",
+   "brand": "마스터",
+   "name": "트래블러스 (마스터)",
+   "issuer": "국민은행",
+   "color": [
+    "#68409B",
+    "#FFFFFF"
+   ],
+   "image": "",
+   "cond": {
+    "freeCount": 10,
+    "ratePct": 1,
+    "fixedUsd": 3,
+    "text": "ATM은 한 달에 10회까지 무료예요. 11회째부터는 출금액의 1% + 3달러 수수료가 붙어요."
+   },
+   "abroad": {
+    "atm": {
+     "once": [
+      1000000,
+      "KRW"
+     ],
+     "day": [
+      6000000,
+      "KRW"
+     ],
+     "month": [
+      20000000,
+      "KRW"
+     ]
+    },
+    "pay": {
+     "day": [
+      6000000,
+      "KRW"
+     ],
+     "month": [
+      20000000,
+      "KRW"
+     ],
+     "free": true
+    },
+    "topup": {
+     "max": [
+      2000000,
+      "KRW"
+     ]
+    },
+    "auto": "yes"
+   },
+   "v": {
+    "vpbank": "cond",
+    "eximbank": "cond",
+    "vietbank": "cond",
+    "ocb": "cond",
+    "scb": "cond",
+    "abbank": "fee",
+    "shinhan": "fee",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {
+    "tpbank": "free",
+    "vpbank": "free",
+    "scb": "free",
+    "hdbank": "free",
+    "ocb": "free",
+    "eximbank": "fee",
+    "vietinbank": "fee",
+    "bidv": "fee",
+    "agribank": "fee",
+    "shinhan": "fee"
+   }
+  },
+  {
+   "id": "travelly-master",
+   "ko": "트래블리",
+   "brand": "마스터",
+   "name": "트래블리 (마스터)",
+   "issuer": "농협",
+   "color": [
+    "#A04E1B",
+    "#FFFFFF"
+   ],
+   "image": "",
+   "cond": {
+    "freeCount": 10,
+    "text": "ATM은 한 달에 10회까지만 무료예요."
+   },
+   "abroad": {
+    "atm": {
+     "day": [
+      5000,
+      "USD"
+     ],
+     "month": [
+      10000,
+      "USD"
+     ]
+    },
+    "pay": {
+     "day": [
+      5000,
+      "USD"
+     ],
+     "month": [
+      20000,
+      "USD"
+     ],
+     "free": true
+    },
+    "topup": {
+     "day": [
+      5000,
+      "USD"
+     ],
+     "balance": [
+      50000,
+      "USD"
+     ]
+    },
+    "auto": "yes"
+   },
+   "v": {
+    "vpbank": "cond",
+    "eximbank": "cond",
+    "vietbank": "cond",
+    "ocb": "cond",
+    "scb": "cond",
+    "abbank": "fee",
+    "shinhan": "fee",
+    "bidv": "fee",
+    "vietinbank": "fee",
+    "agribank": "fee",
+    "tpbank": "fee"
+   },
+   "prev": {
+    "tpbank": "free",
+    "vpbank": "free",
+    "scb": "free",
+    "hdbank": "free",
+    "ocb": "free",
+    "eximbank": "fee",
+    "vietinbank": "fee",
+    "bidv": "fee",
+    "agribank": "fee",
+    "shinhan": "fee"
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "travelog-master",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "travelog-master",
+   "old": "free",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "travelog-master",
+   "old": "fee",
+   "new": "free",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "travelog-union",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "shinhan",
+   "card": "travelog-union",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "travelog-union",
+   "old": "fee",
+   "new": "free",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "travelog-union",
+   "old": "fee",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "travelgo-visa",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "travelgo-visa",
+   "old": "free",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "travelgo-visa",
+   "old": "fee",
+   "new": "free",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "travelwallet-visa",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "travelwallet-visa",
+   "old": "free",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "travelwallet-visa",
+   "old": "fee",
+   "new": "cond",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "shinhan-sol-master",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "shinhan-sol-master",
+   "old": "free",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "bidv",
+   "card": "shinhan-sol-master",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "agribank",
+   "card": "shinhan-sol-master",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "shinhan-sol-master",
+   "old": "fee",
+   "new": "free",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "toss-master",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "toss-master",
+   "old": "free",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "toss-master",
+   "old": "fee",
+   "new": "cond",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "wibe-master",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "wibe-master",
+   "old": "free",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "wibe-master",
+   "old": "fee",
+   "new": "free",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "travelus-master",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "travelus-master",
+   "old": "free",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "travelus-master",
+   "old": "fee",
+   "new": "cond",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "tpbank",
+   "card": "travelly-master",
+   "old": "free",
+   "new": "fee",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "hdbank",
+   "card": "travelly-master",
+   "old": "free",
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "verdict",
+   "bank": "eximbank",
+   "card": "travelly-master",
+   "old": "fee",
+   "new": "cond",
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "limit",
+   "bank": "hdbank",
+   "old": 5000000,
+   "new": null,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표(해당 은행 없음)",
+   "resolved": null
+  },
+  {
+   "kind": "limit",
+   "bank": "eximbank",
+   "old": 2000000,
+   "new": 3000000,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "limit",
+   "bank": "vietinbank",
+   "old": 2000000,
+   "new": 3000000,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "limit",
+   "bank": "bidv",
+   "old": 2000000,
+   "new": 3000000,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
+  },
+  {
+   "kind": "limit",
+   "bank": "scb",
+   "old": 5000000,
+   "new": 2000000,
+   "oldSrc": "먼저 만든 표",
+   "newSrc": "이번 표",
+   "resolved": null
   }
  ]
 }

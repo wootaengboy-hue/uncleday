@@ -10,8 +10,8 @@
       title: "내 카드로 수수료 없이 뽑을 수 있는 ATM", sub: "카드를 고르면 가까운 ATM 중 현지 ATM 수수료가 없는 곳을 먼저 보여 드려요.",
       notice: "정보 안내용이에요. 은행 · 카드사 정책에 따라 바뀔 수 있으니, 인출 전 ATM 화면의 수수료 안내를 꼭 확인해 주세요. 엉클데이는 카드사 · 은행과 관계가 없고, 카드 이름은 구분을 위해서만 써요.",
       src: "엉클데이 조사 기준 · 확인일 {d}", stale: "확인한 지 오래됐어요 · 다시 확인 중이에요 (확인일 {d})",
-      pickCard: "내 카드", pickCardHint: "카드를 먼저 골라 주세요", free: "수수료 없음", fee: "수수료 발생", unk: "확인 필요",
-      freeSub: "인출 금액 그대로 나와요", feeSub: "현지 ATM 수수료가 붙어요", unkSub: "이 운영은행은 아직 조사하지 못했어요",
+      pickCard: "내 카드", pickCardHint: "카드를 먼저 골라 주세요", free: "수수료 없음", cond: "조건부 무료", fee: "수수료 발생", unk: "확인 필요",
+      freeSub: "인출 금액 그대로 나와요", condSub: "조건을 지키면 수수료가 없어요", feeSub: "현지 ATM 수수료가 붙어요", unkSub: "이 운영은행은 아직 확인하지 못했어요",
       near: "📍 내 위치에서 찾기", city: "도시 고르기", cityPick: "도시를 골라 주세요", showAll: "수수료 있는 ATM · 확인 필요 ATM도 보기",
       onlyFree: "수수료 없는 ATM만 보기", allShown: "모든 ATM 보는 중", list: "목록", map: "🗺️ 지도로 보기", mapOff: "목록으로 보기",
       limit: "1회 출금 한도 ₫{n}", limitNone: "1회 출금 한도는 확인 필요", noBank: "운영은행 정보 없음", dist: "{d}", open: "구글 지도에서 열기",
@@ -26,15 +26,19 @@
       introH: "베트남 ATM, 내 카드는 수수료가 있을까?", introP: "한국 여행자 카드는 베트남 ATM 운영은행에 따라 현지 ATM 수수료가 붙기도 하고 안 붙기도 해요. 카드를 고르면 다낭 · 호이안 · 하노이 · 호치민 · 나트랑 등 가까운 ATM과 수수료 여부를 한눈에 볼 수 있어요.",
       total: "ATM {n}곳 기준",
       sumFree: "{c} · 수수료 없는 ATM {n}곳", sumMe: "(내 위치 기준 가까운 순 · 15km 안)", sumCity: "({c} 중심 기준 가까운 순 · 15km 안)", sumNo: "{c} · 수수료 없이 뽑는 은행 {n}곳", sumNoHint: "내 위치를 쓰거나 도시를 고르면 가까운 ATM이 나와요.",
+      gCond: "조건을 지키면 수수료 없는 은행", gCondNote: "카드 조건:", gUnkTable: "확인 필요 은행", gUnkTableBody: "조사 결과가 서로 달라 확인 중이거나, 아직 조사하지 못한 은행이에요.",
+      cdTitle: "이 카드의 수수료 조건 · 한도", cdMore: "자세히 보기", cdAtm: "해외 ATM 출금 한도", cdOnce: "1회", cdDay: "하루", cdMonth: "한 달", cdPay: "해외 오프라인 결제 한도", cdPayFee: "결제 수수료가 붙어요", cdPayFree: "결제 수수료 없음", cdTop: "충전 한도", cdTopMax: "최대", cdTopBal: "잔액 한도", cdTopDay: "하루", cdTopUn: "표기 없는 한도", cdAuto: "부족금액 자동충전", cdAutoYes: "가능해요", cdAutoPart: "일부만 가능해요", cdUnk: "확인 필요", cdCond: "수수료 조건", cdNoCond: "특별한 횟수 · 금액 조건이 없어요.", cdFootnote: "숫자는 엉클데이 조사 기준이에요. 카드사 앱에서 한 번 더 확인해 주세요.",
+      howAtm: "이 은행 ATM 사용법", howAtmFam: "{f} 카드 기준 안내", famMv: "마스터 · 비자", famUnion: "유니온페이", pinTitle: "비밀번호", pin4: "4자리 + OK", pin400: "4자리 + 00 (6자리)", pinBoth: "4자리 또는 4자리 + 00 · 기기마다 달라요", howNoPw: "이 사이트는 카드 비밀번호를 받거나 저장하지 않아요. ATM 기계에서만 눌러 주세요.", howNone: "이 은행의 사용 안내는 아직 없어요. ATM 화면의 안내를 따라 주세요.",
       gFree: "수수료 없이 뽑는 은행", gFee: "수수료가 생기는 은행", gUnk: "표에 없는 은행은 확인 필요", gUnkBody: "아래 은행은 아직 조사하지 못해서 수수료 여부를 알려 드릴 수 없어요. ATM 화면의 수수료 안내를 꼭 확인해 주세요.",
-      limitChip: "1회 {n}", prev: "이전 카드", next: "다음 카드", cardsAria: "내 카드 고르기",
+      noteAll: "수수료 정책은 카드사 · 은행 사정에 따라 바뀔 수 있어요. 인출 전 ATM 화면의 수수료 안내를 확인해 주세요.",
+      limitChip: "1회 {n}", limitUnk: "한도 확인 필요", prev: "이전 카드", next: "다음 카드", cardsAria: "내 카드 고르기",
     },
     en: {
       title: "Find ATMs with no local fee for your card", sub: "Choose your card and we show nearby ATMs without a local ATM fee first.",
       notice: "For information only. Policies of banks and card issuers may change, so please check the fee notice on the ATM screen before you withdraw. Uncle Day is not affiliated with any card company or bank; card names are used only to tell cards apart.",
       src: "Based on our research · checked {d}", stale: "Checked a while ago · we are re-checking (checked {d})",
-      pickCard: "My card", pickCardHint: "Choose your card first", free: "No fee", fee: "Fee applies", unk: "Not confirmed",
-      freeSub: "You get the full amount", feeSub: "A local ATM fee is charged", unkSub: "We have not checked this ATM bank yet",
+      pickCard: "My card", pickCardHint: "Choose your card first", free: "No fee", cond: "Free with conditions", fee: "Fee applies", unk: "Not confirmed",
+      freeSub: "You get the full amount", condSub: "No fee if you meet the card's conditions", feeSub: "A local ATM fee is charged", unkSub: "We have not confirmed this ATM bank yet",
       near: "📍 Find near me", city: "Choose a city", cityPick: "Choose a city", showAll: "Also show ATMs with a fee or not confirmed",
       onlyFree: "Show no-fee ATMs only", allShown: "Showing all ATMs", list: "List", map: "🗺️ Show map", mapOff: "Back to list",
       limit: "Limit per withdrawal ₫{n}", limitNone: "Per-withdrawal limit not confirmed", noBank: "Operator bank unknown", dist: "{d}", open: "Open in Google Maps",
@@ -49,8 +53,12 @@
       introH: "Vietnam ATMs: will my card be charged?", introP: "Whether a local ATM fee applies to a travel card in Vietnam depends on the bank that runs the ATM. Choose your card to see nearby ATMs in Da Nang, Hoi An, Hanoi, Ho Chi Minh City, Nha Trang and more, and whether a fee applies.",
       total: "Based on {n} ATMs",
       sumFree: "{c} · {n} no-fee ATMs", sumMe: "(nearest to you first · within 15 km)", sumCity: "(nearest to the {c} center first · within 15 km)", sumNo: "{c} · {n} banks with no fee", sumNoHint: "Use your location or choose a city to see nearby ATMs.",
+      gCond: "Free if you meet the conditions", gCondNote: "Card condition:", gUnkTable: "Not confirmed banks", gUnkTableBody: "Our sources disagree and we are checking, or we have not researched these banks yet.",
+      cdTitle: "Fee conditions and limits of this card", cdMore: "Details", cdAtm: "Overseas ATM limit", cdOnce: "Per withdrawal", cdDay: "Per day", cdMonth: "Per month", cdPay: "Overseas in-store payment limit", cdPayFee: "A payment fee applies", cdPayFree: "No payment fee", cdTop: "Top-up limit", cdTopMax: "Max", cdTopBal: "Balance limit", cdTopDay: "Per day", cdTopUn: "Limit (unlabeled)", cdAuto: "Auto top-up", cdAutoYes: "Available", cdAutoPart: "Partly available", cdUnk: "Not confirmed", cdCond: "Fee condition", cdNoCond: "No special count or amount condition.", cdFootnote: "Numbers are based on our research. Please check once more in your card app.",
+      howAtm: "How to use this bank's ATM", howAtmFam: "Steps for {f} cards", famMv: "Mastercard / Visa", famUnion: "UnionPay", pinTitle: "PIN", pin4: "4 digits + OK", pin400: "4 digits + 00 (6 digits)", pinBoth: "4 digits, or 4 digits + 00 (depends on the machine)", howNoPw: "This site never asks for or stores your PIN. Type it only on the ATM.", howNone: "No guide for this bank yet. Please follow the ATM screen.",
       gFree: "Banks with no fee", gFee: "Banks that charge a fee", gUnk: "Banks not in our table: not confirmed", gUnkBody: "We have not checked the banks below yet, so we cannot tell whether a fee applies. Please check the fee notice on the ATM screen.",
-      limitChip: "{n} per withdrawal", prev: "Previous cards", next: "Next cards", cardsAria: "Choose your card",
+      noteAll: "Fee policies may change. Check the fee notice on the ATM screen before you withdraw.",
+      limitChip: "{n} per withdrawal", limitUnk: "Limit not confirmed", prev: "Previous cards", next: "Next cards", cardsAria: "Choose your card",
     },
   };
   const t = (k, v) => { let s = T[L][k] ?? T.ko[k] ?? k; if (v) for (const x in v) s = s.split("{" + x + "}").join(v[x]); return s; };
@@ -62,14 +70,25 @@
   let M = null, D = null, card = null, origin = null, originName = "", showAll = false, shown = 30, stats = {}, view = "list", gmap = null, markers = [], loadP = null, locState = "";
 
   /* ───── 판정 (카드 × 운영은행) ───── */
+  // 표 판정(c.v)이 기본 · 먼저 만든 표와 이번 표가 다른 칸(conflicts)은 resolved 가 정해지기 전까지 ⚪ 확인 필요
+  let CF = null;
+  function cfMap() { CF = {}; (M.conflicts || []).forEach(x => { if (x.kind === "verdict") CF[x.card + "|" + x.bank] = x; else CF["L|" + x.bank] = x; }); }
   function verdict(c, bank) {
     if (!c || !bank) return "unk";
-    if (c.free.includes(bank)) return "free";
-    if (c.fee.includes(bank)) return "fee";
-    return "unk";
+    if (!CF) cfMap();
+    const x = CF[c.id + "|" + bank];
+    if (x) return x.resolved === "free" || x.resolved === "cond" || x.resolved === "fee" ? x.resolved : "unk";
+    return (c.v && c.v[bank]) || "unk";
+  }
+  // 1회 한도: 표가 서로 다르면(conflicts kind=limit) resolved 숫자가 정해지기 전까지 '한도 확인 필요'
+  function bankLimit(k) {
+    const b = M.banks[k]; if (!b) return null; if (!CF) cfMap();
+    const x = CF["L|" + k]; if (x) return typeof x.resolved === "number" ? x.resolved : null;
+    return b.limit || null;
   }
   function bankName(k) { const b = M.banks[k]; return b ? (L === "ko" ? b.ko : b.en) : ""; }
-  const VCLS = { free: "ta-v-free", fee: "ta-v-fee", unk: "ta-v-unk" }, VICON = { free: "🟢", fee: "🔴", unk: "⚪" };
+  const VCLS = { free: "ta-v-free", cond: "ta-v-cond", fee: "ta-v-fee", unk: "ta-v-unk" }, VICON = { free: "🟢", cond: "🟡", fee: "🔴", unk: "⚪" };
+  const isFree = v => v === "free" || v === "cond";   // 목록 · 지도 · 요약에서 '수수료 없이 뽑을 수 있는' 쪽
 
   function stale() { const d = new Date(M.checked + "T00:00:00Z"); return (Date.now() - d.getTime()) / 864e5 > (M.staleDays || 90); }
   function drawNotice() {
@@ -86,7 +105,7 @@
   function tileHtml(c) {
     const on = card && card.id === c.id, col = c.color || ["#26323F", "#FFFFFF"];
     const check = `<span class="tc-ck" aria-hidden="true">✓</span>`;
-    if (c.image) return `<button type="button" class="ta-card img ${on ? "on" : ""}" data-c="${esc(c.id)}" aria-pressed="${on ? "true" : "false"}"><img src="${esc(c.image)}" alt="" loading="lazy">${check}<span class="sr">${esc(cardFull(c))}</span></button>`;
+    if (c.image) return `<button type="button" class="ta-card img ${c.imageRot ? "rot" : ""} ${on ? "on" : ""}" data-c="${esc(c.id)}" aria-pressed="${on ? "true" : "false"}"><img src="${esc(c.image)}" alt="" loading="lazy">${check}<span class="sr">${esc(cardFull(c))}</span></button>`;
     return `<button type="button" class="ta-card ${on ? "on" : ""}" data-c="${esc(c.id)}" aria-pressed="${on ? "true" : "false"}" style="--cbg:${esc(col[0])};--cink:${esc(col[1])}">
       <span class="tc-top"><span class="tc-iss">${esc(c.issuer || "")}</span>${check}</span>
       <span class="tc-name">${esc(cardName(c))}</span>
@@ -103,20 +122,49 @@
     $("taPrev").hidden = $("taNext").hidden = !(fine && more);
     $("taPrev").disabled = r.scrollLeft < 4; $("taNext").disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4;
   }
-  // 은행 묶음: 🟢 수수료 없음 / 🔴 수수료 발생 / ⚪ 표에 없는 은행(접어 둠) — 판정은 verdict() 와 같은 표를 읽어요
+  // 은행 묶음: 🟢 수수료 없음 / 🟡 조건부 무료(카드 조건 문장) / 🔴 수수료 발생 / ⚪ 확인 필요(접어 둠) — 판정은 verdict() 와 같은 표를 읽어요
   const limTxt = n => L === "ko" ? (n >= 10000 ? (n / 10000) + "만동" : n + "동") : "₫" + n.toLocaleString("en-US");
+  const logoImg = k => { const b = M.banks[k]; return b && b.logo ? `<img class="bk-logo" src="${esc(b.logo)}" alt="${esc(bankName(k))}" loading="lazy">` : ""; };
+  function bkChip(k, cls, withLimit) {
+    const b = M.banks[k], lg = logoImg(k), lim = bankLimit(k);
+    const limit = !withLimit || !b.table ? "" : `<small>${esc(lim ? t("limitChip", { n: limTxt(lim) }) : t("limitUnk"))}</small>`;
+    return `<li class="bk ${cls} ${lg ? "has-logo" : ""}">${lg || `<b>${esc(bankName(k))}</b>`}${limit}</li>`;
+  }
+  const tableKeys = () => Object.keys(M.banks).filter(k => M.banks[k].table);
   function drawBanks() {
     const box = $("taBanks"); if (!card) { box.innerHTML = ""; return; }
-    const tb = Object.keys(M.banks).filter(k => M.banks[k].table);
-    const chip = (k, cls) => { const b = M.banks[k]; return `<li class="bk ${cls}"><b>${esc(bankName(k))}</b>${b.limit ? `<small>${esc(t("limitChip", { n: limTxt(b.limit) }))}</small>` : ""}</li>`; };
-    const free = tb.filter(k => verdict(card, k) === "free"), fee = tb.filter(k => verdict(card, k) === "fee");
-    const unk = Object.keys(M.banks).filter(k => !M.banks[k].table);
-    box.innerHTML = `<div class="bk-row"><h3>🟢 ${esc(t("gFree"))}</h3><ul class="bk-chips">${free.map(k => chip(k, "free")).join("")}</ul></div>
-      <div class="bk-row"><h3>🔴 ${esc(t("gFee"))}</h3><ul class="bk-chips">${fee.map(k => chip(k, "fee")).join("")}</ul></div>
-      <details class="bk-unk"><summary>⚪ ${esc(t("gUnk"))}</summary><p>${esc(t("gUnkBody"))}</p><ul class="bk-chips">${unk.map(k => `<li class="bk unk"><b>${esc(bankName(k))}</b></li>`).join("")}</ul></details>`;
+    const tb = tableKeys(), by = v => tb.filter(k => verdict(card, k) === v);
+    const free = by("free"), cond = by("cond"), fee = by("fee"), unkT = by("unk");
+    const unkO = Object.keys(M.banks).filter(k => !M.banks[k].table);
+    const row = (ic, h, keys, cls, extra) => keys.length ? `<div class="bk-row"><h3>${ic} ${esc(h)}</h3>${extra || ""}<ul class="bk-chips">${keys.map(k => bkChip(k, cls, true)).join("")}</ul></div>` : "";
+    const ctext = card.cond && card.cond.text ? `<p class="bk-cond"><b>${esc(t("gCondNote"))}</b> ${esc(card.cond.text)}</p>` : "";
+    box.innerHTML = row("🟢", t("gFree"), free, "free") + row("🟡", t("gCond"), cond, "cond", ctext) + row("🔴", t("gFee"), fee, "fee")
+      + `<details class="bk-unk"><summary>⚪ ${esc(t("gUnk"))}</summary><p>${esc(t("gUnkBody"))}</p>
+        ${unkT.length ? `<h4>${esc(t("gUnkTable"))}</h4><p>${esc(t("gUnkTableBody"))}</p><ul class="bk-chips">${unkT.map(k => bkChip(k, "unk", true)).join("")}</ul>` : ""}
+        <ul class="bk-chips">${unkO.map(k => bkChip(k, "unk", false)).join("")}</ul></details>`;
+  }
+  // 카드 조건 · 해외 한도 (휴대폰에서는 접어 두고 '자세히 보기')
+  const usd = n => (L === "ko" ? n.toLocaleString("en-US") + "달러" : "$" + n.toLocaleString("en-US"));
+  const krw = n => L === "ko" ? (n >= 100000000 ? (n / 100000000) + "억원" : n >= 10000 ? (n / 10000).toLocaleString("en-US") + "만원" : n + "원") : "₩" + n.toLocaleString("en-US");
+  const money = a => a ? (a[1] === "USD" ? usd(a[0]) : krw(a[0])) : t("cdUnk");
+  function drawCond() {
+    const box = $("taCond"); if (!card) { box.innerHTML = ""; return; }
+    const c = card, ab = c.abroad || {}, atm = ab.atm || {}, pay = ab.pay || {}, top = ab.topup || {};
+    const li = (k, v) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`;
+    const atmL = ["once", "day", "month"].map(k => atm[k] ? li(t("cd" + k[0].toUpperCase() + k.slice(1)), money(atm[k])) : "").join("");
+    const payL = (pay.day ? li(t("cdDay"), money(pay.day)) : "") + (pay.month ? li(t("cdMonth"), money(pay.month)) : "") + li(pay.free === false ? t("cdPayFee") : t("cdPayFree"), "");
+    const topL = (top.max ? li(t("cdTopMax"), money(top.max)) : "") + (top.day ? li(t("cdTopDay"), money(top.day)) : "") + (top.balance ? li(t("cdTopBal"), money(top.balance)) : "") + (top.unlabeled ? li(t("cdTopUn"), money(top.unlabeled)) : "");
+    const auto = ab.auto === "yes" ? t("cdAutoYes") : ab.auto === "partial" ? t("cdAutoPart") : t("cdUnk");
+    box.innerHTML = `<details class="cd" ${matchMedia("(min-width: 760px)").matches ? "open" : ""}><summary><span>${esc(t("cdTitle"))}</span><i>${esc(t("cdMore"))}</i></summary>
+      <div class="cd-in"><p class="cd-cond"><b>${esc(t("cdCond"))}</b> ${esc(c.cond && c.cond.text ? c.cond.text : t("cdNoCond"))}</p>
+      <h4>${esc(t("cdAtm"))}</h4><ul>${atmL || li(t("cdUnk"), "")}</ul>
+      <h4>${esc(t("cdPay"))}</h4><ul>${payL}</ul>
+      <h4>${esc(t("cdTop"))}</h4><ul>${topL || li(t("cdUnk"), "")}</ul>
+      <h4>${esc(t("cdAuto"))}</h4><ul>${li(auto, "")}</ul>
+      <p class="cd-fine">${esc(t("cdFootnote"))}</p></div></details>`;
   }
   function drawSummary(freeN) {
-    const nf = Object.keys(M.banks).filter(k => M.banks[k].table && verdict(card, k) === "free").length;
+    const nf = tableKeys().filter(k => isFree(verdict(card, k))).length;
     $("taSummary").innerHTML = origin
       ? `<b>${esc(t("sumFree", { c: cardFull(card), n: freeN }))}</b> <span>${esc(originName === "__me" ? t("sumMe") : t("sumCity", { c: originName }))}</span>`
       : `<b>${esc(t("sumNo", { c: cardFull(card), n: nf }))}</b> <span>${esc(t("sumNoHint"))}</span>`;
@@ -129,7 +177,7 @@
     for (const x of D.atms) {
       if (x[6]) continue;                                             // 지도에서 사라진 것(gone)은 안 보여요
       const d = hav(origin, [x[1], x[2]]); if (d > 15) continue;
-      const v = verdict(card, x[3]); if (!showAll && v !== "free") continue;
+      const v = verdict(card, x[3]); if (!showAll && !isFree(v)) continue;
       rows.push({ id: x[0], lat: x[1], lon: x[2], bank: x[3], op: x[4], d, v });
     }
     rows.sort((a, b) => a.d - b.d); return rows;
@@ -137,19 +185,37 @@
   const fmtD = d => d < 1 ? Math.round(d * 100) * 10 + "m" : d.toFixed(1) + "km";
   function atmHtml(r) {
     const b = M.banks[r.bank], st = stats[r.id];
-    const lim = b && b.limit ? t("limit", { n: b.limit.toLocaleString("en-US") }) : t("limitNone");
+    const bl = r.bank ? bankLimit(r.bank) : null, lim = bl ? t("limit", { n: bl.toLocaleString("en-US") }) : t("limitNone");
     return `<article class="ta-atm ${VCLS[r.v]}" data-id="${r.id}">
       <div class="ta-v"><span>${VICON[r.v]} ${esc(t(r.v))}</span><small>${esc(t(r.v + "Sub"))}</small></div>
+      ${r.v === "cond" && card.cond && card.cond.text ? `<p class="ta-condline">${esc(card.cond.text)}</p>` : ""}
       <h3>${esc(r.bank ? bankName(r.bank) : (r.op ? r.op : t("noBank")))}</h3>
       <p class="ta-meta"><b>${esc(fmtD(r.d))}</b> · ${esc(lim)}</p>
       ${st && (st.free_n || st.fee_n) ? `<p class="ta-stat">${esc(t("stat", { a: st.free_n, b: st.fee_n }))}<small>${esc(t("statNote"))}</small></p>` : ""}
+      ${howDetails(r)}
       <div class="ta-act"><a class="ta-open" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}" target="_blank" rel="noopener noreferrer">${esc(t("open"))}</a>
       <button type="button" class="ta-used" data-id="${r.id}">${esc(t("used"))}</button></div></article>`;
   }
+  // 이 은행 ATM 사용법 (펼칠 때 그려요 · 비밀번호는 입력받지도 저장하지도 않아요)
+  const PINCLS = { "4": "pin4", "4+00": "pin400", both: "pinBoth" };
+  function guideFor(k) {
+    const b = M.banks[k]; if (!b || !b.guide) return null;
+    const uni = card && card.brand === "유니온", fam = uni ? (b.guide.union ? "union" : b.guide.mv ? "mv" : null) : (b.guide.mv ? "mv" : b.guide.union ? "union" : null);
+    return fam ? { fam, steps: b.guide[fam] } : null;
+  }
+  function howDetails(r) { return r.bank && M.banks[r.bank] && M.banks[r.bank].table ? `<details class="ta-how" data-bank="${esc(r.bank)}"><summary>${esc(t("howAtm"))}</summary><div class="ta-how-in"></div></details>` : ""; }
+  function howFill(d) {
+    const k = d.dataset.bank, b = M.banks[k], g = guideFor(k), box = d.querySelector(".ta-how-in");
+    if (!g) { box.innerHTML = `<p class="ta-how-none">${esc(t("howNone"))}</p>`; return; }
+    const pinT = b.pin && PINCLS[b.pin] ? `<p class="ta-pin"><span>🔑 ${esc(t("pinTitle"))}</span> <b>${esc(t(PINCLS[b.pin]))}</b></p>` : "";
+    box.innerHTML = `<p class="ta-how-fam">${esc(t("howAtmFam", { f: t(g.fam === "union" ? "famUnion" : "famMv") }))}</p>${pinT}
+      <ol class="ta-steps">${g.steps.map(x => `<li class="${x.warn ? "warn" : ""}">${x.pin ? `<span class="pinchip">${esc(t(PINCLS[b.pin] || "pin4"))}</span> ` : ""}${esc(x.t)}</li>`).join("")}</ol>
+      <p class="ta-how-pw">${esc(t("howNoPw"))}</p>`;
+  }
   function draw() {
-    drawCards(); drawBanks();
+    drawCards(); drawBanks(); drawCond();
     $("taResult").hidden = !card; $("taFirst").hidden = !!card; $("taFirst").textContent = t("noPick");
-    if (card) drawSummary(origin ? candidatesAll().filter(r => r.v === "free").length : 0);
+    if (card) drawSummary(origin ? candidatesAll().filter(r => isFree(r.v)).length : 0);
     $("taWhere").textContent = origin ? (originName === "__me" ? t("fromMe") : t("fromCity", { c: originName })) : "";
     $("taToggle").textContent = showAll ? t("onlyFree") : t("showAll");
     $("taToggle").hidden = !card;
@@ -158,9 +224,11 @@
     const box = $("taList");
     if (!card) { box.innerHTML = ""; return; }
     if (!origin) { box.innerHTML = `<p class="ta-empty">${esc(locState === "busy" ? t("locBusy") : t("noLoc"))}</p>`; return; }
+    const openIds = [...box.querySelectorAll(".ta-how[open]")].map(d => d.closest(".ta-atm").dataset.id);
     const rows = candidates();
     if (!rows.length) { box.innerHTML = `<p class="ta-empty">${esc(t("none"))}<br><small>${esc(t("noneHint"))}</small></p>`; if (view === "map") drawMap(rows); return; }
     box.innerHTML = rows.slice(0, shown).map(atmHtml).join("") + (rows.length > shown ? `<button type="button" class="ta-more" id="taMore">${esc(t("more"))} (${rows.length - shown})</button>` : "");
+    openIds.forEach(id => { const d = box.querySelector(`.ta-atm[data-id="${id}"] .ta-how`); if (d) { d.dataset.done = "1"; howFill(d); d.open = true; } });
     loadStats(rows.slice(0, shown));
     if (view === "map") drawMap(rows);
   }
@@ -226,7 +294,7 @@
       const res = d.querySelector("input[name=tr]:checked").value, amt = res === "fee" ? parseInt($("taAmt").value, 10) : NaN;
       $("taRepGo").disabled = true;
       try {
-        const out = await LIVE.rpc("atm_report_submit", { p_atm: id, p_card: card.id, p_result: res, p_fee: isFinite(amt) && amt >= 1000 && amt <= 500000 ? amt : null, p_bank: r.bank || null, p_expect: r.v === "unk" ? "unknown" : r.v, p_dev: devId() });
+        const out = await LIVE.rpc("atm_report_submit", { p_atm: id, p_card: card.id, p_result: res, p_fee: isFinite(amt) && amt >= 1000 && amt <= 500000 ? amt : null, p_bank: r.bank || null, p_expect: r.v === "unk" ? "unknown" : r.v === "cond" ? "free" : r.v, p_dev: devId() });
         $("taRepSt").textContent = out && out.ok ? t("repOk") : out && out.error === "dup" ? t("repDup") : out && out.error === "limit" ? t("repLimit") : t("repErr");
         if (out && out.ok) setTimeout(close, 1800);
       } catch (e) { $("taRepSt").textContent = t("repErr"); }
@@ -248,7 +316,7 @@
       s.onerror = () => { clearTimeout(to); ok(false); }; document.head.appendChild(s);
     }));
   }
-  const COL = { free: "#1E9E5A", fee: "#D6402F", unk: "#8A94A0" };
+  const COL = { free: "#1E9E5A", cond: "#C98A00", fee: "#D6402F", unk: "#8A94A0" };
   async function drawMap(rows) {
     const host = $("taMap"); host.hidden = false;
     if (!(await loadMaps())) { host.innerHTML = `<p class="ta-empty">${esc(t("noPick"))}</p>`; host.hidden = true; view = "list"; draw(); return; }
@@ -285,7 +353,7 @@
     try {
       [M, D] = await Promise.all([fetch("/data/atm-matrix.json").then(r => r.json()), fetch("/data/atm-vn.json").then(r => r.json())]);
     } catch (e) { $("taList").innerHTML = `<p class="ta-empty">${esc(t("repErr"))}</p>`; return; }
-    window.UDATM = { verdict, matrix: M, data: D, state: () => ({ card, origin, showAll }), pick: id => pickCard(id), setCity, setShowAll: v => { showAll = v; draw(); } };
+    window.UDATM = { verdict, bankLimit, guideFor, matrix: M, data: D, state: () => ({ card, origin, showAll }), pick: id => pickCard(id), setCity, setShowAll: v => { showAll = v; draw(); } };
     $("taCity").innerHTML = `<option value="">${esc(t("cityPick"))}</option>` + Object.keys(D.cities).filter(id => D.atms.some(x => x[5] === id && !x[6])).map(id => `<option value="${id}">${esc(cityName(id))}</option>`).join("");
     $("taTotal").textContent = t("total", { n: D.atms.filter(x => !x[6]).length.toLocaleString("en-US") });
     drawNotice();
@@ -300,6 +368,7 @@
     $("taCity").onchange = e => { if (e.target.value) { $("taNote").textContent = ""; setCity(e.target.value); } };
     $("taToggle").onclick = () => { showAll = !showAll; shown = 30; draw(); };
     $("taMapBtn").onclick = () => { view = view === "map" ? "list" : "map"; $("taMap").hidden = view !== "map"; draw(); };
+    $("taList").addEventListener("toggle", e => { const d = e.target; if (d.classList && d.classList.contains("ta-how") && d.open && !d.dataset.done) { d.dataset.done = "1"; howFill(d); } }, true);
     $("taList").onclick = e => { const u = e.target.closest(".ta-used"); if (u) openReport(u.dataset.id); if (e.target.id === "taMore") { shown += 30; draw(); } };
     $("taNote").onclick = () => { if ($("taNote").classList.contains("how")) openHow(); };
     draw(); focusTile(false);

@@ -105,3 +105,32 @@ a.tg-card:hover { border-color: #b9c4d0; }
 .ta-back:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { .tg-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 360px) { .tg-grid { grid-template-columns: 1fr; } }
+
+/* v3: 4단계 판정(🟢🟡🔴⚪) · 은행 로고 칩 · 카드 조건 · ATM 사용법 · 실물 카드 사진 타일 */
+.ta-card.img.rot img { position: absolute; top: 50%; left: 50%; width: 63.05%; height: 158.6%; transform: translate(-50%, -50%) rotate(-90deg); object-fit: cover; }
+.ta-card.img { background: #F4F5F7; }
+.bk.has-logo { padding: 5px 12px; gap: 2px 8px; align-items: center; }
+.bk-logo { display: block; height: 22px; width: auto; max-width: 84px; object-fit: contain; }
+.bk.cond { border-color: #C98A00; background: #FFFBEA; color: #6B4A00; }
+.bk-cond { margin: 0 0 8px; padding: 8px 10px; border-radius: 10px; background: #FFF6D6; font-size: 13.5px; line-height: 1.55; color: #5a4100; } .bk-cond b { font-weight: 800; }
+.bk-unk h4 { margin: 8px 0 2px; font-size: 14px; }
+.ta-v-cond { border-color: #C98A00; background: #FFFBEA; }
+.ta-condline { margin: 0 0 6px; font-size: 13px; line-height: 1.5; color: #5a4100; }
+.ta-cond { padding: 0; }
+.cd { margin: 0; padding: 0; border: 0; background: none; border-radius: 0; }
+.cd summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+.cd summary i { font-style: normal; font-size: 13px; font-weight: 700; color: #5f6b78; }
+.cd[open] summary i { display: none; }
+.cd-in { padding: 0 14px 14px; }
+.cd-in h4 { margin: 12px 0 4px; font-size: 14px; color: var(--navy, #0D2C47); }
+.cd-in ul { list-style: none; margin: 0; padding: 0; }
+.cd-in li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid #efe9d8; font-size: 14px; line-height: 1.4; } .cd-in li:last-child { border-bottom: 0; }
+.cd-cond { margin: 0; padding: 9px 11px; border-radius: 10px; background: #FFF6D6; font-size: 13.5px; line-height: 1.55; color: #5a4100; }
+.cd-fine { margin: 10px 0 0; font-size: 12.5px; color: #5f6b78; }
+.ta-how { margin: 0 0 8px; padding: 0; border: 0; background: none; border-radius: 0; }
+.ta-how summary { display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 800; color: var(--navy, #0D2C47); cursor: pointer; }
+.ta-how-fam { margin: 0 0 6px; font-size: 12.5px; color: #5f6b78; }
+.ta-pin { margin: 0 0 8px; font-size: 14px; } .ta-pin b { padding: 2px 9px; border-radius: 999px; background: #0D2C47; color: #fff; }
+.ta-steps { margin: 0 0 8px; padding-left: 22px; font-size: 14px; line-height: 1.55; } .ta-steps li { margin: 0 0 3px; } .ta-steps li.warn { color: #9A3412; font-weight: 700; }
+.pinchip { display: inline-block; padding: 0 8px; border-radius: 999px; background: #0D2C47; color: #fff; font-size: 12.5px; font-weight: 700; }
+.ta-how-pw, .ta-how-none { margin: 0; font-size: 12.5px; line-height: 1.5; color: #5f6b78; }
