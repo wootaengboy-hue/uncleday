@@ -636,7 +636,7 @@ async function drawResv(el) {
     let h = inTest ? `<div class="btn-row"><button type="button" class="btn sm" data-unt="${b.id}">↩ 되돌리기</button></div>`
       : btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", own, b.customer_id || "", b.id);
     if (!inTest && tell) h = h ? h.replace(/<\/div>$/, tell + "</div>") : `<div class="btn-row">${tell}</div>`;
-    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> <small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${esc(ctShow(maskContact(b.contact)) || "연락처 없음")}</span>`, b.people + "명")}`)}
+    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> <small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold", "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}

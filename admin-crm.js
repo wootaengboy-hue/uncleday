@@ -31,6 +31,9 @@ const crmTestBadge = c => c.is_test ? ` <span class="ctag test">🧪 테스트</
 const CRM_TAGS = ["VIP", "재방문", "가족", "커플", "친구·단체", "출장", "피부관리", "마사지", "주의 필요"];
 const DONE_ST = ["visited", "settled"];
 const daysAgo = d => d ? Math.floor((Date.now() - new Date(d)) / 864e5) : null;
+// 손님이 한 칸에 "전화 / 카톡 ID / 이메일"을 같이 적은 연락처를 종류별로 나눠 보여요 (저장된 글자는 그대로 · 화면에서만 나눔)
+const ctSplit = t => { const o = { phone: [], email: [], id: [] }; String(t || "").split(/[\/,;|\n]+/).map(x => x.trim()).filter(x => x && !/^(none|null|undefined|-|없음|x|n\/a)$/i.test(x)).forEach(x => { if (/@/.test(x)) o.email.push(x); else if (/^\+?[\d\s().-]{8,}$/.test(x)) o.phone.push(x); else o.id.push(x); }); return o; };
+const ctHtml = (t, mask) => { const o = ctSplit(t), m = mask === false ? (x => x) : (x => maskContact(x)), e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); const L = [["📞", o.phone.map(m)], ["💬", o.id], ["✉️", o.email]].filter(x => x[1].length).map(x => `<span class="ct-l">${x[0]} ${x[1].map(e).join(" · ")}</span>`); return L.length ? L.join("") : ""; };
 const maskContact = c => { c = String(c || ""); const d = c.replace(/\D/g, ""); return d.length >= 8 && !/[A-Za-z@]/.test(c) ? c.replace(/\d(?=\d{4})/g, (x, i) => i < c.length - 8 ? x : "•") : c; };
 
 const custBookingIds = ids => BOOKINGS.concat(TEST_BK).filter(b => ids.includes(b.customer_id)).map(b => b.id);
@@ -102,7 +105,7 @@ async function drawCrm() {
     <tbody>${list.slice(0, 500).map(({ c, s }) => `<tr data-cid="${c.id}">
       <td class="ck"><input type="checkbox" data-sel="${c.id}" ${crmSel.has(c.id) ? "checked" : ""}></td>
       <td><b>${esc(crmName(c))}</b> <small class="hint">${LANG_KO[c.lang] || ""}</small>${crmTestBadge(c)}${(c.tags || []).length ? `<div class="crm-tags">${c.tags.map(t => `<span class="ctag">${esc(t)}</span>`).join("")}</div>` : ""}</td>
-      <td class="hint nw">${esc(maskContact(c.contact))}</td>
+      <td class="hint">${ctHtml(c.contact) || "-"}</td>
       <td class="num">${s.all}건 · <b>${s.done}회</b>${s.cancel ? `<br><small class="hint">취소·노쇼 ${s.cancel}</small>` : ""}</td>
       <td class="num">${s.paid ? vnd(s.paid) : `<span class="hint">-</span>`}</td>
       <td>${s.lastVisit ? `${s.lastVisit.slice(5).replace("-", "/")} <small class="hint">${daysAgo(s.lastVisit)}일 전</small>` : `<small class="hint">-</small>`}</td>
@@ -277,7 +280,7 @@ function drawTrash(el) {
     <div class="crm-bulk" ${trashSel.size ? "" : "hidden"}><b>${trashSel.size}명 선택</b><button class="btn sm main" id="trRestore">👁 다시 보이기</button></div>
     <div class="tscroll"><table class="t crm-tbl crm-trash"><thead><tr><th class="ck"><input type="checkbox" id="trAll" ${list.length && trashSel.size === list.length ? "checked" : ""}></th><th>손님</th><th>연락처</th><th>숨긴 때</th><th></th></tr></thead>
     <tbody>${list.map(c => `<tr data-cid="${c.id}"><td class="ck"><input type="checkbox" data-tsel="${c.id}" ${trashSel.has(c.id) ? "checked" : ""}></td>
-      <td><b>${esc(crmName(c))}</b>${crmTestBadge(c)}</td><td class="hint nw">${esc(maskContact(c.contact) || "-")}</td><td class="hint nw">${dt(c.hidden_at)}</td>
+      <td><b>${esc(crmName(c))}</b>${crmTestBadge(c)}</td><td class="hint">${ctHtml(c.contact) || "-"}</td><td class="hint nw">${dt(c.hidden_at)}</td>
       <td class="nw"><button class="btn sm" data-tr="${c.id}">👁 다시 보이기</button></td></tr>`).join("") || `<tr><td colspan="5" class="hint" style="padding:24px;text-align:center">숨긴 손님이 없어요</td></tr>`}</tbody></table></div>`;
   el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el);
   el.querySelectorAll("tr[data-cid]").forEach(tr => tr.onclick = e => { if (e.target.closest("input,button")) return; openCustomer(tr.dataset.cid); });

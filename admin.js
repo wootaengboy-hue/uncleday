@@ -678,7 +678,7 @@ async function openBooking(id) {
         </div>
         <div class="three">
           <label class="f"><span>손님 이름</span><input id="eName" value="${esc(b.customer_name || "")}"></label>
-          <label class="f"><span>연락처</span><input id="eContact" value="${esc(b.contact || "")}"></label>
+          <label class="f"><span>연락처</span><input id="eContact" value="${esc(b.contact || "")}"><div class="ct-parts" id="eCtParts">${ctHtml(b.contact, false)}</div></label>
           <label class="f"><span>손님 언어 · 경로</span><div style="display:flex;gap:6px"><select id="eLang">${Object.entries(LANG_KO).map(([k, n]) => `<option value="${k}" ${k === b.lang ? "selected" : ""}>${n}</option>`).join("")}</select><select id="eSrc">${Object.entries(SRC).map(([k, n]) => `<option value="${k}" ${k === b.source ? "selected" : ""}>${n}</option>`).join("")}</select></div></label>
         </div>
         <label class="f"><span>손님 요청사항 (업체에도 보여요)</span><textarea id="eNote">${esc(b.note || "")}</textarea></label>
@@ -697,7 +697,7 @@ async function openBooking(id) {
   $("ov").onclick = e => { if (e.target.id === "ov") close(); };
 
   const fillMenus = () => { const s = shopById($("eShop").value); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; };
-  fillMenus(); $("eShop").onchange = fillMenus;
+  fillMenus(); $("eShop").onchange = fillMenus; $("eContact").oninput = () => { $("eCtParts").innerHTML = ctHtml($("eContact").value, false); };
 
   function drawTop() {
     $("pSt").innerHTML = stBadge(b.status) + (typeof chgBadge === "function" ? chgBadge(b) : "");
