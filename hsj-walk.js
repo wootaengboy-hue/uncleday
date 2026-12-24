@@ -35,7 +35,7 @@
     // L · T 모양 계단을 걷는 길 (2층): 올라갈 때 = 1층 쪽 끝 → 2층 입구 · 내려갈 때 = 2층 입구 → 1층 쪽 끝 · z = 구멍 안 높이(2층 바닥 0 · 아래로 PIT)
     function stairWalk(f, name, nearPt, down) {
       var D = U.data[f], S = D && D.stairShapes, k, best = null;
-      if (!S || !name) return null;
+      if (f !== 2 || !S || !name) return null;   // 계단 안 걷기 연출은 2층 그림(바닥 구멍)에서만 · 1층 모양은 그리기만 해요
       for (k = 0; k < S.length; k++) if (S[k].name === name) {
         var w = 0, bd = 1e9; S[k].in2.forEach(function (p, q) { var d = Math.hypot(p[0] - nearPt[0], p[1] - nearPt[1]); if (d < bd) { bd = d; w = q; } });
         var sp = HSJ.stairPath(D, k, w), pts = sp.pts, z = sp.rho.map(function (r) { return (r - 1) * HSJ.PIT; });

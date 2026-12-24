@@ -6,7 +6,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 M = json.load(open("data/markets.json", encoding="utf-8"))
 SITE = "https://www.uncleday.com"
 V_CSS = "20261225i"
-V_JS = "20261225k"
+V_JS = "20261226a"
 e = html.escape
 HAS_MAP = os.path.exists("data/hansijang.json")
 tpl = open("travel/index.html", encoding="utf-8").read()
