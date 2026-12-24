@@ -497,6 +497,24 @@ function logState(l) {
 const rsBadge = (k, label) => `<span class="rs rs-${k}">${label || RS[k]}</span>`;
 
 /* ----- 📅 예약관리 목록 (확정 전 손님 + 모든 예약) ----- */
+// 🔀 줄 순서: 처리할 일이 위로 — ① 문의중 · 예약 대기 ② 예약 보류 ③ 예약 확정(방문이 가까운 순) ④ 방문 완료 ⑤ 취소 · 확정 후 취소 · 직접 예약으로 종료 (맨 아래)
+//   묶음 안에서는 기록일 최신순 · 기록일/방문 머리의 ↕ 로 직접 고르면 묶음 순서 대신 그 값으로 전체를 정렬해요 (화면 순서만 · DB · 예약 상태는 안 바뀜)
+const RV_GRP = { ask: 1, wait: 1, hold: 2, ok: 3, done: 4, cxb: 5, cx: 5, direct: 5 };
+function resvOrder(P, B, sort) {
+  const today = vnToday(), items = [...P.map((p, i) => ({ p, i, s: p.s, rec: p.l.at || "", vis: p.l.wish_date || "" })), ...B.map(x => ({ b: x, s: x.s, rec: x.b.created_at || "", vis: x.b.visit_date ? x.b.visit_date + (x.b.visit_time || "") : "" }))];
+  // (B 줄의 b 는 { b, s } 모양 그대로예요 — rowB 가 그대로 받아요)
+  const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  if (sort && sort.k) {
+    const key = it => sort.k === "visit" ? it.vis : it.rec, dir = sort.dir === "asc" ? 1 : -1;
+    return items.sort((a, b) => { const ka = key(a), kb = key(b); if (!ka && !kb) return cmpStr(b.rec, a.rec); if (!ka) return 1; if (!kb) return -1; return dir * cmpStr(ka, kb) || cmpStr(b.rec, a.rec); });
+  }
+  const up = it => (it.vis || "9999").slice(0, 10) >= today;
+  return items.sort((a, b) => {
+    const ga = RV_GRP[a.s.k] || 1, gb = RV_GRP[b.s.k] || 1; if (ga !== gb) return ga - gb;
+    if (ga === 3) { const ua = up(a), ub = up(b); if (ua !== ub) return ua ? -1 : 1; const c = ua ? cmpStr(a.vis, b.vis) : cmpStr(b.vis, a.vis); if (c) return c; }
+    return cmpStr(b.rec, a.rec);
+  });
+}
 // 상담에서 반영(문의중 · 예약)했지만 아직 예약이 없는 손님 + 모든 예약 (확정 · 취소해도 줄이 남아요)
 async function resvLogs() {
   const r = await sb.from("customer_logs").select("*").eq("kind", "crm").order("id", { ascending: false }).limit(2000);
@@ -582,7 +600,11 @@ async function drawResv(el) {
   const statusSel = td0 ? [] : fnOn(bkF.col, "status") ? bkF.col.status : OK_SUB.includes(f) ? ["ok"] : f === "cancel" ? ["cxb", "cx"] : f && f !== "test" ? [f] : [];
   const changed = x => !!x.b && wasChanged(x.b);
   const ok = x => colOk(x) && (!statusSel.length || statusSel.includes(x.s.k)) && (f !== "okY" || changed(x)) && (f !== "okN" || !changed(x));
-  const P = viewP.filter(ok), B = viewB.filter(ok);
+  let P = viewP.filter(ok), B = viewB.filter(ok);
+  // 🧹 '취소 · 종료 포함'이 꺼져 있으면 취소(확정 전 · 후) · 직접 예약으로 종료 줄은 숨겨요 — 위 상태 칩 · 상태 깔때기 · 숫자 카드로 고른 때는 그 줄이 보여요(칩이 우선) · 테스트 보관함 · 할 일 보기는 그대로
+  const X_ST = ["cxb", "cx", "direct"], hideX = !bkF.inclX && !inTest && !kpiOn && !td0 && !statusSel.length;
+  const nHidX = hideX ? P.filter(x => X_ST.includes(x.s.k)).length + B.filter(x => X_ST.includes(x.s.k)).length : 0;
+  if (hideX) { P = P.filter(x => !X_ST.includes(x.s.k)); B = B.filter(x => !X_ST.includes(x.s.k)); }
   // 상태 칩 · 상태 깔때기를 바꿨는데 고른 카드와 겹치는 예약이 하나도 없으면 카드 선택을 풀어요
   if (kpiOn && bkF.kpiChk) {
     bkF.kpiChk = false;
@@ -595,7 +617,9 @@ async function drawResv(el) {
   const kmsg = bkF.kpiMsg || ""; bkF.kpiMsg = "";
   const filtered = !!(fnAny(bkF.col) || (!inTest && (qq || bkF.from || bkF.to || stG)));
   const sel = { ...bkF.col, status: statusSel };
-  const heads = ["", fnHead("rec", "기록일", sel), fnHead("cust", "손님", sel), fnHead("shop", "업체", sel), "메뉴", fnHead("visit", "희망 날짜", sel), td0 ? "상태" : fnHead("status", "상태", sel), ""];
+  // ↕ 기록일 · 방문 정렬 (직접 고르면 묶음 순서 대신 그 값으로 전체를 정렬 · '기본 정렬로'로 되돌려요)
+  const sortBtn = k => { const on = bkF.sort && bkF.sort.k === k; return `<button type="button" class="rv-sortb${on ? " on" : ""}" data-rvsort="${k}" title="${k === "rec" ? "기록일" : "방문일"} 정렬 (누를 때마다 방향이 바뀌어요)" aria-label="${k === "rec" ? "기록일" : "방문일"} 정렬${on ? (bkF.sort.dir === "asc" ? " · 오래된순" : " · 최신순") : ""}">${on ? (bkF.sort.dir === "asc" ? "▲" : "▼") : "↕"}</button>`; };
+  const heads = ["", fnHead("rec", "기록일", sel) + sortBtn("rec"), fnHead("cust", "손님", sel), fnHead("shop", "업체", sel), "메뉴", fnHead("visit", "희망 날짜", sel) + sortBtn("visit"), td0 ? "상태" : fnHead("status", "상태", sel), ""];
   const td = (label, html) => `<td data-l="${label}"><div>${html}</div></td>`;
   const cardBtn = attr => `<button class="btn sm" ${attr}>👤 고객 기록 열기</button>`;
   // 상태별 버튼 · cust/book 은 누가 어떤 줄인지 (book 이 비면 예약이 아직 없는 손님 · ok 는 그 줄의 확정 버튼)
@@ -660,6 +684,8 @@ async function drawResv(el) {
     : `<div class="toolbar" style="margin-top:6px">
       <input type="search" id="bkQ" placeholder="예약번호, 손님 이름, 연락처, 업체" value="${esc(bkF.q)}">
       <label class="hint">방문일 <input type="date" id="bkFrom" value="${bkF.from}"> ~ <input type="date" id="bkTo" value="${bkF.to}"></label>
+      <label class="hint rv-inclx"><input type="checkbox" id="bkInclX" ${bkF.inclX ? "checked" : ""}> 취소 · 종료 포함${!bkF.inclX && nHidX ? ` <small>(${nHidX}건 숨김)</small>` : ""}</label>
+      <button class="btn sm" id="bkSortDef" ${bkF.sort ? "" : "disabled"} title="묶음 순서(처리할 일이 위로)로 되돌려요">↺ 기본 정렬로</button>
       <button class="btn main" id="bkNew">＋ 예약 직접 등록</button>
       <button class="btn" id="bkExp">⬇ 엑셀(CSV)</button>
     </div>`}
@@ -669,9 +695,12 @@ async function drawResv(el) {
     ${filtered ? `<p class="hint" style="margin:0 0 8px">조건에 맞는 <b>${P.length + B.length}건</b>만 보는 중 <button type="button" class="btn sm" id="rvColOff">필터 지우기</button></p>` : ""}
     <div class="bk-selbar"><span class="hint">${inTest ? "테스트를 풀 줄은 왼쪽 네모를 골라요" : "테스트한 손님 · 예약은 왼쪽 네모를 골라 옮겨요"}</span><button type="button" class="btn sm" id="rvSelAll">보이는 것 전부 고르기</button><button type="button" class="btn sm main" id="rvToTest" ${RESV_SEL.size ? "" : "disabled"}><span>${goText()}</span></button></div>
     <div class="tscroll"><table class="t rv-tbl fn-tbl rv-flt bk-tbl"><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead>
-    <tbody>${[false, true].map(last => P.map((p, i) => (p.s.k === "direct") === last ? rowP(p, i) : "").join("") + B.filter(x => (x.s.k === "direct") === last).map(rowB).join("")).join("") || `<tr><td colspan="8" data-l="" class="hint" style="padding:24px;text-align:center">${filtered || kpiOn ? "조건에 맞는 손님이 없어요" : bkF.chip ? label[bkF.chip] + " 손님이 없어요" : "예약이 없어요"}</td></tr>`}</tbody></table></div>
+    <tbody>${resvOrder(P, B, bkF.sort).map(it => it.p ? rowP(it.p, it.i) : rowB(it.b)).join("") || `<tr><td colspan="8" data-l="" class="hint" style="padding:24px;text-align:center">${filtered || kpiOn ? "조건에 맞는 손님이 없어요" : bkF.chip ? label[bkF.chip] + " 손님이 없어요" : "예약이 없어요"}</td></tr>`}</tbody></table></div>
     <p class="hint" style="margin:12px 0 40px">상담에서 반영한 손님과 모든 예약이에요. <b>✅ 예약 확정</b>을 누르면 손님 사이트 채팅에 확정 안내가 가요. 업체에 직접 예약한 손님은 <b>직접 예약으로 종료</b>를 눌러 주세요. 흔적: 📨 업체에 알림 · 🏪 업체가 링크로 답함 · 📣 손님에게 안내 · 🙋 손님이 방문 확인 · ⭐ 후기.</p>`;
   resvBkBind(el);
+  const cx = $("bkInclX"); if (cx) cx.onchange = () => { bkF.inclX = cx.checked; drawBookings(); };
+  const sd = $("bkSortDef"); if (sd) sd.onclick = () => { bkF.sort = ""; drawBookings(); };
+  el.querySelectorAll("[data-rvsort]").forEach(x => x.onclick = e => { e.stopPropagation(); const k = x.dataset.rvsort, cur = bkF.sort; bkF.sort = cur && cur.k === k ? { k, dir: cur.dir === "desc" ? "asc" : "desc" } : { k, dir: k === "visit" ? "asc" : "desc" }; drawBookings(); });
   const bar = el.querySelector(".rv-filter");
   if (bar) { bar.scrollLeft = barX; const on = bar.querySelector(".on"); if (on) { const a = on.getBoundingClientRect(), c = bar.getBoundingClientRect(); if (a.left < c.left || a.right > c.right) bar.scrollLeft += a.left - c.left - 8; } }
   const by = id => BOOKINGS.find(b => b.id === id), again = () => drawBookings();

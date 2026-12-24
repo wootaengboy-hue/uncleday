@@ -479,7 +479,7 @@ function drawDash() {
 }
 
 /* ===== 예약 목록 ===== */
-const BKF0 = { st: "all", q: "", from: "", to: "", todo: "", col: {}, chip: "" };   // chip: 위 상태 칩 · col: 표 첫 줄에서 고른 값 (바꿀 때는 새 객체로)
+const BKF0 = { st: "all", q: "", from: "", to: "", todo: "", col: {}, chip: "", sort: "", inclX: false };   // chip: 위 상태 칩 · col: 표 첫 줄에서 고른 값 (바꿀 때는 새 객체로)
 let bkF = { ...BKF0 };
 // 정산 화면에서 넘어올 때 쓰는 조건 (bkF.st)
 const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b.status === "confirmed"],
