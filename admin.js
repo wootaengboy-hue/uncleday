@@ -647,11 +647,11 @@ async function openBooking(id) {
           <div class="btn-row" id="toldRow" hidden><button class="btn sm" id="toldShop">✔ 업체 알림 완료로 기록</button><span class="hint" id="toldAt"></span></div>
           <div class="hint">업체는 링크에서 로그인 없이 <b>수락 / 불가 / 방문 완료(+금액)</b>만 눌러요. 누르면 시간과 함께 아래 기록에 남아요.</div>
         </div>
-        <div class="box"><h3>🙋 손님에게 안내</h3>
-          <div class="hint">${esc(b.contact || "")} · ${LANG_KO[b.lang] || b.lang}${b.customer_id ? ` · <a href="#" id="toCust">👤 손님 카드 보기</a>` : ""}${b.marketing_ok ? " · ✅ 안내 동의" : ""}</div>
+        <div class="box cust-box" id="custBox"><h3>🙋 손님에게 안내</h3>
+          <div class="cb-ct"><span class="cb-ctx">${b.contact ? (typeof ctHtml === "function" && ctHtml(b.contact)) || `📞 ${esc(b.contact)}` : "📞 연락처 없음"} · 🌐 ${esc(LANG_KO[b.lang] || b.lang || "-")}${b.marketing_ok ? " · ✅ 안내 동의" : ""}</span>${b.customer_id && typeof openCustomer === "function" ? `<button type="button" class="btn sm cb-card" id="toCust">👤 손님 카드 보기</button>` : ""}</div>
           ${b.coupon_code ? `<div class="warn" style="margin:6px 0">🎟 손님이 쿠폰 코드 <b>${esc(b.coupon_code)}</b>를 적었어요 → 고객 탭 쿠폰 목록에서 확인하고 <b>사용 처리</b>해 주세요</div>` : ""}
           <pre class="msg-prev" id="custMsg"></pre>
-          <div class="btn-row">
+          <div class="cb-btns">
             <button class="btn main" id="copyCust">📋 안내 메시지 복사 (보낸 걸로 기록)</button>
             <button class="btn sm" id="copyVo">예약확인증 링크만 복사</button>
             <a class="btn sm" href="booking.html#${esc(b.customer_token)}" target="_blank" rel="noopener">예약확인증 보기</a>

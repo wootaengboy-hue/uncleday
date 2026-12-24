@@ -336,6 +336,10 @@ table.t tfoot td{font-weight:800;background:#fafbfc}
 .login-card .lnk{background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
 .calc>*,.two>*,.panel-body>*,.box>*{min-width:0}
 .msg-prev{overflow-wrap:anywhere}
+/* 예약 상세 '손님에게 안내' 정돈 (12/25) */
+#custBox{gap:10px}#custBox .cb-ct{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:13.5px;line-height:1.5;margin:0}#custBox .cb-ctx{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.cb-ctx .ct-l{display:inline-block;margin:0 10px 0 0}#custBox .cb-card{flex:none;min-height:36px;background:#fff;border:1px solid var(--line);color:#0F2A44;font-weight:700}
+#custBox .msg-prev{margin:0;max-height:calc(20 * 1.5em + 22px);overflow:auto;line-height:1.5;padding:10px 12px}
+#custBox .cb-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}#custBox .cb-btns .btn{min-height:44px;height:auto;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.3;padding:8px 12px;margin:0;text-decoration:none}#custBox .cb-btns .btn.main{grid-column:1/-1}#custBox .cb-btns a.btn,#custBox .cb-btns button.btn:not(.main){background:#fff;border:1px solid var(--line);color:#0F2A44;font-weight:700}#custBox .cb-btns a.btn:visited{color:#0F2A44}
 @media (max-width:760px){
   .calc{grid-template-columns:1fr}
   .tscroll table.t{min-width:760px}
@@ -1189,7 +1193,7 @@ textarea.ed-ta:focus{overflow:auto}
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
 window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261203a", "admin-verify": "20261225a", "admin-contract-default": "20261222a", "admin-contract": "20261222b", "admin-esign": "20261222d", "admin-atm": "20261224a", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261224b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261206k", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
 </script>
-<script src="admin.js?v=20261225h"></script>
+<script src="admin.js?v=20261225j"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>
