@@ -244,6 +244,7 @@ const cancelNo = (b, after) => confirmBox("취소 요청을 거절할까요?", (
 /* ----- 예약 탭: 취소 요청 목록 + 보기 전환 ----- */
 /* ----- 예약관리 맨 위 숫자 요약 (KPI) · 방문일 기준 ----- */
 let KPI_P = "month";
+let RV_CNT = null, RV_SELOPEN = false;   // 처리 필요 카드의 상태별 개수 · 휴대폰 '선택 · 테스트 도구' 펼침
 let KPI_OPEN = false; try { KPI_OPEN = localStorage.getItem("ud_kpi_open") === "1"; } catch (e) {}
 const KPI_PER = [["today", "오늘"], ["week", "이번 주"], ["month", "이번 달"], ["lastm", "지난달"], ["all", "전체"]];
 function kpiRange(p) {
@@ -296,6 +297,14 @@ function kpiHtml(clickable) {
     : `<div class="kpi ${c || ""}"><small>${t}</small><b>${b}</b><em>${e}</em></div>`;
   const per = (KPI_PER.find(x => x[0] === KPI_P) || [])[1] || "";
   const head = `<button type="button" class="kpi-tg ${KPI_OPEN ? "on" : ""}" id="kpiTg" aria-expanded="${KPI_OPEN}"><span>📊 예약 숫자 요약 <small>${per} · 예약 ${A.length}건 · ${ppl(A)}명${bad ? ` · 취소·노쇼 ${bad}건 ${ppl(cx) + ppl(ns)}명` : ""}${need ? ` · 방문 확인 ${need}` : ""}</small></span><i>${KPI_OPEN ? "접기 ▴" : "펼치기 ▾"}</i></button>`;
+  const topCard = `<div class="kpi kpi-top"><small>예약 많은 업체</small>${top.length ? top.map(([n, v], i) => { const o = clickable && bkF.kpi === "shop" && bkF.kpiShop === n; return clickable ? `<button type="button" class="kt kt-btn ${o ? "on" : ""}" data-kpic="shop" data-kshop="${esc(n)}" aria-pressed="${o}"><span>${i + 1}. ${esc(n)}</span><b>${v.n}건 · ${v.p}명</b></button>` : `<div class="kt"><span>${i + 1}. ${esc(n)}</span><b>${v.n}건 · ${v.p}명</b></div>`; }).join("") : `<em>-</em>`}</div>`;
+  // 방문 예정(오늘 · 내일 확정) · 처리 필요: 화면에 있는 BOOKINGS 로만 계산 (🧪 테스트 · 취소 · 종료 건은 빠져요)
+  const tdy = vnToday(), tmr = new Date(Date.parse(tdy + "T00:00:00Z") + 864e5).toISOString().slice(0, 10);
+  const vis = BOOKINGS.filter(b => managed(b) && b.status === "confirmed" && (b.visit_date === tdy || b.visit_date === tmr)).sort((a, b) => (a.visit_date + (a.visit_time || "99")).localeCompare(b.visit_date + (b.visit_time || "99")));
+  const rvB = (go, label, n) => { const z = n === 0; return clickable && !z ? `<button type="button" class="kt kt-btn" data-rvgo="${go}"><span>${label}</span><b>${n}건</b></button>` : `<div class="kt"><span>${label}</span><b>${n}건</b></div>`; };
+  const visCard = `<div class="kpi kpi-vis"><small>오늘 · 내일 방문 예정 <em>${vis.length}건</em></small>${vis.length ? vis.slice(0, 5).map(b => { const d = b.visit_date === tdy ? "오늘" : "내일", tx = `${d} ${esc(b.visit_time || "시간 미정")} · ${esc(shopName(b))} · ${esc(b.customer_name || "")}`;
+    return clickable ? `<button type="button" class="kt kt-btn" data-kvd="${esc(b.visit_date)}"><span>${tx}</span><b>${+b.people || 0}명</b></button>` : `<div class="kt"><span>${tx}</span><b>${+b.people || 0}명</b></div>`; }).join("") + (vis.length > 5 ? `<em class="hint">외 ${vis.length - 5}건 · 아래 표에서 날짜를 눌러 보세요</em>` : "") : `<em>예정된 방문이 없어요</em>`}</div>`;
+  const cnt = RV_CNT || {}, needCard = `<div class="kpi kpi-need"><small>처리 필요</small>${rvB("ask", "문의중", cnt.ask || 0)}${rvB("hold", "예약 보류", cnt.hold || 0)}${rvB("creq", "손님 취소 요청", cancelReqs().length)}</div>`;
   if (!KPI_OPEN) return `<div class="kpi-wrap">${head}</div>`;
   return `<div class="kpi-wrap">${head}<div class="kpi-body"><div class="kpi-bar"><div class="bk-views kpi-per">${KPI_PER.map(([v, n]) => `<button type="button" class="chip ${KPI_P === v ? "on" : ""}" data-kpip="${v}">${n}</button>`).join("")}</div><span class="hint">방문일 기준 · 🧪 테스트 제외 · 취소 · 노쇼 · 업체 불가는 건수에서 뺐어요</span></div>
     <div class="kpis kpi-row">
@@ -305,10 +314,9 @@ function kpiHtml(clickable) {
       ${k("방문 완료", done.length + "건", `${ppl(done)}명 · ${A.length ? Math.round(done.length / A.length * 100) : 0}%`, "", "done")}
       ${k("취소 · 노쇼", `${bad}건 · ${ppl(cx) + ppl(ns)}명`, `취소 ${cx.length}건 ${ppl(cx)}명 · 노쇼 ${ns.length}건 ${ppl(ns)}명 · ${rate}%`, bad ? "alert" : "", "bad")}
       ${k("방문 확인 필요", need + "건", "손님에게 '다녀왔어요'를 물어볼 예약", need ? "alert" : "", "need")}
-      <div class="kpi kpi-top"><small>예약 많은 업체</small>${top.length ? top.map(([n, v], i) => { const o = clickable && bkF.kpi === "shop" && bkF.kpiShop === n; return clickable ? `<button type="button" class="kt kt-btn ${o ? "on" : ""}" data-kpic="shop" data-kshop="${esc(n)}" aria-pressed="${o}"><span>${i + 1}. ${esc(n)}</span><b>${v.n}건 · ${v.p}명</b></button>` : `<div class="kt"><span>${i + 1}. ${esc(n)}</span><b>${v.n}건 · ${v.p}명</b></div>`; }).join("") : `<em>-</em>`}</div>
-    </div></div></div>`;
+    </div><div class="kpi-trio">${topCard}${visCard}${needCard}</div></div></div>`;
 }
-document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("#kpiTg"); if (g) { KPI_OPEN = !KPI_OPEN; try { localStorage.setItem("ud_kpi_open", KPI_OPEN ? "1" : "0"); } catch (x) {} if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); return; } const kc = e.target.closest && e.target.closest("[data-kpic]"); if (kc && typeof bkF !== "undefined") { const key = kc.dataset.kpic, sh = kc.dataset.kshop || ""; if (bkF.kpi === key && (bkF.kpiShop || "") === sh) { bkF.kpi = ""; bkF.kpiShop = ""; } else { bkF.kpi = key; bkF.kpiShop = sh; KPI_SCROLL = true; } KPI_FOCUS = e.detail === 0 ? { key, sh } : null; bkF.kpiChk = false; bkF.kpiMsg = ""; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); return; } const c = e.target.closest && e.target.closest("[data-kpip]"); if (c) { KPI_P = c.dataset.kpip; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); } });
+document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("#kpiTg"); if (g) { KPI_OPEN = !KPI_OPEN; try { localStorage.setItem("ud_kpi_open", KPI_OPEN ? "1" : "0"); } catch (x) {} if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); return; } const kv = e.target.closest && e.target.closest("[data-kvd]"); if (kv && typeof bkF !== "undefined") { bkF.from = bkF.to = kv.dataset.kvd; bkF.kpi = ""; bkF.kpiShop = ""; bkF.chip = ""; if (bkF.col) delete bkF.col.status; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); setTimeout(() => { const t = document.querySelector("#tab-bk .tscroll"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; } const rg = e.target.closest && e.target.closest("[data-rvgo]"); if (rg && typeof bkF !== "undefined") { const g = rg.dataset.rvgo; if (g === "creq") { const c = document.querySelector("#tab-bk .cx-box"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; } bkF.chip = g; bkF.from = ""; bkF.to = ""; bkF.q = ""; bkF.kpi = ""; bkF.kpiShop = ""; if (bkF.col) delete bkF.col.status; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); setTimeout(() => { const t = document.querySelector("#tab-bk .tscroll"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; } const kc = e.target.closest && e.target.closest("[data-kpic]"); if (kc && typeof bkF !== "undefined") { const key = kc.dataset.kpic, sh = kc.dataset.kshop || ""; if (bkF.kpi === key && (bkF.kpiShop || "") === sh) { bkF.kpi = ""; bkF.kpiShop = ""; } else { bkF.kpi = key; bkF.kpiShop = sh; KPI_SCROLL = true; } KPI_FOCUS = e.detail === 0 ? { key, sh } : null; bkF.kpiChk = false; bkF.kpiMsg = ""; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); return; } const c = e.target.closest && e.target.closest("[data-kpip]"); if (c) { KPI_P = c.dataset.kpip; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); } });
 function resvBkHead() {
   const list = cancelReqs();
   return `<div class="bk-views" role="tablist">${[["list", "📋 목록"], ["month", "📅 월별 보기"]].map(([k, n]) => `<button class="chip ${bkView === k ? "on" : ""}" data-bkv="${k}">${n}</button>`).join("")}</div>
@@ -678,22 +686,23 @@ async function drawResv(el) {
   const oldBar = el.querySelector(".rv-filter"), barX = oldBar ? oldBar.scrollLeft : 0;
   const chips = td0 ? `<div class="notice warn" style="margin:12px 0 8px"><span class="grow">${td0[1]} <b>${td0[2]}</b> 만 보는 중</span><button class="btn sm" id="rvTodoOff">전체 보기</button></div>`
     : `<div class="crm-segs rv-filter">${chip("", "전체", allP.length + allB.length)}${Object.entries(RS).map(([k, v]) => k === "cx" ? "" : k === "cxb" ? chip("cancel", "취소", nCx, CX.includes(bkF.chip)) : k === "ok" ? chip("ok", v, count.ok || 0, OK_SUB.includes(bkF.chip)) : chip(k, v, count[k] || 0)).join("")}${chip("test", "🧪 테스트 보관함", nTest)}</div>${CX.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("cancel", "전체 취소", nCx)}${chip("cxb", RS.cxb, count.cxb || 0)}${chip("cx", RS.cx, count.cx || 0)}</div>` : ""}${OK_SUB.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("ok", "전체", count.ok || 0)}${chip("okY", "변경 있음", nChg)}${chip("okN", "변경 없음", (count.ok || 0) - nChg)}</div>` : ""}`;
+  RV_CNT = {}; [...allP, ...allB].forEach(x => RV_CNT[x.s.k] = (RV_CNT[x.s.k] || 0) + 1);
   el.innerHTML = chips + resvBkHead() + `
     ${stG ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow"><b>${stG[1]}</b> 만 보는 중</span><button class="btn sm" id="stOff">전체 보기</button></div>` : ""}
     ${inTest ? `<p class="hint" style="margin:12px 0">테스트로 옮긴 손님 · 예약이에요. 대시보드 · 정산 · 목록 · 할 일에 들어가지 않아요. 지운 게 아니라서 언제든 되돌릴 수 있어요.</p>${testB.length ? `<div class="btn-row" style="margin:0 0 8px"><button type="button" class="btn sm" id="testBackAll">예약 ${testB.length}건 전부 되돌리기</button></div>` : ""}`
-    : `<div class="toolbar" style="margin-top:6px">
+    : `<div class="toolbar rv-tools" style="margin-top:6px">
       <input type="search" id="bkQ" placeholder="예약번호, 손님 이름, 연락처, 업체" value="${esc(bkF.q)}">
-      <label class="hint">방문일 <input type="date" id="bkFrom" value="${bkF.from}"> ~ <input type="date" id="bkTo" value="${bkF.to}"></label>
-      <label class="hint rv-inclx"><input type="checkbox" id="bkInclX" ${bkF.inclX ? "checked" : ""}> 취소 · 종료 포함${!bkF.inclX && nHidX ? ` <small>(${nHidX}건 숨김)</small>` : ""}</label>
-      <button class="btn sm" id="bkSortDef" ${bkF.sort ? "" : "disabled"} title="묶음 순서(처리할 일이 위로)로 되돌려요">↺ 기본 정렬로</button>
-      <button class="btn main" id="bkNew">＋ 예약 직접 등록</button>
-      <button class="btn" id="bkExp">⬇ 엑셀(CSV)</button>
+      <div class="rv-dates"><span class="rv-dl">방문일</span><div class="rv-d2"><input type="date" id="bkFrom" value="${bkF.from}" aria-label="방문일 시작"><i>~</i><input type="date" id="bkTo" value="${bkF.to}" aria-label="방문일 끝"></div></div>
+      <div class="rv-r3"><label class="rv-inclx"><input type="checkbox" id="bkInclX" ${bkF.inclX ? "checked" : ""}><span>취소 · 종료 포함${!bkF.inclX && nHidX ? ` <small>(${nHidX}건 숨김)</small>` : ""}</span></label>
+      <button class="btn sm" id="bkSortDef" ${bkF.sort ? "" : "disabled"} title="묶음 순서(처리할 일이 위로)로 되돌려요">↺ 기본 정렬로</button></div>
+      <div class="rv-r4"><button class="btn main" id="bkNew">＋ 예약 직접 등록</button>
+      <button class="btn" id="bkExp">⬇ 엑셀(CSV)</button></div>
     </div>`}
     ${V97 ? "" : `<p class="notice warn">예약 확정을 쓰려면 <code>${RESV_NEED}</code></p>`}
     ${kmsg ? `<p class="hint" style="margin:8px 0">ℹ️ ${esc(kmsg)}</p>` : ""}
     ${kpiOn ? `<p class="hint kpi-note" id="kpiInfo" style="margin:8px 0">📊 <b>${esc(kpiName(bkF.kpi, bkF.kpiShop))}</b> ${P.length + B.length}건만 보는 중 <button type="button" class="btn sm" id="kpiOff">필터 지우기</button>${kpiBad ? ` <b style="color:var(--danger)">⚠ 카드 숫자와 달라요 (${kpiCardN(bkF.kpi, bkF.kpiShop)}건)</b>` : ""}</p>` : ""}
     ${filtered ? `<p class="hint" style="margin:0 0 8px">조건에 맞는 <b>${P.length + B.length}건</b>만 보는 중 <button type="button" class="btn sm" id="rvColOff">필터 지우기</button></p>` : ""}
-    <div class="bk-selbar"><span class="hint">${inTest ? "테스트를 풀 줄은 왼쪽 네모를 골라요" : "테스트한 손님 · 예약은 왼쪽 네모를 골라 옮겨요"}</span><button type="button" class="btn sm" id="rvSelAll">보이는 것 전부 고르기</button><button type="button" class="btn sm main" id="rvToTest" ${RESV_SEL.size ? "" : "disabled"}><span>${goText()}</span></button></div>
+    <div class="bk-selbar ${RV_SELOPEN || RESV_SEL.size ? "open" : ""}"><button type="button" class="btn rv-seltg" id="rvSelTg" aria-expanded="${RV_SELOPEN || RESV_SEL.size ? "true" : "false"}">선택 · 테스트 도구 <i>▾</i></button><div class="rv-selbody"><span class="hint">${inTest ? "테스트를 풀 줄은 왼쪽 네모를 골라요" : "테스트한 손님 · 예약은 왼쪽 네모를 골라 옮겨요"}</span><button type="button" class="btn sm" id="rvSelAll">보이는 것 전부 고르기</button><button type="button" class="btn sm main" id="rvToTest" ${RESV_SEL.size ? "" : "disabled"}><span>${goText()}</span></button></div></div>
     <div class="tscroll"><table class="t rv-tbl fn-tbl rv-flt bk-tbl"><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead>
     <tbody>${resvOrder(P, B, bkF.sort).map(it => it.p ? rowP(it.p, it.i) : rowB(it.b)).join("") || `<tr><td colspan="8" data-l="" class="hint" style="padding:24px;text-align:center">${filtered || kpiOn ? "조건에 맞는 손님이 없어요" : bkF.chip ? label[bkF.chip] + " 손님이 없어요" : "예약이 없어요"}</td></tr>`}</tbody></table></div>
     <p class="hint" style="margin:12px 0 40px">상담에서 반영한 손님과 모든 예약이에요. <b>✅ 예약 확정</b>을 누르면 손님 사이트 채팅에 확정 안내가 가요. 업체에 직접 예약한 손님은 <b>직접 예약으로 종료</b>를 눌러 주세요. 흔적: 📨 업체에 알림 · 🏪 업체가 링크로 답함 · 📣 손님에게 안내 · 🙋 손님이 방문 확인 · ⭐ 후기.</p>`;
@@ -738,7 +747,9 @@ async function drawResv(el) {
     toast({ wait: "예약 대기로 바꿨어요", hold: "예약 보류로 바꿨어요", ask: "문의중으로 되돌렸어요", cancel: "확정 전 취소로 정리했어요" }[m]); after();
   };
   el.querySelectorAll("[data-mark]").forEach(x => x.onclick = () => mark(x, x.dataset.mark));
-  const selBtn = () => { $("rvToTest").disabled = !RESV_SEL.size; $("rvToTest").querySelector("span").innerHTML = goText(); };
+  const selBar = () => { const bar = document.querySelector(".bk-selbar"); if (bar) { const o = RV_SELOPEN || RESV_SEL.size > 0; bar.classList.toggle("open", o); const g = $("rvSelTg"); if (g) g.setAttribute("aria-expanded", String(o)); } };
+  const selTg = $("rvSelTg"); if (selTg) selTg.onclick = () => { RV_SELOPEN = !(RV_SELOPEN || RESV_SEL.size > 0); selBar(); };
+  const selBtn = () => { selBar(); $("rvToTest").disabled = !RESV_SEL.size; $("rvToTest").querySelector("span").innerHTML = goText(); };
   el.querySelectorAll(".rv-tbl .bk-pick").forEach(x => x.onclick = e => e.stopPropagation());
   el.querySelectorAll("[data-rsel]").forEach(x => x.onchange = () => { x.checked ? RESV_SEL.add(x.dataset.rsel) : RESV_SEL.delete(x.dataset.rsel); selBtn(); });
   $("rvSelAll").onclick = () => { const all = shown.size && [...shown].every(k => RESV_SEL.has(k)); shown.forEach(k => all ? RESV_SEL.delete(k) : RESV_SEL.add(k)); el.querySelectorAll("[data-rsel]").forEach(x => x.checked = RESV_SEL.has(x.dataset.rsel)); selBtn(); };
