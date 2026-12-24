@@ -698,7 +698,9 @@ def treat_rows(t, xs):
         for m in (x.get("menu") or []):
             if not pok(m): continue
             nm = tx(m.get("name")) + " " + lang(m.get("name"), "en")
-            if re.search(t["pat"], nm, re.I) and not (t["no"] and re.search(t["no"], nm, re.I)): out.append((x, m))
+            if t.get("fn"):   # 페이셜처럼 메뉴 이름 + 업체 분야로 가르는 시술 (tools/treatments.py)
+                if t["fn"](x, tx(m.get("name")) + " ¦ " + (lang(m.get("name"), "en") or "")): out.append((x, m))
+            elif re.search(t["pat"], nm, re.I) and not (t["no"] and re.search(t["no"], nm, re.I)): out.append((x, m))
     return sorted(out, key=lambda r: r[1]["price"])
 def city_treats(cid, xs):
     return [(t, rs) for t in TREATMENTS for rs in [treat_rows(t, xs)] if len({r[0]["id"] for r in rs}) >= TREAT_MIN]
