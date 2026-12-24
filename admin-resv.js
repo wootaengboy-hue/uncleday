@@ -621,6 +621,8 @@ async function drawResv(el) {
   const goText = () => inTest ? `↩ 고른 <b>${RESV_SEL.size}</b>건 테스트 해제` : `🧪 고른 <b>${RESV_SEL.size}</b>건 테스트로 옮기기`;
   const small = (...a) => `<br><small class="hint">${a.filter(Boolean).join(" · ")}</small>`;
   const money = b => b.paid_amount != null ? `<br><small>결제 ${vnd(b.paid_amount)} · <b style="color:var(--main)">수수료 ${vnd(b.commission)}</b></small>` : b.list_price ? `<br><small class="hint">예상 ${vnd(b.list_price)}</small>` : "";
+  // 연락처 칸이 길어 표 밖으로 밀리지 않게: 비어 있는 조각(None · null)은 빼고 / 뒤에서 줄바꿈
+  const ctShow = t => String(t || "").split("/").map(x => x.trim()).filter(x => x && !/^(none|null|undefined)$/i.test(x)).join(" / ");
   const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
     ${td("메뉴", p.l.wish_menu ? esc(p.l.wish_menu) : `<span class="hint">-</span>`)}
@@ -634,7 +636,7 @@ async function drawResv(el) {
     let h = inTest ? `<div class="btn-row"><button type="button" class="btn sm" data-unt="${b.id}">↩ 되돌리기</button></div>`
       : btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", own, b.customer_id || "", b.id);
     if (!inTest && tell) h = h ? h.replace(/<\/div>$/, tell + "</div>") : `<div class="btn-row">${tell}</div>`;
-    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> <small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(esc(maskContact(b.contact) || "연락처 없음"), b.people + "명")}`)}
+    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> <small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${esc(ctShow(maskContact(b.contact)) || "연락처 없음")}</span>`, b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold", "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
