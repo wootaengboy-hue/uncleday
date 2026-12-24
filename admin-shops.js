@@ -117,11 +117,13 @@ function drawList() {
   $("shopListCount") && ($("shopListCount").textContent = list.length === shops.length ? `${shops.length}곳` : `${list.length} / ${shops.length}곳`);
   const head = `<div class="row head"><span></span><span>업체</span><span class="c-cat">카테고리</span><span class="c-city">지역</span><span class="c-st">상태</span><span></span></div>`;
   if (!list.length) { $("list").innerHTML = head + `<div class="empty">조건에 맞는 업체가 없어요.</div>`; return; }
+  // 10,000동 미만 메뉴 가격은 입력 실수일 수 있어요 (손님 화면의 "~부터 가격" 계산에서는 빠지고 · 업체 상세에는 그대로 보여요)
+  const lowPr = s => (s.menu || []).filter(m => m.price > 0 && m.price < 10000);
   $("list").innerHTML = head + list.map(s => {
     const c = catOf(s.cat);
     return `<div class="row">
       <div class="thumb">${s.img ? `<img src="${esc(thumbSrc(s))}" data-full="${esc(imgSrc(s.img))}" data-pos="${esc(s.imgPos || "50% 50%")}" alt="" width="52" height="40" loading="lazy" decoding="async">` : (c ? c.icon : "✨")}</div>
-      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(s.name) : s.name.ko || s.name.en) || "(이름 없음)")}${s.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${needsReview(s) ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${!isPub(s) ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc(s.name.en || "")} · ${esc(s.id)}</small>${needsReview(s) ? `<ul class="rv-list">${s.review.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</div>
+      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(s.name) : s.name.ko || s.name.en) || "(이름 없음)")}${s.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${needsReview(s) ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${lowPr(s).length ? `<span class="badge chk" title="${esc(lowPr(s).map(m => (m.name && (m.name.ko || m.name.en) || "") + " " + m.price).join(" · "))}">⚠ 가격 10,000동 미만 ${lowPr(s).length}개</span>` : ""}${!isPub(s) ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc(s.name.en || "")} · ${esc(s.id)}</small>${needsReview(s) ? `<ul class="rv-list">${s.review.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</div>
       <span class="c-cat">${c ? c.icon + " " : ""}${esc(catName(s.cat))}</span>
       <span class="c-city">${esc(cityName(s.city))}</span>
       <span class="c-st">${isOk(s) ? `<span class="badge ok">입점 확인됨</span>` : `<span class="badge wait">정보 확인 중</span>`}${s.geo && s.geoApprox ? `<br><small class="geo-apx">📍 대략 위치</small>` : !s.geo ? `<br><small class="geo-apx">📍 좌표 없음</small>` : ""}<br><small class="chk-prog ${chkCount(s)[0] === chkCount(s)[1] ? "full" : ""}">확인 ${chkCount(s)[0]}/${chkCount(s)[1]}</small><br><small class="rate-tag ${rateOf(s.id) ? "" : "none"}">수수료 ${rateOf(s.id) ? rateOf(s.id) + "%" : "미정"}</small></span>
