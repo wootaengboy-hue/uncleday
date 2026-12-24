@@ -5,6 +5,44 @@ const shopLink = id => `/s/${encodeURIComponent(id)}/`;
 // 업체 화면에서 '상담하기'를 누르면: 이 업체 문의 문구를 보여 주고 복사한 뒤, 카톡을 열어요 (카톡 창에 붙여넣기)
 // 🔧 직원 전용: 업체 홈페이지 · 페이스북 버튼 (캐시바이 관리자 '홈페이지' 버튼처럼) — 들어간 내용을 원문과 비교하며 검수 (universe48)
 //    손님에게는 안 보여요: 로그인한 사람이 엉클데이 직원일 때만 서버가 링크를 돌려줘요
+// 🎁 진행 중인 혜택 (universe135) — 소개 아래 상자. 보여 주기만 해요: 가격 계산 · 최저가 · 가격표 · 🎁 할인 이벤트(promos)와 따로예요.
+//   표 shop_benefits 는 기간 안 · 숨김 아님 · 공개 업체만 손님에게 나가요(DB 규칙). 화면에서도 베트남 날짜로 한 번 더 거르고,
+//   표가 아직 없거나 못 읽으면 상자를 만들지 않아요(오류 없음). 정적 업체 페이지(/s/)는 그대로 두고 이 코드가 불러와 붙여요.
+const BN_CACHE = {};
+function bnLoad(id) {
+  if (!BN_CACHE[id]) BN_CACHE[id] = (async () => {
+    try {
+      if (typeof SUPA === "undefined" || !SUPA.url || !SUPA.key) return [];
+      const h = { apikey: SUPA.key, Authorization: "Bearer " + (window.UD_TOKEN || SUPA.key) };
+      const r = await fetch(`${SUPA.url}/rest/v1/shop_benefits?shop_id=eq.${encodeURIComponent(id)}&hidden=eq.false&select=id,kind,title,summary,conditions,start_date,end_date,confirmed_on,sort&order=sort.asc,end_date.asc,id.asc`, { headers: h });
+      if (!r.ok) return [];
+      const day = pmDay();
+      return (await r.json()).filter(x => x.start_date <= day && x.end_date >= day);
+    } catch (e) { return []; }
+  })();
+  return BN_CACHE[id];
+}
+const bnDate = iso => { try { return new Date(iso + "T00:00:00Z").toLocaleDateString(lang, { month: "long", day: "numeric", timeZone: "UTC" }); } catch (e) { return iso; } };
+const BN_KINDS = ["service", "discount", "package", "coupon", "event"];
+function bnCard(b) {
+  const sm = tx(b.summary), cd = tx(b.conditions), kd = BN_KINDS.includes(b.kind) ? b.kind : "event";
+  return `<div class="bn-card"><div class="bn-top"><span class="bn-kind">${esc(ui("bn_" + kd))}</span><span class="bn-until">${esc(ui("bn_until", { d: bnDate(b.end_date) }))}</span></div>
+    <b class="bn-name">${esc(tx(b.title))}</b>${sm ? `<p class="bn-sum">${esc(sm)}</p>` : ""}${cd ? `<p class="bn-cond">${esc(ui("bn_cond"))} · ${esc(cd)}</p>` : ""}</div>`;
+}
+async function benefitsBox(shop) {
+  const el = $("shopBenefits"); if (!el) return;
+  const list = await bnLoad(shop.id);
+  if ($("shopBenefits") !== el || !list.length) return;
+  const open = list.slice(0, 2), rest = list.slice(2), conf = list.reduce((m, b) => b.confirmed_on > m ? b.confirmed_on : m, "");
+  el.className = "bn-wrap";
+  el.innerHTML = `<div class="bn-head"><h2 class="bn-title">🎁 ${esc(ui("bn_title"))}</h2><span class="bn-count" aria-label="${list.length}">${list.length}</span></div>
+    ${open.map(bnCard).join("")}${rest.length ? `<div class="bn-rest" id="bnRest" hidden>${rest.map(bnCard).join("")}</div><button type="button" class="bn-more" aria-expanded="false" aria-controls="bnRest" data-n="${rest.length}">${esc(ui("bn_more", { n: rest.length }))}</button>` : ""}
+    <small class="bn-foot">${esc(ui("bn_foot", { d: bnDate(conf) }))}</small>`;
+  el.hidden = false;
+  const mb = el.querySelector(".bn-more");
+  if (mb) mb.onclick = () => { const ex = mb.getAttribute("aria-expanded") !== "true"; mb.setAttribute("aria-expanded", ex); $("bnRest").hidden = !ex; mb.textContent = ex ? ui("bn_less") : ui("bn_more", { n: mb.dataset.n }); };
+  const nt = $("bnNote"); if (nt) { nt.textContent = ui("bn_price"); nt.hidden = false; }   // 가격표 아래 안내 (혜택이 있는 업체만)
+}
 const STAFF_LK = {};
 // 🔒 같은 줄에 업체 카톡 채팅 · 잘로 (중개용) — 연락처는 관리자(full)만 읽는 shop_private 에서 그때 읽어요 (그 밖에는 빈 목록 → 버튼 없음)
 //    열기만 하고 보내지 않아요 · noreferrer 라 엉클데이 주소도 안 넘어가요
@@ -248,6 +286,7 @@ if (!shop) {
       <div class="fact"${f[3] ? "" : " hidden"}><span class="fi">${f[0]}</span><div><small>${f[1]}</small><b>${f[3] ? f[2] : ""}</b></div></div>`).join("")}
     </div></div>
     ${tx(shop.desc) && String(tx(shop.desc)).trim() ? `<h2>${ui("about")}</h2><p>${tx(shop.desc)}</p>` : ""}
+    <div id="shopBenefits" class="bn-wrap" hidden></div>
     ${shop.recommend && tx(shop.recommend) ? `<p class="reco">👍 <b>${ui("recoFor")}</b> ${tx(shop.recommend)}</p>` : ""}
     <p class="go-row">${shop.map ? `<a class="map-link" href="${shop.map}" target="_blank">🗺️ ${ui("map")}</a>` : ""}</p>
     ${rideRow(shop)}
@@ -267,7 +306,7 @@ if (!shop) {
       <div class="menu-row${pf && pf.cut ? " pm-row" : ""}" data-top="${esc(g.top || "")}"><div><b>${tx(m.name)}</b>${mOrigH(g)}${m.min ? `<br><small>${m.min} ${ui("min")}</small>` : ""}${mDesc(g)}</div>
       <div class="price${pf && pf.cut ? " pm" : ""}">${pf && pf.cut ? `<s>₫${m.price.toLocaleString("en-US")}</s><span class="pm-tag">${esc(pmTag(pf.p))}</span><br>${money(pf.price)}` : money(m.price)}${extrasFor(shop, i).map(x => `<br><small class="mg-x">+ ${esc(x.n)} ₫${x.v.toLocaleString("en-US")}</small>`).join("")}</div>
       ${pending ? "" : `<button class="chip pick" data-i="${i}">${ui("bookBtn")}</button>`}</div>`; }).join("")}
-    </div>` : ""}
+    </div><p class="bn-note" id="bnNote" hidden></p>` : ""}
 
     ${(shop.menuImgs || []).length ? `<h2>${ui("menuBoard")}</h2>
     <div class="boards">${shop.menuImgs.map((m, i) => `
@@ -424,6 +463,7 @@ ${f.text}
   // ⚡ 실제 기록으로 본 예약 확정 속도 (3건 이상일 때만)
   if (!pending) shopSpeed().then(sp => { const el = document.getElementById("spdBadge"), t = speedText(sp && sp[shop.id]); if (el && t) el.outerHTML = `<span class="spd-b">${t}</span>`; });
   staffLinks(shop);
+  benefitsBox(shop);
   $("shareBtn").onclick = async () => {
     const url = `${location.origin}/s/${encodeURIComponent(shop.id)}/`;
     if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) { try { await navigator.share({ title: tx(shop.name) + " | " + tx(SITE.name), url }); return; } catch (e) { if (e.name === "AbortError") return; } }
