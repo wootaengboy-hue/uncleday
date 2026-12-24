@@ -6,7 +6,7 @@
    · 여기에는 공개 키만 있어요. 비공개 키 · 비밀값은 Supabase Secrets 에만 있어요 */
 (() => {
   // 공개 키(VAPID public key): 대표님이 만든 키의 공개 부분을 여기에 넣어요. 비어 있으면 [켜기]가 '준비 중'으로 보여요.
-  const VAPID_PUBLIC = "";
+  const VAPID_PUBLIC = "BGVhlSz4G7SER2VLr22pJ3Kly60FXQeXM_QNKfBrjhR52r7XmPnF2vZ7qIr3aPHv-9jUjcOy-WhGb09hKVywR_M";
   const LANGS = ["vi", "ko", "en"];
   const S = {
     title: ["Thông báo trên điện thoại", "휴대폰 알림", "Phone notifications"],
