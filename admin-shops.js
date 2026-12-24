@@ -270,7 +270,8 @@ function openEditor(id, preset, opts = {}) {
         <label class="f"><span>계약 메모</span><textarea data-c="memo" placeholder="예: 계약서 사진 위치, 특이 조건, 프로모션 합의 내용">${esc(pv.contract.memo || "")}</textarea></label>
         <div class="hint">수수료율은 <b>새로 들어오는 예약</b>에 적용돼요. 이미 들어온 예약의 수수료율은 예약 화면에서 따로 고칠 수 있어요.</div>
         <div class="f" style="margin-top:12px"><span>👤 사장님 페이지 계정 <small class="hint">업체가 직접 예약에 답하고 휴무·시간을 막는 페이지</small></span><div id="ownBox"><p class="hint">불러오는 중…</p></div></div>
-        ${ctOK() ? `        <div class="f" style="margin-top:12px"><span>💬 Zalo 예약 알림 <small class="hint">업체가 Zalo 로 새 예약 · 변경 · 확정 · 취소 알림을 받아요 (관리자만 보여요)</small></span><div id="zaloBox"><p class="hint">불러오는 중…</p></div></div>` : ""}
+        ${ctOK() ? `        <div class="f" style="margin-top:12px"><span>💬 Zalo 예약 알림 <small class="hint">업체가 Zalo 로 새 예약 · 변경 · 확정 · 취소 알림을 받아요 (관리자만 보여요)</small></span><div id="zaloBox"><p class="hint">불러오는 중…</p></div></div>
+        <div class="f" style="margin-top:12px"><span>📲 휴대폰(Web Push) 알림 <small class="hint">사장님 휴대폰 · PC 에 화면을 닫아도 새 예약 · 변경 · 확정 · 취소 알림이 떠요 (관리자만 보여요)</small></span><div id="pushBox"><p class="hint">불러오는 중…</p></div></div>` : ""}
       </div>
 
       <div class="box"><h3>기본 정보</h3>
@@ -406,6 +407,7 @@ function openEditor(id, preset, opts = {}) {
   $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; if (el.dataset.c === "kakao" || el.dataset.c === "zalo") ctOpen(); });
   ctOpen();
   if (typeof drawZaloBox === "function") drawZaloBox(s.id, isNew || !shops.some(x => x.id === s.id));
+  if (typeof drawPushBox === "function") drawPushBox(s.id, isNew || !shops.some(x => x.id === s.id));
   if (typeof drawOwnerBox === "function") drawOwnerBox(s.id, isNew || !shops.some(x => x.id === s.id), (s.name && (s.name.vi || s.name.en || s.name.ko)) || s.id);
   if ($("prSendBtn")) $("prSendBtn").onclick = () => { if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 제안서를 만들 수 있어요"); return; } udEnsure("proposal").then(() => openProposal(s.id)).catch(() => {}); };
   $("ctSendBtn").onclick = () => { if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 계약서를 보낼 수 있어요"); return; } openContractSend(s.id, pv); };
