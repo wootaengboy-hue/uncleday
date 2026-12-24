@@ -73,7 +73,10 @@
     if (U.o.routeSteps) {
       var st = U.o.routeSteps, cur = st.filter(function (s) { return s.f === U.floor; })[0];
       if (cur) {
-        o.route = cur.pts; o.routeStart = st[0] === cur; o.routeEnd = st[st.length - 1] === cur;
+        o.route = cur.pts; o.routeZ = null;
+        var ex = U.walk && U.walk.extra && U.nav && U.nav.state && U.nav.state.res ? U.walk.extra(U.nav.state.res, st.indexOf(cur)) : null;   // 1층 길은 계단을 따라 이어서 (끊기지 않게 · 높이도 경사대로)
+        if (ex && (ex.pre.length || ex.post.length)) { o.route = ex.pre.concat(cur.pts, ex.post); o.routeZ = ex.preZ.concat(cur.pts.map(function () { return 0; }), ex.postZ); }
+        o.routeStart = st[0] === cur; o.routeEnd = st[st.length - 1] === cur;
         var nx = st[st.indexOf(cur) + 1];   // 다른 층으로 이어지는 길이면 끝 점이 계단 · 거기에 '계단으로 N층' 안내
         if (nx && cur.pts.length) { var lp = cur.pts[cur.pts.length - 1]; o.stairNote = { x: lp[0], y: lp[1], txt: (nx.f < cur.f ? "▼ " : "▲ ") + "계단으로 " + nx.f + "층" }; }
       }

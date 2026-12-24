@@ -432,7 +432,7 @@
       s += '<polygon points="' + S([a, c, d, e]) + '" class="' + m.cls + '"/>';
     });
     if (o.route && o.route.length > 1) {
-      var pts = o.route.map(function (p) { return P(D, p[0], p[1], ZH + 1); });
+      var pts = o.route.map(function (p, ix) { return P(D, p[0], p[1], ZH + 1 + (o.routeZ ? o.routeZ[ix] || 0 : 0)); });
       // 길은 선으로 안 그려요: 화살표가 대신해요 (hsj-flow.js) · 출발 · 도착 점만 여기서
       if (o.routeStart) s += dot(pts[0][0], pts[0][1], 16, "hs-rs-c") + dot(pts[0][0], pts[0][1], 11, "hs-rs");
       if (o.routeEnd) { var e1 = pts[pts.length - 1]; s += dot(e1[0], e1[1], 16, "hs-re-c") + dot(e1[0], e1[1], 11, "hs-re"); }
