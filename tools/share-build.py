@@ -217,7 +217,7 @@ def build_page(shop, sid, title, desc, url, img):
 <p class="seo-sum"><b>{esc(sum_ko)}</b></p>
 <p class="seo-sum" lang="en">{esc(sum_en)}</p>
 <p class="seo-date">정보 업데이트: {checked(shop)} · <a href="/c/{esc(shop.get('city') or '')}/">{esc(tx(city.get('name')))} 업체 모두 보기</a> · <a href="/en/s/{esc(sid)}/" lang="en" hreflang="en">English</a></p>
-<p class="seo-date"><a href="/travel/atm/">이 근처 ATM 찾기 →</a>{f' · <a href="/c/{esc(shop.get("city") or "")}/facial/">{esc(tx(city.get("name")))} 스킨케어 · 피부관리 모음</a>' if facial_member(shop) else ''}</p>
+<p class="seo-date"><a href="/travel/atm/">이 근처 ATM 찾기 →</a></p>
 <p>{esc(tx(city.get('name')))} · {esc(tx(cat.get('name')))}{' · ' + ' · '.join('#' + esc(tx(t)) for t in (shop.get('tags') or [])) if shop.get('tags') else ''}</p>
 {('<p class="seo-hash"><b>이렇게도 찾아요:</b> ' + ' '.join(f'<a href="/?q={quote(h)}">#{esc(h)}</a>' for h in hashes) + '</p>') if hashes else ''}
 {f'<p>{esc(tx(shop.get("desc")))}</p>' if tx(shop.get("desc")) else ''}
@@ -648,6 +648,32 @@ def topic_chips(cid, shops_c, en=False, cur=None):
         f'<a class="chip{" on" if t["id"] == cur else ""}" href="{pre}/c/{cid}/{t["id"]}/">{esc(TOPICS_EN[t["id"]][0] if en else t["kw"])} <span>{len(xs)}</span></a>' for t, xs in ts) + '</p>')
 TOPIC_CSS = ".chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;color:#0e2843!important;text-decoration:none;font-weight:600}.chip span{color:var(--sub);font-weight:500}.chip.on{background:var(--green);border-color:var(--green);color:#fff!important}.chip.on span{color:#d9eadf}"
 
+FACIAL_T = next(t for t in TOPICS if t["id"] == "facial")
+_FSET = {}
+def facial_member(x):
+    """이 업체가 도시의 스킨케어 · 피부관리 모음 페이지에 들어가는지 (모음이 TOPIC_MIN 곳 이상일 때만)"""
+    cid = x.get("city")
+    if cid not in _FSET:
+        ids = [y["id"] for y in topic_shops(FACIAL_T, [y for y in live if y.get("city") == cid])]
+        _FSET[cid] = set(ids) if len(ids) >= TOPIC_MIN else set()
+    return x["id"] in _FSET[cid]
+def facial_blog_key(b, x):
+    """블로그(스킨케어 · 피부관리 추천) 정렬: 기본 = 한국어 응대 → 얼굴 메뉴 가격 있는 곳 → 이름 · '관광 · 여행 · 피로' 글은 진정 · 수분 메뉴가 많은 곳 먼저"""
+    tour = bool(re.search(r"관광|여행|피로|휴식", b.get("kw") or ""))
+    calm = sum(1 for m in face_menus(x) if re.search(CONCERNS[2][3] + "|" + CONCERNS[4][3], tx(m.get("name")) + " " + (lang(m.get("name"), "en") or ""), re.I))
+    return (-calm if tour else 0, "ko" not in (x.get("staffLangs") or []), not face_prices(x), tx(x.get("name")))
+def facial_line(x, en=False):
+    """모음 카드 설명: 업체 전체 요약(facts) 대신 얼굴 관리 메뉴만 말해요 (카드의 가격과 같은 기준)"""
+    fm = sorted(face_menus(x), key=lambda m: m["price"]); cut = lambda z: z if len(z) <= 34 else z[:33] + "…"
+    nm = []
+    for m in fm:
+        z = cut((lang(m.get("name"), "en") or tx(m.get("name"))) if en else tx(m.get("name")))
+        if z not in nm: nm.append(z)
+        if len(nm) == 2: break
+    nfm = len({(tx(m.get("name"))) for m in fm})
+    ko = "ko" in (x.get("staffLangs") or [])
+    if en: return f"{nfm} face-care menu item{'s' if nfm != 1 else ''}, e.g. {'; '.join(nm)}." + (" Korean-speaking staff." if ko else "")
+    return f"얼굴 관리 메뉴 {nfm}가지 — {', '.join(nm)}" + (" 등." if nfm > len(nm) else ".") + (" 한국어 응대가 돼요." if ko else "")
 # ---- 스킨케어 · 피부관리 모음 (facial) 전용 덧붙임: 비교표 · 고민별 · 추가 FAQ · 관련 링크 ----
 CONCERNS = [("acne", "여드름 · 트러블", "Acne & breakouts", r"여드름|트러블|acne|압출|extraction|피지 ?관리|진정 ?트러블"),
             ("spot", "기미 · 잡티 · 톤", "Dark spots & tone", r"기미|잡티|미백|화이트닝|브라이트|brighten|whiten|pigment|톤업|글로우|glow"),
@@ -706,7 +732,7 @@ def topic_page(cid, t, xs, shops_c):
            ("엉클데이로 예약하면 더 비싼가요?", "아니요. 매장 가격 그대로이고 손님이 엉클데이에 따로 내는 돈은 없어요. 결제는 시술 후 매장에서 직접 해요.")]
     if pr and not fx: faq.insert(1, ("가격은 얼마쯤이에요?", f"엉클데이가 정리한 참고가는 {won(pr[0])}부터{(' ' + won(pr[-1]) + '까지') if len(pr) > 1 else ''}예요. 메뉴와 시간에 따라 달라요."))
     faq = faq[:1] + ffaq + faq[1:] if fx else faq
-    cards = "".join(f'<a class="card" data-cta="shop" href="/s/{x["id"]}/"><b>{esc(tx(x.get("name")))}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{(" · " + won(topic_prices(t, x)[0]) + "부터") if topic_prices(t, x) else (" · " + won((mprices(x) or prices(x))[0]) + "부터" if (mprices(x) or prices(x)) and not fx else "")}{(" · ~" + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(facts(x)[0])}</p></a>' for x in xs)
+    cards = "".join(f'<a class="card" data-cta="shop" href="/s/{x["id"]}/"><b>{esc(tx(x.get("name")))}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{(" · " + won(topic_prices(t, x)[0]) + "부터") if topic_prices(t, x) else (" · " + won((mprices(x) or prices(x))[0]) + "부터" if (mprices(x) or prices(x)) and not fx else "")}{(" · ~" + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(facial_line(x) if fx else facts(x)[0])}</p></a>' for x in xs)
     items = [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/s/{x['id']}/", "name": tx(x.get("name"))} for i, x in enumerate(xs)]
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     lds = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "inLanguage": "ko", "dateModified": upd, "description": lead, "mainEntity": {"@type": "ItemList", "numberOfItems": n, "itemListElement": items}},
@@ -740,7 +766,7 @@ def en_topic_page(cid, t, xs, shops_c):
     faq = [(f"Where can I find {name.lower()} in {cen}?", f"Shops listed on Uncle Day: {', '.join(ename(x) for x in xs)}."),
            ("Is it more expensive to book through Uncle Day?", "No. You pay the shop’s own price at the shop. Uncle Day charges guests nothing.")]
     faq = faq[:1] + ffaq + faq[1:] if fx else faq
-    cards = "".join(f'<a class="card" data-cta="shop" href="/en/s/{x["id"]}/"><b>{esc(ename(x))}</b><small>{esc(SUB_EN2.get(x.get("cat"), ""))}{(" · from " + vnd(topic_prices(t, x)[0])) if topic_prices(t, x) else (" · from " + vnd((mprices(x) or prices(x))[0]) if (mprices(x) or prices(x)) and not fx else "")}{(" · until " + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(en_facts(x))}</p></a>' for x in xs)
+    cards = "".join(f'<a class="card" data-cta="shop" href="/en/s/{x["id"]}/"><b>{esc(ename(x))}</b><small>{esc(SUB_EN2.get(x.get("cat"), ""))}{(" · from " + vnd(topic_prices(t, x)[0])) if topic_prices(t, x) else (" · from " + vnd((mprices(x) or prices(x))[0]) if (mprices(x) or prices(x)) and not fx else "")}{(" · until " + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(facial_line(x, True) if fx else en_facts(x))}</p></a>' for x in xs)
     items = [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/en/s/{x['id']}/", "name": ename(x)} for i, x in enumerate(xs)]
     lds = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "inLanguage": "en", "dateModified": upd, "description": lead, "mainEntity": {"@type": "ItemList", "numberOfItems": n, "itemListElement": items}},
            {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
@@ -1052,21 +1078,6 @@ def unclaimed_vi_page(cid, u):
 from landmarks import LANDMARKS
 LMAP = {l["id"]: l for l in LANDMARKS}
 BLOG = d.get("blog") or []
-
-FACIAL_T = next(t for t in TOPICS if t["id"] == "facial")
-_FSET = {}
-def facial_member(x):
-    """이 업체가 도시의 스킨케어 · 피부관리 모음 페이지에 들어가는지 (모음이 TOPIC_MIN 곳 이상일 때만)"""
-    cid = x.get("city")
-    if cid not in _FSET:
-        ids = [y["id"] for y in topic_shops(FACIAL_T, [y for y in live if y.get("city") == cid])]
-        _FSET[cid] = set(ids) if len(ids) >= TOPIC_MIN else set()
-    return x["id"] in _FSET[cid]
-def facial_blog_key(b, x):
-    """블로그(스킨케어 · 피부관리 추천) 정렬: 기본 = 한국어 응대 → 얼굴 메뉴 가격 있는 곳 → 이름 · '관광 · 여행 · 피로' 글은 진정 · 수분 메뉴가 많은 곳 먼저"""
-    tour = bool(re.search(r"관광|여행|피로|휴식", b.get("kw") or ""))
-    calm = sum(1 for m in face_menus(x) if re.search(CONCERNS[2][3] + "|" + CONCERNS[4][3], tx(m.get("name")) + " " + (lang(m.get("name"), "en") or ""), re.I))
-    return (-calm if tour else 0, "ko" not in (x.get("staffLangs") or []), not face_prices(x), tx(x.get("name")))
 def blog_slug(b):
     if b.get("slug"): return b["slug"]
     s_ = slug(b.get("kw"))
@@ -1277,6 +1288,16 @@ TEXT_OK = {c["id"] for c in d["cities"] if c["id"] in hubs and _city_on(c)}
 THIN = {c["id"] for c in d["cities"] if c["id"] in hubs and (not _city_on(c) or sum(1 for x in live if x.get("city") == c["id"]) < c.get("minIndexShops", 3))}
 SENT_NAMES = " · ".join(tx(c["name"]) for c in sorted((c for c in d["cities"] if c["id"] in TEXT_OK), key=lambda c: c.get("sent", 99)))   # 첫 화면 · llms.txt 소개 문장 도시 목록
 if THIN: print("noindex 도시 (업체 적음 · 준비 중):", ", ".join(sorted(THIN)))
+# 한국어 업체 페이지(/s/<id>/)에 도시의 스킨케어 · 피부관리 모음 링크 (업체 페이지는 위에서 먼저 만들어져서 여기서 한 줄 붙여요)
+_ATM = '<p class="seo-date"><a href="/travel/atm/">이 근처 ATM 찾기 →</a></p>'
+for _x in live:
+    if not facial_member(_x): continue
+    _f = f"s/{_x['id']}/index.html"
+    if not os.path.exists(_f): continue
+    _h = open(_f, encoding="utf-8").read()
+    if _ATM in _h and "/facial/" not in _h:
+        _c = _x.get("city") or ""
+        open(_f, "w", encoding="utf-8").write(_h.replace(_ATM, _ATM[:-4] + f' · <a href="/c/{esc(_c)}/facial/">{esc(tx(cities.get(_c, {}).get("name")))} 스킨케어 · 피부관리 모음</a></p>', 1))
 os.makedirs("c", exist_ok=True); os.makedirs("en/c", exist_ok=True); os.makedirs("p", exist_ok=True); UNC = {c: unclaimed(c) for c in hubs}; TREATS = {c: city_treats(c, [x for x in live if x.get("city") == c]) for c in hubs}
 os.makedirs("blog", exist_ok=True); keep_b = set(); BLOG_OUT = []; BLOG_SEEN = set()
 BLOG_DOM_RX = re.compile(r"마사지|맛사지|스파|발\s*관리|풋|네일|젤|패디|속눈썹|래쉬|연장|헤어|미용|이발|바버|커트|컷|펌|염색|두피|샴푸|피부|스킨|에스테틱|관리|왁싱|제모|성형|클리닉|필러|보톡스|리프팅|뷰티|찜질|사우나|massage|spa|nail|hair|salon|beauty|facial|lash|clinic|barber|wax|skin", re.I)   # 업종 말 (admin-blog.js BLG_DOM 과 같게)
