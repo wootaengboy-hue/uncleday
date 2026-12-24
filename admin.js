@@ -995,7 +995,7 @@ function newBooking(pre = {}) {
     $$("nMenu").insertAdjacentHTML("afterbegin", `<option value="" selected>— 메뉴를 골라 주세요 —</option>`); $$("nMenu").value = ""; exShow();
     return `문의기록의 희망 메뉴 '${esc(pre.wish.menu)}' 는 이 업체 메뉴판에 없어서 비워 뒀어요. 메뉴를 골라 주세요.`; };
   const wishApply = () => { wishNote.hidden = true; const m = wishMenu(); if (m) { wishNote.innerHTML = m; wishNote.hidden = false; } };
-  if (pre.save && pre.wish) { const n = +pre.wish.people; if (n >= 1 && n <= 30) $$("nPpl").value = n; }
+  if (pre.save && pre.wish) { const n = +pre.wish.people; if (n >= 1 && n <= 30) $$("nPpl").value = n; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(pre.wish.time || "")) $$("nTime").value = pre.wish.time; }
   if (pre.save && pre.shops && pre.shops.length > 1) {
     const row = document.createElement("div"); row.className = "hint"; row.id = "nShopChips";
     row.innerHTML = "이 손님이 기록한 다른 업체: " + pre.shops.filter(id => id !== $$("nShop").value && shopById(id)).map(id => `<button type="button" class="btn sm" data-sc="${esc(id)}">${esc(shopById(id).name.ko)}</button>`).join(" ");

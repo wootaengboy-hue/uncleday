@@ -27,12 +27,12 @@ let fail = 0; const R = (n, ok, x = "") => { console.log(ok ? "OK  " : "FAIL", n
 for (const [w, h] of [[1440, 900], [390, 844]]) {
   const pg = await b.newPage({ viewport: { width: w, height: h } }); const errs = []; pg.on("pageerror", e => errs.push(e.message));
   await pg.setContent(html); await pg.waitForTimeout(200); if (errs.length) console.log("PAGEERR", errs);
-  const st = () => pg.evaluate(() => ({ shop: nShop.value, menu: nMenu.value, menuTxt: nMenu.selectedOptions[0] && nMenu.selectedOptions[0].textContent, date: nDate.value, ppl: nPpl.value, lang: nLang.value,
+  const st = () => pg.evaluate(() => ({ shop: nShop.value, menu: nMenu.value, menuTxt: nMenu.selectedOptions[0] && nMenu.selectedOptions[0].textContent, date: nDate.value, time: nTime.value, ppl: nPpl.value, lang: nLang.value,
     note: (document.querySelector("#nWishNote") || {}).hidden === false ? document.querySelector("#nWishNote").textContent : "", chips: [...document.querySelectorAll("#nShopChips [data-sc]")].map(x => x.dataset.sc) }));
   // 1) 마지막 기록 업체(b-spa) + 메뉴 + 인원 + 날짜 + 다른 업체 칩
-  await pg.evaluate(() => open1({ title: "예약 확정", name: "테스트 손님", contact: "", lang: "en", shop: "b-spa", src: "kakao", wish: { date: "2026-12-30", people: 2, menu: "Aroma massage" }, shops: ["b-spa", "a-spa", "c-nail"], save: async () => { } }));
+  await pg.evaluate(() => open1({ title: "예약 확정", name: "테스트 손님", contact: "", lang: "en", shop: "b-spa", src: "kakao", wish: { date: "2026-12-30", time: "14:30", people: 2, menu: "Aroma massage" }, shops: ["b-spa", "a-spa", "c-nail"], save: async () => { } }));
   let s = await st(); R(w + " 업체=마지막", s.shop === "b-spa", s.shop); R(w + " 메뉴 맞춤", s.menu === "0" && /아로마/.test(s.menuTxt), s.menuTxt);
-  R(w + " 날짜 · 인원 · 언어", s.date === "2026-12-30" && s.ppl === "2" && s.lang === "en", JSON.stringify([s.date, s.ppl, s.lang])); R(w + " 다른 업체 칩 2개", s.chips.join() === "a-spa,c-nail", s.chips.join());
+  R(w + " 날짜 · 인원 · 언어", s.date === "2026-12-30" && s.time === "14:30" && s.ppl === "2" && s.lang === "en", JSON.stringify([s.date, s.time, s.ppl, s.lang])); R(w + " 다른 업체 칩 2개", s.chips.join() === "a-spa,c-nail", s.chips.join());
   await pg.screenshot({ path: path.join(capDir, `confirm-prefill-${w}-1.png`) });
   // 2) 칩으로 업체를 바꾸면 메뉴 목록이 따라가고, 맞는 메뉴가 없으면 비우고 안내
   await pg.click('[data-sc="a-spa"]'); s = await st(); R(w + " 칩 → 업체 바뀜", s.shop === "a-spa", s.shop);
@@ -41,7 +41,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await pg.evaluate(() => document.querySelector(".overlay").remove());
   // 3) 기록이 비어 있으면 그대로 비움
   await pg.evaluate(() => open1({ title: "예약 확정", name: "손님", lang: "ko", shop: "a-spa", wish: { date: null, people: null, menu: null }, shops: ["a-spa"], save: async () => { } }));
-  s = await st(); R(w + " 빈 기록: 날짜 비움 · 인원 1 · 안내 없음 · 칩 없음", s.date === "" && s.ppl === "1" && !s.note && !s.chips.length, JSON.stringify(s));
+  s = await st(); R(w + " 빈 기록: 날짜 비움 · 인원 1 · 안내 없음 · 칩 없음", s.date === "" && s.time === "" && s.ppl === "1" && !s.note && !s.chips.length, JSON.stringify(s));
   await pg.evaluate(() => document.querySelector(".overlay").remove());
   // 4) 지난 날짜는 채우지 않아요
   await pg.evaluate(() => open1({ title: "예약 확정", name: "손님", lang: "ko", shop: "a-spa", wish: { date: "2026-12-01", people: 3, menu: "전신" }, shops: ["a-spa"], save: async () => { } }));

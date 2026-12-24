@@ -301,9 +301,9 @@ function drawTrash(el) {
 const histKo = a => ({ "문의중": "예약관리 등록(문의중)", "예약함": "예약관리 등록(예약함)", "예약 변경": "확정 후 변경" })[a] || a;
 
 /* ----- 📅 희망 날짜 · 인원 · 메뉴 (universe109) · 채팅 상담 기록 · 카톡/전화 문의 · 반영 기록이 같은 칸 이름을 써요 ----- */
-const wishHas = w => !!(w && (w.wish_date || w.wish_people || w.wish_menu));
+const wishHas = w => !!(w && (w.wish_date || w.wish_people || w.wish_menu || w.wish_time));
 const wishDay = v => { const d = new Date(v + "T00:00:00Z"); return `${v.slice(5, 7)}/${v.slice(8, 10)}(${"일월화수목금토"[d.getUTCDay()]})`; };
-const wishTxt = w => !wishHas(w) ? "" : [w.wish_date ? wishDay(w.wish_date) : "날짜 미정", w.wish_people ? w.wish_people + "명" : "", w.wish_menu || ""].filter(Boolean).join(" · ");
+const wishTxt = w => !wishHas(w) ? "" : [(w.wish_date ? wishDay(w.wish_date) : "날짜 미정") + (w.wish_time ? " " + w.wish_time : ""), w.wish_people ? w.wish_people + "명" : "", w.wish_menu || ""].filter(Boolean).join(" · ");
 const wishLine = w => wishHas(w) ? `<span class="wish">📅 희망 ${esc(wishTxt(w))}</span>` : "";
 // 예약에 붙은 희망 날짜: 그 예약에 연결된 반영 기록 → 없으면 같은 손님의 연결 안 된 기록(확정 전이거나 희망 날짜가 방문일과 같을 때)
 // 예약 오픈일 칩: 희망 날짜 - 업체의 예약 가능 기간(일, 없으면 7) · 방문일이 지났으면 안 보여요
@@ -330,6 +330,7 @@ function wishForBooking(logs, b) {
     && (["requested", "shop_ok", "reschedule"].includes(b.status) || l.wish_date === b.visit_date)) || null;
 }
 const wishFields = w => `<div class="wish-f"><label class="f"><span>희망 날짜</span><input type="date" data-wish="date" value="${esc((w && w.wish_date) || "")}"></label>
+  <label class="f"><span>희망 시간</span><input type="time" data-wish="time" value="${esc((w && w.wish_time) || "")}"></label>
   <label class="f"><span>인원</span><input type="number" min="1" max="30" inputmode="numeric" data-wish="people" value="${esc(String((w && w.wish_people) || ""))}"></label>
   <label class="f"><span>희망 메뉴</span><input data-wish="menu" maxlength="200" value="${esc((w && w.wish_menu) || "")}" placeholder="예: 아로마 90분"></label></div>
   <label class="sl-ck wish-nt"><input type="checkbox" data-wish="notify" ${w && w.wish_notify ? "checked" : ""}><span><b>📅 오픈 알림 받기</b><small>켠 건만 예약 오픈일 오전 9시에 슬랙으로 알려요</small></span></label>
@@ -338,21 +339,26 @@ const wishFields = w => `<div class="wish-f"><label class="f"><span>희망 날�
 function wishRead(d) {
   const v = k => d.querySelector(`[data-wish="${k}"]`).value.trim(), p = v("people");
   if (p && !(/^\d+$/.test(p) && +p >= 1 && +p <= 30)) return false;
-  return { wish_date: v("date") || null, wish_people: p ? +p : null, wish_menu: v("menu") || null, wish_notify: d.querySelector('[data-wish="notify"]').checked };
+  return { wish_date: v("date") || null, wish_time: v("time") || null, wish_people: p ? +p : null, wish_menu: v("menu") || null, wish_notify: d.querySelector('[data-wish="notify"]').checked };
 }
+const NEED137 = "희망 시간은 저장되지 않았어요 · supabase/universe137.sql 을 실행해 주세요";
 const NEED109 = "희망 날짜는 저장되지 않았어요 · supabase/universe109.sql 을 실행해 주세요";
 // universe109 전에도 나머지는 저장돼요: 칸이 없다는 오류면 희망 칸을 빼고 한 번 더
 async function wishSave(row, send) {
-  let r = await send(row), noNotify = false;
+  let r = await send(row), noNotify = false, noTime = false;
+  if (r.error && /wish_time/.test(r.error.message || "")) {   // universe137 전: 시간 칸만 빼고 저장
+    noTime = !!row.wish_time; row = { ...row }; delete row.wish_time; r = await send(row);
+  }
   if (r.error && /wish_notify/.test(r.error.message || "")) {   // universe112 전: 체크 칸만 빼고 저장
     noNotify = !!row.wish_notify; row = { ...row }; delete row.wish_notify; r = await send(row);
   }
   if (r.error && /wish_/.test(r.error.message || "")) {
-    const rest = { ...row }; delete rest.wish_date; delete rest.wish_people; delete rest.wish_menu; delete rest.wish_notify;
+    const rest = { ...row }; delete rest.wish_date; delete rest.wish_time; delete rest.wish_people; delete rest.wish_menu; delete rest.wish_notify;
     r = await send(rest);
     if (!r.error && wishHas(row)) r.wishSkipped = true;
   }
   if (!r.error && noNotify) r.notifySkipped = true;
+  if (!r.error && noTime) r.timeSkipped = true;
   return r;
 }
 
