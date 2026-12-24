@@ -9,11 +9,17 @@
     function key(r) { return r.floor + ":" + r.booth; }
     function el(t, c, x) { var n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }
     function paint() { var set = {}; LIST.forEach(function (r) { set[key(r)] = 1; }); U.o.stallSet = set; U.redraw(); }
+    // 저장소의 기본 자료(data/hansijang-stalls.json · 연락처 칸 없음) 위에, 관리자가 표(market_stalls)에 넣은 값이 덮어써요
+    var BASE = [];
+    function apply(rows) { var m = {}; BASE.concat(rows || []).forEach(function (r) { m[key(r)] = r; }); LIST = Object.keys(m).map(function (k) { return m[k]; }); STALL = m; paint(); }
     function load() {
+      fetch("/data/hansijang-stalls.json?v=20261225b").then(function (r) { return r.ok ? r.json() : []; }).then(function (b) { if (Array.isArray(b)) { BASE = b; apply([]); } }).catch(function () {}).then(loadDb);
+    }
+    function loadDb() {
       if (typeof SUPA === "undefined" || !SUPA.url) return;
       fetch(SUPA.url + "/rest/v1/market_stalls?market=eq.hansijang&published=eq.true&select=floor,booth,name,items,tags&order=floor.asc", { headers: { apikey: SUPA.key } })
         .then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
-          if (!Array.isArray(rows)) return; LIST = rows; STALL = {}; rows.forEach(function (r) { STALL[key(r)] = r; }); paint();
+          if (!Array.isArray(rows)) return; apply(rows);
         }).catch(function () {});
     }
     // 검색 창에서 쓰는 글자 검색 (이름 · 파는 것 · 태그) → [{floor, booth, name, items}]
