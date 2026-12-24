@@ -130,10 +130,13 @@
   function stairKind(DATA, floor, i) {
     var D = DATA[floor]; if (isRim(D, i)) return null;
     if (floor === 1) return "up";
+    if (shapeOf(D, i) >= 0) return "down";   // 모양(L · T)이 있는 계단은 2층에서 바닥 구멍으로 내려가요 (1층 짝이 있는지는 stairPair 로)
     var nm = D.stairsNames[i], o = DATA[1], k;
     for (k = 0; o && k < o.stairsNames.length; k++) if (!isRim(o, k) && o.stairsNames[k] === nm) return "down";
     return "neutral";
   }
+  // 1층에 같은 이름 계단(짝)이 있는지
+  function stairPair(DATA, floor, i) { var nm = DATA[floor].stairsNames[i], o = DATA[floor === 1 ? 2 : 1]; for (var k = 0; o && k < o.stairsNames.length; k++) if (!isRim(o, k) && o.stairsNames[k] === nm) return true; return false; }
   // 같은 색의 밝기만 바꿔요 (검정과 섞기)
   function shade(hex, f) { var n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(function (v) { return Math.max(0, Math.min(255, Math.round(v * f))); }); return "#" + c.map(function (v) { return (v < 16 ? "0" : "") + v.toString(16); }).join(""); }
   function lum(hex) { var n = parseInt(hex.slice(1), 16); return +(0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)).toFixed(1); }
@@ -170,6 +173,101 @@
     items.push({ d: depth(D, lip[0] + lip[2] / 2, lip[1] + lip[3] / 2), h: '<g class="hs-lip" data-s="' + i + '">' + boxParts(D, lip[0], lip[1], lip[2], lip[3], 0, 0.9, shade(fill, 1.0), st, { top: 0.3 }) + "</g>" });
     return { pit: g, items: items };
   }
+  /* ── 계단 모양 (I · L · T) · data[층].stairShapes ──
+     한 계단 = 줄(flights: a 아래끝 → b 위끝 · 폭 w · 단 수 n) + 참(landing) + (맨 위 평평한 판 pad) · idx = 이 모양이 쓰는 계단 칸 번호들(줄들 · 참 · 판 순서)
+     올라가는 높이 비율 ρ: 첫 줄 0 → .5 · 참 .5 · 둘째 줄(T 는 양쪽 줄) .5 → 1 · 판 1
+     1층에서 본 모습(위로) z = ρ × STH · 2층에서 본 모습(아래로, 바닥 구멍) z = (ρ − 1) × PIT */
+  function shapeOf(D, i) { var S = D.stairShapes; if (!S) return -1; for (var k = 0; k < S.length; k++) if (S[k].idx.indexOf(i) >= 0) return k; return -1; }
+  function legsOf(D, sh) {
+    var out = [], nf = sh.flights.length;
+    sh.flights.forEach(function (f, j) { out.push({ t: "f", r: D.stairs[sh.idx[j]], a: f.a, b: f.b, n: f.n, lo: j === 0 ? 0 : 0.5, hi: j === 0 ? 0.5 : 1 }); });
+    out.push({ t: "l", r: D.stairs[sh.idx[nf]], lo: 0.5, hi: 0.5 });
+    if (sh.pad) out.push({ t: "p", r: D.stairs[sh.idx[nf + 1]], lo: 1, hi: 1 });
+    return out;
+  }
+  function rpts(D, r, z) { return [P(D, r[0], r[1], z), P(D, r[0] + r[2], r[1], z), P(D, r[0] + r[2], r[1] + r[3], z), P(D, r[0], r[1] + r[3], z)]; }
+  function inR(r, x, y) { return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; }
+  // 줄의 단 하나 (j 번째 · a 쪽부터) 의 칸
+  function stepRect(L, j) {
+    var r = L.r, n = L.n, horiz = L.a[1] === L.b[1], sg = horiz ? (L.b[0] > L.a[0] ? 1 : -1) : (L.b[1] > L.a[1] ? 1 : -1), len = horiz ? r[2] : r[3], k = len / n, o = sg > 0 ? k * j : len - k * (j + 1);
+    return horiz ? [r[0] + o, r[1], k, r[3]] : [r[0], r[1] + o, r[2], k];
+  }
+  // 다른 칸과 맞닿은 변은 벽 · 난간을 안 만들어요: 변 위 점 (x,y) 에서 바깥으로 1.5px 나간 점이 다른 칸 안이면 맞닿은 것
+  function touching(legs, me, x, y, nx, ny) { for (var q = 0; q < legs.length; q++) if (q !== me && legs[q].t !== "p" && inR(legs[q].r, x + nx * 1.5, y + ny * 1.5)) return true; return false; }
+  var NRM = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  // 변 위를 10px 조각으로 쪼개서 열려 있는(다른 칸과 안 맞닿은) 조각만 이어 붙인 구간들 → [[x0,y0,x1,y1]..]
+  function openSides(legs, me, face) {
+    var r = legs[me].r, c = [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]], p = c[face], q = c[(face + 1) % 4], nx = NRM[face][0], ny = NRM[face][1], L = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(L / 10)), runs = [], cur = null;
+    for (var s = 0; s < n; s++) {
+      var t0 = s / n, t1 = (s + 1) / n, mx = p[0] + (q[0] - p[0]) * (t0 + t1) / 2, my = p[1] + (q[1] - p[1]) * (t0 + t1) / 2, open = !touching(legs, me, mx, my, nx, ny);
+      if (open) { var a0 = [p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0], a1 = [p[0] + (q[0] - p[0]) * t1, p[1] + (q[1] - p[1]) * t1]; if (cur) cur[1] = a1; else { cur = [a0, a1]; runs.push(cur); } } else cur = null;
+    }
+    return runs;
+  }
+  // 줄의 위쪽 끝(2층 쪽)에 있는 열린 면 번호 (바닥 구멍 쪽에서 벽을 안 세우는 곳)
+  function endFace(L, top) { var e = top ? L.b : L.a, o = top ? L.a : L.b; if (L.a[1] === L.b[1]) return e[0] > o[0] ? 1 : 3; return e[1] > o[1] ? 2 : 0; }
+  function stripRect(face, a0, a1, wd) {   // 변 조각 (안쪽으로 wd 두께) → [x,y,w,h]
+    var x0 = Math.min(a0[0], a1[0]), x1 = Math.max(a0[0], a1[0]), y0 = Math.min(a0[1], a1[1]), y1 = Math.max(a0[1], a1[1]);
+    if (face === 0) return [x0, y0, x1 - x0, wd]; if (face === 2) return [x0, y1 - wd, x1 - x0, wd]; if (face === 3) return [x0, y0, wd, y1 - y0]; return [x1 - wd, y0, wd, y1 - y0];
+  }
+  // 2층에서 본 모양: 바닥에 뚫린 L · T 구멍 + 안으로 내려가는 단 + 참
+  function shapeDown(D, sh, k) {
+    var legs = legsOf(D, sh), id = "hsc" + (++CID), fill = "#8E9AC0", st = "#4A5578", items = [], solid = legs.filter(function (l) { return l.t !== "p"; }), tcol = function (rho) { return 0.4 + 0.55 * rho; };
+    var g = '<g class="hs-pit hs-shape" data-s="' + sh.idx[0] + '" data-k="down" data-shape="' + sh.shape + '" data-n="' + k + '"><clipPath id="' + id + '">' + solid.map(function (l) { return '<polygon points="' + S(rpts(D, l.r, 0)) + '"/>'; }).join("") + '</clipPath><g clip-path="url(#' + id + ')">';
+    solid.forEach(function (l) { g += '<polygon points="' + S(rpts(D, l.r, 0)) + '" style="fill:' + shade(st, 0.4) + ';stroke:none"/>'; });
+    legs.forEach(function (l, me) {   // 안쪽 벽 (등을 돌린 면 · 다른 칸과 맞닿은 곳 · 줄의 위쪽 열린 끝은 빼고)
+      if (l.t === "p") return;
+      for (var f = 0; f < 4; f++) {
+        var nx = NRM[f][0] * CS - NRM[f][1] * SN, ny = NRM[f][0] * SN + NRM[f][1] * CS; if (nx + ny >= -0.01) continue;
+        if (l.t === "f" && l.hi === 1 && f === endFace(l, true)) continue;
+        openSides(legs, me, f).forEach(function (rn) {
+          var a = rn[0], b = rn[1], m = -PIT * 0.45;
+          g += '<polygon points="' + S([P(D, a[0], a[1], 0), P(D, b[0], b[1], 0), P(D, b[0], b[1], m), P(D, a[0], a[1], m)]) + '" style="fill:' + shade(st, 0.62) + ';stroke:none"/><polygon points="' + S([P(D, a[0], a[1], m), P(D, b[0], b[1], m), P(D, b[0], b[1], -PIT), P(D, a[0], a[1], -PIT)]) + '" style="fill:' + shade(st, 0.36) + ';stroke:none"/>';
+        });
+      }
+    });
+    var tops = [];
+    legs.forEach(function (l) {
+      if (l.t === "p") return;
+      if (l.t === "l") { var rho = l.lo, fl = shade(fill, Math.min(1, tcol(rho) + 0.12)); tops.push({ d: depth(D, l.r[0] + l.r[2] / 2, l.r[1] + l.r[3] / 2), h: '<g class="hs-dstep hs-dland" data-j="L" data-lum="' + lum(fl) + '">' + boxParts(D, l.r[0], l.r[1], l.r[2], l.r[3], -PIT, (rho - 1) * PIT, fl, shade(st, 0.7), { top: 0.1 }) + "</g>" }); return; }
+      for (var j = 0; j < l.n; j++) {
+        var rr = stepRect(l, j), rho2 = l.lo + (l.hi - l.lo) * (j + 0.5) / l.n, fl2 = shade(fill, tcol(rho2)), sk = shade(st, tcol(rho2));
+        tops.push({ d: depth(D, rr[0] + rr[2] / 2, rr[1] + rr[3] / 2), h: '<g class="hs-dstep" data-j="' + j + '" data-lum="' + lum(fl2) + '" data-rho="' + rho2.toFixed(3) + '">' + boxParts(D, rr[0], rr[1], rr[2], rr[3], -PIT, (rho2 - 1) * PIT, fl2, sk, { top: 0.08 }) + "</g>" });
+      }
+    });
+    tops.sort(function (p, q) { return p.d - q.d; }); tops.forEach(function (t) { g += t.h; });
+    g += "</g></g>";
+    // 바닥 위: 열린 변에 난간 · 맨 위 평평한 판
+    legs.forEach(function (l, me) {
+      if (l.t === "p") { items.push({ d: depth(D, l.r[0] + l.r[2] / 2, l.r[1] + l.r[3] / 2), h: '<g class="hs-pad">' + boxParts(D, l.r[0], l.r[1], l.r[2], l.r[3], 0, 0.7, shade(fill, 1.0), st, { top: 0.3 }) + "</g>" }); return; }
+      for (var f = 0; f < 4; f++) {
+        if (l.t === "f" && l.hi === 1 && f === endFace(l, true)) continue;
+        openSides(legs, me, f).forEach(function (rn) { var sr = stripRect(f, rn[0], rn[1], 2); items.push({ d: depth(D, sr[0] + sr[2] / 2, sr[1] + sr[3] / 2), h: '<g class="hs-rail" data-s="' + sh.idx[0] + '">' + boxParts(D, sr[0], sr[1], sr[2], sr[3], 0, 1.8, fill, st, { top: 0.4 }) + "</g>" }); });
+      }
+    });
+    return { pit: g, items: items };
+  }
+  // 1층에서 본 모양: 올라가는 L · T (줄은 단이 올라가고 · 참은 평평하고 밝게 · 바깥 난간은 두껍고 안쪽은 얇게)
+  function shapeUp(D, sh, k) {
+    var legs = legsOf(D, sh), fill = "#8E9AC0", st = "#4A5578", items = [], lr = D.stairs[sh.idx[sh.flights.length]], lc = [lr[0] + lr[2] / 2, lr[1] + lr[3] / 2];
+    function push(r, z0, z1, f, s2, lit, cls, extra) { items.push({ d: depth(D, r[0] + r[2] / 2, r[1] + r[3] / 2), h: '<g class="' + cls + '"' + (extra || "") + ">" + boxParts(D, r[0], r[1], r[2], r[3], z0, z1, f, s2, lit) + "</g>" }); }
+    legs.forEach(function (l, me) {
+      var tag = ' data-s="' + sh.idx[0] + '" data-n="' + k + '"';
+      if (l.t === "l") { push(l.r, 0, STH * l.lo, shade(fill, 1.1), st, { top: 0.5, face: 0.04 }, "hs-stair hs-land", tag + ' data-k="up"'); }
+      else if (l.t === "p") { push(l.r, 0, STH, shade(fill, 1.1), st, { top: 0.5 }, "hs-stair hs-pad", tag + ' data-k="up"'); return; }
+      else for (var j = 0; j < l.n; j++) {
+        var rr = stepRect(l, j), z = STH * (l.lo + (l.hi - l.lo) * (j + 1) / l.n);
+        push(rr, 0, z, fill, st, { top: j % 2 ? 0.14 : 0.3, face: 0.06 }, "hs-stair", tag + ' data-k="up"');
+        for (var side = 0; side < 2; side++) {   // 줄 양옆 옆판: 참에서 먼 쪽(바깥)은 두껍게 · 가까운 쪽(안)은 얇게
+          var horiz = l.a[1] === l.b[1], cx = horiz ? rr[0] + rr[2] / 2 : (side ? rr[0] + rr[2] : rr[0]), cy = horiz ? (side ? rr[1] + rr[3] : rr[1]) : rr[1] + rr[3] / 2, outer = Math.hypot(cx - lc[0], cy - lc[1]) > Math.hypot((horiz ? rr[0] + rr[2] / 2 : (side ? rr[0] : rr[0] + rr[2])) - lc[0], (horiz ? (side ? rr[1] : rr[1] + rr[3]) : rr[1] + rr[3] / 2) - lc[1]), wd = outer ? 3.2 : 1.3;
+          var rl = horiz ? [rr[0], side ? rr[1] + rr[3] - wd : rr[1], rr[2], wd] : [side ? rr[0] + rr[2] - wd : rr[0], rr[1], wd, rr[3]];
+          push(rl, 0, z + (outer ? 2.2 : 1.4), fill, st, { top: 0.4 }, "hs-rail", ' data-s="' + sh.idx[0] + '"');
+        }
+      }
+      if (l.t === "l" || l.t === "p") for (var f = 0; f < 4; f++) openSides(legs, me, f).forEach(function (rn) { var sr = stripRect(f, rn[0], rn[1], 3); push(sr, 0, STH * l.lo + 2.2, fill, st, { top: 0.4 }, "hs-rail", ' data-s="' + sh.idx[0] + '"'); });
+    });
+    return { pit: "", items: items };
+  }
   // 점 (x,y) 에서 가장 가까운 계단(난간 빼고) 번호
   function stairNear(D, x, y) {
     var best = -1, bd = 1e9;
@@ -186,12 +284,14 @@
     if (floor === 2) s += blk(D, 822, 150, 28, 495, 2, "#C9D0E3", "#7A86A8", "", "");
     D.stairs.forEach(function (w, i) {
       if (isRim(D, i)) s += blk(D, w[0], w[1], w[2], w[3], 1, "#8E9AC0", "#4A5578", ' style="opacity:.45"', ' data-s="' + i + '"');
+      else if (shapeOf(D, i) >= 0) { /* L · T 모양은 아래에서 모양 하나로 그려요 */ }
       else {
         var kd = stairKind(DATA, floor, i);
         if (kd === "down") { var pt = stairPit(D, i); pits += pt.pit; pt.items.forEach(function (it) { items.push(it); }); }
         else stairSteps(D, i, kd === "neutral").forEach(function (it) { items.push(it); });
       }
     });
+    (D.stairShapes || []).forEach(function (sh, k) { var r = floor === 1 ? shapeUp(D, sh, k) : shapeDown(D, sh, k); pits += r.pit; r.items.forEach(function (it) { items.push(it); }); });
     s += pits;
     D.booths.forEach(function (b, i) {
       var c = COL[floor][b[1]], dim = fcat >= 0 && b[1] !== fcat;
@@ -330,15 +430,23 @@
     // 계단 이름표 ('▲ 2층' · '▼ 1층') · 길이 이 계단을 지날 때는 '계단으로 N층' 안내가 대신해요
     var note = o.stairNote, hot = note ? stairNear(D, note.x, note.y) : -1;
     D.stairs.forEach(function (w, i) {
-      if (isRim(D, i) || i === hot || o.stairLabels === false) return;
+      if (isRim(D, i) || i === hot || o.stairLabels === false || shapeOf(D, i) >= 0) return;
       var I = stairInfo(D, i), q = P(D, I.hi[0], I.hi[1], STH + 2);
       var kd = stairKind(DATA, floor, i);
       s += pxg(q[0], q[1] - 9, stairTag(kd === "up" ? "▲ 2층" : kd === "down" ? "▼ 1층" : "계단"), "hs-stl", 1, 0, ' style="pointer-events:none"');
     });
+    // L · T 모양 이름표: 1층 = 줄기(1층 입구) 끝에 '▲ 2층' 하나 + (T) 양쪽 줄 위쪽 끝에 작은 표시 · 2층 = 2층 입구 끝마다 '▼ 1층'
+    var hotShape = hot >= 0 ? shapeOf(D, hot) : -1;
+    (D.stairShapes || []).forEach(function (sh, k) {
+      if (o.stairLabels === false || k === hotShape) return;
+      (floor === 1 ? sh.in1 : sh.in2).forEach(function (pt) { var q = P(D, pt[0], pt[1], STH + 2); s += pxg(q[0], q[1] - 9, stairTag(floor === 1 ? "▲ 2층" : "▼ 1층"), "hs-stl", 1, 0, ' style="pointer-events:none"'); });
+      if (floor === 1 && sh.shape === "T") sh.in2.forEach(function (pt) { var q = P(D, pt[0], pt[1], STH + 1); s += pxg(q[0], q[1], '<circle r="5"/><path d="M0 -3 L3.2 1.8 L-3.2 1.8z"/>', "hs-stend", 1, 0, ' style="pointer-events:none"'); });
+    });
     if (hot >= 0) {
       var hw = D.stairs[hot], hp = [[hw[0], hw[1]], [hw[0] + hw[2], hw[1]], [hw[0] + hw[2], hw[1] + hw[3]], [hw[0], hw[1] + hw[3]]].map(function (q) { return P(D, q[0], q[1], STH + 0.6); });
-      s += '<polygon points="' + S(hp) + '" class="hs-stair-hot"/>';
-      var hi = stairInfo(D, hot).hi, hq = P(D, hi[0], hi[1], STH + 2);
+      if (hotShape >= 0) D.stairShapes[hotShape].idx.forEach(function (ix) { var r = D.stairs[ix]; s += '<polygon points="' + S(rpts(D, r, STH + 0.6)) + '" class="hs-stair-hot"/>'; });
+      else s += '<polygon points="' + S(hp) + '" class="hs-stair-hot"/>';
+      var hi = hotShape >= 0 ? (floor === 1 ? D.stairShapes[hotShape].in1[0] : D.stairShapes[hotShape].in2[0]) : stairInfo(D, hot).hi, hq = P(D, hi[0], hi[1], STH + 2);
       s += pxg(hq[0], hq[1] - 11, stairTag(note.txt, 1), "hs-stl hs-stl-hot", 1, 0, ' style="pointer-events:none"');
     }
     D.facilities.forEach(function (m, i) {
@@ -361,5 +469,5 @@
     if (f[0] === "door") return f[1].indexOf("정문") >= 0 ? "main" : f[1].indexOf("후문") >= 0 ? "rear" : "door" + i;
     return f[0] + (floor === 1 && f[0] === "cafe" ? "" : i);
   }
-  g.HSJ = { setRot: setRot, rot: getRot, unP: unP, stairInfo: stairInfo, stairKind: stairKind, stairNear: stairNear, isRim: isRim, STH: STH, COL: COL, FNAME: FNAME, VW: VW, VH: VH, ZH: ZH, P: P, K: K, svg: svg, base: base, text: textLayer, overlay: overlay, bounds: bounds, bounds2: bounds2, meta: meta, lanes: lanes, bubble: bubble, pxg: pxg, badge: badge, viewBox: viewBox, match: match, find: find, label: label, facId: facId, esc: esc, tw: tw };
+  g.HSJ = { setRot: setRot, rot: getRot, unP: unP, stairInfo: stairInfo, stairKind: stairKind, stairPair: stairPair, shapeOf: shapeOf, legsOf: legsOf, stairNear: stairNear, isRim: isRim, STH: STH, COL: COL, FNAME: FNAME, VW: VW, VH: VH, ZH: ZH, P: P, K: K, svg: svg, base: base, text: textLayer, overlay: overlay, bounds: bounds, bounds2: bounds2, meta: meta, lanes: lanes, bubble: bubble, pxg: pxg, badge: badge, viewBox: viewBox, match: match, find: find, label: label, facId: facId, esc: esc, tw: tw };
 })(window);
