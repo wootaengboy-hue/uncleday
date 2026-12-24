@@ -202,7 +202,7 @@ async function drawInq(el) {
       <div class="inq-fr"><span class="inq-lb">물어본 것</span><div class="crm-segs"><button class="chip ${!INQ.topic ? "on" : ""}" data-inq="topic" data-v="">전부</button>${INQ_TOPICS.map(([k, v]) => { const c = base.filter(r => r.topics.includes(k)).length; return c ? `<button class="chip ${INQ.topic === k ? "on" : ""}" data-inq="topic" data-v="${INQ.topic === k ? "" : k}">${v} <small>${c}</small></button>` : ""; }).join("")}</div></div>
       <div class="crm-filters"><input id="inqQ" placeholder="🔎 이름 · 연락처 · 문의 내용 · 업체 검색" value="${esc(INQ.q)}">
         <select id="inqCty"><option value="">나라 전체</option>${ctys.map(([k, c]) => `<option value="${k}" ${INQ.cty === k ? "selected" : ""}>${k === "?" ? "알 수 없음" : esc(ccName(k))} (${c})</option>`).join("")}</select>
-        <select id="inqShop"><option value="">업체 전체</option>${shopsAll.map(([k, c]) => `<option value="${esc(k)}" ${INQ.shop === k ? "selected" : ""}>${esc(inqShopNm(k))} (${c})</option>`).join("")}</select>
+        <select id="inqShop" data-ss><option value="">업체 전체</option>${shopsAll.map(([k, c]) => `<option value="${esc(k)}" ${INQ.shop === k ? "selected" : ""}>${esc(inqShopNm(k))} (${c})</option>`).join("")}</select>
         ${nTest || INQ.test ? `<button class="chip ${INQ.test ? "on" : ""}" id="inqTest">🧪 테스트 문의 <small>${nTest}</small></button>` : ""}
         ${nHid ? `<button class="chip ${INQ.hid ? "on" : ""}" id="inqHid">🙈 숨긴 문의 <small>${nHid}</small></button>` : ""}
         <button class="btn sm" id="inqCsv">⬇️ 엑셀(CSV)</button><button class="btn sm" id="inqReload">↻ 새로고침</button></div>

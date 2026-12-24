@@ -661,7 +661,7 @@ async function openBooking(id) {
 
       <div class="box"><h3>예약 정보</h3>
         <div class="three">
-          <label class="f"><span>업체</span><select id="eShop">${shops.map(s => `<option value="${esc(s.id)}" ${s.id === b.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}${!shop ? `<option value="" selected>${esc(b.shop_name || "(없음)")}</option>` : ""}</select></label>
+          <label class="f"><span>업체</span><select id="eShop" data-ss>${shops.map(s => `<option value="${esc(s.id)}" ${s.id === b.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}${!shop ? `<option value="" selected>${esc(b.shop_name || "(없음)")}</option>` : ""}</select></label>
           <label class="f"><span>메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist></label>
           <label class="f"><span>인원</span><input id="ePeople" type="number" min="1" max="30" value="${b.people}"></label>
         </div>
@@ -952,7 +952,7 @@ function newBooking(pre = {}) {
   const live = shops.filter(isPub).concat(shops.filter(s => !isPub(s)));
   d.innerHTML = `<div class="modal" style="width:min(720px,calc(100% - 32px))"><h2>${pre.title || "예약 직접 등록"}</h2><p class="hint">${pre.save ? "날짜 · 업체 · 메뉴를 확인하고 '예약 확정'을 누르면 📅 예약관리에 등록돼요. 손님 사이트 채팅에도 확정 안내가 가요." : "카카오톡·전화로 받은 예약도 여기에 넣어야 수수료 기록이 남아요."}</p>
     <div style="display:grid;gap:10px;margin-top:10px">
-      <div class="two"><label class="f"><span>업체 <em>*</em></span><select id="nShop">${live.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)} · ${esc(cityName(s.city))}</option>`).join("")}<option value="__other">＋ 목록에 없는 업체 (이름 직접 입력)</option></select></label>
+      <div class="two"><label class="f"><span>업체 <em>*</em></span><select id="nShop" data-ss>${live.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)} · ${esc(cityName(s.city))}</option>`).join("")}<option value="__other">＋ 목록에 없는 업체 (이름 직접 입력)</option></select></label>
         <label class="f"><span>메뉴 <em>*</em></span><select id="nMenu"></select></label></div>
       <div id="nOtherWrap" class="two" hidden><label class="f"><span>업체 이름 <em>*</em></span><input id="nOtherName" maxlength="80" placeholder="예: 손님이 찾은 마사지 가게"></label><label class="f"><span>수수료율 (%) <small class="hint">비우면 0 · 예약 상세에서 고칠 수 있어요</small></span><input id="nOtherRate" inputmode="decimal" placeholder="0"></label><p class="hint" style="grid-column:1/-1;margin:0">등록하지 않은 업체는 예약만 기록해요. 업체 알림 · 업체별 정산 목록에는 이름으로만 보여요.</p></div>
       <div id="nCustomWrap" class="two" hidden><label class="f"><span>메뉴 이름</span><input id="nMenuName"></label><label class="f"><span>1인 가격 (₫)</span><input id="nPrice" inputmode="numeric"></label></div>

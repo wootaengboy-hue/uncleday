@@ -594,7 +594,7 @@ function mqDraw() {
       <div class="mq-orl">${orphan.map(s => `<div class="mq-oi"><img src="${esc(s.img)}" alt="" loading="lazy"><b>${esc(vfName(s))}</b><div><select data-mqos="${esc(s.id)}"><option value="">출처 고르기…</option><option value="field">📷 현장 사진 (우리가 찍음)</option><option value="owner">🤝 업체 제공 · 허락</option></select><button class="btn sm" data-mqdown="${esc(s.id)}">내리기</button></div></div>`).join("")}</div></div>` : ""}
     <div class="mq-up">
       <div class="mq-modes">${[["file", "📁 파일 올리기"], ["paste", "📋 캡처 붙여넣기"], ["link", "🔗 이미지 링크"]].map(([k, t]) => `<button type="button" class="${MQ.mode === k ? "on" : ""}" data-mqmode="${k}">${t}</button>`).join("")}</div>
-      <div class="mq-uprow"><select id="mqUpShop"><option value="">업체 고르기…</option>${shopOpts}</select><span class="mq-uplk" id="mqUpLinks"></span>
+      <div class="mq-uprow"><select id="mqUpShop" data-ss><option value="">업체 고르기…</option>${shopOpts}</select><span class="mq-uplk" id="mqUpLinks"></span>
         <select id="mqUpSrc">${Object.entries(MQ_SRC).map(([k, [ic, nm]]) => `<option value="${k}" ${(MQ.src || (MQ.mode === "file" ? "field" : "site")) === k ? "selected" : ""}>${ic} ${nm}${k === "field" ? " (우리가 찍음)" : k === "owner" ? " (허락받음)" : " (공개 안 됨)"}</option>`).join("")}</select></div>
       ${MQ.mode === "file" ? `<label class="mq-drop" for="mqFile" id="mqDrop"><b>여기를 눌러 사진 고르기</b><small>또는 사진 파일을 여기로 끌어다 놓기 · 여러 장 · 한 번에 20장까지</small></label><input type="file" id="mqFile" accept="image/*" multiple hidden>`
       : MQ.mode === "paste" ? `<div class="mq-drop paste" id="mqPaste" tabindex="0"><b>여기를 누르고 Ctrl+V (맥은 ⌘+V)</b><small>홈페이지 · 페이스북 화면을 캡처(윈도우 Win+Shift+S · 맥 ⌘+Shift+4)한 뒤 붙여 넣어요 · 여러 번 붙여도 돼요</small>
@@ -604,7 +604,7 @@ function mqDraw() {
         <small class="hint">사진 위에서 오른쪽 클릭 → '이미지 주소 복사'로 얻은 주소를 넣어요. 엉클데이 저장소로 복사해 와서 원본 · 작업본을 만들어요 (원래 주소도 함께 기록).</small>`}
       <small class="mq-rule">ℹ️ <b>홈페이지 후보</b>는 검수만 하고 공개되지 않아요. 업체가 허락하면 카드에서 출처를 <b>업체 제공</b>으로 바꾸면 공개할 수 있어요.</small>
     </div>
-    <div class="vf-bar"><select id="mqShop"><option value="">모든 업체</option>${shopOpts}</select>${MQ.shop && vfShop(MQ.shop) ? `<span class="mq-uplk">${vfSrc(MQ.shop).web ? `<a class="vf-lk" href="${esc(vfSrc(MQ.shop).web)}" target="_blank" rel="noopener">🌐 홈페이지</a>` : ""}${vfSrc(MQ.shop).fb ? `<a class="vf-lk fb" href="${esc(vfSrc(MQ.shop).fb)}" target="_blank" rel="noopener">📘 페이스북</a>` : ""}</span>${mqPerm(MQ.shop)}` : ""}
+    <div class="vf-bar"><select id="mqShop" data-ss><option value="">모든 업체</option>${shopOpts}</select>${MQ.shop && vfShop(MQ.shop) ? `<span class="mq-uplk">${vfSrc(MQ.shop).web ? `<a class="vf-lk" href="${esc(vfSrc(MQ.shop).web)}" target="_blank" rel="noopener">🌐 홈페이지</a>` : ""}${vfSrc(MQ.shop).fb ? `<a class="vf-lk fb" href="${esc(vfSrc(MQ.shop).fb)}" target="_blank" rel="noopener">📘 페이스북</a>` : ""}</span>${mqPerm(MQ.shop)}` : ""}
       ${(() => { const LS = MQ.shop ? L.filter(m => m.shop_id === MQ.shop) : L, cs = { all: LS.length, todo: LS.filter(m => m.verdict === "none").length, pass: LS.filter(m => m.verdict === "pass").length, issue: LS.filter(m => m.verdict === "issue").length, hold: LS.filter(m => m.verdict === "hold").length };
         // 업체를 골랐으면 숫자도 그 업체 것만 (예전엔 모든 업체 숫자라 '판정 대기 1'인데 목록이 비어 보였어요)
         return [["todo", "판정 대기"], ["pass", "통과"], ["issue", "문제"], ["hold", "보류"], ["all", "전체"]].map(([k, t]) => `<button class="chip ${MQ.f === k ? "on" : ""}" data-mqf="${k}">${t} ${cs[k]}</button>`).join("")

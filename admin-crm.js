@@ -412,7 +412,7 @@ function issueCoupon(cids, after) {
       <label class="f"><span>쿠폰 이름 <em>*</em></span><input id="cpTitle" value="재방문 감사 쿠폰"></label>
       <label class="f"><span>혜택 <em>*</em> <small class="hint">— 업체와 미리 합의한 혜택만 적어 주세요</small></span><input id="cpBenefit" placeholder="예: 10% 할인 / 발마사지 10분 추가 / 음료 서비스"></label>
       <div class="two"><label class="f"><span>사용 기한</span><input type="date" id="cpUntil" value="${until}"></label>
-        <label class="f"><span>쓸 수 있는 업체</span><select id="cpShop"><option value="">모든 업체</option>${shops.filter(isPub).map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)}</option>`).join("")}</select></label></div>
+        <label class="f"><span>쓸 수 있는 업체</span><select id="cpShop" data-ss><option value="">모든 업체</option>${shops.filter(isPub).map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)}</option>`).join("")}</select></label></div>
       <label class="f"><span>메모 (팀만 봐요)</span><input id="cpMemo" placeholder="예: 11월 재방문 이벤트"></label>
     </div>
     <div class="btns"><button class="btn" data-no>취소</button><button class="btn main" data-yes>${all.length === 1 ? "발급" : ok.length + "장 발급"}</button></div></div>`;

@@ -146,7 +146,7 @@ function editTask(id, preset = {}) {
       </div>
       <div class="three">
         <label class="f"><span>담당자</span><select id="tWho">${adminOpts(x.assignee)}</select></label>
-        <label class="f"><span>관련 업체</span><select id="tShop"><option value="">없음</option>${shops.map(s => `<option value="${esc(s.id)}" ${s.id === x.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}</select></label>
+        <label class="f"><span>관련 업체</span><select id="tShop" data-ss><option value="">없음</option>${shops.map(s => `<option value="${esc(s.id)}" ${s.id === x.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}</select></label>
         <label class="f"><span>관련 영업</span><select id="tLead"><option value="">없음</option>${LEADS.map(l => `<option value="${l.id}" ${l.id === x.lead_id ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select></label>
       </div>
       <div class="f"><span>참조 <small class="hint">— 함께 알아야 하는 사람 (여러 명). 눌러서 고르거나 <b>@이름</b>을 입력하세요</small></span><div class="people" id="tRefs"></div>
@@ -367,7 +367,7 @@ async function openLead(id) {
     $("lStages").innerHTML = LEAD_COLS.map(([k, n]) => `<button class="btn st-btn ${l.stage === k ? "cur" : ""}" data-s="${k}">${n}</button>`).join("");
     $("lStages").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { if (b.dataset.s !== l.stage) save({ stage: b.dataset.s }, `${stName(b.dataset.s)}(으)로 옮겼어요`); });
     const sh = l.shop_id && shopById(l.shop_id);
-    $("lShopBox").innerHTML = sh ? `<button class="btn sm" id="lShopOpen">🏪 ${esc(sh.name.ko)} 업체 정보</button>` : `<button class="btn sm main" id="lShopNew">🏪 사이트에 업체 등록</button> <select id="lShopLink" style="padding:7px;border:1px solid var(--line);border-radius:9px;max-width:180px"><option value="">기존 업체와 연결…</option>${shops.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)}</option>`).join("")}</select>`;
+    $("lShopBox").innerHTML = sh ? `<button class="btn sm" id="lShopOpen">🏪 ${esc(sh.name.ko)} 업체 정보</button>` : `<button class="btn sm main" id="lShopNew">🏪 사이트에 업체 등록</button> <select id="lShopLink" data-ss style="padding:7px;border:1px solid var(--line);border-radius:9px;max-width:180px"><option value="">기존 업체와 연결…</option>${shops.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)}</option>`).join("")}</select>`;
     if ($("lShopOpen")) $("lShopOpen").onclick = () => { $("layer").innerHTML = ""; showTab("shops"); openEditor(sh.id); };
     if ($("lShopLink")) $("lShopLink").onchange = e => { if (e.target.value) save({ shop_id: e.target.value }, "사이트 업체와 연결했어요"); };
     if ($("lShopNew")) $("lShopNew").onclick = () => {

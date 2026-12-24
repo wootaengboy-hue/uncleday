@@ -105,6 +105,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 .empty{padding:40px;text-align:center;color:var(--sub)}
 
 /* 편집 창 */
+/* 🔎 업체 고르기 (admin-shopsel.js) */
+select.ss-native{display:none!important}
+.ss-wrap{display:block;width:100%;min-width:0}
+.ss-btn{width:100%;display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text);font:inherit;cursor:pointer;min-height:40px}
+.ss-btn:focus-visible,.ss-btn[aria-expanded=true]{outline:2px solid #11624155;border-color:var(--main)}
+.ss-btn:disabled{opacity:.6;cursor:not-allowed}
+.ss-lab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ss-lab.ph{color:var(--sub)}
+.ss-car{color:var(--sub);font-size:12px;flex:0 0 auto}
+.ss-pop{position:fixed;z-index:100000;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0e284330;padding:8px;box-sizing:border-box;max-width:calc(100vw - 16px)}
+.ss-in{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid var(--main);border-radius:9px;font-size:16px;font-family:inherit;color:var(--text);background:#fff;margin:0}
+.ss-in:focus{outline:2px solid #11624133}
+.ss-list{overflow-y:auto;margin-top:6px;overscroll-behavior:contain}
+.ss-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:9px 10px;border-radius:8px;cursor:pointer;line-height:1.35}
+.ss-row.cur{background:#e6f1ec}.ss-row.sel .ss-t{font-weight:700}.ss-row.dis{opacity:.45;cursor:default}
+.ss-t b,.ss-sub b{background:#fff1c2;color:inherit;font-weight:800;border-radius:3px}
+.ss-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.ss-sub{flex:0 0 100%;color:var(--sub);font-size:12px}
+.ss-rc{font-style:normal;font-size:11px;color:var(--main);border:1px solid #11624166;border-radius:20px;padding:0 6px}
+.ss-head{padding:8px 10px 2px;font-size:12px;font-weight:700;color:var(--sub)}
+.ss-none,.ss-more{padding:14px 10px;color:var(--sub);font-size:14px;text-align:center}
+@media(max-width:700px){.ss-btn{font-size:14px;min-height:44px}.ss-row{padding:12px 10px}}
 .overlay{position:fixed;inset:0;background:#0006;z-index:50;display:flex;justify-content:flex-end}
 .panel{background:var(--bg);width:min(940px,100%);height:100%;overflow:auto;display:flex;flex-direction:column}
 .panel-head{position:sticky;top:0;background:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;box-shadow:0 1px 4px #0001;z-index:2}
@@ -1130,20 +1151,21 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="staff-contact.js?v=20261223b"></script>
 <script src="admin-shops.js?v=20261225c"></script>
 <script src="admin-editor.js?v=20261216a"></script>
-<script src="admin-work.js?v=20261118d"></script>
-<script src="admin-crm.js?v=20261225b"></script>
-<script src="admin-inq.js?v=20261225a"></script>
+<script src="admin-shopsel.js?v=20261225a"></script>
+<script src="admin-work.js?v=20261225a"></script>
+<script src="admin-crm.js?v=20261225c"></script>
+<script src="admin-inq.js?v=20261225b"></script>
 <script src="bk-items.js?v=20261223a"></script>
 <script src="admin-resv.js?v=20261225c"></script>
 <script src="admin-ai.js?v=20261126c"></script>
 <script src="admin-chat.js?v=20261223d"></script>
-<script src="admin-portal.js?v=20261213a"></script>
+<script src="admin-portal.js?v=20261225a"></script>
 <script src="admin-vi.js?v=20261203a"></script>
 <script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
-window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261203a", "admin-verify": "20261213a", "admin-contract-default": "20261222a", "admin-contract": "20261222b", "admin-esign": "20261222d", "admin-atm": "20261224a", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261224b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261206k", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
+window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261203a", "admin-verify": "20261225a", "admin-contract-default": "20261222a", "admin-contract": "20261222b", "admin-esign": "20261222d", "admin-atm": "20261224a", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261224b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261206k", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
 </script>
-<script src="admin.js?v=20261225d"></script>
+<script src="admin.js?v=20261225e"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>
