@@ -15,7 +15,7 @@
       var m = {}; BASE.forEach(function (r) { m[key(r)] = r; });
       (rows || []).forEach(function (r) { var b = m[key(r)]; m[key(r)] = b && b.info && b.items === r.items ? Object.assign({}, b, r) : r; }); LIST = Object.keys(m).map(function (k) { return m[k]; }); STALL = m; paint(); }
     function load() {
-      fetch("/data/hansijang-stalls.json?v=20261226f").then(function (r) { return r.ok ? r.json() : []; }).then(function (b) { if (Array.isArray(b)) { BASE = b; apply([]); } }).catch(function () {}).then(loadDb);
+      fetch("/data/hansijang-stalls.json?v=20261226g").then(function (r) { return r.ok ? r.json() : []; }).then(function (b) { if (Array.isArray(b)) { BASE = b; apply([]); } }).catch(function () {}).then(loadDb);
     }
     function loadDb() {
       if (typeof SUPA === "undefined" || !SUPA.url) return;
