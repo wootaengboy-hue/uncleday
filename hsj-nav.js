@@ -106,7 +106,7 @@
     function steps() {
       if (!N.res) return [];
       var st = N.res.steps, nm = N.res.stairs, out = [N.from.label + "에서 출발해요"];
-      st.forEach(function (s, k) { if (k < st.length - 1) out.push(s.f + "층 '" + nm[k] + "' → " + (window.HSJUI ? HSJUI.stairText(s.f, st[k + 1].f) : "")); });
+      st.forEach(function (s, k) { if (k < st.length - 1) out.push(s.f + "층 '" + nm[k] + "' → " + (window.HSJUI ? HSJUI.stairText(s.f, st[k + 1].f, nm[k]) : "")); });
       out.push(N.to.label + " 도착");
       return out;
     }

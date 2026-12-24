@@ -268,6 +268,16 @@
     });
     return { pit: "", items: items };
   }
+  // 계단 걷는 길 (오름차순 = 1층 쪽 → 2층 쪽): 줄 가운데 선 → 참 가운데 → 다음 줄 · 점마다 올라간 높이 비율 ρ (z 는 층에 맞게 바깥에서 계산)
+  //   which = 2층 입구(in2) 번호 (T 는 어느 쪽 줄로 이어지는지 · L 은 0)
+  function stairPath(D, k, which) {
+    var sh = D.stairShapes[k], fl = sh.flights, lr = D.stairs[sh.idx[fl.length]], C = [lr[0] + lr[2] / 2, lr[1] + lr[3] / 2], pts = [], rho = [];
+    function add(p, r) { pts.push([p[0], p[1]]); rho.push(r); }
+    var last = sh.shape === "T" ? fl[1 + (which || 0)] : fl[1];
+    add(fl[0].a, 0); add(fl[0].b, 0.5); add(C, 0.5); add(last.a, 0.5); add(last.b, 1);
+    if (sh.pad) { var pr = D.stairs[sh.idx[fl.length + 1]]; add([pr[0] + pr[2] / 2, pr[1] + pr[3] / 2], 1); }
+    return { pts: pts, rho: rho };
+  }
   // 점 (x,y) 에서 가장 가까운 계단(난간 빼고) 번호
   function stairNear(D, x, y) {
     var best = -1, bd = 1e9;
@@ -469,5 +479,5 @@
     if (f[0] === "door") return f[1].indexOf("정문") >= 0 ? "main" : f[1].indexOf("후문") >= 0 ? "rear" : "door" + i;
     return f[0] + (floor === 1 && f[0] === "cafe" ? "" : i);
   }
-  g.HSJ = { setRot: setRot, rot: getRot, unP: unP, stairInfo: stairInfo, stairKind: stairKind, stairPair: stairPair, shapeOf: shapeOf, legsOf: legsOf, stairNear: stairNear, isRim: isRim, STH: STH, COL: COL, FNAME: FNAME, VW: VW, VH: VH, ZH: ZH, P: P, K: K, svg: svg, base: base, text: textLayer, overlay: overlay, bounds: bounds, bounds2: bounds2, meta: meta, lanes: lanes, bubble: bubble, pxg: pxg, badge: badge, viewBox: viewBox, match: match, find: find, label: label, facId: facId, esc: esc, tw: tw };
+  g.HSJ = { setRot: setRot, rot: getRot, unP: unP, stairInfo: stairInfo, stairPath: stairPath, PIT: PIT, stairKind: stairKind, stairPair: stairPair, shapeOf: shapeOf, legsOf: legsOf, stairNear: stairNear, isRim: isRim, STH: STH, COL: COL, FNAME: FNAME, VW: VW, VH: VH, ZH: ZH, P: P, K: K, svg: svg, base: base, text: textLayer, overlay: overlay, bounds: bounds, bounds2: bounds2, meta: meta, lanes: lanes, bubble: bubble, pxg: pxg, badge: badge, viewBox: viewBox, match: match, find: find, label: label, facId: facId, esc: esc, tw: tw };
 })(window);

@@ -176,7 +176,8 @@
   }
   U.panel = panel;
   // 계단 안내 문장 (13개 언어 · i18n.js stDown / stUp) · 내려갈 때 '아래(1층)로' · 올라갈 때 '위(2층)로'
-  U.stairText = function (from, to) { var k = to < from ? "stDown" : "stUp"; return typeof ui === "function" ? ui(k, { n: to }) : "계단으로 " + to + "층으로 " + (to < from ? "내려가세요" : "올라가세요"); };
+  U.stairBends = function (name) { var S = U.data && U.data[2] && U.data[2].stairShapes; return !!(S && name && S.some(function (x) { return x.name === name && (x.shape === "L" || x.shape === "T"); })); };
+  U.stairText = function (from, to, name) { var k = to < from ? "stDown" : "stUp", t = typeof ui === "function" ? ui(k, { n: to }) : "계단으로 " + to + "층으로 " + (to < from ? "내려가세요" : "올라가세요"); return U.stairBends(name) ? t + " " + (typeof ui === "function" ? ui("stBend") : "(중간에서 꺾어져요)") : t; };
   U.toast = function (msg, ms) {
     var t = $("#hsToast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._t);
     t._t = setTimeout(function () { t.classList.remove("on"); }, ms || 3400);

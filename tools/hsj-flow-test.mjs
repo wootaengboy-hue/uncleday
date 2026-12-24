@@ -15,7 +15,7 @@ window.T = {
   tf(e) { const m = /translate\\(([-\\d.]+) ([-\\d.]+)\\) rotate\\(([-\\d.]+)\\) scale\\(([-\\d.]+)\\)/.exec(e.getAttribute("transform")); return { x: +m[1], y: +m[2], a: +m[3], k: +m[4] }; },
   charAnchor() { const c = document.querySelector("#hsDyn .hs-char"); if (!c || c.style.display === "none") return null; return { x: +c.getAttribute("data-ax"), y: +c.getAttribute("data-ay") }; },
   // 화면에 그려지는 길(독립 계산): 걷기 부품이 만든 꺾은선을 지금 회전으로 투영
-  path(f) { const U = HSJUI, b = U.walk.build(U.nav.state.res), seg = b.segs.filter(s => s.type === "walk" && s.f === f)[0]; return seg ? seg.pts.map(p => HSJ.P(U.data[f], p[0], p[1], HSJ.ZH + 2)) : null; },
+  path(f) { const U = HSJUI, b = U.walk.build(U.nav.state.res), seg = b.segs.filter(s => s.type === "walk" && s.f === f)[0]; return seg ? seg.pts.map((p, i) => HSJ.P(U.data[f], p[0], p[1], HSJ.ZH + 2 + (seg.z ? seg.z[i] : 0))) : null; },
   nearSeg(pts, x, y) { let best = { d: 1e9, a: 0 }; for (let i = 1; i < pts.length; i++) { const ax = pts[i-1][0], ay = pts[i-1][1], bx = pts[i][0], by = pts[i][1], dx = bx - ax, dy = by - ay, L2 = dx*dx + dy*dy || 1, t = Math.max(0, Math.min(1, ((x-ax)*dx + (y-ay)*dy) / L2)), px = ax + dx*t, py = ay + dy*t, d = Math.hypot(x-px, y-py); if (d < best.d) best = { d, a: Math.atan2(dy, dx) * 180 / Math.PI, t, i }; } return best; }
 };`;
 const angDiff = (a, b) => { let d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };

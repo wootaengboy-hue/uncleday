@@ -665,3 +665,18 @@ refineUI("es", {"stDown": "Baje por las escaleras a la planta {n}", "stUp": "Sub
 refineUI("hi", {"stDown": "सीढ़ियों से मंज़िल {n} पर नीचे जाइए", "stUp": "सीढ़ियों से मंज़िल {n} पर ऊपर जाइए"});
 refineUI("th", {"stDown": "ลงบันไดไปชั้น {n}", "stUp": "ขึ้นบันไดไปชั้น {n}"});
 refineUI("id", {"stDown": "Turun lewat tangga ke lantai {n}", "stUp": "Naik tangga ke lantai {n}"});
+// 🪜 L · T 모양 계단: 중간에서 꺾이는 것을 알리는 덧붙임 (12/25)
+UI_PIN.push("stBend");
+refineUI("ko", {"stBend": "(중간에서 꺾어져요)"});
+refineUI("en", {"stBend": "(it turns partway)"});
+refineUI("vi", {"stBend": "(giữa chừng cầu thang rẽ hướng)"});
+refineUI("ja", {"stBend": "(途中で曲がります)"});
+refineUI("zh", {"stBend": "(中途会拐弯)"});
+refineUI("zh-TW", {"stBend": "(中途會轉彎)"});
+refineUI("ru", {"stBend": "(посередине лестница поворачивает)"});
+refineUI("fr", {"stBend": "(l'escalier tourne à mi-chemin)"});
+refineUI("de", {"stBend": "(die Treppe biegt auf halber Strecke ab)"});
+refineUI("es", {"stBend": "(la escalera gira a mitad de camino)"});
+refineUI("hi", {"stBend": "(बीच में सीढ़ी मुड़ती है)"});
+refineUI("th", {"stBend": "(บันไดจะเลี้ยวตรงกลาง)"});
+refineUI("id", {"stBend": "(tangga berbelok di tengah)"});

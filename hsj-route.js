@@ -21,7 +21,22 @@
       D.walls.forEach(function (r) { fill(r, 1); });
       if (f === 2) fill([822, 150, 28, 495], 1); // 수선부스 띠(추정 위치)
       D.booths.forEach(function (b) { fill([b[2], b[3], b[4], b[5]], 1); });
-      D.stairs.forEach(function (r, i) { var rail = D.stairsNames[i].indexOf("난간") >= 0; fill(r, rail ? 1 : 0, rail ? null : i); });
+      var inShape = {}; (D.stairShapes || []).forEach(function (sh) { sh.idx.forEach(function (ix) { inShape[ix] = 1; }); });
+      D.stairs.forEach(function (r, i) { var rail = D.stairsNames[i].indexOf("난간") >= 0; fill(r, rail || inShape[i] ? 1 : 0, rail || inShape[i] ? null : i); });
+      // L · T 모양 계단: 계단 칸 전체는 막고, 2층 입구(in2) 쪽 끝만 열어요 (직선으로 가로질러 계단 한가운데로 들어가지 않고 입구로만 · 그 안은 걷기 연출이 모양을 따라가요)
+      (D.stairShapes || []).forEach(function (sh) {
+        sh.in2.forEach(function (p) {
+          sh.flights.forEach(function (fl, j) {
+            if (Math.hypot(fl.b[0] - p[0], fl.b[1] - p[1]) > 1) return;
+            var r = D.stairs[sh.idx[j]], e = 10, horiz = fl.a[1] === fl.b[1];
+            if (horiz) fill([fl.b[0] > fl.a[0] ? r[0] + r[2] - e : r[0], r[1], e, r[3]], 0); else fill([r[0], fl.b[1] > fl.a[1] ? r[1] + r[3] - e : r[1], r[2], e], 0);
+            // 입구 바깥 10px: 마당 테두리(난간)에 계단이 닿는 곳은 거기가 2층 바닥으로 나가는 문이라 난간 칸만 열어요 (가게 · 벽은 다시 막음)
+            if (horiz) fill([fl.b[0] > fl.a[0] ? r[0] + r[2] : r[0] - e, r[1], e, r[3]], 0); else fill([r[0], fl.b[1] > fl.a[1] ? r[1] + r[3] : r[1] - e, r[2], e], 0);
+          });
+          if (sh.pad) { var pr = D.stairs[sh.idx[sh.flights.length + 1]]; if (p[0] >= pr[0] && p[0] <= pr[0] + pr[2] && p[1] >= pr[1] && p[1] <= pr[1] + pr[3]) fill(pr, 0); }
+        });
+      });
+      D.walls.forEach(function (r) { fill(r, 1); }); if (f === 2) fill([822, 150, 28, 495], 1); D.booths.forEach(function (b) { fill([b[2], b[3], b[4], b[5]], 1); });   // 입구 바깥을 연 자리에 가게 · 벽이 있으면 다시 막음
       F[f] = { w: w, h: h, blk: blk, stairId: stairId, D: D }; off[f] = total; total += w * h;
     });
     function idx(f, x, y) { return off[f] + y * F[f].w + x; }
@@ -40,12 +55,21 @@
     var links = {}; // node → [[node, cost]]
     function addLink(a, b, cost) { (links[a] = links[a] || []).push([b, cost]); (links[b] = links[b] || []).push([a, cost]); }
     var names1 = F[1].D.stairsNames, names2 = F[2].D.stairsNames, stairPairs = [];
+    var shapedIdx2 = {}; (F[2].D.stairShapes || []).forEach(function (sh) { sh.idx.forEach(function (ix) { shapedIdx2[ix] = 1; }); });
     names1.forEach(function (n1, i) {
       var r1 = F[1].D.stairs[i], s1 = snap(1, r1[0] + r1[2] / 2, r1[1] + r1[3] / 2);
       names2.forEach(function (n2, j) {
-        if (n2 !== n1 || n2.indexOf("난간") >= 0) return;
+        if (n2 !== n1 || n2.indexOf("난간") >= 0 || shapedIdx2[j]) return;
         var r2 = F[2].D.stairs[j], s2 = snap(2, r2[0] + r2[2] / 2, r2[1] + r2[3] / 2);
         if (s1 && s2) { addLink(idx(1, s1[0], s1[1]), idx(2, s2[0], s2[1]), 14); stairPairs.push({ name: n1, a: idx(1, s1[0], s1[1]), b: idx(2, s2[0], s2[1]) }); }
+      });
+    });
+    // L · T 모양 2층 계단: 1층 같은 이름 계단과 이어요 · 2층 쪽은 입구(in2)마다 하나 (T 는 두 곳 → 목적지에 가까운 쪽 줄로)
+    (F[2].D.stairShapes || []).forEach(function (sh) {
+      names1.forEach(function (n1, i) {
+        if (n1 !== sh.name) return;
+        var r1 = F[1].D.stairs[i], s1 = snap(1, r1[0] + r1[2] / 2, r1[1] + r1[3] / 2); if (!s1) return;
+        sh.in2.forEach(function (p) { var s2 = snap(2, p[0], p[1]); if (s2) { addLink(idx(1, s1[0], s1[1]), idx(2, s2[0], s2[1]), 14); stairPairs.push({ name: n1, a: idx(1, s1[0], s1[1]), b: idx(2, s2[0], s2[1]), in2: p }); } });
       });
     });
     function fOf(n) { return n >= off[2] ? 2 : 1; }

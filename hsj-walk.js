@@ -32,13 +32,29 @@
       while (i < pts.length - 1) { var j = pts.length - 1; while (j > i + 1 && !R.clear(f, pts[i][0], pts[i][1], pts[j][0], pts[j][1])) j--; out.push(pts[j]); i = j; }
       return out;
     }
+    // L · T 모양 계단을 걷는 길 (2층): 올라갈 때 = 1층 쪽 끝 → 2층 입구 · 내려갈 때 = 2층 입구 → 1층 쪽 끝 · z = 구멍 안 높이(2층 바닥 0 · 아래로 PIT)
+    function stairWalk(f, name, nearPt, down) {
+      var D = U.data[f], S = D && D.stairShapes, k, best = null;
+      if (!S || !name) return null;
+      for (k = 0; k < S.length; k++) if (S[k].name === name) {
+        var w = 0, bd = 1e9; S[k].in2.forEach(function (p, q) { var d = Math.hypot(p[0] - nearPt[0], p[1] - nearPt[1]); if (d < bd) { bd = d; w = q; } });
+        var sp = HSJ.stairPath(D, k, w), pts = sp.pts, z = sp.rho.map(function (r) { return (r - 1) * HSJ.PIT; });
+        if (down) { pts = pts.slice().reverse(); z = z.slice().reverse(); }
+        best = { pts: pts, z: z, bend: S[k].shape === "L" || S[k].shape === "T", shape: S[k].shape };
+      }
+      return best;
+    }
     function build(res) {
       var segs = [], total = 0;
       res.steps.forEach(function (st, k) {
-        var pts = smooth(st.f, st.pts), cum = [0], len = 0;
+        var pts = smooth(st.f, st.pts), cum = [0], len = 0, zs = null, extra = null, stairAt = 0, dirS = null;
         if (pts.length === 1) pts.push(pts[0].slice());
+        var nxtName = k < res.steps.length - 1 ? res.stairs[k] : null, prvName = k > 0 ? res.stairs[k - 1] : null, nxtF = k < res.steps.length - 1 ? res.steps[k + 1].f : 0, prvF = k > 0 ? res.steps[k - 1].f : 0;
+        var arr = prvName ? stairWalk(st.f, prvName, pts[0], false) : null, dep = nxtName ? stairWalk(st.f, nxtName, pts[pts.length - 1], true) : null;
+        if (arr) { extra = arr; zs = arr.z.concat(pts.map(function () { return 0; })); pts = arr.pts.concat(pts); dirS = { from: prvF, to: st.f, name: prvName }; }
+        else if (dep) { extra = dep; zs = pts.map(function () { return 0; }).concat(dep.z); for (var i0 = 1; i0 < pts.length; i0++) stairAt += Math.hypot(pts[i0][0] - pts[i0 - 1][0], pts[i0][1] - pts[i0 - 1][1]); pts = pts.concat(dep.pts); dirS = { from: st.f, to: nxtF, name: nxtName }; }
         for (var i = 1; i < pts.length; i++) { len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); cum.push(len); }
-        segs.push({ type: "walk", f: st.f, pts: pts, cum: cum, len: len, step: k }); total += len;
+        segs.push({ type: "walk", f: st.f, pts: pts, cum: cum, len: len, step: k, z: zs, bend: !!(extra && extra.bend), stairAt: stairAt, sDir: dirS }); total += len;
         if (k < res.steps.length - 1) segs.push({ type: "stair", from: st.f, to: res.steps[k + 1].f, name: res.stairs[k], step: k + 1 });
       });
       return { segs: segs, total: total };
@@ -46,7 +62,7 @@
     function at(seg, d) {
       var c = seg.cum, i = 1; while (i < c.length - 1 && c[i] < d) i++;
       var a = seg.pts[i - 1], b = seg.pts[i], span = (c[i] - c[i - 1]) || 1, t = Math.max(0, Math.min(1, (d - c[i - 1]) / span));
-      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, b[0] - a[0], b[1] - a[1]];
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, b[0] - a[0], b[1] - a[1], seg.z ? seg.z[i - 1] + (seg.z[i] - seg.z[i - 1]) * t : 0];
     }
 
     /* ── 캐릭터 · 연출 부품 (처음 쓸 때 한 번만 만들어요) ── */
@@ -86,12 +102,12 @@
     function ppuNow() { return cam.ppu(); }
     function followZ() { return Math.max(1.4, Math.min(8, CFG.followPpu / cam.ppu(1))); }
     function setStep(k) { if (A.stepIdx !== k) { A.stepIdx = k; U.nav.setStep(k); } }
-    function showChar(f, x, y, dir, scale) {
-      var p = P3(f, x, y); D.ch.style.display = ""; put(D.ch, p[0], p[1], CFG.charScale * scale); A.pos = [f, x, y, p[0], p[1]]; A.scale = scale;
+    function showChar(f, x, y, dir, scale, zo) {
+      var p = P3(f, x, y, HSJ.ZH + 2 + (zo || 0)); D.ch.style.display = ""; put(D.ch, p[0], p[1], CFG.charScale * scale); A.pos = [f, x, y, p[0], p[1]]; A.scale = scale;
       if (dir) A.dir = dir;
     }
-    function dropFoot(f, x, y, now) {
-      var q = D.foot[A.fi = ((A.fi || 0) + 1) % D.foot.length], p = P3(f, x, y, HSJ.ZH + 1);
+    function dropFoot(f, x, y, now, zo) {
+      var q = D.foot[A.fi = ((A.fi || 0) + 1) % D.foot.length], p = P3(f, x, y, HSJ.ZH + 1 + (zo || 0));
       q.t = now; q.e.style.display = ""; put(q.e, p[0], p[1], 1);
     }
     function fitView(f, dest) {
@@ -143,10 +159,11 @@
         A.d += adv;
         if (A.d >= seg.len) A.d = seg.len;
         var p = at(seg, A.d), sh = p[2] - p[3], dirx = Math.abs(sh) < 0.01 ? A.dir : (sh >= 0 ? 1 : -1);   // 화면 가로 방향 = (dx - dy)
-        showChar(seg.f, p[0], p[1], dirx, 1); A.walked += adv;
+        showChar(seg.f, p[0], p[1], dirx, 1, p[4]); A.walked += adv;
+        if (seg.bend && !seg.bt && A.d >= seg.stairAt) { seg.bt = 1; U.toast(U.stairText(seg.sDir.from, seg.sDir.to, seg.sDir.name), 2800); }   // L · T 계단: 계단에 들어서면 '중간에서 꺾어져요'까지 알려요
         if (!reduced()) {
           pose(A.walked, A.dir, true, 1);
-          if (A.walked - A.lastFoot > CFG.stride * .55) { A.lastFoot = A.walked; dropFoot(seg.f, p[0], p[1], now); }
+          if (A.walked - A.lastFoot > CFG.stride * .55) { A.lastFoot = A.walked; dropFoot(seg.f, p[0], p[1], now, p[4]); }
         }
         if (A.follow && reduced()) { if (stepped) { var c0 = P3(seg.f, p[0], p[1], 3); cam.set(followZ(), c0[0], c0[1]); } }
         else if (A.follow) {
@@ -156,7 +173,7 @@
         if (U.flow) { U.flow.pause(A.paused); U.flow.walk(seg, A.d, now); }   // 화살표는 걸은 거리 A.d 하나로만 움직여요
         if (A.d >= seg.len) {
           if (U.flow) U.flow.hide();
-          if (A.i < A.segs.length - 1) { A.i++; A.phase = "stair"; A.st = 0; A.sw = false; A.jumped = false; var s2 = A.segs[A.i]; setStep(s2.step); U.toast(U.stairText(s2.from, s2.to), 2200); pose(0, A.dir, false, 1); }
+          if (A.i < A.segs.length - 1) { A.i++; A.phase = "stair"; A.st = 0; A.sw = false; A.jumped = false; var s2 = A.segs[A.i]; setStep(s2.step); var pw = A.segs[A.i - 1]; if (!(pw && pw.bend && pw.sDir && pw.sDir.to < pw.sDir.from)) U.toast(U.stairText(s2.from, s2.to), 2200); pose(0, A.dir, false, 1); }
           else { pose(0, A.dir, false, 1); arrive(); }
         }
         return;
@@ -165,14 +182,14 @@
         A.st += real;   // 계단은 배속과 상관없이 같은 시간 (층 바뀌는 깜빡임 시간이 고정이라서)
         var s = A.segs[A.i];
         if (A.phase === "stair") {
-          var sc = Math.max(0, 1 - A.st / CFG.shrink), sk = s.to < s.from ? 9 * Math.min(1, A.st / CFG.shrink) : 0; put(D.ch, A.pos[3], A.pos[4] + sk, CFG.charScale * sc);   // 내려갈 때는 구멍 깊이(9)만큼 가라앉으면서 작아져요
+          var sc = Math.max(0, 1 - A.st / CFG.shrink), pwk = A.segs[A.i - 1], sk = s.to < s.from && !(pwk && pwk.z) ? 9 * Math.min(1, A.st / CFG.shrink) : 0; put(D.ch, A.pos[3], A.pos[4] + sk, CFG.charScale * sc);   // 내려갈 때는 구멍 깊이(9)만큼 가라앉으면서 작아져요
           if (!A.sw && A.st >= CFG.shrink) { A.sw = true; D.foot.forEach(function (q) { q.t = -9; q.e.style.display = "none"; }); U.fadeFloor(s.to, true); }
           if (A.st >= CFG.shrink + .3) {
             A.i++; var nx = A.segs[A.i]; A.d = 0; A.phase = "appear"; A.st = 0; var q = nx.pts[0], c2 = P3(nx.f, q[0], q[1], 3);
-            cam.set(A.follow ? followZ() : cam.z, c2[0], c2[1]); showChar(nx.f, q[0], q[1], A.dir, 0.01);
+            cam.set(A.follow ? followZ() : cam.z, c2[0], c2[1]); showChar(nx.f, q[0], q[1], A.dir, 0.01, nx.z ? nx.z[0] : 0);
           }
         } else {
-          var gs = Math.min(1, A.st / CFG.appear), nx2 = A.segs[A.i], q2 = nx2.pts[0]; showChar(nx2.f, q2[0], q2[1], A.dir, gs);
+          var gs = Math.min(1, A.st / CFG.appear), nx2 = A.segs[A.i], q2 = nx2.pts[0]; showChar(nx2.f, q2[0], q2[1], A.dir, gs, nx2.z ? nx2.z[0] : 0);
           if (U.flow) U.flow.walk(nx2, 0, now);
           if (gs >= 1) { A.phase = "walk"; A.t = 0; }
         }

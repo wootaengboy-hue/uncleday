@@ -15,11 +15,11 @@ if (want("stairs")) {
       await cap(pg, `hsj-stairs-${TAG}-${name}-f${f}`, "frame");
       if (TAG !== "after" || !(await pg.evaluate(() => !!HSJ.stairInfo))) continue;
       const info = await pg.evaluate(f => {
-        const D = HSJUI.data[f], out = [];
-        D.stairs.forEach((w, i) => { if (HSJ.isRim(D, i)) return; const I = HSJ.stairInfo(D, i); out.push({ i, name: D.stairsNames[i], n: I.n, dir: I.dir, def: I.def, dom: document.querySelectorAll('#hsBase .hs-stair[data-s="' + i + '"], #hsBase .hs-pit[data-s="' + i + '"] .hs-dstep').length }); });   // 위로 가는 계단 = .hs-stair · 아래로 내려가는 계단(2층) = 구멍 안 .hs-dstep
+        const D = HSJUI.data[f], out = [], sh = new Set(); (D.stairShapes || []).forEach(x => (x.idx || []).forEach(i => sh.add(i)));   // L · T 모양 계단은 hsj-stair-test shape 에서 따로 봐요
+        D.stairs.forEach((w, i) => { if (HSJ.isRim(D, i) || sh.has(i)) return; const I = HSJ.stairInfo(D, i); out.push({ i, name: D.stairsNames[i], n: I.n, dir: I.dir, def: I.def, dom: document.querySelectorAll('#hsBase .hs-stair[data-s="' + i + '"], #hsBase .hs-pit[data-s="' + i + '"] .hs-dstep').length }); });   // 위로 가는 계단 = .hs-stair · 아래로 내려가는 계단(2층) = 구멍 안 .hs-dstep
         return out;
       }, f);
-      R(`s1-${name}-f${f}`, `${f}층 계단 ${info.length}개 · 단 수 5~8 · 그린 단 = 정한 단`, info.length > 0 && info.every(x => x.n >= 5 && x.n <= 8 && x.dom === x.n), info.map(x => x.name + ":" + x.n + x.dir).join(" "));
+      R(`s1-${name}-f${f}`, `${f}층 계단 ${info.length}개 · 단 수 5~8 · 그린 단 = 정한 단`, (info.length > 0 || f === 2) && info.every(x => x.n >= 5 && x.n <= 8 && x.dom === x.n), info.map(x => x.name + ":" + x.n + x.dir).join(" "));
       if (name === "1440") console.log("STAIRS f" + f, JSON.stringify(info));
       // 이름표가 호수 번호 · 시설 표시를 가리는지 (배율 3가지)
       for (const z of [1, 2.4, 4.5]) {

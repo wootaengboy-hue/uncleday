@@ -56,7 +56,7 @@
     function proj(seg) {
       var rk = HSJ.rot();
       if (cache && cache.seg === seg && cache.rk === rk) return cache;
-      var D = U.data[seg.f], pts = seg.pts.map(function (p) { return HSJ.P(D, p[0], p[1], HSJ.ZH + 2); }), pcum = [0], len = 0, k;
+      var D = U.data[seg.f], pts = seg.pts.map(function (p, ix) { return HSJ.P(D, p[0], p[1], HSJ.ZH + 2 + (seg.z ? seg.z[ix] : 0)); }), pcum = [0], len = 0, k;
       for (k = 1; k < pts.length; k++) { len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); pcum.push(len); }
       // 꺾이는 곳: 평면 좌표에서 들어오는 방향 → 나가는 방향 (회전과 상관없이 같은 왼쪽 · 오른쪽)
       var corn = [];
