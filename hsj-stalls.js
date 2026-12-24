@@ -13,7 +13,7 @@
     var BASE = [];
     function apply(rows) { var m = {}; BASE.concat(rows || []).forEach(function (r) { m[key(r)] = r; }); LIST = Object.keys(m).map(function (k) { return m[k]; }); STALL = m; paint(); }
     function load() {
-      fetch("/data/hansijang-stalls.json?v=20261225b").then(function (r) { return r.ok ? r.json() : []; }).then(function (b) { if (Array.isArray(b)) { BASE = b; apply([]); } }).catch(function () {}).then(loadDb);
+      fetch("/data/hansijang-stalls.json?v=20261225c").then(function (r) { return r.ok ? r.json() : []; }).then(function (b) { if (Array.isArray(b)) { BASE = b; apply([]); } }).catch(function () {}).then(loadDb);
     }
     function loadDb() {
       if (typeof SUPA === "undefined" || !SUPA.url) return;
