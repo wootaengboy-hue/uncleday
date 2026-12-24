@@ -574,15 +574,15 @@ function custMsg(b) {
     ko: { ok: "예약이 확정됐어요 ✅", req: "예약 요청을 받았어요. 업체에 확인하고 다시 연락드릴게요.", no: "요청하신 시간은 업체 사정으로 예약이 어려워요 🙏 다른 시간이나 비슷한 업체를 안내해 드릴게요.",
       code: "예약번호", shop: "업체", at: "일시", menu: "메뉴", ppl: n => n + "명", vo: "예약확인증", tail: "도착하면 예약확인증을 업체에 보여 주고 📍 체크인을 눌러 주세요. 결제는 업체에서 직접 하시면 돼요.",
       res: "요청하신 시간은 업체 사정으로 어려워요 🙏 아래 시간 중 괜찮은 시간이 있을까요?", resTail: "예약확인증 링크에서 원하는 시간을 누르시거나, 이 채팅으로 답해 주세요. 다른 시간이 좋으면 편하게 말씀해 주세요.", was: "요청하신 시간",
-      chg: "예약 변경이 확정됐어요 ✅", chgLine: "변경된 시간으로 확정됐어요.", chgAt: "변경된 일시" },
+      say: "방문하셔서 직원에게 예약자명 '엉클데이'라고 말씀해 주시면 됩니다.", chg: "예약 변경이 확정됐어요 ✅", chgLine: "변경된 시간으로 확정됐어요.", chgAt: "변경된 일시" },
     en: { ok: "Your booking is confirmed ✅", req: "We received your request and are checking with the shop.", no: "Sorry, the shop can't take that time 🙏 We'll suggest another time or a similar shop.",
       code: "Booking no.", shop: "Shop", at: "Date", menu: "Service", ppl: n => n + (n > 1 ? " guests" : " guest"), vo: "Voucher", tail: "When you arrive, show the voucher and tap 📍 Check in. You pay the shop directly.",
       res: "Sorry, the shop can't take the time you asked for 🙏 Would one of these times work?", resTail: "Tap the time you want on your voucher link, or reply here. If another time suits you better, just let us know.", was: "Your requested time",
-      chg: "Your booking change is confirmed ✅", chgLine: "Your booking is now confirmed with the new details below.", chgAt: "New date" },
+      say: "When you arrive, please tell the staff the booking name is “엉클데이”.", chg: "Your booking change is confirmed ✅", chgLine: "Your booking is now confirmed with the new details below.", chgAt: "New date" },
     vi: { ok: "Lịch hẹn đã được xác nhận ✅", req: "Chúng tôi đã nhận yêu cầu và đang kiểm tra với cơ sở.", no: "Xin lỗi, cơ sở không nhận được khung giờ này 🙏 Chúng tôi sẽ đề xuất giờ khác.",
       code: "Mã đặt lịch", shop: "Cơ sở", at: "Thời gian", menu: "Dịch vụ", ppl: n => n + " người", vo: "Phiếu đặt lịch", tail: "Khi đến, đưa phiếu cho cơ sở và bấm 📍 Check-in. Thanh toán trực tiếp tại cơ sở.",
       res: "Xin lỗi, cơ sở không nhận được giờ bạn chọn 🙏 Bạn có thể đến vào một trong các giờ sau không?", resTail: "Bấm chọn giờ trong phiếu đặt lịch hoặc trả lời tại đây. Nếu muốn giờ khác, cứ nhắn cho chúng tôi.", was: "Giờ bạn đã chọn",
-      chg: "Lịch hẹn mới đã được xác nhận ✅", chgLine: "Lịch của bạn đã được xác nhận theo thông tin mới dưới đây.", chgAt: "Thời gian mới" }
+      say: "Khi đến, vui lòng nói với nhân viên tên đặt lịch là “엉클데이”.", chg: "Lịch hẹn mới đã được xác nhận ✅", chgLine: "Lịch của bạn đã được xác nhận theo thông tin mới dưới đây.", chgAt: "Thời gian mới" }
   }[l];
   const changed = b.status === "confirmed" && typeof wasChanged === "function" && wasChanged(b);   // 확정한 뒤에 날짜 · 시간 · 인원을 바꾼 예약
   const head = changed ? `${T.chg}\n${T.chgLine}` : b.status === "confirmed" ? T.ok : b.status === "rejected" ? T.no : T.req;
@@ -601,7 +601,7 @@ ${T.shop}: ${sn}${ad ? `\n📍 ${ad}` : ""}${/^https:\/\//i.test(LC.map || "") ?
 ${changed ? T.chgAt : T.at}: ${d} ${b.visit_time || ""}
 ${T.menu}: ${BKI.multi(b) ? "\n" + BKI.rows(b).map(x => `• ${BKI.nm(x.name, s, l, x.names)} · ${T.ppl(x.qty)}`).join("\n") : `${BKI.nm(b.menu_name, s, l)} · ${T.ppl(b.people)}`}
 ${T.vo}: ${link}
-${b.status === "confirmed" ? T.tail : ""}`.trim();
+${b.status === "confirmed" && !changed ? T.say + "\n" : ""}${b.status === "confirmed" ? T.tail : ""}`.trim();
 }
 const zaloLink = v => { const d = String(v || "").replace(/[^\d]/g, ""); return /^https?:/.test(v || "") ? v : d ? `https://zalo.me/${d.startsWith("84") ? "0" + d.slice(2) : d}` : ""; };
 
@@ -976,7 +976,7 @@ function newBooking(pre = {}) {
     else $$("nShop").insertAdjacentHTML("afterbegin", `<option value="" selected>업체를 골라 주세요</option>`);
     $$("nName").value = pre.name || ""; { const o = ctSplit(pre.contact); $$("nPh").value = o.phone.join(" / "); $$("nId").value = o.id.join(" / "); $$("nEm").value = o.email.join(" / "); } $$("nSrc").value = pre.src || "etc";
     if (LANG_KO[pre.lang]) $$("nLang").value = pre.lang;
-    $$("nDate").value = ""; $$("nSt").value = "confirmed"; $$("nSt").closest("label").hidden = true; $$("nMk").closest("label").hidden = true;
+    $$("nDate").value = (pre.wish && /^\d{4}-\d\d-\d\d$/.test(pre.wish.date || "") && pre.wish.date >= vnToday()) ? pre.wish.date : ""; $$("nSt").value = "confirmed"; $$("nSt").closest("label").hidden = true; $$("nMk").closest("label").hidden = true;
   }
   const fill = () => { const other = $$("nShop").value === "__other"; $$("nOtherWrap").hidden = !other; const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
   // 👥 사람마다 다른 메뉴: 위 메뉴 = 첫 메뉴 (인원은 '총 인원 − 아래 추가 메뉴 인원'), 아래 줄 = 추가 메뉴와 인원
@@ -987,7 +987,22 @@ function newBooking(pre = {}) {
   $$("nExAdd").onclick = () => { const r = document.createElement("div"); r.className = "ei-r"; r.innerHTML = `<select>${exOpts()}</select><input type="number" min="1" max="30" value="1" aria-label="인원"><button type="button" class="btn sm" aria-label="빼기">✕</button>`;
     r.querySelector("select").onchange = exHint; r.querySelector("input").oninput = exHint; r.querySelector("button").onclick = () => { r.remove(); exHint(); }; $$("nExRows").appendChild(r); exHint(); };
   $$("nPpl").oninput = exHint;
-  fill(); $$("nShop").onchange = () => { $$("nExRows").innerHTML = ""; fill(); exShow(); }; $$("nMenu").onchange = () => { $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; exShow(); }; exShow();
+  // 📝 문의기록에서 가져온 희망 메뉴 · 인원 · 다른 업체 칩 (비어 있으면 그대로 두고, 값은 고칠 수 있어요)
+  const wishNote = $$("nErr").insertAdjacentElement("beforebegin", Object.assign(document.createElement("div"), { className: "hint", id: "nWishNote", hidden: true }));
+  const wishMenu = () => { const w = String((pre.wish && pre.wish.menu) || "").trim().toLowerCase(), s = shopById($$("nShop").value); if (!w || !s) return "";
+    const i = s.menu.findIndex(m => [m.name.ko, m.name.en, m.name.vi].some(n => n && (String(n).toLowerCase() === w || w.includes(String(n).toLowerCase()) || String(n).toLowerCase().includes(w))));
+    if (i >= 0) { $$("nMenu").value = String(i); $$("nCustomWrap").hidden = true; return ""; }
+    $$("nMenu").insertAdjacentHTML("afterbegin", `<option value="" selected>— 메뉴를 골라 주세요 —</option>`); $$("nMenu").value = ""; exShow();
+    return `문의기록의 희망 메뉴 '${esc(pre.wish.menu)}' 는 이 업체 메뉴판에 없어서 비워 뒀어요. 메뉴를 골라 주세요.`; };
+  const wishApply = () => { wishNote.hidden = true; const m = wishMenu(); if (m) { wishNote.innerHTML = m; wishNote.hidden = false; } };
+  if (pre.save && pre.wish) { const n = +pre.wish.people; if (n >= 1 && n <= 30) $$("nPpl").value = n; }
+  if (pre.save && pre.shops && pre.shops.length > 1) {
+    const row = document.createElement("div"); row.className = "hint"; row.id = "nShopChips";
+    row.innerHTML = "이 손님이 기록한 다른 업체: " + pre.shops.filter(id => id !== $$("nShop").value && shopById(id)).map(id => `<button type="button" class="btn sm" data-sc="${esc(id)}">${esc(shopById(id).name.ko)}</button>`).join(" ");
+    $$("nShop").closest("label").insertAdjacentElement("afterend", row);
+    row.querySelectorAll("[data-sc]").forEach(x => x.onclick = () => { $$("nShop").value = x.dataset.sc; $$("nShop").dispatchEvent(new Event("change")); });
+  }
+  fill(); $$("nShop").onchange = () => { $$("nExRows").innerHTML = ""; fill(); exShow(); wishApply(); }; $$("nMenu").onchange = () => { $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; exShow(); }; exShow(); if (pre.save) wishApply();
   d.querySelector("[data-no]").onclick = () => d.remove();
   d.querySelector("[data-yes]").onclick = async () => {
     const s = shopById($$("nShop").value);
@@ -997,7 +1012,7 @@ function newBooking(pre = {}) {
     if (other && !oName) { $$("nErr").textContent = "업체 이름을 적어 주세요."; return; }
     if (pre.save && !$$("nDate").value) { $$("nErr").textContent = "방문일을 골라 주세요."; return; }
     if (!$$("nName").value.trim()) { $$("nErr").textContent = "손님 이름을 적어 주세요."; return; }
-    if (!m || !m.name.ko) { $$("nErr").textContent = "메뉴를 골라 주세요."; return; }
+    if (mi === "" || !m || !m.name.ko) { $$("nErr").textContent = "메뉴를 골라 주세요."; return; }
     const ppl = Math.max(1, +$$("nPpl").value || 1);
     const row = { shop_id: other ? null : s.id, shop_name: other ? oName : s.name.ko, menu_name: m.name.ko, menu_min: m.min || null, unit_price: m.price || null, people: ppl,
       list_price: m.price ? m.price * ppl : null, visit_date: $$("nDate").value || null, visit_time: $$("nTime").value || null,

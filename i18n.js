@@ -471,6 +471,22 @@ Object.entries({
   "th": { vqTitle: "คุณไปใช้บริการแล้วหรือยัง", vqYes: "✅ ไปแล้ว", vqNo: "❌ ไปไม่ได้", vqThanks: "ขอบคุณสำหรับคำตอบ" },
   "id": { vqTitle: "Apakah Anda sudah datang?", vqYes: "✅ Sudah datang", vqNo: "❌ Tidak bisa datang", vqThanks: "Terima kasih atas jawaban Anda" },
 }).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
+// 🏷️ 확정 예약확인증 · 방문 안내: 예약자명 '엉클데이' (13개 언어 · 회사명은 번역하지 않아요 · UI_FIXED 에도 넣어요)
+Object.entries({
+  "ko": { vSayName: "방문하셔서 직원에게 예약자명 '엉클데이'라고 말씀해 주시면 됩니다." },
+  "en": { vSayName: "When you arrive, please tell the staff the booking name is “엉클데이”." },
+  "vi": { vSayName: "Khi đến, vui lòng nói với nhân viên tên đặt lịch là “엉클데이”." },
+  "ja": { vSayName: "ご来店の際、スタッフに予約者名は「엉클데이」とお伝えください。" },
+  "zh": { vSayName: "到店后，请告知店员预约人姓名为“엉클데이”。" },
+  "zh-TW": { vSayName: "到店後，請告知店員預約人姓名為「엉클데이」。" },
+  "ru": { vSayName: "По прибытии скажите сотруднику, что бронь оформлена на имя «엉클데이»." },
+  "fr": { vSayName: "À votre arrivée, indiquez au personnel que la réservation est au nom de « 엉클데이 »." },
+  "de": { vSayName: "Bitte nennen Sie bei Ihrer Ankunft dem Personal den Buchungsnamen „엉클데이“." },
+  "es": { vSayName: "Al llegar, indique al personal que la reserva está a nombre de «엉클데이»." },
+  "hi": { vSayName: "पहुँचने पर स्टाफ़ को बताइए कि बुकिंग “엉클데이” नाम से है।" },
+  "th": { vSayName: "เมื่อถึงร้าน กรุณาแจ้งพนักงานว่าจองในชื่อ “엉클데이”" },
+  "id": { vSayName: "Saat tiba, mohon sebutkan kepada staf bahwa nama pemesanan adalah “엉클데이”." },
+}).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
 
 // ✍️ 화면 문구 다듬기 (12/20 · 대표님 요청): 직역 느낌 · 말투(존댓말)를 고친 문구를 언어별로 덮어써요.
 // 고친 키는 UI_FIXED 에도 넣어 저장해 둔 AI 번역이 덮지 않아요 · 새로 고칠 때도 refineUI("언어", { 키: "문구" }) 한 줄이면 돼요.

@@ -790,7 +790,9 @@ async function drawResv(el) {
   el.querySelectorAll("[data-pok]").forEach(x => x.onclick = () => {
     const p = P[+x.dataset.pok];
     if (!V97) return toast(RESV_NEED);
-    newBooking({ title: "예약 확정", name: p.name, contact: p.contact, lang: p.lang, shop: p.shop, src: p.src,
+    const mine = P.filter(z => z.l.customer_id && z.l.customer_id === p.l.customer_id).sort((x, y) => String(y.l.at || "").localeCompare(String(x.l.at || "")));   // 같은 손님이 기록한 업체들 (최근 순)
+    newBooking({ title: "예약 확정", name: p.name, contact: p.contact, lang: p.lang, shop: p.winShop || p.shop, src: p.src,
+      wish: { date: p.l.wish_date, people: p.l.wish_people, menu: p.l.wish_menu }, shops: [...new Set([p.winShop || p.shop, ...mine.map(z => z.winShop || z.shop)].filter(Boolean))],
       save: async row => {
         const r = await sb.rpc("crm_confirm_new", { p_log: p.l.id, p: row });
         if (r.error) { dbErr(r.error, "예약 확정"); throw r.error; }

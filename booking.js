@@ -141,7 +141,7 @@ function draw(b) {
       <div class="res-list">${offers.map((o, i) => `<div class="res-opt"><span>${esc(fmtDate(o.date, o.time))}</span><button class="btn" data-pick="${i}">${ui("vResPick")}</button></div>`).join("")}</div>
       <p style="margin:10px 0 0">${ui("vResNone")}</p></div>` : ""}
     ${b.change_count && b.status !== "reschedule" ? `<p class="v-ok" style="background:#fff4e5;color:#9a5208">🔁 ${ui("vChanged", { n: b.change_count })}</p>` : ""}
-    ${b.status === "confirmed" ? `<p class="v-show">📱 ${ui("vShow")}</p>` : ""}
+    ${b.status === "confirmed" ? `<p class="v-show">📱 ${ui("vShow")}</p><p class="v-show">🏷️ ${ui("vSayName")}</p>` : ""}
     ${svCan ? `<div class="sv-box" id="svBox"></div>` : ""}
     <div class="v-btns">
       ${canVisit && !start && (past || b.status === "confirmed" || b.status === "noshow") ? `<button class="btn big-btn" id="vVisit">${ui("vVisited")}</button>` : ""}
