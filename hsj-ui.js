@@ -270,5 +270,5 @@
     var cn = document.getElementById("hsCmpN"); if (cn) cn.setAttribute("transform", "rotate(" + HSJ.rot().toFixed(1) + " 18 18)");
     document.dispatchEvent(new CustomEvent("hsj-ready", { detail: U }));
   }
-  fetch("/data/hansijang.json?v=20261226b").then(function (r) { return r.json(); }).then(start).catch(function (e) { console.error(e); var n = root.querySelector(".mk-note"); if (n) n.textContent = "지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; });
+  fetch("/data/hansijang.json?v=20261226c").then(function (r) { return r.json(); }).then(start).catch(function (e) { console.error(e); var n = root.querySelector(".mk-note"); if (n) n.textContent = "지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; });
 })(window);

@@ -11,7 +11,7 @@ const info = await pg.evaluate(() => {
   names.forEach(n => {
     const s2 = D2.stairShapes.find(s => s.name === n), s1 = (D1.stairShapes || []).find(s => s.name === n), i1 = D1.stairsNames.map((x, i) => x === n && x.indexOf("난간") < 0 ? i : -1).filter(i => i >= 0);
     let hits = 0;
-    if (s1) { const rs = s1.idx.map(i => D1.stairs[i]); D1.booths.forEach(b => rs.forEach(r => { if (ov([b[2], b[3], b[4], b[5]], r, 1.5)) hits++; })); D1.walls.forEach(w => rs.forEach(r => { if (ov(w, r, 1.5)) hits++; })); D1.facilities.forEach(f => rs.forEach(r => { if (ov([f[2] - 15, f[3] - 15, 30, 30], r, 0)) hits++; })); D1.stairs.forEach((w, i) => { if (s1.idx.indexOf(i) < 0 && D1.stairsNames[i].indexOf("난간") < 0) rs.forEach(r => { if (ov(w, r, 1.5)) hits++; }); }); }
+    if (s1) { const rs = s1.idx.map(i => D1.stairs[i]); D1.booths.forEach(b => rs.forEach(r => { if (ov([b[2], b[3], b[4], b[5]], r, 1.5)) hits++; })); D1.walls.forEach(w => rs.forEach(r => { if (ov(w, r, 1.5)) hits++; })); D1.facilities.forEach(f => f[0] !== "gate" && rs.forEach(r => { if (ov([f[2] - 15, f[3] - 15, 30, 30], r, 0)) hits++; })); D1.stairs.forEach((w, i) => { if (s1.idx.indexOf(i) < 0 && D1.stairsNames[i].indexOf("난간") < 0) rs.forEach(r => { if (ov(w, r, 1.5)) hits++; }); }); }
     out.push({ n, shape2: s2.shape, shape1: s1 ? s1.shape : (i1.length ? "I" : "-"), has1: i1.length > 0, shaped1: !!s1, hits, kind1: HSJ.stairKind(U.data, 1, s1 ? s1.idx[0] : (i1[0] || 0)), kind2: HSJ.stairKind(U.data, 2, s2.idx[0]) });
   });
   return out;

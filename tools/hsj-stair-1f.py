@@ -62,12 +62,16 @@ for s in D2["stairShapes"]:
     hw = sorted({i for i, w in enumerate(D1["walls"]) for r in rs if ov(w, r)})
     hf = sorted({f[1] for f in D1["facilities"] for r in rs if ov([f[2] - 15, f[3] - 15, 30, 30], r, 0)})
     hs = sorted({D1["stairsNames"][i] for i, w in enumerate(D1["stairs"]) for r in rs if ov(w, r)})
-    ok = not (hb or hw or hf or hs)
+    FAC_OK = {"계단 (오른쪽 아래)"}   # 12/24 대표님: 화장실·게이트 09 쪽에 실제 계단이 있음 → 시설 아이콘만 겹칠 땐 계단을 놓고 화장실 아이콘을 옆으로 비킴
+    ok = not (hb or hw or hs) and (not hf or s["name"] in FAC_OK)
+    if ok and hf: s["_movewc"] = True
     print(f"{s['name']} | {bb} | {hb or '-'} | {hw or '-'} | {hf or '-'} | {hs or '-'} | {'만들 수 있어요' if ok else '막힘 (그대로 둠)'}")
     rows.append((s["name"], bb, hb, hw, hf, hs, "ok" if ok else "막힘"))
     if ok: made.append(m)
 if WRITE and made:
     st, nm = D1["stairs"], D1["stairsNames"]; shapes = D1.setdefault("stairShapes", [])
+    for f in D1["facilities"]:
+        if f[0] == "wc" and f[2] >= 794: f[2] = 770; f[3] = 712   # 화장실 아이콘을 새 계단 왼쪽으로
     for m in made:
         idx = []
         for f in m["flights"]: idx.append(len(st)); st.append(rect_of(f)); nm.append(m["name"])
