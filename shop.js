@@ -474,7 +474,7 @@ ${f.text}
   };
   $("shareBtn").onclick = () => {
     let p = $("shareLangs");
-    if (!p) { p = document.createElement("div"); p.id = "shareLangs"; p.className = "share-langs"; p.innerHTML = `<small>${esc(ui("shareLang"))}</small><div>${LANGS.map(l => `<button type="button" class="chip" data-l="${l.id}">${l.flag} ${esc(l.label)}</button>`).join("")}</div>`;
+    if (!p) { p = document.createElement("div"); p.id = "shareLangs"; p.className = "share-langs"; p.innerHTML = `<small>${esc(ui("shareLang"))}</small><div>${LANGS.map(l => `<button type="button" class="chip" data-l="${l.id}">${langFlag(l)} ${esc(l.label)}</button>`).join("")}</div>`;
       $("shareBtn").parentNode.insertAdjacentElement("afterend", p); p.onclick = e => { const b = e.target.closest("[data-l]"); if (b) shareSend(shareUrl(b.dataset.l)); }; return; }
     p.hidden = !p.hidden;
   };
