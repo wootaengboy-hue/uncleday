@@ -2160,6 +2160,7 @@
     {"date": "2026-12-24", "title": "베트남어 링크 공유 개선 (공유용 이동 페이지 · 자동 전환 · 안내 띠 · 언어 고르는 공유 버튼)", "status": "done", "memo": "/vi/s/<id>/ 작은 이동 페이지(noindex · 베트남어 미리보기 · /s/<id>/?lang=vi 로 이동) · 베트남어 브라우저 첫 방문 자동 전환(저장된 선택 없을 때만) · 베트남어 안내 띠 · 공유 버튼에서 언어 고르기 · 한국어로 남는 칸 1,356곳은 목록만(작업물/시험파일/vi-ko-left.tsv)"},
     {"date": "2026-12-24", "title": "한시장 상점 126곳 상세 카드 정리 (품목 · 참고 가격 표 · 사는 팁 · 정찰제 여부)", "status": "done", "memo": "tools/hsj-stall-parse.py 가 상점 글(items)의 사실만 칸으로 나눠 data/hansijang-stalls.json 의 info 에 저장 · 가격 표 99곳 · 못 나눈 글은 '사는 팁'에 그대로 · 256호는 손으로 정리한 그대로 · 127곳 × 390/320/1440 카드 · 넘침 · 글자 크기 시험 통과(tools/hsj-stall-all-test.mjs)"},
     {"date": "2026-12-24", "title": "공유 언어 칩 국기 그림 · 베트남어 공유 페이지 493개 미리 만들어 올림", "status": "done", "memo": "윈도우에서 국기 이모지가 KR · VN 글자로 나오던 것 → images/flags 그림(langFlag) · /vi/s/<id>/ 를 자동 갱신을 기다리지 않고 바로 만들어 커밋(카톡 미리보기 그림이 안 나오던 원인 = 페이지가 아직 없어 404)"},
-    {"date": "2026-12-24", "title": "베트남어 공유 링크 미리보기 그림도 베트남어로", "status": "done", "memo": "share-build.py card(shop,bgsrc,L) 에 언어 인자 · /vi/s/<id>/ 의 og:image 는 도시·분야·업체 이름·하단 문구가 베트남어인 og/<id>-vi-<해시>.jpg (자동 갱신 때 만들어짐) · 문구가 길면 글자를 줄여 안 잘림"}
+    {"date": "2026-12-24", "title": "베트남어 공유 링크 미리보기 그림도 베트남어로", "status": "done", "memo": "share-build.py card(shop,bgsrc,L) 에 언어 인자 · /vi/s/<id>/ 의 og:image 는 도시·분야·업체 이름·하단 문구가 베트남어인 og/<id>-vi-<해시>.jpg (자동 갱신 때 만들어짐) · 문구가 길면 글자를 줄여 안 잘림"},
+    {"date": "2026-12-25", "title": "첫 화면 속도: 업체 카드 나눠 그리기 · 띠 · 배너 계산 줄이기", "status": "done", "memo": "app.js 카드 처음에는 일부만(휴대폰 분야마다 6 · PC 18) 그리고 나머지는 더 보기/조용한 시간에 · wuRun 폭 캐시 · 화면 밖 정지 · banner.js 글씨 맞추기 한 번만 · map.js scrollLeft 지연 · Supabase preconnect · 첫 화면 DOM 10.9K→2.2K(390)"}
   ]
 }

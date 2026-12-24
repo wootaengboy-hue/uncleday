@@ -220,7 +220,7 @@ const UDMAP = (() => {
       el("hmNote").textContent = !withCards ? ui(me && !nearCity(me) ? "locFar" : perm === "denied" ? "nearDeniedHow" : "nearAsk") : list[0] && list[0].best ? ui("mapCertFirst") + " · " + near : near;
       el("hmNote").classList.toggle("ask", !withCards); el("hmCards").hidden = !withCards;
       el("hmCards").innerHTML = list.length ? list.map(s => cardHtml(s, s.id === home.sel ? "on" : "", new Set(list.map(x => x.city)).size > 1)).join("") : `<p class="empty">${esc(ui("mapEmpty"))}</p>`;
-      el("hmCards").scrollLeft = 0;
+      requestAnimationFrame(() => { el("hmCards").scrollLeft = 0; });
     }
     howBtn();
     el("hmBig").textContent = ui(failed ? "viewList" : "mapBig");   // 지도가 안 떠도 지역찾기(목록)로 가는 길은 남겨요

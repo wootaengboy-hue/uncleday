@@ -108,6 +108,20 @@ function missLater(q) {
 }
 // 📱 휴대폰 첫 화면: 분야마다 6곳만 먼저 보여 주고 '더 보기'로 펼쳐요 (숨긴 업체도 링크는 그대로 있어요 · PC는 전부)
 const MORE_N = 6, moreOpen = new Set();
+const RESTQ = []; let restTok = 0, restTimer = 0;   // 아직 안 그린 카드 (⚡ 속도)
+const isMobileList = () => window.matchMedia("(max-width: 700px)").matches;
+function restPut(it, n) {   // 보관해 둔 카드를 n장 더 그려요
+  const g = document.querySelector(`[data-gid="${it.id}"]`); if (!g) { it.rest = []; return null; }
+  const part = it.rest.splice(0, n); g.insertAdjacentHTML("beforeend", part.map(s => it.card(s, false)).join(""));
+  return g.children[g.children.length - part.length] || null;
+}
+function restDrain(tok) {   // 조용한 시간에 24장씩 이어서 그려요 (휴대폰의 '더 보기' 묶음은 누를 때까지 기다려요)
+  if (tok !== restTok) return;
+  const it = RESTQ.find(x => x.rest.length && !(x.cut && isMobileList()));
+  if (!it) return;
+  restPut(it, 24);
+  restTimer = setTimeout(() => restDrain(tok), 60);
+}
 const MORE_T = { ko: "더 보기 (+{n}곳)", en: "Show more (+{n})", vi: "Xem thêm (+{n})", ja: "もっと見る（+{n}件）", zh: "查看更多（+{n}家）", "zh-TW": "查看更多（+{n}家）",
   ru: "Показать ещё (+{n})", fr: "Voir plus (+{n})", de: "Mehr anzeigen (+{n})", es: "Ver más (+{n})", hi: "और देखें (+{n})", th: "ดูเพิ่ม (+{n})", id: "Lihat lainnya (+{n})" };
 function drawShops() {
@@ -151,7 +165,12 @@ function drawShops() {
       <div class="tags card-tags">${s.tags.map(t => `<span class="tag">${tx(t)}</span>`).join("")}</div>
     </div></a>`;
   };
-  const grid = (arr, cut) => `<div class="shop-grid">${arr.map((s, i) => card(s, cut && i >= MORE_N)).join("")}</div>`;
+  // ⚡ 속도: 업체가 수백 곳이라 한꺼번에 그리면 휴대폰이 2~3초 멈춰요 → 처음에는 앞쪽만 그리고 나머지는 '더 보기' · 조용한 시간에 이어서 그려요
+  const LIM_M = window.matchMedia("(max-width: 700px)").matches ? MORE_N : 18;
+  RESTQ.length = 0; restTok++; clearTimeout(restTimer); restTimer = setTimeout(() => restDrain(restTok), 350);
+  const grid = (arr, cut) => { const lim = cut ? LIM_M : (arr.length > 60 ? 60 : arr.length), id = "g" + RESTQ.length;
+    if (arr.length > lim) RESTQ.push({ id, rest: arr.slice(lim), cut, card });
+    return `<div class="shop-grid" data-gid="${id}">${arr.slice(0, lim).map(s => card(s, false)).join("")}</div>`; };
   // 도시를 골랐고 그 도시 안내 글이 있으면 목록 위에 띠 하나
   const gb = $("cityGuide"); if (gb) gb.innerHTML = state.city !== "all" ? guideBar(state.city) : "";
   // 🔎 아무 업체에도 없는 말이면 '못 찾은 검색어'로 세요 (관리자 → 검색어 탭에서 동의어로 붙여요)
@@ -180,9 +199,9 @@ function drawShops() {
 $("shopGrid").addEventListener("click", e => {
   const btn = e.target.closest(".more-btn"); if (!btn) return;
   moreOpen.add(btn.dataset.more);
-  const hidden = [...btn.previousElementSibling.querySelectorAll(".more-hide")];
-  hidden.forEach(a => a.classList.remove("more-hide")); btn.remove();
-  if (hidden[0]) hidden[0].focus({ preventScroll: true });
+  const g = btn.previousElementSibling, it = RESTQ.find(x => x.id === g.dataset.gid);
+  const first = it ? restPut(it, it.rest.length) : null; btn.remove();
+  if (first) first.focus({ preventScroll: true });
 });
 
 // 📏 첫 화면에서 내려가면 머리글을 로고 · 검색 · 언어만 남는 얇은 한 줄로, 맨 위로 오면 원래대로
@@ -279,17 +298,24 @@ let wuStop = null, wuAt = 0;   // wuAt: 한 묶음 안에서 지금 보고 있�
 function wuRun(box, secs) {
   const mask = box.querySelector(".wu-mask"), track = box.querySelector(".wu-track");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const unit = () => (track.scrollWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)) / 3;   // 똑같은 묶음 3개 중 하나의 폭
+  // ⚡ 속도: 폭은 매 프레임 다시 재지 않고(재면 화면 전체를 다시 계산해요) 크기가 바뀔 때만 · 화면 밖이거나 탭이 숨겨졌으면 멈춰요
+  let uCache = 0, uDirty = true, onScreen = true, focusIn = false;
+  const unit = () => { if (uDirty) { uCache = (track.scrollWidth + (parseFloat(getComputedStyle(track).columnGap) || 0)) / 3; uDirty = false; } return uCache; };   // 똑같은 묶음 3개 중 하나의 폭
+  const ro = window.ResizeObserver ? new ResizeObserver(() => { uDirty = true; }) : null; if (ro) { ro.observe(track); ro.observe(mask); }
+  const io = window.IntersectionObserver ? new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; if (onScreen) last = 0; }) : null; if (io) io.observe(mask);
+  mask.addEventListener("focusin", () => { focusIn = true; }); mask.addEventListener("focusout", () => { focusIn = false; });
+  track.addEventListener("load", () => { uDirty = true; }, true);
   let pos = null, last = 0, raf = 0, hover = false, touching = false, drag = null, until = 0, dragged = false;
   const hold = ms => { until = Math.max(until, performance.now() + ms); };
   const frame = now => {
     raf = requestAnimationFrame(frame);
+    if (!onScreen || document.hidden) { last = 0; return; }
     const dt = Math.min(now - (last || now), 64) / 1000; last = now;
-    if (!mask.clientWidth || calm.matches) { pos = null; return; }
+    if (calm.matches) { pos = null; return; }
     const u = unit(); if (u <= 0) return;
     if (pos === null) { pos = u * (1 + wuAt); mask.scrollLeft = pos; return; }   // 처음 · 상세 화면에서 돌아왔을 때
-    const x = mask.scrollLeft;
-    if (hover || touching || drag || now < until || mask.querySelector(":focus-visible")) {
+    if (hover || touching || drag || now < until || (focusIn && mask.querySelector(":focus-visible"))) {
+      const x = mask.scrollLeft;   // ⚡ 읽기는 만지는 동안에만 (평소 흐를 때 읽으면 매 프레임 화면을 다시 계산해요)
       pos = x;
       // 가운데 묶음에서 벗어나면 같은 그림 자리로 옮겨요 — 밀고 있을 때는 끝에 닿기 직전에만 (관성 스크롤이 끊기지 않게)
       const idle = !touching && !drag && now > until - 1500, max = mask.scrollWidth - mask.clientWidth;

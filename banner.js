@@ -114,9 +114,11 @@ function initHero(root) {
       while (k > .5 && over(el, inner)) { k = Math.round((k - .04) * 100) / 100; el.style.setProperty("--k", k); }
     });
   }
-  if (window.ResizeObserver) { let w = 0; new ResizeObserver(() => { if (root.clientWidth !== w) { w = root.clientWidth; fit(); } }).observe(root); }
-  else addEventListener("resize", fit);
-  if (document.fonts) { document.fonts.ready.then(fit); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fit); }
-
-  place(0, false); fit(); arm();
+  // ⚡ 속도: 폭 · 글꼴 알림이 연달아 와도 글씨 맞추기는 한 번만 (맞출 때마다 화면을 다시 계산해서 휴대폰이 멈칫했어요)
+  let fitRaf = 0, fitW = -1, fitFonts = "";
+  const fitSoon = () => { if (fitRaf) return; fitRaf = requestAnimationFrame(() => { fitRaf = 0; const w = root.clientWidth, f = document.fonts ? document.fonts.size + ":" + document.fonts.status : ""; if (w === fitW && f === fitFonts) return; fitW = w; fitFonts = f; fit(); }); };
+  if (window.ResizeObserver) new ResizeObserver(fitSoon).observe(root);
+  else addEventListener("resize", fitSoon);
+  if (document.fonts) { document.fonts.ready.then(fitSoon); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitSoon); }
+  place(0, false); fitSoon(); arm();
 }
