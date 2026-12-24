@@ -91,9 +91,9 @@ from ml_strings import T as MLT, ML_LANGS
 _LB_T = {"en": "🌐 This page is in Korean. View it in English", "vi": "🌐 Trang này bằng tiếng Hàn. Xem bằng tiếng Việt", "ko": "🌐 한국어 페이지로 보기"}
 _LB_T.update({ML_LANGS[k][1]: v["bar"] for k, v in MLT.items()})
 LANGBAR = ("<script>(function(){try{var P=document.documentElement.lang||'ko',N=(navigator.languages&&navigator.languages[0])||navigator.language||'',B=N.slice(0,2).toLowerCase();"
-           "if(!B)return;var want=B==='zh'?(/tw|hk|mo|hant/i.test(N)?'zh-TW':'zh-CN'):B;if(want===P||(B!=='zh'&&B===P.slice(0,2)))return;"
-           "var q=function(l){return document.querySelector('link[rel=alternate][hreflang=\"'+l+'\"]')};var a=q(want);if(!a){if(P==='en')return;a=q('en')}"
-           "if(!a||a.href===location.href)return;try{if(sessionStorage.getItem('udlb'))return}catch(e){}var L=a.getAttribute('hreflang'),T=" + json.dumps(_LB_T, ensure_ascii=False) + ";if(P!=='ko'){T.en='🌐 View this page in English';T.vi='🌐 Xem trang này bằng tiếng Việt'}"
+           "if(!B)return;var want=B==='zh'?(/tw|hk|mo|hant/i.test(N)?'zh-TW':'zh-CN'):B;if(want===P||(B!=='zh'&&B===P.slice(0,2)))return;if(want==='vi'&&P==='ko'&&/^\\/s\\//.test(location.pathname))return;"
+           "var q=function(l){return document.querySelector('link[rel=alternate][hreflang=\"'+l+'\"]')};var a=q(want);if(!a&&want==='vi'){var mm=location.pathname.match(/^\\/(?:[a-z-]+\\/)?s\\/([^/]+)\\//);if(mm)a={getAttribute:function(){return'vi'},href:'/s/'+mm[1]+'/?lang=vi'}}if(!a){if(P==='en')return;a=q('en')}"
+           "if(!a||a.href===location.href)return;try{if(sessionStorage.getItem('udlb'))return}catch(e){}var L=a.getAttribute('hreflang'),T=" + json.dumps(_LB_T, ensure_ascii=False) + ";if(P!=='ko'){T.en='🌐 View this page in English';T.vi='🌐 Xem trang này bằng tiếng Việt'}if(want==='vi'&&L==='en')T.en=P==='ko'?'🌐 Trang này bằng tiếng Hàn. Xem bản tiếng Anh':'🌐 Xem trang này bằng tiếng Anh';"
            "var d=document.createElement('div');d.style.cssText='background:#0E2843;color:#fff;padding:10px 16px;font-size:14.5px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;position:relative;z-index:20';"
            "d.innerHTML='<a style=\"color:#fff;font-weight:700;text-decoration:underline\" href=\"'+a.href+'\">'+(T[L]||T.en)+' →</a><button aria-label=close style=\"background:none;border:0;color:#fff;font-size:18px;cursor:pointer\">×</button>';"
            "d.querySelector('button').onclick=function(){d.remove();try{sessionStorage.setItem('udlb','1')}catch(e){}};document.body.insertBefore(d,document.body.firstChild)}catch(e){}})()</script>")
@@ -1373,6 +1373,27 @@ for x in live:
     os.makedirs(f"en/s/{x['id']}", exist_ok=True); open(f"en/s/{x['id']}/index.html", "w").write(en_shop_page(x)); keep_en.add(x["id"])
 for f in os.listdir("en/s"):
     if f not in keep_en: shutil.rmtree(f"en/s/{f}", ignore_errors=True)
+# ---- 🇻🇳 베트남어 공유용 이동 페이지 /vi/s/<id>/ (업체 사장님 · 베트남 손님에게 링크를 보낼 때) ----
+#   색인하지 않아요(noindex · 사이트맵에 안 넣음 · 정식 주소는 한국어 /s/<id>/). 미리보기 카드(제목 · 설명 · 그림)만 베트남어로 보여 주고
+#   열면 바로 /s/<id>/?lang=vi 로 보내요. 업체 글의 베트남어 값만 써요 (없으면 영어 → 틀 문구). 파일은 약 1KB.
+def vi_share_page(x):
+    sid = x["id"]; nm = lang(x.get("name"), "vi") or lang(x.get("name"), "en") or tx(x.get("name"))
+    d = re.sub(r"\s+", " ", lang(x.get("desc"), "vi") or lang(x.get("desc"), "en")).strip()
+    if re.search("[가-힣]", d): d = ""
+    d = smart_cut(d, 150) if d else "Xem giá, giờ mở cửa, vị trí và nhắn tin tư vấn bằng tiếng Việt. Đặt lịch với giá niêm yết tại cửa hàng."
+    dst = f"/s/{sid}/?lang=vi"; img = OGIMG.get(sid); u = f"{SITE}/vi/s/{sid}/"; ti = f"{nm} | Uncle Day"
+    return (f'<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{esc(ti)}</title><meta name="description" content="{esc(d)}"><meta name="robots" content="noindex,follow"><meta name="referrer" content="no-referrer-when-downgrade">'
+        f'<link rel="canonical" href="{SITE}/s/{esc(sid)}/"><meta property="og:type" content="website"><meta property="og:site_name" content="Uncle Day"><meta property="og:locale" content="vi_VN">'
+        f'<meta property="og:title" content="{esc(ti)}"><meta property="og:description" content="{esc(d)}"><meta property="og:url" content="{u}">'
+        + (f'<meta property="og:image" content="{esc(img)}"><meta name="twitter:card" content="summary_large_image">' if img else "")
+        + f'<meta http-equiv="refresh" content="0;url={dst}"><script>location.replace("{dst}"+location.hash)</script></head>'
+        f'<body style="font-family:sans-serif;text-align:center;padding:48px 16px"><p><a href="{dst}">{esc(nm)} - Uncle Day</a></p></body></html>')
+os.makedirs("vi/s", exist_ok=True); keep_vi = set()
+for x in live:
+    os.makedirs(f"vi/s/{x['id']}", exist_ok=True); open(f"vi/s/{x['id']}/index.html", "w", encoding="utf-8").write(vi_share_page(x)); keep_vi.add(x["id"])
+for f in os.listdir("vi/s"):
+    if f not in keep_vi: shutil.rmtree(f"vi/s/{f}", ignore_errors=True)
 # ---- 🌐 언어별 검색 페이지 /<언어>/s/<id>/ · /<언어>/c/<도시>/ (일본어 · 중국어 · 러시아어 …) ----
 #   업체 이름 · 소개 · 메뉴 · 태그 = 관리자 '🌐 다국어 번역'에서 만들어 둔 번역(i18n_tr), 페이지 틀 = tools/ml_strings.py
 #   번역이 있는 업체만 만들어요 (번역이 없으면 영어 페이지만). 한국어 · 영어 페이지와 서로 hreflang 으로 이어요.

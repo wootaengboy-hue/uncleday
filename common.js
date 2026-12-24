@@ -8,7 +8,7 @@ let lang = (() => {
   try { v = v || localStorage.getItem("lang"); } catch (e) {}
   try { const q = new URLSearchParams(location.search).get("lang"); if (q && ids.includes(q)) { v = q; localStorage.setItem("lang", q); } } catch (e) {}
   // 처음 온 손님은 주소의 언어로 보여 줘요 (검색엔진도 같은 언어를 봐요)
-  if (!v && /^\/s\/[^/]+\//.test(location.pathname)) v = document.documentElement.lang;
+  if (!v && /^\/s\/[^/]+\//.test(location.pathname)) v = /^vi/i.test(navigator.language || "") ? "vi" : document.documentElement.lang;   // 베트남어 브라우저는 저장된 선택이 없을 때만 베트남어로 (구글 로봇은 영어라 한국어 그대로)
   if (!v) { const n = navigator.language || ""; v = /^zh-(TW|HK|MO|Hant)/i.test(n) ? "zh-TW" : n.slice(0, 2); }
   return ids.includes(v) ? v : ids.includes("en") && v !== "ko" ? "en" : "ko";
 })();

@@ -708,3 +708,18 @@ refineUI("es", {"bn_title": "Beneficios vigentes", "bn_service": "Servicio extra
 refineUI("hi", {"bn_title": "चल रहे लाभ", "bn_service": "अतिरिक्त सेवा", "bn_discount": "छूट", "bn_package": "पैकेज", "bn_coupon": "कूपन", "bn_event": "इवेंट", "bn_until": "{d} तक", "bn_cond": "शर्तें", "bn_more": "{n} और लाभ देखें", "bn_less": "छोटा करें", "bn_foot": "{d} को दुकान से पुष्टि · दुकान की स्थिति के अनुसार लाभ बदल सकते हैं। बुकिंग के समय हम एक बार फिर पुष्टि करेंगे।", "bn_price": "कीमतें दुकान की ही कीमतें हैं। लाभ ऊपर अलग से दिए गए हैं।"});
 refineUI("th", {"bn_title": "สิทธิพิเศษที่ใช้ได้ตอนนี้", "bn_service": "บริการเพิ่ม", "bn_discount": "ส่วนลด", "bn_package": "แพ็กเกจ", "bn_coupon": "คูปอง", "bn_event": "กิจกรรม", "bn_until": "ถึง {d}", "bn_cond": "เงื่อนไข", "bn_more": "ดูสิทธิพิเศษอีก {n} รายการ", "bn_less": "ย่อ", "bn_foot": "ยืนยันกับร้านเมื่อ {d} · สิทธิพิเศษอาจเปลี่ยนตามทางร้าน เราจะตรวจสอบอีกครั้งตอนจอง", "bn_price": "ราคาเป็นราคาของร้าน สิทธิพิเศษแยกไว้ด้านบน"});
 refineUI("id", {"bn_title": "Promo yang berlaku", "bn_service": "Layanan tambahan", "bn_discount": "Diskon", "bn_package": "Paket", "bn_coupon": "Kupon", "bn_event": "Acara", "bn_until": "Sampai {d}", "bn_cond": "Syarat", "bn_more": "Lihat {n} promo lainnya", "bn_less": "Ciutkan", "bn_foot": "Dikonfirmasi dengan tempat pada {d} · Promo bisa berubah sesuai kebijakan tempat. Kami akan memastikan lagi saat Anda memesan.", "bn_price": "Harga sesuai harga di tempat. Promo dicantumkan terpisah di atas."});
+
+// 🔗 공유하기: 언어 고르기 문구 (12/24)
+refineUI("ko", {"shareLang": "공유할 언어를 고르세요"});
+refineUI("en", {"shareLang": "Choose the language to share"});
+refineUI("vi", {"shareLang": "Chọn ngôn ngữ để chia sẻ"});
+refineUI("ja", {"shareLang": "共有する言語を選んでください"});
+refineUI("zh", {"shareLang": "请选择要分享的语言"});
+refineUI("zh-TW", {"shareLang": "請選擇要分享的語言"});
+refineUI("ru", {"shareLang": "Выберите язык ссылки"});
+refineUI("fr", {"shareLang": "Choisissez la langue du lien"});
+refineUI("de", {"shareLang": "Sprache des Links wählen"});
+refineUI("es", {"shareLang": "Elige el idioma del enlace"});
+refineUI("hi", {"shareLang": "शेयर करने की भाषा चुनें"});
+refineUI("th", {"shareLang": "เลือกภาษาที่จะแชร์"});
+refineUI("id", {"shareLang": "Pilih bahasa untuk dibagikan"});

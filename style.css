@@ -1498,3 +1498,10 @@ body.how-open { overflow: hidden; }
 .bn-wrap .bn-foot { display: block; margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--sub-text, #5b6676); }
 .bn-note { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--sub-text, #5b6676); }
 .bn-note[hidden] { display: none; }
+
+/* 🔗 공유할 언어 고르기 */
+.share-langs { margin: 8px 0 4px; padding: 10px 12px; background: #fff; border: 1px solid var(--beige); border-radius: 12px; }
+.share-langs[hidden] { display: none; }
+.share-langs small { display: block; margin-bottom: 6px; font-size: 13px; color: var(--sub-text, #5b6676); }
+.share-langs > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.share-langs .chip { min-height: 40px; padding: 6px 12px; font-size: 14px; }

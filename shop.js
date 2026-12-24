@@ -464,11 +464,19 @@ ${f.text}
   if (!pending) shopSpeed().then(sp => { const el = document.getElementById("spdBadge"), t = speedText(sp && sp[shop.id]); if (el && t) el.outerHTML = `<span class="spd-b">${t}</span>`; });
   staffLinks(shop);
   benefitsBox(shop);
-  $("shareBtn").onclick = async () => {
-    const url = `${location.origin}/s/${encodeURIComponent(shop.id)}/`;
+  // 공유하기: 누르면 공유할 언어를 고르는 칩이 펼쳐지고, 고른 언어의 주소를 복사(휴대폰은 공유창)해요
+  //   한국어 /s/id/ · 영어 /en/s/id/ · 베트남어 /vi/s/id/(공유용 이동 페이지) · 그 밖의 언어는 /s/id/?lang=언어 (어떤 언어든 열려요)
+  const shareUrl = l => { const o = location.origin, e = encodeURIComponent(shop.id); return l === "ko" ? `${o}/s/${e}/` : l === "en" || l === "vi" ? `${o}/${l}/s/${e}/` : `${o}/s/${e}/?lang=${l}`; };
+  const shareSend = async url => {
     if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) { try { await navigator.share({ title: tx(shop.name) + " | " + tx(SITE.name), url }); return; } catch (e) { if (e.name === "AbortError") return; } }
     let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = copyText(url); }
     const d = document.createElement("div"); d.className = "toast-site"; d.textContent = ok ? ui("shareCopied") : url; document.body.appendChild(d); setTimeout(() => d.remove(), 2600);
+  };
+  $("shareBtn").onclick = () => {
+    let p = $("shareLangs");
+    if (!p) { p = document.createElement("div"); p.id = "shareLangs"; p.className = "share-langs"; p.innerHTML = `<small>${esc(ui("shareLang"))}</small><div>${LANGS.map(l => `<button type="button" class="chip" data-l="${l.id}">${l.flag} ${esc(l.label)}</button>`).join("")}</div>`;
+      $("shareBtn").parentNode.insertAdjacentElement("afterend", p); p.onclick = e => { const b = e.target.closest("[data-l]"); if (b) shareSend(shareUrl(b.dataset.l)); }; return; }
+    p.hidden = !p.hidden;
   };
   if (pending) { /* 예약 폼은 숨김 */ } else {
   const form = $("form"), fDate = $("fDate"), fTime = $("fTime"), fMenu = $("fMenu");
