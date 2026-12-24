@@ -43,9 +43,11 @@ function money(vnd) {
   }
   return s;
 }
+// 10,000동 미만 가격은 입력 실수로 보고 "~부터 가격" 계산에서만 빼요 (업체 상세의 실제 메뉴 표시는 그대로 · tools/share-build.py 의 PRICE_FLOOR 와 같은 값)
+const PRICE_FLOOR = 10000;
 // 가장 싼 메뉴 가격 (🎁 할인 중이면 할인가 기준) · 가격이 없으면 0
 const minPrice = shop => {
-  const ps = shop.menu.map((m, i) => { const pf = typeof promoFor === "function" && m.price > 0 ? promoFor(shop, i) : null; return pf && pf.cut ? pf.price : m.price; }).filter(p => p > 0);
+  const ps = shop.menu.filter(m => m.price >= PRICE_FLOOR).map((m, i) => { const pf = typeof promoFor === "function" && m.price > 0 ? promoFor(shop, shop.menu.indexOf(m)) : null; return pf && pf.cut ? pf.price : m.price; }).filter(p => p > 0);
   return ps.length ? Math.min(...ps) : 0;
 };
 // 카드용 짧은 가격: ₫319K~ · ₫1.25M~ (원화 환산은 상세 화면에만) · 실제 가장 싼 값보다 낮거나 높게 보이지 않게 필요한 소수까지 적어요

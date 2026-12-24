@@ -127,13 +127,16 @@ NOUN_KO = {"massage": "마사지 숍", "spa": "스파", "skin": "피부관리 �
 def iye(w):  # 받침 있으면 '이에요', 없으면 '예요'
     c = w[-1]; return "이에요" if "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else "예요"
 def checked(shop): return (shop.get("_updated") or BUILT)[:10]
-def prices(shop): return sorted({int(m["price"]) for m in (shop.get("menu") or []) if isinstance(m.get("price"), (int, float)) and m["price"] > 0})
+# 10,000동 미만 가격은 입력 실수로 보고 "~부터 가격" · 가격 범위 · 중간값 계산에서만 빼요 (업체 상세의 실제 메뉴 표시는 그대로) · common.js 의 PRICE_FLOOR 와 같은 값
+PRICE_FLOOR = 10000
+def pok(m): p = m.get("price"); return isinstance(p, (int, float)) and p >= PRICE_FLOOR
+def prices(shop): return sorted({int(m["price"]) for m in (shop.get("menu") or []) if pok(m)})
 def won(n): return f"{n:,}동"
 # 마사지 · 스파 가격만 (네일 · 페디 같은 다른 메뉴는 빼요)
 MASSAGE_RX = re.compile(r"마사지|스파|스크럽|사우나|찜질|패키지|massage|spa", re.I)
 NOT_MASSAGE_RX = re.compile(r"네일|페디|nail|pedi|왁싱", re.I)
 def is_massage(m): n = tx(m.get("name")); return bool(MASSAGE_RX.search(n)) and not NOT_MASSAGE_RX.search(n)
-def mprices(shop): return sorted({int(m["price"]) for m in (shop.get("menu") or []) if is_massage(m) and isinstance(m.get("price"), (int, float)) and m["price"] > 0})
+def mprices(shop): return sorted({int(m["price"]) for m in (shop.get("menu") or []) if is_massage(m) and pok(m)})
 def smart_cut(t, n=155):
     """검색 결과 설명용: n자 안에서 문장 · 쉼표 끝에서 자르고, 낱말 가운데는 자르지 않아요"""
     t = re.sub(r"\s+", " ", t or "").strip()
@@ -196,7 +199,7 @@ def build_page(shop, sid, title, desc, url, img):
     pr = prices(shop)
     if pr: ld["priceRange"] = f"{pr[0]:,}–{pr[-1]:,} VND" if len(pr) > 1 else f"from {pr[0]:,} VND"
     ld["currenciesAccepted"] = "VND"
-    offers = [{"@type": "Offer", "name": tx(m["name"]), "price": int(m["price"]), "priceCurrency": "VND"} for m in menu if isinstance(m.get("price"), (int, float)) and m["price"] > 0]
+    offers = [{"@type": "Offer", "name": tx(m["name"]), "price": int(m["price"]), "priceCurrency": "VND"} for m in menu if pok(m)]
     if offers: ld["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": "메뉴", "itemListElement": offers}
     sum_ko, sum_en, faq = facts(shop)
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
@@ -377,7 +380,7 @@ def guide_page(cid, shops_c):
     rows = {}
     for x in sp:
         for m in x.get("menu") or []:
-            if is_massage(m) and isinstance(m.get("price"), (int, float)) and m["price"] > 0 and m.get("min"):
+            if is_massage(m) and pok(m) and m.get("min"):
                 k = 60 if m["min"] <= 60 else 90 if m["min"] <= 90 else 120
                 rows.setdefault(k, []).append((int(m["price"]), x))
     ptab = "".join(f'<tr><td>{"120분 이상" if k == 120 else str(k) + "분"}</td><td>{won(min(p for p, _ in v)) + (" ~ " + won(max(p for p, _ in v)) if max(p for p, _ in v) > min(p for p, _ in v) else "")}</td><td>{len({id(x) for _, x in v})}곳</td></tr>' for k, v in sorted(rows.items()))
@@ -497,7 +500,7 @@ def en_shop_page(x):
     if x.get("open") and x.get("close"): ld["openingHoursSpecification"] = [{"@type": "OpeningHoursSpecification", "dayOfWeek": [DAYS_EN[d] for d in range(7) if d not in closed], "opens": x["open"], "closes": x["close"]}]
     if x.get("staffLangs"): ld["knowsLanguage"] = x["staffLangs"]
     if pr: ld["priceRange"] = f"{pr[0]:,}–{pr[-1]:,} VND" if len(pr) > 1 else f"from {pr[0]:,} VND"
-    offers = [{"@type": "Offer", "name": lang(m["name"], "en") or tx(m["name"]), "price": int(m["price"]), "priceCurrency": "VND"} for m in menu if isinstance(m.get("price"), (int, float)) and m["price"] > 0]
+    offers = [{"@type": "Offer", "name": lang(m["name"], "en") or tx(m["name"]), "price": int(m["price"]), "priceCurrency": "VND"} for m in menu if pok(m)]
     if offers: ld["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": "Menu", "itemListElement": offers}
     if rv:   # 엉클데이에 등록해 승인한 후기만 (구글 후기 아님)
         ld["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": avg, "reviewCount": len(rv), "bestRating": 5, "worstRating": 1}
@@ -574,7 +577,7 @@ def en_guide_page(cid, shops_c):
     rows = {}
     for x in sp:
         for m in x.get("menu") or []:
-            if is_massage(m) and isinstance(m.get("price"), (int, float)) and m["price"] > 0 and m.get("min"):
+            if is_massage(m) and pok(m) and m.get("min"):
                 rows.setdefault(60 if m["min"] <= 60 else 90 if m["min"] <= 90 else 120, []).append((int(m["price"]), x))
     rng = lambda v: vnd(min(p for p, _ in v)) + (" – " + vnd(max(p for p, _ in v)) if max(p for p, _ in v) > min(p for p, _ in v) else "")
     ptab = "".join(f'<tr><td>{"120 min+" if k == 120 else str(k) + " min"}</td><td>{rng(v)}</td><td>{len({id(x) for _, x in v})}</td></tr>' for k, v in sorted(rows.items()))
@@ -693,7 +696,7 @@ def treat_rows(t, xs):
     out = []
     for x in xs:
         for m in (x.get("menu") or []):
-            if not (isinstance(m.get("price"), (int, float)) and m["price"] > 0): continue
+            if not pok(m): continue
             nm = tx(m.get("name")) + " " + lang(m.get("name"), "en")
             if re.search(t["pat"], nm, re.I) and not (t["no"] and re.search(t["no"], nm, re.I)): out.append((x, m))
     return sorted(out, key=lambda r: r[1]["price"])
@@ -851,7 +854,7 @@ def unclaimed(cid):
         key = norm(nm)
         if key in seen or any(key and (key in norm(lang(x.get("name"), "en")) or key in norm(lang(x.get("name"), "vi"))) for x in live if x.get("city") == cid): continue
         seen.add(key); g = dd.get("geo") if isinstance(dd.get("geo"), list) and len(dd["geo"]) == 2 else None
-        menu = [{"name": str(m.get("name"))[:80], "price": int(m.get("price") or 0), "min": int(m.get("min") or 0)} for m in (dd.get("menu") or []) if m.get("name") and int(m.get("price") or 0) > 0][:40]
+        menu = [{"name": str(m.get("name"))[:80], "price": int(m.get("price") or 0), "min": int(m.get("min") or 0)} for m in (dd.get("menu") or []) if m.get("name") and int(m.get("price") or 0) >= PRICE_FLOOR][:40]
         kind = c.get("kind") or ("네일 · 뷰티" if any(re.search(r"nail|gel|móng|네일", m["name"], re.I) for m in menu) else "마사지")
         rows.append({"id": f"u{c['id']}", "lat": g[0] if g else None, "lon": g[1] if g else None, "name": nm, "en": nm, "kind": kind, "addr": (dd.get("address") or "")[:150], "hours": (dd.get("hours") or "")[:80],
                      "slug": f"{slug(nm)}-u{c['id']}", "rich": True, "hood": "", "menu": menu, "src": "crawl", "srcurl": c.get("url") or dd.get("source") or "", "checked": c.get("checked") or BUILT})
@@ -1371,7 +1374,7 @@ def ml_shop_page(L, x0):
     if x.get("open") and x.get("close"): ld["openingHoursSpecification"] = [{"@type": "OpeningHoursSpecification", "dayOfWeek": [DAYS_EN[d_] for d_ in range(7) if d_ not in closed], "opens": x["open"], "closes": x["close"]}]
     if x.get("staffLangs"): ld["knowsLanguage"] = x["staffLangs"]
     if pr: ld["priceRange"] = f"{pr[0]:,}–{pr[-1]:,} VND" if len(pr) > 1 else f"{pr[0]:,} VND"
-    offers = [{"@type": "Offer", "name": lt(m["name"], L), "price": int(m["price"]), "priceCurrency": "VND"} for m in menu if isinstance(m.get("price"), (int, float)) and m["price"] > 0]
+    offers = [{"@type": "Offer", "name": lt(m["name"], L), "price": int(m["price"]), "priceCurrency": "VND"} for m in menu if pok(m)]
     if offers: ld["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": S_["menu"], "itemListElement": offers}
     if rv:   # 엉클데이에 등록해 승인한 후기만 (구글 후기 아님)
         ld["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": avg, "reviewCount": len(rv), "bestRating": 5, "worstRating": 1}
