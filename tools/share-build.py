@@ -615,9 +615,18 @@ def en_guide_page(cid, shops_c):
 
 # ---- 검색어 맞춤 페이지 c/<도시>/<주제>/ (tools/topics.py) ----
 from topics import TOPICS, TOPICS_EN, MIN as TOPIC_MIN
+from treatments import face_ok
+COLLECTION_EXCLUDE = ("miti-nail-spa",)   # 네일 · 마사지가 본업이라 피부관리 모음에서 뺌
+def face_menus(x):
+    """업체의 얼굴 피부관리 메뉴만 (10,000동 이상 · 페이셜 가격표와 같은 기준)"""
+    return [m for m in (x.get("menu") or []) if pok(m) and face_ok(x, tx(m.get("name")) + " ¦ " + (lang(m.get("name"), "en") or ""))]
+def face_prices(x): return sorted({int(m["price"]) for m in face_menus(x)})
+def topic_prices(t, x): return face_prices(x) if t.get("fn") == "facial" else (mprices(x) if t.get("spa") else prices(x))
 def topic_shops(t, shops_c):
     pool = [x for x in shops_c if grp(x) == "spabody"] if t.get("spa") else shops_c
     fn = t.get("fn")
+    if fn == "facial": return sorted([x for x in pool if x.get("cat") in ("skin", "derma", "surgery") and x.get("id") not in COLLECTION_EXCLUDE and face_menus(x)],
+                                     key=lambda x: (0 if "ko" in (x.get("staffLangs") or []) else 1, 0 if face_prices(x) else 1, tx(x.get("name"))))
     if fn == "korean": return [x for x in pool if "ko" in (x.get("staffLangs") or []) or has(x, "한국어|한국인")]
     if fn == "late": return [x for x in pool if late(x)]
     if fn == "nail": return [x for x in pool if x.get("cat") == "nail" or has(x, "네일|속눈썹")]
@@ -637,17 +646,66 @@ def topic_chips(cid, shops_c, en=False, cur=None):
     return ('<h2>' + ("Browse by topic" if en else "주제별로 찾기") + '</h2><p class="chips">' + "".join(
         f'<a class="chip{" on" if t["id"] == cur else ""}" href="{pre}/c/{cid}/{t["id"]}/">{esc(TOPICS_EN[t["id"]][0] if en else t["kw"])} <span>{len(xs)}</span></a>' for t, xs in ts) + '</p>')
 TOPIC_CSS = ".chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;color:#0e2843!important;text-decoration:none;font-weight:600}.chip span{color:var(--sub);font-weight:500}.chip.on{background:var(--green);border-color:var(--green);color:#fff!important}.chip.on span{color:#d9eadf}"
+
+# ---- 스킨케어 · 피부관리 모음 (facial) 전용 덧붙임: 비교표 · 고민별 · 추가 FAQ · 관련 링크 ----
+CONCERNS = [("acne", "여드름 · 트러블", "Acne & breakouts", r"여드름|트러블|acne|압출|extraction|피지 ?관리|진정 ?트러블"),
+            ("spot", "기미 · 잡티 · 톤", "Dark spots & tone", r"기미|잡티|미백|화이트닝|브라이트|brighten|whiten|pigment|톤업|글로우|glow"),
+            ("hydra", "수분 · 보습", "Hydration", r"수분|보습|하이드라|hydra|moist|aqua|아쿠아"),
+            ("pore", "모공 · 피지", "Pores & oil", r"모공|피지|pore|블랙헤드|blackhead|딥 ?클렌징|deep ?clean"),
+            ("calm", "진정 · 민감", "Soothing & sensitive", r"진정|민감|soothing|calm|sensitive|redness|홍조|쿨링|cooling")]
+def facial_extra(cid, xs, en=False):
+    cen = ecity(cid) if en else tx(cities.get(cid, {}).get("name")); pre = "/en" if en else ""
+    nm = (lambda x: ename(x)) if en else (lambda x: tx(x.get("name")))
+    def mname(m): return (lang(m.get("name"), "en") or tx(m.get("name"))) if en else tx(m.get("name"))
+    rows = ""
+    for x in xs:
+        fm = sorted(face_menus(x), key=lambda m: m["price"]); ps = [int(m["price"]) for m in fm]
+        ko = "ko" in (x.get("staffLangs") or [])
+        cat = (SUB_EN2 if en else SUB_KO).get(x.get("cat"), "")
+        rows += (f'<tr><td><a href="{pre}/s/{x["id"]}/">{esc(nm(x))}</a><small>{esc(cat)}</small></td>'
+                 f'<td class="n">{esc(vnd(ps[0]) if en else won(ps[0]))}<small>{esc(mname(fm[0]))}</small></td>'
+                 f'<td class="n">{esc((vnd(ps[0]) + " – " + vnd(ps[-1])) if en else (won(ps[0]) + " ~ " + won(ps[-1])))}</td>'
+                 f'<td class="n">{len(fm)}</td><td>{("Korean support" if ko else "—") if en else ("한국어 응대" if ko else "—")}</td></tr>') if ps else ""
+    th = ("Shop", "Cheapest face menu", "Face menu range", "Menus", "Language") if en else ("업체", "가장 낮은 얼굴 관리 메뉴", "얼굴 관리 가격 범위", "메뉴 수", "응대")
+    table = (f'<h2>{"Compare face-care prices" if en else "얼굴 관리 가격 비교"}</h2><p class="muted">{"Face-care menus only (feet, hands, hair and body menus are not counted). Prices below 10,000₫ are treated as entry errors and left out." if en else "얼굴 피부관리 메뉴만 셌어요 (발 · 손 · 두피 · 바디 메뉴는 뺐어요). 10,000동 미만 가격은 입력 실수로 보고 뺐어요."}</p>'
+             f'<table class="tb"><thead><tr>{"".join(f"<th>{h}</th>" for h in th)}</tr></thead><tbody>{rows}</tbody></table>') if rows else ""
+    groups = ""
+    for cid_, ko_, en_, rx in CONCERNS:
+        hit = []
+        for x in xs:
+            ms = [m for m in face_menus(x) if re.search(rx, tx(m.get("name")) + " " + (lang(m.get("name"), "en") or ""), re.I)]
+            if ms: hit.append((x, sorted(ms, key=lambda m: m["price"])[0]))
+        if not hit: continue
+        li = "".join(f'<li><a href="{pre}/s/{x["id"]}/">{esc(nm(x))}</a> — {esc(mname(m))} {esc(vnd(int(m["price"])) if en else won(int(m["price"])))}</li>' for x, m in hit[:6])
+        groups += f'<h3>{esc(en_ if en else ko_)}</h3><ul>{li}</ul>'
+    concern = (f'<h2>{"By skin concern" if en else "피부 고민별로 보기"}</h2><p class="muted">{"Grouped by words in each shop’s own menu names — not a diagnosis. For skin conditions, see a doctor." if en else "업체 메뉴 이름에 들어 있는 말로 나눴어요. 진단이 아니에요. 피부 질환이 걱정되면 병원에서 먼저 상담해 주세요."}</p>{groups}') if groups else ""
+    allp = sorted(p for x in xs for p in face_prices(x))
+    extra_faq = []
+    if allp:
+        md = med(allp)
+        extra_faq.append((f"How much does a facial in {cen} cost?", f"Across the face-care menus of these shops, prices run from {vnd(allp[0])} to {vnd(allp[-1])}, with a median of {vnd(md)}. Menus and durations differ by shop.") if en
+                          else (f"{cen} 페이셜 가격은 얼마쯤이에요?", f"이 모음의 얼굴 관리 메뉴만 세면 {won(allp[0])}부터 {won(allp[-1])}까지고, 가운데 값은 {won(md)}이에요. 업체 · 메뉴 · 시간에 따라 달라요."))
+    extra_faq.append(("Do I need to book ahead?", "Booking ahead is easier, especially for evenings and weekends. Tell the shop your skin concerns when you book.") if en
+                     else ("예약 없이 가도 되나요?", "미리 예약하는 게 편해요. 저녁 · 주말은 자리가 빨리 차요. 예약할 때 피부 고민을 같이 알려 주세요."))
+    rel = [(f"{pre}/c/{cid}/", f"All shops in {cen}" if en else f"{cen} 업체 모두 보기")]
+    if any(t_["id"] == "facial" for t_, _ in TREATS.get(cid, [])): rel.insert(0, (f"{pre}/c/{cid}/price/facial/", f"{cen} facial price comparison" if en else f"{cen} 페이셜 가격 비교"))
+    rel_html = "<p>" + " · ".join(f'<a href="{h}">{esc(t_)}</a>' for h, t_ in rel) + "</p>"
+    return table, concern, extra_faq, rel_html
+
 def topic_page(cid, t, xs, shops_c):
     city = cities.get(cid, {}); cko = tx(city.get("name")); url = f"{SITE}/c/{cid}/{t['id']}/"
-    n = len(xs); pr = sorted(p for x in xs for p in (mprices(x) if t.get("spa") else prices(x)))
-    title = f"{cko} {t['kw']} {n}곳 ({YEAR}) — 한국어 예약 | 엉클데이"
+    n = len(xs); pr = sorted(p for x in xs for p in topic_prices(t, x)); fx = t["id"] == "facial"
+    title = t["title"].format(cko=cko, n=n) if fx else f"{cko} {t['kw']} {n}곳 ({YEAR}) — 한국어 예약 | 엉클데이"
+    h1 = t["h1"].format(cko=cko, n=n) if fx else f"{cko} {t['kw']} {n}곳"
+    ftable, fconcern, ffaq, frel = facial_extra(cid, xs) if fx else ("", "", [], "")
     lead = f"엉클데이에 등록된 {cko} 업체 중 '{t['kw']}' 조건에 맞는 곳은 {n}곳이에요. {t['why']}"
     if pr: lead += f" 엉클데이가 정리한 참고가는 {won(pr[0])}부터예요."
     upd = max([checked(x) for x in xs] or [BUILT])
     faq = [(f"{cko}에서 {t['kw']} 어디가 있어요?", f"엉클데이에 등록된 곳은 {', '.join(tx(x.get('name')) for x in xs)}이에요. 업체마다 한국어로 상담하고 예약할 수 있어요."),
            ("엉클데이로 예약하면 더 비싼가요?", "아니요. 매장 가격 그대로이고 손님이 엉클데이에 따로 내는 돈은 없어요. 결제는 시술 후 매장에서 직접 해요.")]
-    if pr: faq.insert(1, ("가격은 얼마쯤이에요?", f"엉클데이가 정리한 참고가는 {won(pr[0])}부터{(' ' + won(pr[-1]) + '까지') if len(pr) > 1 else ''}예요. 메뉴와 시간에 따라 달라요."))
-    cards = "".join(f'<a class="card" data-cta="shop" href="/s/{x["id"]}/"><b>{esc(tx(x.get("name")))}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{(" · " + won((mprices(x) or prices(x))[0]) + "부터") if (mprices(x) or prices(x)) else ""}{(" · ~" + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(facts(x)[0])}</p></a>' for x in xs)
+    if pr and not fx: faq.insert(1, ("가격은 얼마쯤이에요?", f"엉클데이가 정리한 참고가는 {won(pr[0])}부터{(' ' + won(pr[-1]) + '까지') if len(pr) > 1 else ''}예요. 메뉴와 시간에 따라 달라요."))
+    faq = faq[:1] + ffaq + faq[1:] if fx else faq
+    cards = "".join(f'<a class="card" data-cta="shop" href="/s/{x["id"]}/"><b>{esc(tx(x.get("name")))}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{(" · " + won(topic_prices(t, x)[0]) + "부터") if topic_prices(t, x) else (" · " + won((mprices(x) or prices(x))[0]) + "부터" if (mprices(x) or prices(x)) and not fx else "")}{(" · ~" + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(facts(x)[0])}</p></a>' for x in xs)
     items = [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/s/{x['id']}/", "name": tx(x.get("name"))} for i, x in enumerate(xs)]
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     lds = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "inLanguage": "ko", "dateModified": upd, "description": lead, "mainEntity": {"@type": "ItemList", "numberOfItems": n, "itemListElement": items}},
@@ -660,11 +718,11 @@ def topic_page(cid, t, xs, shops_c):
 <link rel="alternate" hreflang="ko" href="{url}"><link rel="alternate" hreflang="en" href="{SITE}/en/c/{cid}/{t['id']}/"><link rel="alternate" hreflang="x-default" href="{url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="엉클데이 Uncle Day"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(lead[:155])}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/images/og-image.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<style>{HUB_CSS}{TOPIC_CSS}</style>
+<style>{HUB_CSS}{TOPIC_CSS}{PRICE_CSS if fx else ""}</style>
 {"".join(f'<script type="application/ld+json">{js(o)}</script>' for o in lds)}
 </head><body><header class="hd"><div class="in"><a class="logo" href="/"><img src="/images/logo-full.webp" alt="엉클데이 Uncle Day" width="167" height="72"></a><nav>{nav}<a href="/en/c/{cid}/{t['id']}/" lang="en">EN</a></nav>{HCTA}</div></header>
-<main class="wrap"><h1>{esc(cko)} {esc(t['kw'])} {n}곳</h1><p class="lead"><b>{esc(lead)}</b></p><p class="date">정보 확인: {upd} · 엉클데이(uncleday.com)</p>
-<div class="grid">{cards}</div>
+<main class="wrap"><h1>{esc(h1)}</h1><p class="lead"><b>{esc(lead)}</b></p><p class="date">정보 확인: {upd} · 엉클데이(uncleday.com)</p>
+<div class="grid">{cards}</div>{ftable}{fconcern}{frel}
 <p><a class="cta" href="/c/{cid}/">{esc(cko)} 업체 모두 보기</a>{f' <a class="cta" data-cta="guide" style="background:var(--green)" href="/c/{cid}/guide/">📘 {esc(cko)} 마사지 가이드</a>' if cid in GUIDES else ''}</p>
 {topic_chips(cid, shops_c, cur=t['id'])}
 <h2>자주 묻는 질문</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl></main>
@@ -672,20 +730,22 @@ def topic_page(cid, t, xs, shops_c):
 """
 def en_topic_page(cid, t, xs, shops_c):
     cen = ecity(cid); url = f"{SITE}/en/c/{cid}/{t['id']}/"; name, why = TOPICS_EN[t["id"]]
-    n = len(xs); pr = sorted(p for x in xs for p in (mprices(x) if t.get("spa") else prices(x)))
-    title = f"{name} in {cen} — {n} shops ({YEAR}) | Uncle Day"
+    n = len(xs); pr = sorted(p for x in xs for p in topic_prices(t, x)); fx = t["id"] == "facial"
+    title = f"{cen} Skincare & Facials — {n} Shops with Korean Support | Uncle Day" if fx else f"{name} in {cen} — {n} shops ({YEAR}) | Uncle Day"
+    ftable, fconcern, ffaq, frel = facial_extra(cid, xs, en=True) if fx else ("", "", [], "")
     lead = f"Uncle Day lists {n} shops in {cen} that match “{name.lower()}”. {why}"
     if pr: lead += f" Reference prices start from {vnd(pr[0])}."
     upd = max([checked(x) for x in xs] or [BUILT])
     faq = [(f"Where can I find {name.lower()} in {cen}?", f"Shops listed on Uncle Day: {', '.join(ename(x) for x in xs)}."),
            ("Is it more expensive to book through Uncle Day?", "No. You pay the shop’s own price at the shop. Uncle Day charges guests nothing.")]
-    cards = "".join(f'<a class="card" data-cta="shop" href="/en/s/{x["id"]}/"><b>{esc(ename(x))}</b><small>{esc(SUB_EN2.get(x.get("cat"), ""))}{(" · from " + vnd((mprices(x) or prices(x))[0])) if (mprices(x) or prices(x)) else ""}{(" · until " + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(en_facts(x))}</p></a>' for x in xs)
+    faq = faq[:1] + ffaq + faq[1:] if fx else faq
+    cards = "".join(f'<a class="card" data-cta="shop" href="/en/s/{x["id"]}/"><b>{esc(ename(x))}</b><small>{esc(SUB_EN2.get(x.get("cat"), ""))}{(" · from " + vnd(topic_prices(t, x)[0])) if topic_prices(t, x) else (" · from " + vnd((mprices(x) or prices(x))[0]) if (mprices(x) or prices(x)) and not fx else "")}{(" · until " + x["close"]) if t["id"] == "late" and x.get("close") else ""}</small><p>{esc(en_facts(x))}</p></a>' for x in xs)
     items = [{"@type": "ListItem", "position": i + 1, "url": f"{SITE}/en/s/{x['id']}/", "name": ename(x)} for i, x in enumerate(xs)]
     lds = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": url, "inLanguage": "en", "dateModified": upd, "description": lead, "mainEntity": {"@type": "ItemList", "numberOfItems": n, "itemListElement": items}},
            {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}]
-    body = f"""<h1>{esc(name)} in {esc(cen)} — {n} shops</h1><p class="lead"><b>{esc(lead)}</b></p><p class="date">Last updated: {upd} · Uncle Day (uncleday.com)</p>
-<div class="grid">{cards}</div><p><a class="cta" href="/en/c/{cid}/">All shops in {esc(cen)}</a>{f' <a class="cta" data-cta="guide" style="background:var(--green)" href="/en/c/{cid}/guide/">📘 {esc(cen)} massage guide</a>' if cid in GUIDES_EN else ''}</p>
-<style>{TOPIC_CSS}</style>{topic_chips(cid, shops_c, en=True, cur=t['id'])}
+    body = f"""<h1>{esc(cen + " Skincare & Facials — " + str(n) + " Shops") if fx else esc(name) + " in " + esc(cen) + " — " + str(n) + " shops"}</h1><p class="lead"><b>{esc(lead)}</b></p><p class="date">Last updated: {upd} · Uncle Day (uncleday.com)</p>
+<div class="grid">{cards}</div>{ftable}{fconcern}{frel}<p><a class="cta" href="/en/c/{cid}/">All shops in {esc(cen)}</a>{f' <a class="cta" data-cta="guide" style="background:var(--green)" href="/en/c/{cid}/guide/">📘 {esc(cen)} massage guide</a>' if cid in GUIDES_EN else ''}</p>
+<style>{TOPIC_CSS}{PRICE_CSS if fx else ""}</style>{topic_chips(cid, shops_c, en=True, cur=t['id'])}
 <h2>FAQ</h2><dl>{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in faq)}</dl>"""
     return en_shell(title, lead, url, f"{SITE}/c/{cid}/{t['id']}/", cid, lds, body, upd=upd)
 

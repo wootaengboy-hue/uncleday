@@ -35,6 +35,9 @@ TOPICS = [
      "why": "사우나 · 자쿠지 · 스팀과 같이 즐길 수 있는 곳이에요. 마사지 전에 몸을 데우면 더 잘 풀려요."},
     {"id": "tipfree", "kw": "팁 포함 마사지", "pat": "팁 포함|노팁", "spa": True,
      "why": "가격에 팁이 포함됐거나 팁을 따로 안 받는 곳이에요. 팁을 얼마 줄지 고민하지 않아도 돼요."},
+    {"id": "facial", "kw": "스킨케어 · 피부관리", "fn": "facial", "spa": False,
+     "title": "{cko} 스킨케어 · 피부관리 {n}곳 한국어 예약 | 엉클데이", "h1": "{cko} 스킨케어 · 피부관리 · 페이셜 {n}곳",
+     "why": "마사지 위주 스파가 아니라, 얼굴 피부관리(페이셜 · 클렌징 · 진정 · 수분 · 트러블 케어) 메뉴를 실제로 파는 스킨케어 숍과 피부과 · 클리닉만 모았어요. 메뉴 가격은 얼굴 관리 메뉴만 따로 셌어요."},
     {"id": "nail", "kw": "네일 · 속눈썹", "fn": "nail", "spa": False,
      "why": "여행 중에 젤네일 · 페디 · 속눈썹을 받을 수 있는 곳이에요. 디자인 사진을 미리 보내 두면 시간이 줄어요."},
     {"id": "clinic", "kw": "한국어 상담 되는 성형 · 피부과", "fn": "clinic", "spa": False,
@@ -57,6 +60,7 @@ TOPICS_EN = {
     "foot": ("Foot massage", "A short treat after a long day of walking."),
     "sauna": ("Spa with sauna", "Sauna, jacuzzi or steam to warm up before your massage."),
     "tipfree": ("Tip-included massage", "Prices include the tip, or no tip is expected."),
+    "facial": ("Skincare & facials", "Skincare shops and clinics with real face-care menus (facials, cleansing, soothing, hydration, acne care) — not massage-only spas. Prices count face menus only."),
     "nail": ("Nails & lashes", "Gel nails, pedicures and lash extensions while you travel."),
     "clinic": ("Cosmetic & dermatology clinics", "Clinics start with a consultation. Always discuss surgery thoroughly with the doctor."),
 }
