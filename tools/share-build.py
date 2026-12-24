@@ -48,8 +48,9 @@ def fit(draw, text, weight, size, maxw, minsize=34):
     while draw.textlength(text + "…", font=f) > maxw and len(text) > 1: text = text[:-1]
     return f, text + "…"
 
+TAG = {"ko": "13개 언어 자동 번역 상담 · 추가 요금 없이 예약", "vi": "Tư vấn dịch tự động 13 ngôn ngữ · Đặt lịch, không phụ phí"}
 LOGO = Image.open("images/logo-og.png").convert("RGBA")   # 배경 투명 + 흰 글씨 로고
-def card(shop, bgsrc):
+def card(shop, bgsrc, L="ko"):
     bg = load(bgsrc) or Image.new("RGB", (W, H), "#FAF3E0")
     im = cover(bg, W, H, shop.get("imgPos") or "50% 50%")
     # 왼쪽이 어두워지는 그라데이션
@@ -58,16 +59,17 @@ def card(shop, bgsrc):
     im = Image.composite(shade, im, g)
     dr = ImageDraw.Draw(im)
     cat = cats.get(shop.get("cat"), {}); city = cities.get(shop.get("city"), {})
-    pill = " · ".join(x for x in [tx(city.get("name")), tx(cat.get("name"))] if x)
+    def nm_(o): return (o.get(L) or o.get("en") or "") if (L != "ko" and isinstance(o, dict)) else tx(o)
+    pill = " · ".join(x for x in [nm_(city.get("name")), nm_(cat.get("name"))] if x)
     pf = font("Bold", 30); x0, y = 70, 150
     if pill:
         tw = dr.textlength(pill, font=pf)
         dr.rounded_rectangle((x0, y, x0 + tw + 44, y + 54), 27, fill=(255, 255, 255))
         dr.text((x0 + 22, y + 27), pill, font=pf, fill=(17, 98, 65), anchor="lm")
-    name = tx(shop.get("name")); en = (shop.get("name") or {}).get("en", "") if isinstance(shop.get("name"), dict) else ""
+    name = nm_(shop.get("name")); en = (shop.get("name") or {}).get("en", "") if isinstance(shop.get("name"), dict) else ""
     nf, name = fit(dr, name, "Black", 84, W * .62)
     dr.text((x0, y + 90), name, font=nf, fill="white", anchor="lt")
-    if en and en != tx(shop.get("name")):
+    if en and en != name:
         ef, en = fit(dr, en, "Medium", 38, W * .62, 26)
         dr.text((x0, y + 90 + nf.size + 26), en, font=ef, fill=(235, 235, 230), anchor="lt")
     # 아래: 로고 + 문구
@@ -75,7 +77,8 @@ def card(shop, bgsrc):
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sa = lg.getchannel("A").point(lambda v: v * 0.55)
     sh.paste(Image.new("RGBA", lg.size, (0, 0, 0, 255)), (bx + 2, by + 3), sa); sh = sh.filter(ImageFilter.GaussianBlur(5))
     im = Image.alpha_composite(im.convert("RGBA"), sh); im.alpha_composite(lg, (bx, by)); im = im.convert("RGB"); dr = ImageDraw.Draw(im)
-    dr.text((bx + lg.width + 36, by + lg.height / 2), "13개 언어 자동 번역 상담 · 추가 요금 없이 예약", font=font("Bold", 30), fill="white", anchor="lm")
+    tg = TAG.get(L, TAG["ko"]); tf, tg = fit(dr, tg, "Bold", 30, W - (bx + lg.width + 36) - 50, 22)   # 긴 언어(베트남어)는 글자를 줄여 오른쪽 끝에 안 잘리게
+    dr.text((bx + lg.width + 36, by + lg.height / 2), tg, font=tf, fill="white", anchor="lm")
     return im
 
 def esc(s): return html.escape(s or "", quote=True)
@@ -245,7 +248,7 @@ def build_page(shop, sid, title, desc, url, img):
     return h
 
 os.makedirs("og", exist_ok=True); os.makedirs("s", exist_ok=True)
-keep_og, keep_s = set(), set(); OGIMG = {}
+keep_og, keep_s = set(), set(); OGIMG = {}; OGIMG_VI = {}
 order = {}
 for shop in d["shops"]:
     sid = shop.get("id")
@@ -262,6 +265,11 @@ for shop in d["shops"]:
     h = hashlib.md5(data).hexdigest()[:8]; fn = f"{sid}-{h}.jpg"   # 그림이 바뀌면 이름도 바뀌어서 카톡이 새 그림을 가져가요
     if not os.path.exists(f"og/{fn}"): open(f"og/{fn}", "wb").write(data)
     keep_og.add(fn); OGIMG[sid] = f"{SITE}/og/{fn}"
+    # 베트남어 링크(/vi/s/)용 미리보기 그림: 글자를 베트남어로
+    bi = io.BytesIO(); card(shop, bgsrc, "vi").save(bi, "JPEG", quality=84, optimize=True, progressive=True); vd = bi.getvalue()
+    vfn = f"{sid}-vi-{hashlib.md5(vd).hexdigest()[:8]}.jpg"
+    if not os.path.exists(f"og/{vfn}"): open(f"og/{vfn}", "wb").write(vd)
+    keep_og.add(vfn); OGIMG_VI[sid] = f"{SITE}/og/{vfn}"
     cat = cats.get(shop.get("cat"), {}); city = cities.get(shop.get("city"), {})
     name = tx(shop.get("name")); desc = re.sub(r"\s+", " ", tx(shop.get("desc"))).strip()
     pre = " · ".join(x for x in [tx(city.get("name")), tx(cat.get("name"))] if x)
@@ -1381,7 +1389,7 @@ def vi_share_page(x):
     d = re.sub(r"\s+", " ", lang(x.get("desc"), "vi") or lang(x.get("desc"), "en")).strip()
     if re.search("[가-힣]", d): d = ""
     d = smart_cut(d, 150) if d else "Xem giá, giờ mở cửa, vị trí và nhắn tin tư vấn bằng tiếng Việt. Đặt lịch với giá niêm yết tại cửa hàng."
-    dst = f"/s/{sid}/?lang=vi"; img = OGIMG.get(sid); u = f"{SITE}/vi/s/{sid}/"; ti = f"{nm} | Uncle Day"
+    dst = f"/s/{sid}/?lang=vi"; img = OGIMG_VI.get(sid) or OGIMG.get(sid); u = f"{SITE}/vi/s/{sid}/"; ti = f"{nm} | Uncle Day"
     return (f'<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{esc(ti)}</title><meta name="description" content="{esc(d)}"><meta name="robots" content="noindex,follow"><meta name="referrer" content="no-referrer-when-downgrade">'
         f'<link rel="canonical" href="{SITE}/s/{esc(sid)}/"><meta property="og:type" content="website"><meta property="og:site_name" content="Uncle Day"><meta property="og:locale" content="vi_VN">'
