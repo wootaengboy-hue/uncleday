@@ -31,7 +31,7 @@ for (const rot of [0, 90, 180, 270]) {
 await pg.evaluate(() => { HSJ.setRot(0); HSJUI.redraw(true); HSJUI.setFloor(1, true); });
 // 길 안내: 1층 점 → 2층 가게 (짝 계단 가까이)
 const near = (D, c) => D.booths.map((b, i) => [i, Math.hypot(b[2] + b[4] / 2 - c[0], b[3] + b[5] / 2 - c[1])]).filter(x => D.booths[x[0]][0] !== "?" && D.booths[x[0]][0] !== "공실").sort((a, b) => a[1] - b[1])[0][0];
-const CASES = [["계단 (왼쪽 위)", [60, 130], [60, 120]], ["계단 (왼쪽 아래)", [30, 672], [32, 722]], ["계단 (오른쪽 위)", [850, 80], [820, 120]], ["계단 (오른쪽 아래)", [850, 690], [820, 660]], ["중앙 계단", [520, 372], [520, 230]]];
+const CASES = [["계단 (왼쪽 위)", [122, 128], [60, 100]], ["계단 (왼쪽 아래)", [33, 716], [32, 722]], ["계단 (오른쪽 위)", [850, 80], [820, 120]], ["계단 (오른쪽 아래)", [850, 690], [820, 660]], ["중앙 계단", [420, 375], [520, 230]]];
 const routes = await pg.evaluate(cases => {
   const U = HSJUI, Rt = U.nav.router(), near = (D, c) => D.booths.map((b, i) => [i, Math.hypot(b[2] + b[4] / 2 - c[0], b[3] + b[5] / 2 - c[1])]).filter(x => D.booths[x[0]][0] !== "?" && D.booths[x[0]][0] !== "공실").sort((a, b) => a[1] - b[1])[0][0];
   return cases.map(([n, p1, p2]) => { const b2 = near(U.data[2], p2), up = Rt.route({ f: 1, x: p1[0], y: p1[1] }, { f: 2, booth: b2 }), dn = Rt.route({ f: 2, x: p2[0], y: p2[1] }, { f: 1, x: p1[0], y: p1[1] }); return { n, upOk: !!up && up.ok !== false, up: up && up.stairs, dnOk: !!dn && dn.ok !== false, dn: dn && dn.stairs, steps: up && up.steps && up.steps.map(s => s.f).join(">") }; });
