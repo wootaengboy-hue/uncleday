@@ -60,7 +60,7 @@
       b.onclick = function () { U.fcat = U.fcat === i ? -1 : i; legend(); redraw(); };
       leg.appendChild(b);
     });
-    var types = U.floor === 1 ? ["wc", "gate", "door", "cafe"] : ["repair"], f = $("#hsFleg"); f.textContent = "";
+    var ORD = ["wc", "gate", "door", "cafe", "repair"], have = {}; ((U.data[U.floor] || {}).facilities || []).forEach(function (x) { have[x[0]] = 1; }); var types = ORD.filter(function (t) { return have[t]; }), f = $("#hsFleg"); f.textContent = "";
     types.forEach(function (t) { var s = el("span", "hs-fl"); s.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' + HSJ.badge(t, "03", false) + "</svg>"; s.appendChild(document.createTextNode(HSJ.FNAME[t])); f.appendChild(s); });
   }
 
@@ -270,5 +270,5 @@
     var cn = document.getElementById("hsCmpN"); if (cn) cn.setAttribute("transform", "rotate(" + HSJ.rot().toFixed(1) + " 18 18)");
     document.dispatchEvent(new CustomEvent("hsj-ready", { detail: U }));
   }
-  fetch("/data/hansijang.json?v=20261226a").then(function (r) { return r.json(); }).then(start).catch(function (e) { console.error(e); var n = root.querySelector(".mk-note"); if (n) n.textContent = "지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; });
+  fetch("/data/hansijang.json?v=20261226b").then(function (r) { return r.json(); }).then(start).catch(function (e) { console.error(e); var n = root.querySelector(".mk-note"); if (n) n.textContent = "지도를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; });
 })(window);
