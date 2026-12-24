@@ -2143,6 +2143,12 @@
         "title": "사장님 휴대폰(Web Push) 예약 알림",
         "status": "done",
         "memo": "새 예약 · 확정 · 시간 변경 · 취소 · 15분 다시 알림 · 30분 슬랙(Zalo와 한 번만). 사장님 화면 휴대폰 알림 켜기 · 끄기 · 테스트(아이폰 홈 화면 안내) · 서비스 워커 push · 클릭 · 관리자 업체 편집 휴대폰 알림 줄 · universe134 · push-notify 함수. 키 · 비밀값은 저장소에 없음. 공개 키 입력 · SQL 실행 · 함수 배포 · 실기기 확인은 대표님 몫."
+    },
+    {
+        "date": "2026-12-24",
+        "title": "머리글 '여행자 정보' 버튼 이름 한 곳으로 통일",
+        "status": "done",
+        "memo": "버튼 글자를 i18n.js travelBtn 한 곳에서만 가져오고(예전 짧은 이름 travelBtnS '여행정보' 삭제) 12개 언어 travelBtn · travelBtnAria 추가(아직 TRAVEL_LANGS=ko 라 안 보임). 13개 언어 × 320 · 390 · 1440 에서 머리글 높이가 늘지 않는 것을 확인(tools/travel-btn-test.mjs). 허브의 카드 밖 ATM 사용법 링크는 카드 안에 같은 링크가 없어 그대로 둠."
     }
   ]
 }

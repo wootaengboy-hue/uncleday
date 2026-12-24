@@ -648,8 +648,21 @@ refineUI("hi", {"cityMore": "अन्य शहर"});
 refineUI("th", {"cityMore": "เมืองอื่น ๆ"});
 refineUI("id", {"cityMore": "Kota lain"});
 // 🧳 여행자 정보 입구 (12/23) — 지금은 한국어만 보여요 (켜는 언어는 data.js 의 TRAVEL_LANGS) · 번역을 붙일 때는 아래에 언어별 refineUI 한 줄씩
-UI_PIN.push("travelBtn", "travelBtnS", "travelBtnAria", "travelNear");
-refineUI("ko", {"travelBtn": "여행자 정보", "travelBtnS": "여행정보", "travelBtnAria": "베트남 여행자 정보 보기", "travelNear": "이 근처 ATM 찾기 →"});
+UI_PIN.push("travelBtn", "travelBtnAria", "travelNear");
+refineUI("ko", {"travelBtn": "여행자 정보", "travelBtnAria": "베트남 여행자 정보 보기", "travelNear": "이 근처 ATM 찾기 →"});
+// (12/24) 버튼 이름 한 곳(travelBtn) · 다른 언어는 아직 안 보임(TRAVEL_LANGS=ko) · 켤 때 원어민 확인 필요
+refineUI("en", {"travelBtn": "Travel info", "travelBtnAria": "Open travel info for Vietnam"});
+refineUI("vi", {"travelBtn": "Thông tin du lịch", "travelBtnAria": "Xem thông tin du lịch Việt Nam"});
+refineUI("ja", {"travelBtn": "旅行情報", "travelBtnAria": "ベトナム旅行情報を見る"});
+refineUI("zh", {"travelBtn": "旅行信息", "travelBtnAria": "查看越南旅行信息"});
+refineUI("zh-TW", {"travelBtn": "旅遊資訊", "travelBtnAria": "查看越南旅遊資訊"});
+refineUI("ru", {"travelBtn": "Для туристов", "travelBtnAria": "Информация для туристов во Вьетнаме"});
+refineUI("fr", {"travelBtn": "Infos voyage", "travelBtnAria": "Voir les infos voyage Vietnam"});
+refineUI("de", {"travelBtn": "Reiseinfos", "travelBtnAria": "Reiseinfos für Vietnam ansehen"});
+refineUI("es", {"travelBtn": "Info viaje", "travelBtnAria": "Ver información de viaje de Vietnam"});
+refineUI("hi", {"travelBtn": "यात्रा जानकारी", "travelBtnAria": "वियतनाम यात्रा जानकारी देखें"});
+refineUI("th", {"travelBtn": "ข้อมูลท่องเที่ยว", "travelBtnAria": "ดูข้อมูลท่องเที่ยวเวียดนาม"});
+refineUI("id", {"travelBtn": "Info wisata", "travelBtnAria": "Lihat info wisata Vietnam"});
 // 🪜 한시장 지도 계단 안내 문장 (12/24) — 내려가요 · 올라가요 · {n} = 도착 층
 UI_PIN.push("stDown", "stUp");
 refineUI("ko", {"stDown": "계단으로 {n}층으로 내려가세요", "stUp": "계단으로 {n}층으로 올라가세요"});

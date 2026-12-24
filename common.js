@@ -209,7 +209,7 @@ function drawCommon() {
         b.addEventListener("click", () => { try { if (typeof LIVE !== "undefined" && LIVE.track) LIVE.track("travel"); } catch (e) {} }); }
       b.setAttribute("aria-label", ui("travelBtnAria")); b.title = ui("travelBtn");
       if (location.pathname.startsWith("/travel")) b.setAttribute("aria-current", "page");
-      b.innerHTML = `<span class="tb-ic" aria-hidden="true">🧳</span><span class="tb-l">${esc(ui("travelBtn"))}</span><span class="tb-s">${esc(ui("travelBtnS"))}</span>`;
+      b.innerHTML = `<span class="tb-ic" aria-hidden="true">🧳</span><span class="tb-l">${esc(ui("travelBtn"))}</span>`;
     } else if (b) b.remove(); }
   document.querySelectorAll(".kakao-link").forEach(a => a.href = SITE.kakao);
   // 🔗 관리자로 로그인해 둔 브라우저면 바로가기 바를 불러와요 (관리자가 아니면 서버가 빈 목록을 줘서 안 보여요)
@@ -348,7 +348,7 @@ const UD_TRAIL = (() => {
 })();
 
 // 📏 머리글 한 줄 유지: 러시아어처럼 글자가 긴 언어에서 버튼이 아랫줄로 밀리면 단계별로 줄여요
-//    hd-1 간격 · 글자 · 로고 작게 (여행자 정보는 '여행정보') → hd-2 시술 기록 · 여행자 정보만 아이콘 → hd-3 예약 조회 · 내 예약도 아이콘 → hd-4 카톡 · 언어도 짧게 → hd-5 아주 좁은 폰(약 340px 이하): 로고 · 버튼을 조금 더 작게
+//    hd-1 간격 · 글자 · 로고 작게 (여행자 정보 글자는 그대로) → hd-2 시술 기록 · 여행자 정보만 아이콘 → hd-3 예약 조회 · 내 예약도 아이콘 → hd-4 카톡 · 언어도 짧게 → hd-5 아주 좁은 폰(약 340px 이하): 로고 · 버튼을 조금 더 작게
 (function () {
   let t, wait = 0;
   const wrapped = () => {

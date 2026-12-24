@@ -30,7 +30,7 @@ def page(title, desc, path, body, ld):
     h += '<meta property="og:image" content="https://www.uncleday.com/images/og-voucher.jpg?v=2">\n<meta property="og:locale" content="ko_KR">\n<meta name="twitter:card" content="summary_large_image">\n'
     h += HEAD_REST.replace("\n</head>", "") + CSS_LINK
     h += "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld) + "</head>\n"
-    return (h + TOP + body + "\n" + (TAIL.replace("</body>", EXTRA_JS + "</body>") if EXTRA_JS and MAPPAGE else TAIL)).replace("/i18n.js?v=20261223k", "/i18n.js?v=20261225a")
+    return (h + TOP + body + "\n" + (TAIL.replace("</body>", EXTRA_JS + "</body>") if EXTRA_JS and MAPPAGE else TAIL)).replace("/i18n.js?v=20261223k", "/i18n.js?v=20261225b")
 
 def crumbs(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items)]}

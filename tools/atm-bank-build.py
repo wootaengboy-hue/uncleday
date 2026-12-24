@@ -74,7 +74,7 @@ def page(k, b):
 <link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Poppins:wght@600;800&display=swap">
-<link rel="stylesheet" href="/style.css?v=20261223l">
+<link rel="stylesheet" href="/style.css?v=20261225b">
 <link rel="stylesheet" href="/travel.css?v={V_CSS}">
 <script type="application/ld+json">{json.dumps(bc, ensure_ascii=False)}</script>
 <script type="application/ld+json">{json.dumps(howto, ensure_ascii=False)}</script>
