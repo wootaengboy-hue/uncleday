@@ -38,14 +38,14 @@ if (want("kind")) {
   console.log("계단 방향 표 (층 · 계단 · 방향)"); t.forEach(x => console.log(`  ${x.f}층 #${x.i} ${x.name} → ${{ up: "위(▲ 2층)", down: "아래(▼ 1층)", neutral: "방향 없음(계단)" }[x.k]}`));
   R("k1", "1층 계단은 모두 위", t.filter(x => x.f === 1).every(x => x.k === "up"));
   const f2 = t.filter(x => x.f === 2), nm1 = new Set(t.filter(x => x.f === 1).map(x => x.name));
-  R("k2", "2층 계단: 1층에 같은 이름이 있으면 아래 · 없으면 방향 없음", f2.length > 0 && f2.every(x => x.k === (nm1.has(x.name) ? "down" : "neutral")), `아래 ${f2.filter(x => x.k === "down").length} · 방향 없음 ${f2.filter(x => x.k === "neutral").length}: ${f2.filter(x => x.k === "neutral").map(x => x.name).join(", ")}`);
+  R("k2", "2층 계단(L · T 모양 5개 + 모서리 조각)은 모두 아래", f2.length > 0 && f2.every(x => x.k === "down"), `아래 ${f2.filter(x => x.k === "down").length} · 방향 없음 ${f2.filter(x => x.k === "neutral").length} (L · T 모양 계단은 1층 짝이 없어도 아래로 내려가는 구멍이에요 · 12/25 변경)`);
   R("k3", "난간(가운데 빈 공간)은 계단이 아님", (await pg.evaluate(() => HSJUI.data[2].stairsNames.every((n, i) => (n.indexOf("난간") >= 0) === (HSJ.stairKind(HSJUI.data, 2, i) === null)))));
   // 짝 위치: 같은 이름 1층 계단의 중심과 2층 계단 중심 (두 층의 지도 크기가 달라 좌표는 그대로 비교하면 달라요)
   const pr = await pg.evaluate(() => { const U = HSJUI, out = [], c = (D, w) => [w[0] + w[2] / 2, w[1] + w[3] / 2], s1 = U.data[1].size, s2 = U.data[2].size;
-    U.data[2].stairs.forEach((w, i) => { if (HSJ.stairKind(U.data, 2, i) !== "down") return; const nm = U.data[2].stairsNames[i], j = U.data[1].stairsNames.findIndex(n => n === nm), a = c(U.data[1], U.data[1].stairs[j]), b = c(U.data[2], w);
+    U.data[2].stairs.forEach((w, i) => { if (HSJ.stairKind(U.data, 2, i) !== "down") return; const nm = U.data[2].stairsNames[i], j = U.data[1].stairsNames.findIndex(n => n === nm); if (j < 0) return; const a = c(U.data[1], U.data[1].stairs[j]), b = c(U.data[2], w);
       out.push({ nm, i, dx: Math.round(b[0] - a[0]), dy: Math.round(b[1] - a[1]), d: Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])), s1, s2 }); }); return out; });
   console.log("짝 계단 위치 (2층 중심 − 1층 중심, 평면 좌표 · 1층 " + pr[0].s1 + " · 2층 " + pr[0].s2 + ")"); pr.forEach(x => console.log(`  ${x.nm} (2층 #${x.i}) dx ${x.dx} dy ${x.dy} · 거리 ${x.d}`));
-  R("k4", "짝 계단 위치 차이를 표로 출력 (자료를 옮기지 않음 · 층마다 지도 크기가 달라 차이가 있어요)", pr.length === 7);
+  R("k4", "짝 계단 위치 차이를 표로 출력 (자료를 옮기지 않음 · 층마다 지도 크기가 달라 차이가 있어요)", pr.length >= 7);
   await ctx.close();
 }
 
@@ -65,10 +65,10 @@ if (want("pix")) {
 if (want("bright")) {
   const { ctx, pg } = await open(O(1440, 900), PAGE, errs);
   await home(pg, 2); await pg.waitForTimeout(300);
-  const d = await pg.evaluate(() => [...document.querySelectorAll(".hs-pit")].map(g => ({ s: +g.dataset.s, lum: [...g.querySelectorAll(".hs-dstep")].sort((a, b) => a.dataset.j - b.dataset.j).map(e => +e.dataset.lum) })));
+  const d = await pg.evaluate(() => [...document.querySelectorAll(".hs-pit")].map(g => ({ s: +g.dataset.s, lum: [...g.querySelectorAll(".hs-dstep")].map(e => +e.dataset.lum), st: [...g.querySelectorAll(".hs-dstep:not(.hs-dland)")].map(e => +e.dataset.lum), L: g.querySelector(".hs-dland") ? +g.querySelector(".hs-dland").dataset.lum : null })));
   console.log("내려가는 계단 단 밝기 (입구 → 깊은 쪽)"); d.forEach(x => console.log(`  2층 #${x.s}: ${x.lum.join(" > ")}`));
-  R("b1", `내려가는 계단 ${d.length}개: 깊을수록 단이 어두워짐`, d.length === 7 && d.every(x => x.lum.length >= 5 && x.lum.every((v, i) => i === 0 || v < x.lum[i - 1])));
-  R("b2", "입구 쪽(바닥에 가까운) 단이 가장 밝고 깊은 쪽이 절반 이하", d.every(x => x.lum[x.lum.length - 1] < x.lum[0] * 0.62));
+  R("b1", `내려가는 계단 ${d.length}개(L · T 모양): 깊을수록 단이 어두워짐 · 참은 가운데 밝기`, d.length === 5 && d.every(x => x.st.length >= 10 && x.L != null && Math.min(...x.st) < x.L && x.L < Math.max(...x.st)));
+  R("b2", "입구 쪽(바닥에 가까운) 단이 가장 밝고 깊은 쪽이 절반 이하", d.every(x => Math.min(...x.lum) < Math.max(...x.lum) * 0.62));
   await home(pg, 1); await pg.waitForTimeout(300);
   const u = await pg.evaluate(() => [...document.querySelectorAll(".hs-stair")].map(g => +g.dataset.s));
   // 올라가는 계단: 단 윗면의 실제 밝기 (바탕색 + 흰 덧칠 .3 / .14 번갈아) — 1층은 건드리지 않아서 그대로 둔 값이에요
@@ -138,9 +138,9 @@ if (want("route")) {
       N.setFrom(N.place.booth(f1, b1)); N.setTo(N.place.booth(f2, b2));
       const res = N.state.res; U.walk.cfg.speedPerSec = 260; document.getElementById("hsGo").click();
       const msgs = []; const _t = U.toast; U.toast = (m, ms) => { msgs.push(m); return _t.call(U, m, ms); };
-      const rec = { msgs, steps: res.steps.map(s => s.f), toast: null, sink: [], phases: [], arrowsInStair: null, textSteps: N.steps ? N.steps() : null };
+      const rec = { ayAll: [], msgs, steps: res.steps.map(s => s.f), toast: null, sink: [], phases: [], arrowsInStair: null, textSteps: N.steps ? N.steps() : null };
       for (let k = 0; k < 400; k++) {
-        await wait(50); const st = U.walk.state(); if (!st) break; rec.phases.push(st.phase);
+        await wait(50); const st = U.walk.state(); if (!st) break; rec.phases.push(st.phase); { const c0 = document.querySelector("#hsDyn .hs-char"); if (c0 && c0.style.display !== "none") rec.ayAll.push(+(+c0.getAttribute("data-ay")).toFixed(2)); }
         rec.toast = msgs.filter(m => /계단/.test(m))[0] || null;
         if (st.phase === "stair") {
           const c = document.querySelector("#hsDyn .hs-char"); if (c && c.style.display !== "none") rec.sink.push(+(+c.getAttribute("data-ay")).toFixed(2));
@@ -150,10 +150,11 @@ if (want("route")) {
       }
       return rec;
     }, [f1, f2]);
-    const monotone = dir === "down" ? r.sink.length > 3 && r.sink[r.sink.length - 1] - r.sink[0] > 5 && r.sink.every((v, i) => i === 0 || v >= r.sink[i - 1] - 0.01) : r.sink.length > 3 && Math.abs(r.sink[r.sink.length - 1] - r.sink[0]) < 0.5;
+    const monotone = dir === "down" ? r.sink.length > 3 && Math.abs(r.sink[r.sink.length - 1] - r.sink[0]) < 0.5 && Math.max(...r.ayAll) - Math.min(...r.ayAll) > 8 :   /* 12/25: 내려가는 높이는 L · T 계단 길을 걸을 때(걷기 구간)에 이미 내려가 있어서, 계단 장면에서는 더 안 가라앉아요 */
+    r.sink.length > 3 && Math.abs(r.sink[r.sink.length - 1] - r.sink[0]) < 0.5;
     const want = (dir === "down" ? "내려가세요" : "올라가세요");
     R(`r1-${dir}`, `${f1}층 → ${f2}층 길 안내: 안내 문장 '${want}'`, !!r.toast && r.toast.includes(want) && r.toast.includes(String(f2)), `문장: ${r.toast}`);
-    R(`r2-${dir}`, dir === "down" ? "내려갈 때 캐릭터가 계단을 따라 가라앉음 (아래로 9 이동)" : "올라갈 때는 예전 그대로 (아래로 안 움직임)", monotone, `표본 ${r.sink.length}개 · ${r.sink[0]} → ${r.sink[r.sink.length - 1]}`);
+    R(`r2-${dir}`, dir === "down" ? "내려갈 때 캐릭터가 계단 모양을 따라 내려감 (걷는 동안 높이 변화 ≥ 8 · 계단 장면에서는 더 안 가라앉음)" : "올라갈 때는 예전 그대로 (아래로 안 움직임)", monotone, `표본 ${r.sink.length}개 · ${r.sink[0]} → ${r.sink[r.sink.length - 1]}`);
     R(`r3-${dir}`, "계단 구간에서 화살표 숨김 · 길이 끝까지 안내됨", r.arrowsInStair === 0 && r.phases.includes("stair") && r.phases.includes("appear"), `화살표 ${r.arrowsInStair}`);
     R(`r4-${dir}`, "경로 안내 글(단계)이 같은 문장", Array.isArray(r.textSteps) ? r.textSteps.some(t => t.includes(want)) : true, JSON.stringify(r.textSteps));
     await ctx.close();

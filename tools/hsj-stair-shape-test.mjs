@@ -63,4 +63,48 @@ if (want("walk")) {
     await ctx.close();
   }
 }
+/* 확대 캡처: 5개 계단 × (1층 올라가는 예시 | 2층 내려가는 실제) 나란히 · 회전 · 길 안내 */
+const home = (pg, f, rot = 0) => pg.evaluate(([f, r]) => { HSJUI.rotateTo(r, 0); HSJUI.setFloor(f); HSJUI.cam.home(0); HSJUI.frame.scrollIntoView({ block: "center" }); }, [f, rot]);
+const zoomShape = (pg, f, name, z) => pg.evaluate(([f, name, z]) => { const D = HSJUI.data[f], sh = D.stairShapes.find(s => s.name === name), r = sh.idx.map(i => D.stairs[i]), x0 = Math.min(...r.map(q => q[0])), x1 = Math.max(...r.map(q => q[0] + q[2])), y0 = Math.min(...r.map(q => q[1])), y1 = Math.max(...r.map(q => q[1] + q[3])), c = HSJ.P(D, (x0 + x1) / 2, (y0 + y1) / 2, 2); HSJUI.cam.set(z, c[0], c[1]); HSJUI.drawText(true); HSJUI.redraw(); }, [f, name, z]);
+// 1층에는 L · T 자료가 없어서, 시험 화면에서만 2층 모양 자료를 1층에 복사해 '올라가는 모양' 예시를 만들어요 (사이트 자료는 그대로 · 가게와 겹쳐도 예시)
+const inject1 = pg => pg.evaluate(() => { const U = HSJUI, D1 = U.data[1], D2 = U.data[2], off = D1.stairs.length; D2.stairs.forEach((r, i) => { D1.stairs.push(r.slice()); D1.stairsNames.push(D2.stairsNames[i]); }); D1.stairShapes = JSON.parse(JSON.stringify(D2.stairShapes)).map(s => { s.idx = s.idx.map(i => i + off); return s; }); D1.booths = []; D1.walls = []; });
+if (which === "cap" || which === "all") {
+  const { b: BR } = await import("./hsj-test-lib.mjs"), fs = await import("node:fs"), path = await import("node:path"), { capDir } = await import("./hsj-test-lib.mjs");
+  const names = ["계단 (왼쪽 위)", "계단 (왼쪽 아래)", "계단 (오른쪽 위)", "계단 (오른쪽 아래)", "중앙 계단"], tag = ["tl", "bl", "tr", "br", "ct"];
+  const { ctx, pg } = await open(O(1000, 700), PAGE, errs); await pg.addStyleTag({ content: "#hsToast{display:none!important}" });
+  for (const rot of [0, 90, 180, 270]) for (let k = 0; k < 5; k++) {
+    await home(pg, 2, rot); await zoomShape(pg, 2, names[k], rot === 0 ? 3.6 : 3.2); await pg.waitForTimeout(350); await cap(pg, `hsj-shape-2f-${tag[k]}-r${rot}`, "frame");
+  }
+  const { ctx: c1, pg: p1 } = await open(O(1000, 700), PAGE, errs); await p1.addStyleTag({ content: "#hsToast{display:none!important}" }); await inject1(p1);
+  for (let k = 0; k < 5; k++) { await home(p1, 1, 0); await zoomShape(p1, 1, names[k], 3.6); await p1.waitForTimeout(350); await cap(p1, `hsj-shape-1f-example-${tag[k]}-r0`, "frame"); }
+  await c1.close(); await ctx.close();
+  // 나란히
+  const cx = await BR.newContext({ viewport: { width: 2000, height: 760 } }), pp = await cx.newPage(), url = n => "data:image/png;base64," + fs.readFileSync(path.join(capDir, n + ".png")).toString("base64");
+  for (let k = 0; k < 5; k++) {
+    await pp.setContent(`<body style="margin:0;background:#fff;font:700 20px sans-serif"><div style="display:flex;gap:16px;padding:8px"><div><div style="margin:4px 0">1층에서 본 ${names[k]} · 올라가는 모양 (예시 · 사이트 자료 아님) · 테스트 데이터</div><img src="${url("hsj-shape-1f-example-" + tag[k] + "-r0")}" style="width:980px"></div><div><div style="margin:4px 0">2층에서 본 ${names[k]} · 내려가는 구멍 · 테스트 데이터</div><img src="${url("hsj-shape-2f-" + tag[k] + "-r0")}" style="width:980px"></div></div>`);
+    await pp.waitForTimeout(200); await pp.screenshot({ path: path.join(capDir, `hsj-shape-side-${tag[k]}.png`) });
+  }
+  await cx.close(); R("c1", "5개 계단 확대 캡처 (2층 4방향 × 5 · 1층 올라가는 예시 5 · 나란히 5)", true);
+}
+/* 길 안내 캡처: L자 (2층 → 1층 내려가기) · T자 (1층 → 2층 올라가기) · 계단 앞 · 중간 참 · 도착 */
+if (which === "routecap" || which === "all") {
+  for (const [w, h, size] of [[390, 844, "390"], [1440, 900, "1440"]]) for (const [tag, f1, f2, c1, c2] of [["L", 2, 1, [40, 120], [35, 95]], ["T", 1, 2, [520, 372], [520, 230]]]) {
+    const { ctx, pg } = await open(O(w, h), PAGE, errs);
+    const info = await pg.evaluate(([f1, f2, c1, c2]) => {
+      const U = HSJUI, N = U.nav, near = (D, c) => D.booths.map((b, i) => [i, Math.hypot(b[2] + b[4] / 2 - c[0], b[3] + b[5] / 2 - c[1])]).filter(x => D.booths[x[0]][0] !== "?" && D.booths[x[0]][0] !== "공실").sort((a, b) => a[1] - b[1])[0][0];
+      U.rotateTo(0, 0); U.setFloor(f1); U.cam.home(0); N.setFrom(N.place.booth(f1, near(U.data[f1], c1))); N.setTo(N.place.booth(f2, near(U.data[f2], c2)));
+      const b = U.walk.build(N.state.res), k = b.segs.findIndex(s => s.type === "walk" && s.z), seg = b.segs[k], li = seg.z.findIndex(z => z <= -4.4 && z >= -4.6);
+      U.walk.cfg.speedPerSec = 70; document.getElementById("hsGo").click();
+      return { k, stairAt: seg.stairAt, land: seg.cum[li], len: seg.len, f: seg.f, asc: seg.z[0] !== 0 };
+    }, [f1, f2, c1, c2]);
+    await pg.addStyleTag({ content: "#hsToast{display:none!important}" });
+    const shot = {}; const want = [["front", info.asc ? 0 : Math.max(0, info.stairAt - 25)], ["mid", info.land], ["end", info.len - 4]];
+    for (let i = 0; i < 1500 && Object.keys(shot).length < 3; i++) {
+      await pg.waitForTimeout(30); const st = await pg.evaluate(() => { const s = HSJUI.walk.state(); return s && { phase: s.phase, d: s.d, i: s.i, f: HSJUI.floor }; }); if (!st) break;
+      const onSeg = st.phase === "walk" && st.i === info.k;
+      for (const [n, d] of want) if (!shot[n] && onSeg && st.d >= d) { await cap(pg, `hsj-shape-route-${tag}-${size}-${n}`, "frame"); shot[n] = Math.round(st.d); }
+    }
+    R(`rc-${tag}-${size}`, `${tag}자 계단 길 안내 캡처 (${size}px · 앞 · 중간 참 · 도착 직전)`, Object.keys(shot).length === 3, JSON.stringify(shot) + " " + JSON.stringify(info)); await ctx.close();
+  }
+}
 await finish();
