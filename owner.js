@@ -439,6 +439,7 @@
     else if (tab === "settle") m.innerHTML = settleHtml();
     else m.innerHTML = moreHtml();
     bindMain(m);
+    if (tab === "home" && window.OwnerPush) window.OwnerPush.mount(m, { rpc, shopId, getLang: () => lang });
     drawDetail();
   }
   const tabBtn = (k, label, path, n) => `<button class="tab ${tab === k ? "on" : ""}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>${label}${n ? `<span class="dot">${n}</span>` : ""}</button>`;
