@@ -103,6 +103,26 @@ html.hs-lock, html.hs-lock body { overflow: hidden; }
 .hs-sn2 { margin-top: 6px; font-size: 12px; color: #5b6b7b; }
 .hs-tags { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 4px; }
 .hs-tag { font-size: 12.5px; font-weight: 700; color: #B04700; }
+/* 호수 상세 카드 (방문 전 참고사항과 같은 파란 상자 느낌 · 본문 15px · 표는 옆으로 안 밀려요) */
+.hs-card { background: #EEF5FF; border-color: #CFE0F7; color: #26364a; padding: 12px 14px; font-size: 15px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+.hs-card .hs-csum { margin: 0 0 8px; font-weight: 800; font-size: 16px; color: #1d4f8f; line-height: 1.45; }
+.hs-cs { margin: 10px 0 0; }
+.hs-ch { margin: 0 0 4px; font-size: 14px; font-weight: 800; color: #1d4f8f; }
+.hs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hs-chp { font-size: 14px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #CFE0F7; color: #26364a; }
+.hs-ct { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; font-size: 15px; }
+.hs-ct th { text-align: left; font-size: 14px; font-weight: 700; color: #5b6b7b; padding: 6px 10px; background: #F3F8FF; }
+.hs-ct td { padding: 7px 10px; border-top: 1px solid #E3EDFA; vertical-align: top; }
+.hs-ct .hs-cp { font-weight: 800; color: #B04700; white-space: nowrap; }
+.hs-ct .hs-cn { color: #5b6b7b; font-size: 14px; }
+.hs-card .hs-cl { margin: 0; padding-left: 18px; } .hs-card .hs-cl li { margin: 2px 0; color: inherit; } .hs-cl li::marker { color: #6b8fbf; }
+.hs-card .hs-cf { margin: 0; color: inherit; }
+.hs-cb { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 14px; font-weight: 800; }
+.hs-cb-ok { background: #E3F4EA; color: #116241; border: 1px solid #A9D8BD; }
+.hs-cb-bg { background: #FFF0DC; color: #B04700; border: 1px solid #F3C99A; }
+.hs-cb-un { background: #fff; color: #5b6b7b; border: 1px dashed #A9B6C6; }
+.hs-card .hs-tags { margin-top: 10px; } .hs-card .hs-tag { font-size: 14px; }
+.hs-card .hs-cw { margin: 10px 0 0; font-size: 12px; color: #5b6b7b; line-height: 1.5; }
 .hs-ext { display: grid; gap: 6px; }
 .hs-rt { font-weight: 800; font-size: 14px; }
 .hs-rl { display: grid; gap: 6px; }

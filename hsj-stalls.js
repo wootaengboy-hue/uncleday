@@ -11,9 +11,11 @@
     function paint() { var set = {}; LIST.forEach(function (r) { set[key(r)] = 1; }); U.o.stallSet = set; U.redraw(); }
     // 저장소의 기본 자료(data/hansijang-stalls.json · 연락처 칸 없음) 위에, 관리자가 표(market_stalls)에 넣은 값이 덮어써요
     var BASE = [];
-    function apply(rows) { var m = {}; BASE.concat(rows || []).forEach(function (r) { m[key(r)] = r; }); LIST = Object.keys(m).map(function (k) { return m[k]; }); STALL = m; paint(); }
+    function apply(rows) {   // 관리자 표의 글(items)이 기본 자료와 같을 때만 기본 자료의 칸 나눈 정보(info)를 이어 써요 (글이 바뀌었으면 칸 정보는 낡은 것이라 버려요)
+      var m = {}; BASE.forEach(function (r) { m[key(r)] = r; });
+      (rows || []).forEach(function (r) { var b = m[key(r)]; m[key(r)] = b && b.info && b.items === r.items ? Object.assign({}, b, r) : r; }); LIST = Object.keys(m).map(function (k) { return m[k]; }); STALL = m; paint(); }
     function load() {
-      fetch("/data/hansijang-stalls.json?v=20261225c").then(function (r) { return r.ok ? r.json() : []; }).then(function (b) { if (Array.isArray(b)) { BASE = b; apply([]); } }).catch(function () {}).then(loadDb);
+      fetch("/data/hansijang-stalls.json?v=20261226f").then(function (r) { return r.ok ? r.json() : []; }).then(function (b) { if (Array.isArray(b)) { BASE = b; apply([]); } }).catch(function () {}).then(loadDb);
     }
     function loadDb() {
       if (typeof SUPA === "undefined" || !SUPA.url) return;
@@ -25,9 +27,29 @@
     // 검색 창에서 쓰는 글자 검색 (이름 · 파는 것 · 태그) → [{floor, booth, name, items}]
     function search(q) { var n = norm(q); return n ? LIST.filter(function (r) { return norm(r.name + " " + r.items + " " + (r.tags || []).join(" ")).indexOf(n) >= 0; }).slice(0, 30) : []; }
     U.stalls = { reload: load, get: function (k) { return STALL[k]; }, search: search };
+    // 호수 상세 카드: 한 줄 요약 · 품목 · 참고 가격 표 · 사는 팁 · 정찰제 여부 · #태그 · 맨 아래 주의 문구 한 곳 (값이 없는 칸은 칸째로 숨겨요)
+    var FIX = { fixed: ["정찰제", "ok"], bargain: ["흥정", "bg"], mixed: ["정찰제·흥정 혼재", "bg"], unknown: ["미확인", "un"] };
+    function sec(box, title) { var s = el("section", "hs-cs"); s.appendChild(el("h4", "hs-ch", title)); box.appendChild(s); return s; }
+    function card(r) {
+      var I = r.info || {}, box = el("div", "hs-stall hs-card"), prices = (I.prices || []).filter(function (p) { return p && p.item && p.price; }), tips = (I.tips || []).filter(Boolean), items = (I.items || []).filter(Boolean);
+      if (!(I.summary || items.length || prices.length || tips.length || I.fixed)) return false;
+      if (I.summary) box.appendChild(el("p", "hs-csum", I.summary));
+      if (items.length) { var s1 = sec(box, "품목"), ch = el("div", "hs-chips"); items.forEach(function (x) { ch.appendChild(el("span", "hs-chp", x)); }); s1.appendChild(ch); }
+      if (prices.length) {
+        var s2 = sec(box, "참고 가격"), note = prices.some(function (p) { return p.note; }), tb = el("table", "hs-ct"), hd = el("tr"); ["품목", "참고가"].concat(note ? ["비고"] : []).forEach(function (h) { hd.appendChild(el("th", null, h)); });
+        tb.appendChild(hd); prices.forEach(function (p) { var tr = el("tr"); tr.appendChild(el("td", null, p.item)); tr.appendChild(el("td", "hs-cp", p.price)); if (note) tr.appendChild(el("td", "hs-cn", p.note || "")); tb.appendChild(tr); });
+        s2.appendChild(tb);
+      }
+      if (tips.length) { var s3 = sec(box, "사는 팁"), ul = el("ul", "hs-cl"); tips.forEach(function (x) { ul.appendChild(el("li", null, x)); }); s3.appendChild(ul); }
+      if (I.fixed && FIX[I.fixed]) { var s4 = sec(box, "정찰제 여부"), f = FIX[I.fixed], row = el("p", "hs-cf"); row.appendChild(el("span", "hs-cb hs-cb-" + f[1], f[0])); if (I.fixedText) row.appendChild(document.createTextNode(" " + I.fixedText)); s4.appendChild(row); }
+      if (r.tags && r.tags.length) { var t = el("div", "hs-tags"); r.tags.forEach(function (x) { t.appendChild(el("span", "hs-tag", "#" + x)); }); box.appendChild(t); }
+      if (prices.length) box.appendChild(el("p", "hs-cw", "가격은 방문 후기에서 모은 참고값이라 달라질 수 있어요. 흥정이 필요할 수 있어요."));
+      U.panelBox.insertBefore(box, U.panelBox.firstChild); return true;
+    }
     U.on("select", function (s) {
       if (s.type !== "booth" || !U.panelBox) return;
       var r = STALL[s.key]; if (!r) return;
+      if (r.info && card(r)) return;   // 칸을 나눈 정보가 있는 호수는 카드로 (아래 옛 모양은 칸 정보가 없는 호수)
       var box = el("div", "hs-stall");
       if (r.name) box.appendChild(el("div", "hs-sn", r.name));
       if (r.items) box.appendChild(el("div", "hs-si", r.items));
