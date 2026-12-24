@@ -217,7 +217,7 @@ def build_page(shop, sid, title, desc, url, img):
 <p class="seo-sum"><b>{esc(sum_ko)}</b></p>
 <p class="seo-sum" lang="en">{esc(sum_en)}</p>
 <p class="seo-date">정보 업데이트: {checked(shop)} · <a href="/c/{esc(shop.get('city') or '')}/">{esc(tx(city.get('name')))} 업체 모두 보기</a> · <a href="/en/s/{esc(sid)}/" lang="en" hreflang="en">English</a></p>
-<p class="seo-date"><a href="/travel/atm/">이 근처 ATM 찾기 →</a></p>
+<p class="seo-date"><a href="/travel/atm/">이 근처 ATM 찾기 →</a>{f' · <a href="/c/{esc(shop.get("city") or "")}/facial/">{esc(tx(city.get("name")))} 스킨케어 · 피부관리 모음</a>' if facial_member(shop) else ''}</p>
 <p>{esc(tx(city.get('name')))} · {esc(tx(cat.get('name')))}{' · ' + ' · '.join('#' + esc(tx(t)) for t in (shop.get('tags') or [])) if shop.get('tags') else ''}</p>
 {('<p class="seo-hash"><b>이렇게도 찾아요:</b> ' + ' '.join(f'<a href="/?q={quote(h)}">#{esc(h)}</a>' for h in hashes) + '</p>') if hashes else ''}
 {f'<p>{esc(tx(shop.get("desc")))}</p>' if tx(shop.get("desc")) else ''}
@@ -990,7 +990,7 @@ def unclaimed_page(cid, u):
 <textarea name="msg" rows="2" placeholder="원하는 코스 · 요청 사항 (선택)" maxlength="1000"></textarea><button type="submit">문의 남기기</button></form>
 <p class="muted">바로 상담하고 싶다면 <a data-cta="kakao" href="{KAKAO}" target="_blank" rel="noopener">엉클데이 카카오톡</a>으로 이 페이지 주소를 보내 주세요.</p></div>
 {f'<h2>{"근처의" if G else esc(cko) + "의"} 엉클데이 입점 업체</h2><p class="muted">한국어로 상담하고 매장 가격 그대로 바로 예약할 수 있어요.</p><div class="grid">{nearh}</div>' if near else ''}
-{f'<h2>이 근처의 다른 가게</h2><p class="chips">{sibh}</p>' if sib else ''}<p class="muted"><a href="/c/{cid}/more/">{esc(cko)} 가게 전체 목록</a>{f' · <a href="/c/{cid}/price/">{esc(cko)} 시술별 가격</a>' if TREATS.get(cid) else ''}{f' · <a href="/c/{cid}/facial/">{esc(cko)} 스킨케어 · 피부관리 모음</a>' if facial_member(x) else ''}</p>
+{f'<h2>이 근처의 다른 가게</h2><p class="chips">{sibh}</p>' if sib else ''}<p class="muted"><a href="/c/{cid}/more/">{esc(cko)} 가게 전체 목록</a>{f' · <a href="/c/{cid}/price/">{esc(cko)} 시술별 가격</a>' if TREATS.get(cid) else ''}</p>
 <div class="lead-box own" lang="vi"><h2 style="margin-top:0">🏪 Bạn là chủ cửa hàng này? · 이 가게 사장님이세요?</h2>
 <p class="muted">Đăng ký miễn phí trên Uncle Day để nhận khách Hàn Quốc. Không phí đăng ký, không phí hàng tháng — chỉ trả hoa hồng khi khách đến và thanh toán.<br>엉클데이에 무료로 입점하면 한국인 손님을 받을 수 있어요. 입점비 · 월 고정비 없이 손님이 와서 결제했을 때만 수수료.</p>
 <form data-lead="owner" data-ok="Cảm ơn! Uncle Day sẽ liên hệ sớm. · 고마워요! 곧 연락드릴게요." data-err="Vui lòng thử lại sau. · 잠시 후 다시 시도해 주세요.">
