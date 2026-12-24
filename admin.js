@@ -676,9 +676,9 @@ async function openBooking(id) {
           <label class="f"><span>시간</span><input id="eTime" type="time" value="${esc(b.visit_time || "")}"></label>
           <label class="f"><span>예상 금액 (₫)</span><input id="eList" inputmode="numeric" value="${b.list_price ?? ""}"></label>
         </div>
+        ${ctFields("e", b.contact)}
         <div class="three">
           <label class="f"><span>손님 이름</span><input id="eName" value="${esc(b.customer_name || "")}"></label>
-          <label class="f"><span>연락처</span><input id="eContact" value="${esc(b.contact || "")}"><div class="ct-parts" id="eCtParts">${ctHtml(b.contact, false)}</div></label>
           <label class="f"><span>손님 언어 · 경로</span><div style="display:flex;gap:6px"><select id="eLang">${Object.entries(LANG_KO).map(([k, n]) => `<option value="${k}" ${k === b.lang ? "selected" : ""}>${n}</option>`).join("")}</select><select id="eSrc">${Object.entries(SRC).map(([k, n]) => `<option value="${k}" ${k === b.source ? "selected" : ""}>${n}</option>`).join("")}</select></div></label>
         </div>
         <label class="f"><span>손님 요청사항 (업체에도 보여요)</span><textarea id="eNote">${esc(b.note || "")}</textarea></label>
@@ -697,7 +697,7 @@ async function openBooking(id) {
   $("ov").onclick = e => { if (e.target.id === "ov") close(); };
 
   const fillMenus = () => { const s = shopById($("eShop").value); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; };
-  fillMenus(); $("eShop").onchange = fillMenus; $("eContact").oninput = () => { $("eCtParts").innerHTML = ctHtml($("eContact").value, false); };
+  fillMenus(); $("eShop").onchange = fillMenus;
 
   function drawTop() {
     $("pSt").innerHTML = stBadge(b.status) + (typeof chgBadge === "function" ? chgBadge(b) : "");
@@ -894,7 +894,7 @@ async function openBooking(id) {
     const m = s && s.menu.find(x => x.name.ko === $("eMenu").value.trim());
     const ppl = Math.max(1, EI ? EI.reduce((a, x) => a + x.qty, 0) : +$("ePeople").value || 1);
     const patch = { menu_name: $("eMenu").value.trim(), people: ppl, visit_date: $("eDate").value || null, visit_time: $("eTime").value || null,
-      customer_name: $("eName").value.trim(), contact: $("eContact").value.trim(), lang: $("eLang").value, source: $("eSrc").value,
+      customer_name: $("eName").value.trim(), contact: ctRead("e"), lang: $("eLang").value, source: $("eSrc").value,
       note: $("eNote").value, admin_memo: $("eMemo").value, list_price: num($("eList").value) };
     if (EI) {   // 👥 사람마다 다른 메뉴: 요약 칸을 메뉴 줄에서 다시 계산 (예상 금액을 손으로 고쳤으면 그 값을 써요)
       const its = BKI.merge(EI.map(x => ({ name: x.name, names: x.names || null, min: x.min, price: x.price, qty: x.qty }))), sm = BKI.sum(its), handList = $("eList").value !== String(b.list_price ?? "");
@@ -960,8 +960,8 @@ function newBooking(pre = {}) {
         <label class="f"><span>시간</span><input type="time" id="nTime"></label>
         <label class="f"><span>인원</span><input type="number" id="nPpl" value="1" min="1" max="30"></label></div>
       <div id="nExWrap" hidden><div id="nExRows"></div><button type="button" class="btn sm" id="nExAdd">👥 다른 메뉴 추가 (사람마다 다르게)</button> <span class="hint" id="nExHint"></span></div>
+      ${ctFields("n", "")}
       <div class="three"><label class="f"><span>손님 이름 <em>*</em></span><input id="nName"></label>
-        <label class="f"><span>연락처</span><input id="nContact" placeholder="카톡 ID, 전화"></label>
         <label class="f"><span>경로 · 언어</span><div style="display:flex;gap:6px"><select id="nSrc"><option value="kakao">카톡</option><option value="phone">전화</option><option value="etc">기타</option><option value="web">사이트</option></select><select id="nLang">${Object.entries(LANG_KO).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div></label></div>
       <label class="f"><span>요청사항</span><textarea id="nNote"></textarea></label>
       <label class="sl-ck"><input type="checkbox" id="nMk"><span><b>손님이 쿠폰·이벤트 안내 받기에 동의함</b><small>카톡·전화에서 손님이 직접 "받을게요"라고 했을 때만 체크</small></span></label>
@@ -974,7 +974,7 @@ function newBooking(pre = {}) {
   if (pre.save) {
     if (pre.shop && shopById(pre.shop)) $$("nShop").value = pre.shop;
     else $$("nShop").insertAdjacentHTML("afterbegin", `<option value="" selected>업체를 골라 주세요</option>`);
-    $$("nName").value = pre.name || ""; $$("nContact").value = pre.contact || ""; $$("nSrc").value = pre.src || "etc";
+    $$("nName").value = pre.name || ""; { const o = ctSplit(pre.contact); $$("nPh").value = o.phone.join(" / "); $$("nId").value = o.id.join(" / "); $$("nEm").value = o.email.join(" / "); } $$("nSrc").value = pre.src || "etc";
     if (LANG_KO[pre.lang]) $$("nLang").value = pre.lang;
     $$("nDate").value = ""; $$("nSt").value = "confirmed"; $$("nSt").closest("label").hidden = true; $$("nMk").closest("label").hidden = true;
   }
@@ -1001,7 +1001,7 @@ function newBooking(pre = {}) {
     const ppl = Math.max(1, +$$("nPpl").value || 1);
     const row = { shop_id: other ? null : s.id, shop_name: other ? oName : s.name.ko, menu_name: m.name.ko, menu_min: m.min || null, unit_price: m.price || null, people: ppl,
       list_price: m.price ? m.price * ppl : null, visit_date: $$("nDate").value || null, visit_time: $$("nTime").value || null,
-      customer_name: $$("nName").value.trim(), contact: $$("nContact").value.trim(), note: $$("nNote").value, lang: $$("nLang").value,
+      customer_name: $$("nName").value.trim(), contact: ctRead("n"), note: $$("nNote").value, lang: $$("nLang").value,
       source: $$("nSrc").value, status: $$("nSt").value, commission_rate: other ? (parseFloat($$("nOtherRate").value) || 0) : rateOf(s.id), marketing_ok: $$("nMk").checked };
     const ex = $$("nExWrap").hidden ? [] : exRows();
     if (ex.length) {   // 👥 사람마다 다른 메뉴

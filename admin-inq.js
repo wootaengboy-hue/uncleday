@@ -276,8 +276,8 @@ function inqEdit(q, focus) {
     <div class="inq-chs">${Object.entries(INQ_CH).map(([k, v]) => `<label><input type="radio" name="iqCh" value="${k}" ${(q.channel || "kakao") === k ? "checked" : ""}><span>${v}</span></label>`).join("")}</div>
     <div class="two"><label class="f"><span>문의 받은 시각 <small class="hint">(이 컴퓨터 시각)</small></span><input type="datetime-local" id="iqAt" value="${local}"></label>
       <label class="f"><span>손님 이름 · 닉네임</span><input id="iqName" value="${esc(q.name || "")}" placeholder="예: 김민지 / Emily"></label></div>
-    <div class="two"><label class="f"><span>연락처 · 카톡 ID</span><input id="iqContact" value="${esc(q.contact || "")}" placeholder="예: +44 7700 900123 / kakao: minji99"></label>
-      <label class="f"><span>나라</span><select id="iqCty"><option value="">모름</option>${CC_PICK.map(c => `<option value="${c}" ${q.country === c ? "selected" : ""}>${esc(ccName(c))}</option>`).join("")}</select></label></div>
+    ${ctFields("iq", q.contact)}
+    <div class="two"><label class="f"><span>나라</span><select id="iqCty"><option value="">모름</option>${CC_PICK.map(c => `<option value="${c}" ${q.country === c ? "selected" : ""}>${esc(ccName(c))}</option>`).join("")}</select></label></div>
     <div class="f"><span>무슨 문의?</span><div class="inq-chs">${Object.entries(INQ_KIND).map(([k, v]) => `<label><input type="radio" name="iqKind" value="${k}" ${(q.kind || "guest") === k ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></div>
     <div class="f"><span>어느 업체 문의?</span>${spHtml(q.shop_id || "", "업체 안 정함")}</div>
     ${wishFields(q)}
@@ -299,7 +299,7 @@ function inqEdit(q, focus) {
   d.querySelector("[data-yes]").onclick = async () => {
     const v = id => d.querySelector(id).value.trim();
     const row = { channel: (d.querySelector('[name="iqCh"]:checked') || {}).value || "kakao", asked_at: v("#iqAt") ? new Date(v("#iqAt")).toISOString() : new Date().toISOString(),
-      name: v("#iqName") || null, contact: v("#iqContact") || null, country: v("#iqCty") || null, shop_id: (s0 => s0 && s0 !== "-" ? s0 : null)(getShop()), kind: (d.querySelector('[name="iqKind"]:checked') || {}).value || "guest", body: v("#iqBody") || null,
+      name: v("#iqName") || null, contact: ctRead("iq") || null, country: v("#iqCty") || null, shop_id: (s0 => s0 && s0 !== "-" ? s0 : null)(getShop()), kind: (d.querySelector('[name="iqKind"]:checked') || {}).value || "guest", body: v("#iqBody") || null,
       topics: [...d.querySelectorAll(".inq-tps input:checked")].map(x => x.value), result: v("#iqRes"), booking_code: v("#iqCode") || null, memo: v("#iqMemo") || null, updated_at: new Date().toISOString() };
     if (!row.name && !row.contact && !row.body) return toast("이름 · 연락처 · 문의 내용 중 하나는 적어 주세요");
     const wish = wishRead(d); if (!wish) return toast("인원은 1~30 사이로 적어 주세요");
@@ -356,8 +356,8 @@ async function inqSetChat(th, first, bk, focus) {
     <p class="hint"><b>${esc(th.name || "손님")}</b> · ${esc(inqTime(th.created_at))}${first ? `<br>“${esc(String(first).slice(0, 140))}”` : ""}</p>
     ${noteOk ? `${wishFields(n)}<label class="f"><span>상담 내용 <small class="hint">— 통화 · 카톡으로 더 나눈 이야기, 다음에 할 일 (팀만 봐요)</small></span><textarea id="isNote" rows="5" placeholder="예: 내일 3시 2명 희망 · 가격 안내함 · 저녁에 다시 연락">${esc(n.note || "")}</textarea></label>
     <button type="button" class="btn sm" data-stamp>＋ 오늘 날짜로 한 줄 더 적기</button>
-    <div class="two"><label class="f"><span>손님 이름 · 닉네임</span><input id="isName" maxlength="100" value="${esc(n.name || "")}" placeholder="${esc(th.name || "채팅에 적힌 이름 없음")}"></label>
-      <label class="f"><span>연락처 · 카톡 ID</span><input id="isContact" maxlength="200" value="${esc(n.contact || "")}" placeholder="${esc(th.contact || "채팅에 적힌 연락처 없음")}"></label></div>
+    <div class="two"><label class="f"><span>손님 이름 · 닉네임</span><input id="isName" maxlength="100" value="${esc(n.name || "")}" placeholder="${esc(th.name || "채팅에 적힌 이름 없음")}"></label></div>
+      ${ctFields("is", n.contact || "", ctPh(th.contact))}
     <div class="two"><label class="f"><span>결과</span><select id="isRes"><option value="">자동 (채팅 · 예약 기준)</option>${Object.entries(INQ_RES).map(([k, v]) => `<option value="${k}" ${n.result === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
       <label class="f"><span>예약 번호 <small class="hint">(예약했으면)</small></span><input id="isCode" maxlength="40" value="${esc(n.booking_code || "")}" placeholder="UD-1127-1234"></label></div>
     <div class="f"><span>물어본 것 <small class="hint">— 아무것도 안 고르면 채팅에서 자동 분류</small></span><div class="inq-tps">${INQ_TOPICS.map(([k, v]) => `<label><input type="checkbox" value="${k}" ${(n.topics || []).includes(k) ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></div>` : `<p class="err-text">상담 내용을 적으려면 먼저 supabase/universe89.sql 을 실행해 주세요.</p>`}
@@ -383,7 +383,7 @@ async function inqSetChat(th, first, bk, focus) {
     if (x.error) return dbErr(x.error, /shop_id|country/.test(x.error.message || "") ? "저장 (supabase/universe56 · 57.sql 실행 필요)" : "저장");
     if (noteOk) {
       const v = id => d.querySelector(id).value.trim(), tp = [...d.querySelectorAll(".inq-tps input:checked")].map(i => i.value);
-      const note = { name: v("#isName") || null, contact: v("#isContact") || null, note: v("#isNote") || null, topics: tp.length ? tp : null, result: v("#isRes") || null, booking_code: v("#isCode") || null };
+      const note = { name: v("#isName") || null, contact: ctRead("is") || null, note: v("#isNote") || null, topics: tp.length ? tp : null, result: v("#isRes") || null, booking_code: v("#isCode") || null };
       Object.assign(note, wish);
       const send = z => { const { thread_id, updated_at, ...body } = z;
         return Object.values(body).some(Boolean) || n.is_test ? sb.from("chat_notes").upsert(z, { onConflict: "thread_id" })

@@ -33,6 +33,13 @@ const DONE_ST = ["visited", "settled"];
 const daysAgo = d => d ? Math.floor((Date.now() - new Date(d)) / 864e5) : null;
 // 손님이 한 칸에 "전화 / 카톡 ID / 이메일"을 같이 적은 연락처를 종류별로 나눠 보여요 (저장된 글자는 그대로 · 화면에서만 나눔)
 const ctSplit = t => { const o = { phone: [], email: [], id: [] }; String(t || "").split(/[\/,;|\n]+/).map(x => x.trim()).filter(x => x && !/^(none|null|undefined|-|없음|x|n\/a)$/i.test(x)).forEach(x => { if (/@/.test(x)) o.email.push(x); else if (/^\+?[\d\s().-]{8,}$/.test(x)) o.phone.push(x); else o.id.push(x); }); return o; };
+// 연락처 입력칸 세 개(전화 · 카톡 ID · 이메일) · 저장할 때는 예전처럼 한 글자열 "전화/ID/이메일" (DB 변경 없음)
+const ctFields = (p, v, ph) => { const o = ctSplit(v), a = x => esc(x.join(" / ")); ph = ph || {}; return `<div class="ct-3">
+  <label class="f"><span>📞 전화 · 왓츠앱</span><input id="${p}Ph" inputmode="tel" autocomplete="off" value="${a(o.phone)}" placeholder="${esc(ph.ph || "+82 10 1234 5678")}"></label>
+  <label class="f"><span>💬 카톡 · 잘로 · 라인 ID</span><input id="${p}Id" autocomplete="off" value="${a(o.id)}" placeholder="${esc(ph.id || "kakao ID")}"></label>
+  <label class="f"><span>✉️ 이메일</span><input id="${p}Em" type="email" autocomplete="off" value="${a(o.email)}" placeholder="${esc(ph.em || "name@example.com")}"></label></div>`; };
+const ctRead = p => ["Ph", "Id", "Em"].map(k => { const e = document.getElementById(p + k); return e ? e.value.trim() : ""; }).filter(Boolean).join("/");
+const ctPh = t => { const o = ctSplit(t); return { ph: o.phone[0], id: o.id[0], em: o.email[0] }; };
 const ctHtml = (t, mask) => { const o = ctSplit(t), m = mask === false ? (x => x) : (x => maskContact(x)), e = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); const L = [["📞", o.phone.map(m)], ["💬", o.id], ["✉️", o.email]].filter(x => x[1].length).map(x => `<span class="ct-l">${x[0]} ${x[1].map(e).join(" · ")}</span>`); return L.length ? L.join("") : ""; };
 const maskContact = c => { c = String(c || ""); const d = c.replace(/\D/g, ""); return d.length >= 8 && !/[A-Za-z@]/.test(c) ? c.replace(/\d(?=\d{4})/g, (x, i) => i < c.length - 8 ? x : "•") : c; };
 
