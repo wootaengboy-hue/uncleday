@@ -25,6 +25,7 @@
       var box = el("div", "hs-stall");
       if (r.name) box.appendChild(el("div", "hs-sn", r.name));
       if (r.items) box.appendChild(el("div", "hs-si", r.items));
+      if (r.items && /동/.test(r.items)) box.appendChild(el("div", "hs-sn2", "가격은 방문 후기에서 모은 참고값이라 달라질 수 있어요. 흥정이 필요할 수 있어요."));
       if (r.tags && r.tags.length) { var t = el("div", "hs-tags"); r.tags.forEach(function (x) { t.appendChild(el("span", "hs-tag", "#" + x)); }); box.appendChild(t); }
       U.panelBox.insertBefore(box, U.panelBox.firstChild);
     });
