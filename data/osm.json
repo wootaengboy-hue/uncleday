@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-18T07:20:55",
+"fetched": "2026-12-25T13:39:36",
 "license": "© OpenStreetMap contributors, ODbL 1.0",
 "cities": {
 "danang": [
@@ -491,6 +491,24 @@
 }
 },
 {
+"id": "n12853200239",
+"lat": 16.052388,
+"lon": 108.246327,
+"tags": {
+"name": "AnNy Spa",
+"shop": "massage"
+}
+},
+{
+"id": "n12853200240",
+"lat": 16.052441,
+"lon": 108.24645,
+"tags": {
+"name": "Golden Spa & Nail",
+"shop": "massage"
+}
+},
+{
 "id": "n12853205985",
 "lat": 16.052353,
 "lon": 108.24527,
@@ -788,6 +806,29 @@
 "addr:street": "Đường Trần Thị Lý",
 "addr:city": "Đà Nẵng",
 "opening_hours": "Mo-Su 09:00-19:00"
+}
+},
+{
+"id": "n14508185501",
+"lat": 16.052019,
+"lon": 108.243824,
+"tags": {
+"name": "Posh Nail Boutique",
+"shop": "beauty",
+"beauty": "nails"
+}
+},
+{
+"id": "n14508293300",
+"lat": 16.051993,
+"lon": 108.239875,
+"tags": {
+"name": "Reborn Nails & Retreat",
+"shop": "beauty",
+"beauty": "nails;hair",
+"addr:housenumber": "56",
+"addr:street": "Đường Châu Thị Vĩnh Tế",
+"opening_hours": "Mo-Su 09:00-20:00"
 }
 },
 {
@@ -2754,6 +2795,20 @@
 "addr:street": "Đường Miếu Bình Đông",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "Mo-Su 06:00-23:30"
+}
+},
+{
+"id": "n14519361982",
+"lat": 10.844053,
+"lon": 106.726043,
+"tags": {
+"name": "Calla Beauty Relax",
+"shop": "beauty",
+"beauty": "skin_care;hair_removal",
+"addr:housenumber": "46",
+"addr:street": "Đường B",
+"addr:city": "Thành phố Hồ Chí Minh",
+"opening_hours": "Mo-Su 09:00-21:00"
 }
 },
 {
@@ -6257,6 +6312,15 @@
 "addr:subdistrict": "Tràng Tiền",
 "addr:district": "Hoàn Kiếm",
 "addr:city": "Hà Nội"
+}
+},
+{
+"id": "r22789496",
+"lat": 21.018654,
+"lon": 105.842152,
+"tags": {
+"name": "SENAVI BEAUTY SOLUTION",
+"shop": "beauty"
 }
 },
 {
