@@ -723,7 +723,7 @@ async function drawResv(el) {
   el.querySelectorAll("[data-rvsort]").forEach(x => x.onclick = e => { e.stopPropagation(); const k = x.dataset.rvsort, cur = bkF.sort; bkF.sort = cur && cur.k === k ? { k, dir: cur.dir === "desc" ? "asc" : "desc" } : { k, dir: k === "visit" ? "asc" : "desc" }; drawBookings(); });
   const bar = el.querySelector(".rv-filter");
   if (bar) { bar.scrollLeft = barX; const on = bar.querySelector(".on"); if (on) { const a = on.getBoundingClientRect(), c = bar.getBoundingClientRect(); if (a.left < c.left || a.right > c.right) bar.scrollLeft += a.left - c.left - 8; } }
-  const by = id => BOOKINGS.find(b => b.id === id), again = () => drawBookings();
+  const by = id => BOOKINGS.find(b => b.id === id) || (typeof TEST_BK !== "undefined" ? TEST_BK : []).find(b => b.id === id), again = () => drawBookings();   // 🧪 테스트 보관함의 예약도 같은 버튼이 눌려요
   const off = $("rvTodoOff"); if (off) off.onclick = () => { bkF.todo = ""; drawBookings(); };
   if ($("stOff")) $("stOff").onclick = () => { bkF.st = "all"; drawBookings(); };
   el.querySelectorAll("[data-rvf]").forEach(x => x.onclick = () => { bkF.chip = x.dataset.rvf; bkF.col = { ...bkF.col, status: [] }; if (bkF.chip === "test") { bkF.kpi = ""; bkF.kpiShop = ""; } else if (bkF.chip) bkF.kpiChk = true; drawBookings(); });

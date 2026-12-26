@@ -81,5 +81,11 @@ await pg.click('#vcBox [data-vccp]'); await pg.waitForTimeout(500);
 clip = await pg.evaluate(() => navigator.clipboard.readText().catch(e => "ERR " + e.message));
 R("E 상세: 같은 문구 복사", clip === "[테스트] 방문 확인 문구 b30", clip);
 await pg.screenshot({ path: "작업물/캡처/vcbox-detail-1440.png" });
+// F) 🧪 테스트 보관함 안의 예약도 같은 버튼이 눌림 (예전엔 BOOKINGS 에서만 찾아 아무 일도 안 일어났어요)
+await pg.evaluate(() => document.querySelectorAll(".overlay").forEach(x => x.remove()));
+await pg.evaluate(() => { const i = BOOKINGS.findIndex(x => x.id === "b30"); TEST_BK.push(BOOKINGS.splice(i, 1)[0]); bkF.chip = "test"; drawBookings(); }); await pg.waitForTimeout(400);
+R("F 테스트 보관함에 방문 확인 문구 버튼", (await pg.locator('[data-vccp="b30"]').count()) === 1);
+await pg.evaluate(() => navigator.clipboard.writeText("-")); await pg.click('[data-vccp="b30"]'); await pg.waitForTimeout(500);
+R("F 테스트 보관함에서도 문구 복사", (await pg.evaluate(() => navigator.clipboard.readText())) === "[테스트] 방문 확인 문구 b30");
 R("화면 오류 없음", o.errs.length === 0, o.errs.join("|").slice(0, 200));
 await b.close(); srv.close(); console.log(fail ? "FAILED " + fail : "ALL PASS"); process.exit(fail ? 1 : 0);
