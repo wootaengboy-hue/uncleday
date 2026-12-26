@@ -381,6 +381,8 @@ html[lang="vi"] .btn, html[lang="vi"] .price, html[lang="vi"] .best-badge, html[
 .v-info { display: grid; grid-template-columns: 96px 1fr; gap: 10px 12px; margin: 0; }
 .v-info dt { color: #6b7280; font-size: 13px; padding-top: 2px; }
 .v-info dd { margin: 0; overflow-wrap: anywhere; }
+/* 요청사항: 손님이 줄을 나눠 적은 그대로 보여요 (HTML 로 해석되지 않고 글자로만) */
+.v-info dd.v-note { white-space: pre-line; overflow-wrap: anywhere; }
 .v-info dd small { color: #6b7280; }
 .v-show { background: #e6f6f3; color: #1f5f55; border-radius: 10px; padding: 10px 12px; margin: 0; font-weight: 700; }
 .v-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

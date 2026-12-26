@@ -36,7 +36,7 @@ h1{font-size:19px;margin:0}
 .nope{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#fdecec;color:#9b2c2c;font-size:13px;font-weight:700;vertical-align:middle}
 .pn{flex:0 0 22px;height:22px;border-radius:50%;background:#e6f6ec;color:#1f7a4d;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 dl{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;margin:0}
-dt{color:var(--sub);font-size:13px;padding-top:2px}dd{margin:0;overflow-wrap:anywhere}
+dt{color:var(--sub);font-size:13px;padding-top:2px}dd{margin:0;overflow-wrap:anywhere}dd.pre{white-space:pre-line}
 .big{font-size:18px;font-weight:800}
 .btns{display:grid;gap:10px}
 .btn{border:0;border-radius:12px;padding:14px;font-weight:800;font-size:16px;cursor:pointer;background:#f1f3f5}
@@ -142,7 +142,7 @@ function draw() {
       <dt>${t("svc")}</dt><dd>${BKI.multi(b) ? BKI.rows(b).map(x => `<b>${esc((x.names && (x.names[L] || x.names.vi || x.names.en)) || x.name)}</b>${x.min ? ` · ${x.min}′` : ""} × ${x.qty}`).join("<br>") : `<b>${esc(svc)}</b>${b.menu_min ? ` · ${b.menu_min}′` : ""}`}</dd>
       <dt>${t("ppl")}</dt><dd><b>${esc(t("ppln")(b.people))}</b></dd>
       <dt>${t("guest")}</dt><dd>${esc(b.customer_name)}</dd>
-      ${b.note ? `<dt>${t("note")}</dt><dd>${esc(b.note)}</dd>` : ""}
+      ${b.note ? `<dt>${t("note")}</dt><dd class="pre">${esc(b.note)}</dd>` : ""}
       ${b.list_price ? `<dt>${t("price")}</dt><dd>₫${Number(b.list_price).toLocaleString("en-US")}</dd>` : ""}
       ${b.promo ? `<dt>${t("promo")}</dt><dd>🎁 ${esc(pmShop(b.promo))}</dd>` : ""}
     </dl>

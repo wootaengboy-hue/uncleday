@@ -136,7 +136,7 @@ function draw(b) {
       ${b.promo ? `<dt>${ui("pm_applied")}</dt><dd>🎁 ${esc([pmName(b.promo), pmOff(b.promo)].filter(Boolean).join(" · "))}${b.promo.orig && b.promo.price < b.promo.orig ? `<br><small><s>₫${Number(b.promo.orig).toLocaleString("en-US")}</s> → ₫${Number(b.promo.price).toLocaleString("en-US")} · ${ui("pm_note")}</small>` : ""}</dd>` : ""}
       ${tps.length ? `<dt>${ui("vTp")}</dt><dd><b>${tps.map(x => esc(x.name)).join(", ")}</b>${tps.some(x => x.working) ? ` <small>· ${ui("vTpNow")}</small>` : ""}</dd>` : ""}
       <dt>${ui("vName")}</dt><dd>${esc(b.customer_name)}</dd>
-      ${b.note ? `<dt>${ui("vNote")}</dt><dd>${esc(b.note)}</dd>` : ""}
+      ${b.note ? `<dt>${ui("vNote")}</dt><dd class="v-note">${esc(b.note)}</dd>` : ""}
     </dl>
     ${b.status === "reschedule" ? `<div class="res-box"><h3>🔁 ${ui("vResTitle")}</h3><p>${ui("vResDesc")}</p>
       <div class="res-list">${offers.map((o, i) => `<div class="res-opt"><span>${esc(fmtDate(o.date, o.time))}</span><button class="btn" data-pick="${i}">${ui("vResPick")}</button></div>`).join("")}</div>
