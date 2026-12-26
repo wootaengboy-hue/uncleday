@@ -677,6 +677,7 @@ async function mqUpd(m, patch, msg) {
 const mqIsMain = (s, m) => !!(s && s.img && m && (s.img === m.work_url || s.img === m.orig_url));
 // 📱 예전에 대표로 고른 세로 사진: 작업본이 16:9 에 흐린 여백을 붙인 모양이라 목록 카드가 어색해요 → 원본으로 바꿔 꽉 채우기
 async function mqScanTall() {
+  try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); }
   const S = (typeof shops !== "undefined" ? shops : []), L = (MQ.list || []);
   const cand = S.map(s => [s, L.find(m => m.shop_id === s.id && m.orig_url && s.img === m.work_url)]).filter(x => x[1]);
   MQ.tall = { busy: `살펴보는 중… 0/${cand.length}`, list: [] }; mqDraw(); let i = 0;
@@ -686,6 +687,7 @@ async function mqScanTall() {
   MQ.tall.busy = ""; MQ.tall.done = true; mqDraw();
 }
 async function mqFixTall() {
+  try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); }
   const T = MQ.tall || {}, S = (typeof shops !== "undefined" ? shops : []); let n = 0, k = 0;
   for (const x of T.list || []) { const s = S.find(z => z.id === x.id), m = (MQ.list || []).find(z => z.id === x.mid); if (!s || !m) continue;
     T.busy = `바꾸는 중… ${++k}/${T.list.length}`; const b = document.getElementById("mqTallFix"); if (b) b.textContent = T.busy;
@@ -814,6 +816,7 @@ function mqBind(el) {
   const tf = el.querySelector("#mqTallFix"); if (tf) tf.onclick = () => confirmBox(`${MQ.tall.list.length}곳 대표 사진을 원본으로 바꿔 가로 칸에 꽉 채울까요?`, () => mqFixTall(), "흐린 여백 대신 사진 위쪽 40% 지점을 기준으로 위아래를 조금 잘라요. 업체 페이지 사진 모음은 그대로예요. 위치는 업체 수정 > 사진에서 점을 끌어 옮길 수 있어요.", "바꾸기", false);
   const cf = el.querySelector("#mqCutFix"); if (cf) cf.onclick = () => confirmBox(`${MQ.cut.list.length}장을 원본에서 '전체 보이기'로 다시 만들까요?`, () => mqFixCut(), "자르지 않고 전체가 보이게 · 대표 사진이면 손님 화면도 바뀌어요 · 원본은 그대로", "다시 만들기", false);
   const eg = el.querySelector("#mqExtGo"); if (eg) eg.onclick = async () => {
+    try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); }
     const ex = shops.filter(x => isExtImg(x.img) || (x.menuImgs || []).some(m => isExtImg(m.src))); let ok = 0, bad = [];
     for (const [k, x] of ex.entries()) { MQ.extBusy = `옮기는 중… ${k + 1}/${ex.length}`; mqDraw();
       try { if (isExtImg(x.img)) x.img = await toOurImg(x.img, "shops/" + x.id);
@@ -946,6 +949,7 @@ async function mqRemake(m, mode, ay) {
 }
 // 🔍 예전에 올린 사진 중 잘린 작업본 찾기 → 한꺼번에 '전체 보이기'로
 async function mqScanCut() {
+  try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); }
   const L = (MQ.list || []).filter(m => m.orig_url && m.work_url);
   MQ.cut = { busy: `살펴보는 중… 0/${L.length}`, list: [] }; mqDraw(); let i = 0;
   for (const m of L) { i++;
@@ -955,6 +959,7 @@ async function mqScanCut() {
   MQ.cut.busy = ""; MQ.cut.done = L.length; mqDraw();
 }
 async function mqFixCut() {
+  try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); }
   const ids = (MQ.cut && MQ.cut.list || []).map(x => x.id); let n = 0, k = 0;
   for (const id of ids) { k++; const m = MQ.list.find(x => x.id === id); if (!m) continue; MQ.cut.busy = `다시 만드는 중… ${k}/${ids.length}`; const b = document.getElementById("mqCutFix"); if (b) b.textContent = MQ.cut.busy;
     try { await mqRemake(m, "fit", null); n++; } catch (e) { dbErr(e, "작업본 다시 만들기"); } }

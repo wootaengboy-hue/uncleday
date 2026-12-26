@@ -98,8 +98,6 @@ function portalEnsure(k) {
 function portalGo(k, quiet) {
   const el = $("tab-home"); if (!el) return;
   if (k !== "home" && !portalApp(k)) k = "home";
-  // 업체 전체(메뉴 · 소개 등)를 뒤에서 받는 중이면 앱 화면은 다 받은 뒤에 열어요
-  if (k !== "home" && typeof SHOPS_LITE !== "undefined" && SHOPS_LITE && typeof BG !== "undefined") { el.innerHTML = `<div class="empty">불러오는 중…</div>`; BG.then(() => { if (TAB === "home") portalGo(k, quiet); }); return; }
   PORTAL.view = k; try { sessionStorage.setItem("ptView", k); } catch (e) {}
   if (typeof navSync === "function" && TAB === "home") { const q = NAV_QUIET; if (quiet) NAV_QUIET = true; navSync(); NAV_QUIET = q; }
   el.querySelectorAll("[data-pv]").forEach(s => s.hidden = !(s.dataset.pv === k || (s.dataset.pv === "sub" && k !== "home")));

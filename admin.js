@@ -2,9 +2,9 @@
 const RECOVERY = /type=recovery/.test(location.hash);   // 비밀번호 재설정 메일의 링크로 들어왔는지 (주소가 지워지기 전에 확인)
 const ON = typeof SUPA !== "undefined" && SUPA.url && SUPA.key;
 const sb = ON ? supabase.createClient(SUPA.url, SUPA.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
-// 업체 표 쓰기 안전장치: 업체 전체를 아직 못 받은 가벼운 상태(SHOPS_LITE)에서는 저장 · 삭제를 막아요 (빠진 칸이 지워지는 것 방지)
-if (sb) { const _from = sb.from.bind(sb); const dead = new Proxy(function () {}, { get: (t, k) => k === "then" ? (f, r) => Promise.resolve({ data: null, error: { message: "업체 정보를 아직 다 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요" } }).then(f, r) : dead, apply: () => dead });
-  sb.from = t => { const q = _from(t); if (t !== "shops") return q; for (const m of ["insert", "upsert", "update", "delete"]) { const f = q[m].bind(q); q[m] = (...a) => (typeof SHOPS_LITE !== "undefined" && SHOPS_LITE ? dead : f(...a)); } return q; }; }
+// 업체 표 쓰기 안전장치: 아직 다 못 받은 가벼운 업체(isLiteShop)는 저장을 막아요 (빠진 칸이 지워지는 것 방지)
+if (sb) { const _from = sb.from.bind(sb); const liteRow = p => (Array.isArray(p) ? p : [p]).some(x => x && x.id && typeof isLiteShop === "function" && isLiteShop(x.id)); const dead = new Proxy(function () {}, { get: (t, k) => k === "then" ? (f, r) => Promise.resolve({ data: null, error: { message: "업체 정보를 아직 다 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요" } }).then(f, r) : dead, apply: () => dead });
+  sb.from = t => { const q = _from(t); if (t !== "shops") return q; for (const m of ["insert", "upsert", "update", "delete"]) { const f = q[m].bind(q); q[m] = (...a) => (m !== "delete" && liteRow(a[0]) ? dead : f(...a)); } return q; }; }
 let ME = { email: "", id: "" };
 // 👷 권한: full = 관리자 전부 · field = 현장 영업 직원 (업체 정보 · 가격 · 사진 · 영업 보드 · 링크 · 매뉴얼만) — universe27
 let ROLE = "full";
@@ -287,11 +287,11 @@ function staleWork() {
   WORK_AT = Date.now();
   loadWork().then(() => { const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select"); if (TAB === "work" && !typing && !document.querySelector(".overlay")) drawWork(); else drawCounts(); }).catch(() => {});
 }
-const BG_TABS = ["dash", "work", "bk", "chat", "crm", "settle", "rv", "shops"];
+const BG_TABS = ["dash", "work", "bk", "chat", "crm", "settle", "rv"];
 function loadRest() {
   BG_BUSY = true;
   BG = (async () => {
-    try { await Promise.all([loadShopsFull(), loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {}), loadHistory()]); await loadTold(); }
+    try { await Promise.all([loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {}), loadHistory()]); await loadTold(); }
     catch (e) { toast("일부 데이터를 못 불러왔어요 · 새로고침해 주세요", 5000); }
     BG_BUSY = false;
     if (typeof chatCount === "function") chatCount();
@@ -648,6 +648,7 @@ const zaloLink = v => { const d = String(v || "").replace(/[^\d]/g, ""); return 
 /* ===== 예약 상세 ===== */
 async function openBooking(id) {
   let b = BOOKINGS.find(x => x.id === id) || TEST_BK.find(x => x.id === id); if (!b) return;
+  if (b.shop_id) { try { await hydrateShop(b.shop_id); } catch (e) { console.warn(e); } }   // 이 업체의 메뉴 · 연락 정보만 먼저 받아요
   let evs = [];
   const pv = PRIV[b.shop_id] || { contract: {} };
   const ct = pv.contract || {};
@@ -737,7 +738,7 @@ async function openBooking(id) {
   $("pCancel").onclick = close;
   $("ov").onclick = e => { if (e.target.id === "ov") close(); };
 
-  const fillMenus = () => { const s = shopById($("eShop").value); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; };
+  const fillMenus = () => { const sid = $("eShop").value; if (isLiteShop(sid)) { hydrateShop(sid).then(fillMenus).catch(() => {}); return; } const s = shopById(sid); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; };
   fillMenus(); $("eShop").onchange = fillMenus;
 
   function drawTop() {
@@ -1023,7 +1024,7 @@ function newBooking(pre = {}) {
     if (LANG_KO[pre.lang]) $$("nLang").value = pre.lang;
     $$("nDate").value = (pre.wish && /^\d{4}-\d\d-\d\d$/.test(pre.wish.date || "") && pre.wish.date >= vnToday()) ? pre.wish.date : ""; $$("nSt").value = "confirmed"; $$("nSt").closest("label").hidden = true; $$("nMk").closest("label").hidden = true;
   }
-  const fill = () => { const other = $$("nShop").value === "__other"; $$("nOtherWrap").hidden = !other; const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
+  const fill = () => { const sid0 = $$("nShop").value; if (sid0 && isLiteShop(sid0)) { hydrateShop(sid0).then(fill).catch(() => {}); return; } const other = $$("nShop").value === "__other"; $$("nOtherWrap").hidden = !other; const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
   // 👥 사람마다 다른 메뉴: 위 메뉴 = 첫 메뉴 (인원은 '총 인원 − 아래 추가 메뉴 인원'), 아래 줄 = 추가 메뉴와 인원
   const exOpts = () => { const s = shopById($$("nShop").value); return s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : ""; };
   const exRows = () => [...d.querySelectorAll("#nExRows .ei-r")].map(r => ({ i: +r.querySelector("select").value, q: Math.max(1, Math.floor(+r.querySelector("input").value) || 1) }));
@@ -1440,7 +1441,7 @@ function openRestore() {
   d.querySelector("#rsOpen").onclick = async () => {
     const f = d.querySelector("#rsFile").files[0]; if (!f) return toast("백업 파일을 골라 주세요");
     const btn = d.querySelector("#rsOpen"); btn.disabled = true; btn.textContent = "여는 중…";
-    try { showRestorePlan(d, await openBackupFile(await f.arrayBuffer(), d.querySelector("#rsPw").value)); }
+    try { await ensureShopsFull(); showRestorePlan(d, await openBackupFile(await f.arrayBuffer(), d.querySelector("#rsPw").value)); }
     catch (e) { toast("열지 못했어요: " + e.message); }
     btn.disabled = false; btn.textContent = "열어 보기";
   };
@@ -1534,10 +1535,11 @@ async function drawAccount() {
   $("addAdm").onsubmit = async e => { e.preventDefault(); const r = await sb.from("admin_emails").insert({ email: $("admEmail").value.trim().toLowerCase(), added_by: ME.email, role: $("admRole").value }); if (r.error) dbErr(r.error); else { $("admEmail").value = ""; drawAdmins(); toast("추가했어요"); } };
   const dl = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   $("bkAll").onclick = async () => {
+    try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); }
     const ev = await sb.from("booking_events").select("*").order("id").limit(100000);
     dl(`엉클데이_백업_${vnToday()}.json`, JSON.stringify({ at: new Date().toISOString(), shops: shops.map(s => ({ ...s, _meta: META[s.id], _private: PRIV[s.id] })), catImgs, bookings: BOOKINGS, events: ev.data || [], settlements: SETTLES, reviews: RVS }, null, 1), "application/json");
   };
-  $("bkShopsJs").onclick = () => dl("shops.js", "/* 업체 목록 (데이터베이스에 연결되지 않을 때 쓰는 기본 파일) */\nconst SHOPS = " + JSON.stringify(shops.filter(isPub).map(s => splitShop(s)[0])) + ";\n", "text/javascript");
+  $("bkShopsJs").onclick = async () => { try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); } dl("shops.js", "/* 업체 목록 (데이터베이스에 연결되지 않을 때 쓰는 기본 파일) */\nconst SHOPS = " + JSON.stringify(shops.filter(isPub).map(s => splitShop(s)[0])) + ";\n", "text/javascript"); };
 }
 
 /* ===== 처음 한 번: 기존 업체를 데이터베이스로 옮기기 ===== */
@@ -1765,6 +1767,12 @@ async function afterLogin(session) {
     } finally { liveBusy = false; }
   };
   setInterval(refreshLive, 60000);
+  // 업체 자세한 칸이 뒤에서 채워지면 지금 보는 화면을 한 번 다시 그려요 (입력 중 · 열린 창이 있으면 건드리지 않아요)
+  window.onShopsHydrated = () => {
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select");
+    if (typing || $("layer").innerHTML || document.querySelector(".overlay")) return;
+    if (TAB === "home") { if (typeof drawPortal === "function") drawPortal(true); } else if (TAB !== "shops" && TAB !== "chat" && TAB !== "crm") showTab(TAB);
+  };
   // ⏰ 보조 장치: pg_cron 이 안 돌아도 관리자 화면이 열려 있으면 1분마다 '보낼 때가 된 2시간 전 알림'을 보내요 (관리자만 · 같은 예약은 두 번 안 나가요 · universe106)
   let remOff = false;
   const remTick = async () => {

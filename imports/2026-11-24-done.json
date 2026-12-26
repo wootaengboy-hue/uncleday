@@ -2253,6 +2253,12 @@
         "title": "관리자 첫 화면: 업체 목록을 가벼운 칸만 먼저 받고 전체는 뒤에서 채움",
         "status": "done",
         "memo": "admin-shops.js admin.js admin-portal.js · 약 2MB → 약 0.3MB 먼저 · 가벼운 동안 업체 저장 막음 · DB 변경 없음"
+    },
+    {
+        "date": "2026-12-27",
+        "title": "관리자 업체 목록 페이지 나눠 보기 (1단계)",
+        "status": "done",
+        "memo": "universe141 shops_page · 20/50/100개 · 서버 검색 · 필터 · 정렬 · 업체 상세는 열 때 받기 · admin-shops.js admin.js admin-portal.js ?v=20261227c · 함수가 없으면 예전 방식"
     }
   ]
 }

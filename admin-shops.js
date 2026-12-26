@@ -63,25 +63,73 @@ async function dbSaveShop(s, oldId) {
   const pv = PRIV[s.id] || { commission_rate: 0, contract: {} };
   r = await sb.from("shop_private").upsert({ shop_id: s.id, notes, commission_rate: +pv.commission_rate || 0, contract: pv.contract || {} }); if (r.error) throw r.error;
 }
-// 첫 화면용 가벼운 업체 목록: 무거운 칸(메뉴 · 소개 · 추천 · 태그 · 주소 · 안내)은 빼고 받아요. 전체는 화면이 뜬 뒤 뒤에서 받아 같은 객체에 채워 넣어요 (loadRest).
-// 가벼운 상태(SHOPS_LITE)에서는 업체 저장을 막아요 — 빠진 칸이 지워지지 않게요.
-let SHOPS_LITE = false;
+// ===== 업체 가벼운 불러오기 (1단계) =====
+// 첫 화면에는 목록용 17칸만 받아요(LITE_KEYS). 무거운 칸(메뉴 · 소개 · 추천 · 태그 · 주소 · 안내 · 사진 모음 · 확인 메모 …)은
+// 그 업체를 열거나 화면이 그 칸을 처음 읽을 때 그 업체 것만 받아 채워요(touchShop → hydrateMany). 한꺼번에 30곳이 넘게 읽으면 전체를 받아요(ensureShopsFull).
+// 가벼운 업체는 저장이 막혀요(admin.js 맨 위 안전장치) — 빠진 칸이 지워지지 않게요.
+let SHOPS_LITE = false;   // 아직 채우지 않은 업체가 하나라도 있으면 true
+const LITE_SET = new Set();   // 아직 채우지 않은 업체 id
+const isLiteShop = id => LITE_SET.has(id);
 const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified"];
-async function loadShopsLite() {
-  const a = await fetchAll(() => sb.from("shops").select("id,sort,published," + LITE_KEYS.map(k => `${k}:data->${k}`).join(",")).order("sort").order("id"));
-  if (a.error) throw a.error;
-  shops = a.data.map(x => { META[x.id] = { published: x.published, sort: x.sort }; const o = { id: x.id }; LITE_KEYS.forEach(k => { if (x[k] != null) o[k] = x[k]; }); return o; });
-  SHOPS_LITE = true;
+const HEAVY = { menu: () => [], tags: () => [], desc: () => ({}), recommend: () => ({}), address: () => ({}), notice: () => ({}), map: () => "", menuImgs: () => [], extras: () => undefined, survey: () => undefined, promos: () => undefined, aliases: () => undefined, review: () => undefined, checks: () => undefined, geoApprox: () => undefined };
+function markLite(o) {
+  LITE_SET.add(o.id);
+  Object.keys(HEAVY).forEach(k => Object.defineProperty(o, k, { configurable: true, enumerable: false,
+    get() { touchShop(this.id); return HEAVY[k](); },
+    set(v) { Object.defineProperty(this, k, { value: v, writable: true, configurable: true, enumerable: true }); } }));
 }
-async function loadShopsFull() {
-  if (!SHOPS_LITE) return loadShops();
-  const old = new Map(shops.map(s => [s.id, s])); const keep = shops; shops = [];
-  try { await loadShops(); } catch (e) { shops = keep; SHOPS_LITE = true; throw e; }
-  shops = shops.map(n => { const o = old.get(n.id); if (!o) return n; Object.keys(o).forEach(k => delete o[k]); return Object.assign(o, n); });   // 처음 받은 객체를 그대로 두고 칸만 채워요
-  SHOPS_LITE = false;
+function unmarkLite(o) { Object.keys(HEAVY).forEach(k => { const d = Object.getOwnPropertyDescriptor(o, k); if (d && d.get) delete o[k]; }); LITE_SET.delete(o.id); SHOPS_LITE = LITE_SET.size > 0; }
+async function loadShopsLite() {
+  const [a, pv] = await Promise.all([
+    fetchAll(() => sb.from("shops").select("id,sort,published," + LITE_KEYS.map(k => `${k}:data->${k}`).join(",")).order("sort").order("id")),
+    fetchAll(() => sb.from("shop_private").select("shop_id,commission_rate").order("shop_id"))]);   // 수수료율만(작아요) · 계약 정보는 그 업체를 열 때
+  if (a.error) throw a.error;
+  const rate = {}; (pv.data || []).forEach(x => rate[x.shop_id] = +x.commission_rate || 0);
+  LITE_SET.clear();
+  shops = a.data.map(x => { META[x.id] = { published: x.published, sort: x.sort }; const o = { id: x.id }; LITE_KEYS.forEach(k => { if (x[k] != null) o[k] = x[k]; }); markLite(o);
+    const pr = { commission_rate: rate[x.id] || 0 }; Object.defineProperty(pr, "contract", { configurable: true, enumerable: false, get() { touchShop(x.id); return {}; } }); PRIV[x.id] = pr; return o; });
+  SHOPS_LITE = shops.length > 0;
+}
+// 한 업체(들)만 채우기
+const HYD = new Map(); let TOUCH = new Set(), TOUCH_T = 0, FULL_P = null;
+function touchShop(id) { if (!LITE_SET.has(id) || TOUCH.has(id)) return; TOUCH.add(id); clearTimeout(TOUCH_T); TOUCH_T = setTimeout(flushTouch, 40); }
+function flushTouch() { const ids = [...TOUCH]; TOUCH = new Set(); if (!ids.length) return; (ids.length > 30 ? ensureShopsFull() : hydrateMany(ids)).catch(e => console.warn("업체 채우기", e)); }
+function hydrateShop(id) { return LITE_SET.has(id) ? hydrateMany([id]) : Promise.resolve(); }
+async function hydrateMany(ids) {
+  ids = ids.filter(id => LITE_SET.has(id)); if (!ids.length) return;
+  const need = ids.filter(id => !HYD.has(id));
+  if (need.length) {
+    const pm = (async () => {
+      const [a, b] = await Promise.all([sb.from("shops").select("id,data,sort,published").in("id", need), sb.from("shop_private").select("shop_id,notes,commission_rate,contract").in("shop_id", need)]);
+      if (a.error) throw a.error;
+      const pv = Object.fromEntries((b.data || []).map(x => [x.shop_id, x]));
+      a.data.forEach(x => { const o = shops.find(s => s.id === x.id); if (!o) return; fillShop(o, x, pv[x.id]); });
+    })();
+    need.forEach(id => HYD.set(id, pm)); pm.finally(() => need.forEach(id => HYD.delete(id)));
+  }
+  await Promise.all(ids.map(id => HYD.get(id)).filter(Boolean)); hydratedSoon();
+}
+function fillShop(o, x, p) {
+  unmarkLite(o); Object.keys(o).forEach(k => delete o[k]); SHOP_BASE[x.id] = canonJ(x.data); META[x.id] = { published: x.published, sort: x.sort }; p = p || {};
+  PRIV[x.id] = { commission_rate: +p.commission_rate || 0, contract: p.contract || {} };
+  Object.assign(o, x.data, p.notes || {}); o.id = x.id;
+}
+let HYD_T = 0;
+function hydratedSoon() { clearTimeout(HYD_T); HYD_T = setTimeout(() => { if (typeof window.onShopsHydrated === "function") window.onShopsHydrated(); }, 150); }
+// 전체 채우기 (내보내기 · 백업 · 한꺼번에 하는 도구 · 한 번에 30곳이 넘게 읽는 화면)
+function ensureShopsFull() {
+  if (!LITE_SET.size) return Promise.resolve();
+  if (!FULL_P) FULL_P = (async () => {
+    const [a, b] = await Promise.all([fetchAll(() => sb.from("shops").select("id,data,sort,published").order("sort").order("id")), fetchAll(() => sb.from("shop_private").select("shop_id,notes,commission_rate,contract").order("shop_id"))]);
+    if (a.error) throw a.error; if (b.error) throw b.error;
+    const pv = Object.fromEntries(b.data.map(x => [x.shop_id, x])), have = new Map(shops.map(s => [s.id, s]));
+    a.data.forEach(x => { const o = have.get(x.id); if (o && LITE_SET.has(x.id)) fillShop(o, x, pv[x.id]); else if (!o) { const n = {}; shops.push(n); fillShop(n, x, pv[x.id]); } });
+    LITE_SET.clear(); SHOPS_LITE = false; hydratedSoon();
+  })().finally(() => { FULL_P = null; });
+  return FULL_P;
 }
 async function loadShops() {
-  SHOPS_LITE = false;
+  SHOPS_LITE = false; LITE_SET.clear();
   const [a, b, c] = await Promise.all([
     fetchAll(() => sb.from("shops").select("id,data,sort,published").order("sort").order("id")),
     fetchAll(() => sb.from("shop_private").select("shop_id,notes,commission_rate,contract").order("shop_id")),
@@ -114,43 +162,94 @@ const dbErr = (e, what = "저장") => { console.error(e); toast(`${what}에 실�
 function fillFilters() {
   $("fCity").innerHTML = `<option value="">지역 전체</option>` + CITIES.map(c => `<option value="${c.id}">${esc(c.name.ko)}</option>`).join("");
   $("fCat").innerHTML = `<option value="">카테고리 전체</option>` + CATEGORY_DETAIL.map(c => `<option value="${c.id}">${c.icon} ${esc(c.name.ko)}</option>`).join("");
-  ["q","fCity","fCat","fSt"].forEach(k => $(k).oninput = drawList);
+  if ($("fSort")) $("fSort").value = SPG.sort;
+  // 검색어는 250ms 쉬었다가 서버에 물어요 · 필터를 바꾸면 1쪽으로
+  $("q").oninput = () => { clearTimeout(SPG_T); SPG_T = setTimeout(() => { SPG.page = 1; drawList(); }, 250); };
+  ["fCity", "fCat", "fSt", "fSort"].forEach(k => { if ($(k)) $(k).oninput = () => { SPG.page = 1; if (k === "fSort") SPG.sort = $(k).value; drawList(); }; });
 }
-function drawStats() {
-  const ok = shops.filter(isOk).length;
-  $("shopCount") && ($("shopCount").textContent = shops.length);
-  const cities = new Set(shops.map(s => s.city)).size;
+/* ===== 목록: 페이지 나눠 보기 (universe141 의 shops_page · 없으면 예전 방식) ===== */
+const SPG = { page: 1, per: [20, 50, 100].includes(+localStorage.getItem("ud_shop_per")) ? +localStorage.getItem("ud_shop_per") : 20, sort: "sort", seq: 0, rpcOk: true };
+let SPG_T = 0;
+function drawStats(st) {
+  if (!st) { const ok = shops.filter(isOk).length; st = { all: shops.length, ok, review: shops.filter(needsReview).length }; }
+  $("shopCount") && ($("shopCount").textContent = st.all);
   $("stats").innerHTML = [
-    ["전체 업체", shops.length], ["입점 확인됨", ok], ["정보 확인 중", shops.length - ok], ["⚠ 확인 필요", shops.filter(needsReview).length]
+    ["전체 업체", st.all], ["입점 확인됨", st.ok], ["정보 확인 중", st.all - st.ok], ["⚠ 확인 필요", st.review]
   ].map(([k, v], i) => `<div class="stat ${i === 3 ? "click" : ""}" ${i === 3 ? 'id="statReview" title="눌러서 확인 필요 업체만 보기"' : ""}><small>${k}</small><b>${v}</b></div>`).join("");
-  if ($("statReview")) $("statReview").onclick = () => { $("fSt").value = "review"; drawList(); };
+  if ($("statReview")) $("statReview").onclick = () => { $("fSt").value = "review"; SPG.page = 1; drawList(); };
 }
-function drawList() {
-  drawStats();
-  const q = $("q").value.trim().toLowerCase(), city = $("fCity").value, cat = $("fCat").value, st = $("fSt").value;
+// 예전 방식(업체 전체를 받은 뒤 화면에서 거르기) — 서버 함수가 아직 없을 때만
+function clientPage(f) {
+  const q = f.q.toLowerCase(), by = {
+    name: (a, b) => String(adminNm(a.name)).localeCompare(String(adminNm(b.name)), "ko"), city: (a, b) => String(a.city).localeCompare(String(b.city)) || (META[a.id]?.sort || 0) - (META[b.id]?.sort || 0),
+    cat: (a, b) => String(a.cat).localeCompare(String(b.cat)), rate: (a, b) => (rateOf(b.id) || 0) - (rateOf(a.id) || 0)
+  };
   const list = shops.filter(s =>
-    (!city || s.city === city) && (!cat || s.cat === cat) &&
-    (!st || (st === "review" ? needsReview(s) : st === "hidden" ? !isPub(s) : st === "norate" ? !rateOf(s.id) : (st === "ok") === isOk(s))) &&
+    (!f.city || s.city === f.city) && (!f.cat || s.cat === f.cat) &&
+    (!f.st || (f.st === "review" ? needsReview(s) : f.st === "hidden" ? !isPub(s) : f.st === "norate" ? !rateOf(s.id) : (f.st === "ok") === isOk(s))) &&
     (!q || (s.id + JSON.stringify(s.name) + JSON.stringify(s.tags)).toLowerCase().includes(q)));
-  $("shopListCount") && ($("shopListCount").textContent = list.length === shops.length ? `${shops.length}곳` : `${list.length} / ${shops.length}곳`);
-  const head = `<div class="row head"><span></span><span>업체</span><span class="c-cat">카테고리</span><span class="c-city">지역</span><span class="c-st">상태</span><span></span></div>`;
-  if (!list.length) { $("list").innerHTML = head + `<div class="empty">조건에 맞는 업체가 없어요.</div>`; return; }
-  // 10,000동 미만 메뉴 가격은 입력 실수일 수 있어요 (손님 화면의 "~부터 가격" 계산에서는 빠지고 · 업체 상세에는 그대로 보여요)
-  const lowPr = s => (s.menu || []).filter(m => m.price > 0 && m.price < 10000);
-  $("list").innerHTML = head + list.map(s => {
-    const c = catOf(s.cat);
-    return `<div class="row">
-      <div class="thumb">${s.img ? `<img src="${esc(thumbSrc(s))}" data-full="${esc(imgSrc(s.img))}" data-pos="${esc(s.imgPos || "50% 50%")}" alt="" width="52" height="40" loading="lazy" decoding="async">` : (c ? c.icon : "✨")}</div>
-      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(s.name) : s.name.ko || s.name.en) || "(이름 없음)")}${s.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${needsReview(s) ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${lowPr(s).length ? `<span class="badge chk" title="${esc(lowPr(s).map(m => (m.name && (m.name.ko || m.name.en) || "") + " " + m.price).join(" · "))}">⚠ 가격 10,000동 미만 ${lowPr(s).length}개</span>` : ""}${!isPub(s) ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc(s.name.en || "")} · ${esc(s.id)}</small>${needsReview(s) ? `<ul class="rv-list">${s.review.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</div>
-      <span class="c-cat">${c ? c.icon + " " : ""}${esc(catName(s.cat))}</span>
-      <span class="c-city">${esc(cityName(s.city))}</span>
-      <span class="c-st">${isOk(s) ? `<span class="badge ok">입점 확인됨</span>` : `<span class="badge wait">정보 확인 중</span>`}${s.geo && s.geoApprox ? `<br><small class="geo-apx">📍 대략 위치</small>` : !s.geo ? `<br><small class="geo-apx">📍 좌표 없음</small>` : ""}<br><small class="chk-prog ${chkCount(s)[0] === chkCount(s)[1] ? "full" : ""}">확인 ${chkCount(s)[0]}/${chkCount(s)[1]}</small><br><small class="rate-tag ${rateOf(s.id) ? "" : "none"}">수수료 ${rateOf(s.id) ? rateOf(s.id) + "%" : "미정"}</small></span>
-      <span class="c-act"><button class="btn sm" data-edit="${esc(s.id)}">수정</button></span>
+  if (by[f.sort]) list.sort(by[f.sort]);
+  const ok = shops.filter(isOk).length;
+  const rows = list.slice(f.offset, f.offset + f.limit).map(s => ({
+    id: s.id, published: isPub(s), rate: rateOf(s.id) || 0, name: s.name, cat: s.cat, city: s.city, img: s.img, imgPos: s.imgPos, best: !!s.best, verified: s.verified,
+    hasGeo: !!s.geo, geoApprox: !!s.geoApprox, review: s.review || [], checks: s.checks || {},
+    low: (s.menu || []).filter(m => m.price > 0 && m.price < 10000).map(m => ({ n: (m.name && (m.name.ko || m.name.en)) || "", p: m.price }))
+  }));
+  return { total: list.length, rows, stats: { all: shops.length, ok, review: shops.filter(needsReview).length } };
+}
+function shopRowHtml(r) {
+  const c = catOf(r.cat), ok = r.verified !== false, pub = r.published !== false, rv = r.review || [], low = r.low || [], ck = chkCount(r);
+  return `<div class="row">
+      <div class="thumb">${r.img ? `<img src="${esc(thumbSrc(r))}" data-full="${esc(imgSrc(r.img))}" data-pos="${esc(r.imgPos || "50% 50%")}" alt="" width="52" height="40" loading="lazy" decoding="async">` : (c ? c.icon : "✨")}</div>
+      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(r.name) : r.name.ko || r.name.en) || "(이름 없음)")}${r.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${rv.length ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${low.length ? `<span class="badge chk" title="${esc(low.map(m => m.n + " " + m.p).join(" · "))}">⚠ 가격 10,000동 미만 ${low.length}개</span>` : ""}${!pub ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc((r.name && r.name.en) || "")} · ${esc(r.id)}</small>${rv.length ? `<ul class="rv-list">${rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+      <span class="c-cat">${c ? c.icon + " " : ""}${esc(catName(r.cat))}</span>
+      <span class="c-city">${esc(cityName(r.city))}</span>
+      <span class="c-st">${ok ? `<span class="badge ok">입점 확인됨</span>` : `<span class="badge wait">정보 확인 중</span>`}${r.hasGeo && r.geoApprox ? `<br><small class="geo-apx">📍 대략 위치</small>` : !r.hasGeo ? `<br><small class="geo-apx">📍 좌표 없음</small>` : ""}<br><small class="chk-prog ${ck[0] === ck[1] ? "full" : ""}">확인 ${ck[0]}/${ck[1]}</small><br><small class="rate-tag ${r.rate ? "" : "none"}">수수료 ${r.rate ? r.rate + "%" : "미정"}</small></span>
+      <span class="c-act"><button class="btn sm" data-edit="${esc(r.id)}">수정</button></span>
     </div>`;
-  }).join("");
+}
+function pagerHtml(total) {
+  const per = SPG.per, pages = Math.max(1, Math.ceil(total / per)), pg = Math.min(SPG.page, pages);
+  const from = total ? (pg - 1) * per + 1 : 0, to = Math.min(total, pg * per);
+  const nums = [...new Set([1, pages, pg - 2, pg - 1, pg, pg + 1, pg + 2].filter(n => n >= 1 && n <= pages))].sort((a, b) => a - b);
+  let last = 0, mid = "";
+  nums.forEach(n => { if (n - last > 1) mid += `<span class="pg-gap">…</span>`; mid += `<button type="button" class="pg-n${n === pg ? " on" : ""}" data-pg="${n}" ${n === pg ? 'aria-current="page"' : ""}>${n}</button>`; last = n; });
+  const nb = (l, n, label, dis) => `<button type="button" class="pg-n" data-pg="${n}" aria-label="${label}" ${dis ? "disabled" : ""}>${l}</button>`;
+  return `<div class="pager"><span class="pg-info">전체 ${total}개 중 ${from}-${to}</span>
+    <span class="pg-nav">${nb("«", 1, "첫 쪽", pg <= 1)}${nb("‹", pg - 1, "이전 쪽", pg <= 1)}${mid}${nb("›", pg + 1, "다음 쪽", pg >= pages)}${nb("»", pages, "마지막 쪽", pg >= pages)}</span>
+    <label class="pg-per">페이지당 <select id="pgPer">${[20, 50, 100].map(n => `<option value="${n}" ${n === per ? "selected" : ""}>${n}개</option>`).join("")}</select></label></div>`;
+}
+async function drawList() {
+  const my = ++SPG.seq;
+  const f = { q: $("q").value.trim(), city: $("fCity").value, cat: $("fCat").value, st: $("fSt").value, sort: SPG.sort, limit: SPG.per, offset: (SPG.page - 1) * SPG.per };
+  let res = null;
+  if (SPG.rpcOk && typeof sb !== "undefined" && sb) {
+    try {
+      const { data, error } = await sb.rpc("shops_page", { p_q: f.q, p_city: f.city, p_cat: f.cat, p_status: f.st, p_sort: f.sort, p_limit: f.limit, p_offset: f.offset });
+      if (error) throw error;
+      res = data;
+    } catch (e) {
+      console.warn("shops_page 를 못 불러서 예전 방식으로 보여요", e);
+      if (e && (e.code === "PGRST202" || /could not find|does not exist/i.test(e.message || ""))) SPG.rpcOk = false;
+    }
+  }
+  if (my !== SPG.seq) return;
+  if (!res) { try { await ensureShopsFull(); } catch (e) { dbErr(e, "업체 불러오기"); return; } if (my !== SPG.seq) return; res = clientPage(f); }
+  const pages = Math.max(1, Math.ceil(res.total / SPG.per));
+  if (SPG.page > pages) { SPG.page = pages; return drawList(); }   // 지운 뒤 · 필터 뒤에 쪽 번호가 넘치면 마지막 쪽으로
+  drawStats(res.stats);
+  $("shopListCount") && ($("shopListCount").textContent = res.total === (res.stats && res.stats.all) ? `${res.total}곳` : `${res.total} / ${res.stats ? res.stats.all : res.total}곳`);
+  const head = `<div class="row head"><span></span><span>업체</span><span class="c-cat">카테고리</span><span class="c-city">지역</span><span class="c-st">상태</span><span></span></div>`;
+  $("list").innerHTML = head + (res.rows.length ? res.rows.map(shopRowHtml).join("") : `<div class="empty">조건에 맞는 업체가 없어요.</div>`);
   $("list").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEditor(b.dataset.edit));
   /* 작은 사진이 아직 없으면 원본으로 (핀은 이미 imgPos 에 맞춰 잘려 있고, 원본은 여기서 위치를 맞춰요) */
   $("list").querySelectorAll(".thumb img").forEach(i => i.onerror = () => { i.onerror = null; i.style.objectPosition = i.dataset.pos; i.src = i.dataset.full; });
+  const pg = $("shopPager");
+  if (pg) {
+    pg.innerHTML = res.total ? pagerHtml(res.total) : "";
+    pg.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { SPG.page = +b.dataset.pg; drawList(); $("tab-shops").scrollIntoView({ block: "start" }); });
+    const sel = $("pgPer"); if (sel) sel.onchange = () => { SPG.per = +sel.value; SPG.page = 1; try { localStorage.setItem("ud_shop_per", SPG.per); } catch {} drawList(); };
+  }
 }
 
 /* ===== 편집 창 ===== */
@@ -223,6 +322,7 @@ function mdeWire(root) {
   });
 }
 function openEditor(id, preset, opts = {}) {
+  if (id && typeof isLiteShop === "function" && isLiteShop(id)) { hydrateShop(id).then(() => openEditor(id, preset, opts)).catch(e => dbErr(e, "업체 불러오기")); return; }
   const isNew = !id;
   const orig = isNew ? null : shops.find(s => s.id === id);
   const s = isNew ? (preset ? clone(preset) : blankShop()) : clone(orig);
@@ -996,6 +1096,7 @@ function bulkMenuMerge(oldM, newM) {
 }
 
 async function importCSV(file) {
+  try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); }   // 빠진 칸 없이 비교하려면 전체가 필요해요
   const buf = await file.arrayBuffer(); let utf8 = true; try { new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { utf8 = false; }
   const rows = parseCSV(decode(buf));
   if (rows.length < 2) { toast("CSV에 내용이 없어요."); return; }
@@ -1128,7 +1229,7 @@ function initShops() {
     const dd = Object.fromEntries(COLS.map(([k]) => [k, ""])); dd.action = "D"; dd.id = "sample-spa";
     saveFile("엉클데이_업체등록양식.csv", csvText([v, u, dd].map(x => COLS.map(([k]) => csvCell(x[k])).join(",")))); };
   if (typeof GMAPS !== "undefined" && GMAPS.key) { $("gpBulk").hidden = false; $("gpBulk").onclick = gplaceBulk; }
-  $("expBtn").onclick = async () => { try { const r = await fetchAll(() => sb.from("shop_sources").select("shop_id,web,fb").order("shop_id")); (r.data || []).forEach(x => BULK_SRC[x.shop_id] = x); } catch (e) {}
+  $("expBtn").onclick = async () => { try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); } try { const r = await fetchAll(() => sb.from("shop_sources").select("shop_id,web,fb").order("shop_id")); (r.data || []).forEach(x => BULK_SRC[x.shop_id] = x); } catch (e) {}
     saveFile(`엉클데이_업체목록_${new Date().toISOString().slice(0, 10)}.csv`, csvText(shops.map(toRow))); };
   $("bulkLogBtn").onclick = bulkHistory;
   notice("info", `<details class="grow"><summary style="cursor:pointer"><b>엑셀(CSV) 일괄 등록 쓰는 법 — 캐시바이 상품 업로드와 같은 방식</b></summary><ul style="margin:8px 0 0;padding-left:18px">

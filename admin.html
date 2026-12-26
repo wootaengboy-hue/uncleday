@@ -53,6 +53,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stat b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px;align-items:center}
 .toolbar input[type=search]{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pager{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:12px 0}.pg-info{font-size:13px;color:var(--muted,#666)}.pg-nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.pg-n{min-width:36px;height:36px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;cursor:pointer}.pg-n.on{background:#C45100;border-color:#C45100;color:#fff;font-weight:700}.pg-n:disabled{opacity:.4;cursor:default}.pg-gap{padding:0 2px}.pg-per{font-size:13px;display:flex;gap:6px;align-items:center}.pg-per select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 
@@ -1138,6 +1139,7 @@ textarea.ed-ta:focus{overflow:auto}
         <option value="norate">수수료 미정</option>
         <option value="hidden">사이트에서 숨김</option>
       </select>
+      <select id="fSort" aria-label="정렬"><option value="sort">기본 순서</option><option value="name">이름순</option><option value="city">지역순</option><option value="cat">카테고리순</option><option value="rate">수수료 높은 순</option></select>
       <span class="hint" id="shopListCount"></span>
     </div>
     <div class="actions">
@@ -1152,6 +1154,7 @@ textarea.ed-ta:focus{overflow:auto}
       <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
     </div>
     <div class="list" id="list"></div>
+    <div id="shopPager"></div>
     <p class="hint" style="margin:14px 0 40px">'저장'을 누르면 바로 데이터베이스에 저장되고 손님 화면에도 곧바로 반영돼요.</p>
   </section>
 
@@ -1177,7 +1180,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-notes.js?v=20261111b"></script>
 <script src="md-lite.js?v=20261202a"></script>
 <script src="staff-contact.js?v=20261223b"></script>
-<script src="admin-shops.js?v=20261227b"></script>
+<script src="admin-shops.js?v=20261227c"></script>
 <script src="admin-editor.js?v=20261216a"></script>
 <script src="admin-shopsel.js?v=20261225a"></script>
 <script src="admin-work.js?v=20261225a"></script>
@@ -1188,13 +1191,13 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-sreq.js?v=20261226b"></script>
 <script src="admin-ai.js?v=20261126c"></script>
 <script src="admin-chat.js?v=20261227a"></script>
-<script src="admin-portal.js?v=20261227b"></script>
+<script src="admin-portal.js?v=20261227c"></script>
 <script src="admin-vi.js?v=20261203a"></script>
 <script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
-window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261203a", "admin-verify": "20261226a", "admin-contract-default": "20261222a", "admin-contract": "20261222b", "admin-esign": "20261222d", "admin-atm": "20261224a", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261224b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
+window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261227c", "admin-verify": "20261227c", "admin-contract-default": "20261222a", "admin-contract": "20261222b", "admin-esign": "20261222d", "admin-atm": "20261224a", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261224b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
 </script>
-<script src="admin.js?v=20261227b"></script>
+<script src="admin.js?v=20261227c"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>

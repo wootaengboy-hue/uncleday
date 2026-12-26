@@ -53,7 +53,7 @@ async function bigSwap(from, to) {
 async function bigScan() {
   BIG.busy = "살펴보는 중…"; BIG.list = []; mqDraw();
   try {
-    BIG.log = await bigLoadLog();
+    BIG.log = await bigLoadLog(); await ensureShopsFull();
     const urls = bigUrls(); let i = 0;
     for (const u of urls) {
       const r = await fetch(u, { method: "HEAD" }).catch(() => null);
