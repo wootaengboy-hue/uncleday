@@ -376,7 +376,11 @@ function openEditor(id, preset, opts = {}) {
           <label class="f"><span>잘로(Zalo)</span><input data-c="zalo" value="${esc(pv.contract.zalo || "")}" placeholder="전화번호 또는 링크"></label>
           <label class="f"><span>카카오톡 / 기타 메신저</span><input data-c="kakao" value="${esc(pv.contract.kakao || "")}" placeholder="카톡 https://open.kakao.com/…  왓츠앱 +84 90 000 0000  잘로 https://zalo.me/…"></label>
         </div>
-        <div class="hint" style="margin:-4px 0 4px">이름표(카톡 · 왓츠앱 · 잘로 · 라인)와 주소나 번호를 적으면 열기 버튼이 만들어져요 · 여러 개는 쉼표나 줄바꿈으로 나눠 적어요</div>
+        <div class="two">
+          <label class="f"><span>인스타그램</span><input data-c="instagram" value="${esc(pv.contract.instagram || "")}" placeholder="@아이디 또는 https://www.instagram.com/…"></label>
+          <label class="f"><span>틱톡</span><input data-c="tiktok" value="${esc(pv.contract.tiktok || "")}" placeholder="@아이디 또는 https://www.tiktok.com/@…"></label>
+        </div>
+        <div class="hint" style="margin:-4px 0 4px">이름표(카톡 · 왓츠앱 · 잘로 · 라인)와 주소나 번호를 적으면 열기 버튼이 만들어져요 · 인스타그램 · 틱톡 칸은 아이디만 써도 돼요 · 여러 개는 쉼표나 줄바꿈으로 나눠 적어요</div>
         <div class="btn-row" id="ctOpenRow" aria-live="polite"></div>
         <div class="two">
           <label class="f"><span>업체 예약 알림 언어</span><select data-c="msgLang">${[["vi", "베트남어"], ["en", "영어"], ["ko", "한국어"]].map(([k, n]) => `<option value="${k}" ${(pv.contract.msgLang || "vi") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
@@ -524,9 +528,9 @@ function openEditor(id, preset, opts = {}) {
   $("idIn").oninput = () => { idTouched = true; };
   $("cRate").oninput = () => { pv.commission_rate = Math.min(100, Math.max(0, +$("cRate").value || 0)); };
   // 적은 글자가 제대로 읽혔는지 바로 눌러 볼 수 있게 (열기만 해요 · 보내지 않아요)
-  const ctOpen = () => { const row = $("ctOpenRow"); if (!row) return; const its = typeof UDCT !== "undefined" ? UDCT.all([[pv.contract.kakao], [pv.contract.zalo, { bare: "zalo" }]]) : [];
-    row.innerHTML = its.length ? UDCT.html(its, { cls: "btn sm" }) : `<span class="hint">${(pv.contract.kakao || pv.contract.zalo) ? "읽을 수 있는 이름표 · 주소가 없어요" : ""}</span>`; };
-  $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; if (el.dataset.c === "kakao" || el.dataset.c === "zalo") ctOpen(); });
+  const ctOpen = () => { const row = $("ctOpenRow"); if (!row) return; const its = typeof UDCT !== "undefined" ? UDCT.all([[pv.contract.kakao], [pv.contract.zalo, { bare: "zalo" }], [pv.contract.instagram, { bare: "instagram" }], [pv.contract.tiktok, { bare: "tiktok" }]]) : [];
+    row.innerHTML = its.length ? UDCT.html(its, { cls: "btn sm" }) : `<span class="hint">${(pv.contract.kakao || pv.contract.zalo || pv.contract.instagram || pv.contract.tiktok) ? "읽을 수 있는 이름표 · 주소가 없어요" : ""}</span>`; };
+  $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; if (["kakao", "zalo", "instagram", "tiktok"].includes(el.dataset.c)) ctOpen(); });
   ctOpen();
   if (typeof drawZaloBox === "function") drawZaloBox(s.id, isNew || !shops.some(x => x.id === s.id));
   if (typeof drawPushBox === "function") drawPushBox(s.id, isNew || !shops.some(x => x.id === s.id));
@@ -993,7 +997,7 @@ const COLS = [
   ["open", "여는시간"], ["close", "닫는시간"], ["closed", "휴무요일"], ["staffLangs", "응대언어"],
   ["rating", "평점"], ["reviews", "후기수"], ["menu", "메뉴"], ["review", "확인필요(;로 구분)"],
   // 🔒 업체 연락처 — 계약 정보(shop_private)에만 저장돼요. 손님 화면 · 업체 공개 정보에는 절대 안 들어가요
-  ["ct.person", "담당자(관리자만)"], ["ct.phone", "전화·왓츠앱(관리자만)"], ["ct.zalo", "잘로(관리자만)"], ["ct.kakao", "카톡·기타메신저(관리자만)"], ["ct.email", "이메일(관리자만)"]
+  ["ct.person", "담당자(관리자만)"], ["ct.phone", "전화·왓츠앱(관리자만)"], ["ct.zalo", "잘로(관리자만)"], ["ct.kakao", "카톡·기타메신저(관리자만)"], ["ct.instagram", "인스타그램(관리자만)"], ["ct.tiktok", "틱톡(관리자만)"], ["ct.email", "이메일(관리자만)"]
 ];
 const isCt = k => /^ct\./.test(k);
 const ctOK = () => !(typeof IS_FIELD === "function" && IS_FIELD());   // 현장 영업 직원은 연락처 칸을 못 보고 못 바꿔요
@@ -1022,7 +1026,7 @@ function rowVals(s) {
     case "staffLangs": return (s.staffLangs || []).map(l => langName[l] || l).join(",");
     case "review": return (s.review || []).join(" ; ");
     case "menu": return (s.menu || []).map(menuCell).join(" ; ");
-    case "ct.person": case "ct.phone": case "ct.zalo": case "ct.kakao": case "ct.email":
+    case "ct.person": case "ct.phone": case "ct.zalo": case "ct.kakao": case "ct.instagram": case "ct.tiktok": case "ct.email":
       return ctOK() ? String((((PRIV[s.id] || {}).contract) || {})[k.slice(3)] || "") : "";
     default: { const [a, b] = k.split("."); const v = b ? (s[a] || {})[b] : s[a]; return v == null ? "" : String(v); }
   } })()]));

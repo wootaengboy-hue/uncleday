@@ -56,7 +56,7 @@ async function staffContact(box, id) {
   if (!ct || $("staffLinks") !== box || box.querySelector(".udct:not(.udct-facebook)")) return;   // 페이스북 버튼도 .udct 라서 그것만 있을 땐 계속 진행
   // 칸에 적힌 글자를 이름표 · 주소 · 번호로 읽어 열기 버튼으로 (staff-contact.js · 열기만 하고 보내지 않아요 · noreferrer)
   if (typeof UDCT === "undefined") return;
-  const its = UDCT.all([[ct.kakao], [ct.zalo, { bare: "zalo" }]]);
+  const its = UDCT.all([[ct.kakao], [ct.zalo, { bare: "zalo" }], [ct.instagram, { bare: "instagram" }], [ct.tiktok, { bare: "tiktok" }]]);
   box.querySelector(".sl-k").insertAdjacentHTML("afterend", UDCT.html(its, { cls: "sl-b" }));
 }
 async function staffLinks(shop) {
