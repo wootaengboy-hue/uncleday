@@ -9,10 +9,19 @@ eval(read("config.js") + read("cities.js") + read("data.js") + read("shops.js") 
   try {
     const h = { apikey: SUPA.key }; if (/^eyJ/.test(SUPA.key)) h.Authorization = "Bearer " + SUPA.key;
     // updated_at: 업체 정보를 마지막으로 고친 날 → 페이지의 '정보 확인' 날짜 · 사이트맵 lastmod
-    let r = await fetch(`${SUPA.url}/rest/v1/shops?select=data,updated_at&order=sort.asc,id.asc`, { headers: h });
-    if (!r.ok) r = await fetch(`${SUPA.url}/rest/v1/shops?select=data&order=sort.asc,id.asc`, { headers: h });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const rows = await r.json();
+    // 서버는 한 번에 1,000줄까지만 줘요(Max rows) → 1,000줄씩 이어 받아요 (예전엔 1,000곳을 넘으면 뒤쪽 업체 페이지가 안 만들어졌어요)
+    const getAll = async cols => {
+      const url = `${SUPA.url}/rest/v1/shops?select=${cols}&order=sort.asc,id.asc`, PAGE = 1000; let out = [];
+      for (let from = 0; from < 100000; from += PAGE) {
+        const r = await fetch(url, { headers: { ...h, Range: `${from}-${from + PAGE - 1}`, "Range-Unit": "items" } });
+        if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+        const m = await r.json(); out = out.concat(m); if (m.length < PAGE) break;
+      }
+      return out;
+    };
+    let rows;
+    try { rows = await getAll("data,updated_at"); } catch (e) { rows = await getAll("data"); }
+    console.log("업체 읽기:", rows.length, "곳");
     if (rows.length) { shops = rows.map(x => x.updated_at ? { ...x.data, _updated: x.updated_at } : x.data); src = "db"; }
     const s = await fetch(`${SUPA.url}/rest/v1/settings?select=value&key=eq.cat_imgs`, { headers: h }).then(r => r.ok ? r.json() : []);
     if (s[0] && s[0].value) cat = { ...cat, ...s[0].value };

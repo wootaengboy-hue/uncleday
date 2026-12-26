@@ -64,10 +64,32 @@ const LIVE = (() => {
     if (!r.ok) { const e = new Error((j && j.message) || "error " + r.status); e.status = r.status; e.server = !!(j && j.message); throw e; }
     return j;
   }
+  // 🏪 업체 읽기: 서버가 한 번에 1,000줄까지만 주므로(Max rows) 1,000줄씩 이어서 받아요 (예전엔 1,000곳을 넘으면 뒤쪽 업체가 손님 화면에서 빠졌어요)
+  // 첫 쪽의 Content-Range 로 전체 수를 알면 나머지는 한꺼번에 · 못 읽으면 끝날 때까지 차례로 · 쪽 나눔이 막히면 예전 방식(한 번)으로
+  async function fetchShopRows() {
+    const PAGE = 1000, url = `${SUPA.url}/rest/v1/shops?select=data&order=sort.asc,id.asc`;
+    const page = from => fetch(url, { headers: { ...headers, Range: `${from}-${from + PAGE - 1}`, "Range-Unit": "items", Prefer: "count=exact" } });
+    try {
+      const r0 = await page(0); if (!r0.ok) throw new Error("page " + r0.status);
+      let rows = await r0.json(); if (!Array.isArray(rows)) throw new Error("page");
+      const total = +((r0.headers.get("content-range") || "").split("/")[1]);
+      if (rows.length >= PAGE) {
+        if (total > PAGE) {
+          const more = await Promise.all(Array.from({ length: Math.ceil((total - PAGE) / PAGE) }, (_, i) => page(PAGE * (i + 1)).then(r => r.ok ? r.json() : Promise.reject(r.status))));
+          more.forEach(m => { rows = rows.concat(m); });
+        } else {
+          for (let from = PAGE; ; from += PAGE) { const r = await page(from); if (!r.ok) throw new Error("page " + r.status); const m = await r.json(); rows = rows.concat(m); if (m.length < PAGE) break; }
+        }
+      }
+      return rows;
+    } catch (e) {
+      return fetch(url, { headers }).then(r => r.ok ? r.json() : Promise.reject(r.status));   // 쪽 나눔이 안 되면 예전처럼 (최대 1,000곳)
+    }
+  }
   const ready = !on ? Promise.resolve(false) : (async () => {
     try {
       const [sh, st, syn] = await Promise.all([
-        fetch(`${SUPA.url}/rest/v1/shops?select=data&order=sort.asc,id.asc`, { headers }).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+        fetchShopRows(),
         fetch(`${SUPA.url}/rest/v1/settings?select=key,value&key=eq.cat_imgs`, { headers }).then(r => r.ok ? r.json() : []).catch(() => []),
         fetch(`${SUPA.url}/rest/v1/search_synonyms?select=kind,target,words,shown`, { headers }).then(r => r.ok ? r.json()
           : fetch(`${SUPA.url}/rest/v1/search_synonyms?select=kind,target,words`, { headers }).then(r => r.ok ? r.json() : [])).catch(() => [])
