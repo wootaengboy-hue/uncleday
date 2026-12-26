@@ -2392,6 +2392,7 @@
         "status": "done",
         "memo": "supabase/universe150.sql · admin.js ?v=20261229b: 새 슬랙 종류 '📨 잘로 발송'(zalo) · 실패 = @channel 개별(연속 실패는 첫 번째만 · 정산 안내 실패는 기존 정산 채널) · 성공 = 금액 확인 요청 · 수수료 입금 안내는 정산 채널 개별 · 예약 확정은 잘로 발송 채널 개별 · 나머지는 매일 오전 9시(베트남) 요약 · Zalo 미연동 업체로 못 보낸 알림은 예약마다 한 줄 기록 후 요약에만 · 예전 Zalo 알림(연결 꺼짐 · 한도 · 30분 미응답)도 잘로 발송 채널로 · 알림에 손님 · 연락처 · 본문 · 링크 없음 · zalo-notify 재배포 불필요 · SQL(PGlite) 17개 통과 · universe150 실행 · 잘로 발송 채널 웹후크 입력은 대표님"
     },
-    {"date": "2026-12-28", "title": "업체 인스타그램 · 틱톡 열기 버튼 (직원만 보여요)", "status": "done", "memo": "shop_private.contract 의 instagram · tiktok 칸(SQL 없음) · @아이디나 주소 입력 · 관리자(full)만 업체 페이지 직원 줄에 버튼 · CSV ct.instagram/ct.tiktok · 기존 kakao 칸의 인스타 주소도 계속 읽음 · rel noopener noreferrer"}
+    {"date": "2026-12-28", "title": "업체 인스타그램 · 틱톡 열기 버튼 (직원만 보여요)", "status": "done", "memo": "shop_private.contract 의 instagram · tiktok 칸(SQL 없음) · @아이디나 주소 입력 · 관리자(full)만 업체 페이지 직원 줄에 버튼 · CSV ct.instagram/ct.tiktok · 기존 kakao 칸의 인스타 주소도 계속 읽음 · rel noopener noreferrer"},
+    {"date": "2026-12-28", "title": "업체 연락 채널 정리 1단계: 직원 줄 페이스북 중복 제거 · 짧은 버튼 · 한 줄 스크롤", "status": "done", "memo": "shop_sources 의 페이스북 · 홈페이지와 같은 주소가 연락 칸에서 또 나오면 하나만 · 직원 줄 버튼은 아이콘 + 짧은 이름(카톡 · 잘로 · 인스타 · 틱톡) · 한 줄 가로 스크롤(넘치면 오른쪽 끝 흐림) · 검수 상태는 아래 줄 · 저장 구조 변경 없음 · DB 변경 없음"}
   ]
 }

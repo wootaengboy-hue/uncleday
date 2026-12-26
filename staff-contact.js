@@ -114,11 +114,14 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
     o = o || {};
     return '<a class="' + (o.cls || "") + ' udct udct-' + kind + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="' + esc(ARIA[kind] || text) + '"' + (o.msgSrc ? ' data-udct-msg="' + esc(o.msgSrc) + '"' : "") + (o.title ? ' title="' + esc(o.title) + '"' : "") + ">" + icon(kind) + "<span>" + esc(text) + "</span></a>";
   }
+  // o.short: 짧은 글자 (아이콘 + 이름만 · "열기" 는 뺌 · 복사 칩은 12자까지) — 직원 줄처럼 좁은 곳용
+  var SHORT = { kakao: "카톡", whatsapp: "왓츠앱", zalo: "잘로", line: "라인", telegram: "텔레그램", wechat: "위챗", instagram: "인스타", tiktok: "틱톡", facebook: "페이스북" };
   function html(items, o) {
     o = o || {};
     return items.map(function (it) {
-      if (it.href) return link(it.kind, it.href, it.label, { cls: o.cls, msgSrc: o.msgSrc, title: it.text });
-      return '<button type="button" class="' + (o.cls || "") + ' udct udct-etc" data-udct-copy="' + esc(it.text) + '" title="' + esc(it.text) + '"><span aria-hidden="true">📋</span><span>복사 · ' + esc(it.text.length > 24 ? it.text.slice(0, 23) + "…" : it.text) + "</span></button>";
+      if (it.href) return link(it.kind, it.href, o.short && SHORT[it.kind] ? SHORT[it.kind] : it.label, { cls: o.cls, msgSrc: o.msgSrc, title: it.text });
+      var lim = o.short ? 12 : 24;
+      return '<button type="button" class="' + (o.cls || "") + ' udct udct-etc" data-udct-copy="' + esc(it.text) + '" title="' + esc(it.text) + '"><span aria-hidden="true">📋</span><span>복사 · ' + esc(it.text.length > lim ? it.text.slice(0, lim - 1) + "…" : it.text) + "</span></button>";
     }).join("");
   }
   // 버튼 모양 (한 곳에서): 둥근 모양 · 높이 일정 · 글자는 남색(4.5:1 이상) · 카톡만 노랑 · 나머지는 연한 브랜드 색 배경 + 브랜드 색 테두리

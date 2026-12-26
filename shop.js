@@ -56,9 +56,17 @@ async function staffContact(box, id) {
   if (!ct || $("staffLinks") !== box || box.querySelector(".udct:not(.udct-facebook)")) return;   // 페이스북 버튼도 .udct 라서 그것만 있을 땐 계속 진행
   // 칸에 적힌 글자를 이름표 · 주소 · 번호로 읽어 열기 버튼으로 (staff-contact.js · 열기만 하고 보내지 않아요 · noreferrer)
   if (typeof UDCT === "undefined") return;
-  const its = UDCT.all([[ct.kakao], [ct.zalo, { bare: "zalo" }], [ct.instagram, { bare: "instagram" }], [ct.tiktok, { bare: "tiktok" }]]);
-  box.querySelector(".sl-k").insertAdjacentHTML("afterend", UDCT.html(its, { cls: "sl-b" }));
+  let its = UDCT.all([[ct.kakao], [ct.zalo, { bare: "zalo" }], [ct.instagram, { bare: "instagram" }], [ct.tiktok, { bare: "tiktok" }]]);
+  // 위 줄의 홈페이지 · 페이스북(shop_sources)과 같은 주소는 한 번만 — 연락 칸에 섞여 들어온 페이스북 주소가 복사 칩으로 또 나오던 것
+  const norm = u => String(u || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^(www|m|web|mobile)\./, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+  const urlIn = t => { const m = String(t || "").match(/(?:https?:\/\/)?(?:[a-z]+\.)?(?:facebook|fb)\.com\/[^\s]+/i); return m ? norm(m[0]) : ""; };
+  const lk = STAFF_LK[id] || {}, fbN = norm(lk.fb), webN = norm(lk.web);
+  its = its.filter(it => { const u = it.href ? norm(it.href) : urlIn(it.text); return !(u && ((fbN && u === fbN) || (webN && u === webN))); });
+  const sc = box.querySelector(".sl-scroll"); if (!sc) return;
+  sc.insertAdjacentHTML("beforeend", UDCT.html(its, { cls: "sl-b", short: true })); slFade(sc);
 }
+// 직원 줄 버튼은 한 줄로 옆으로 밀어 봐요 · 넘칠 때만 오른쪽 끝을 살짝 흐리게(.more)
+function slFade(sc) { const f = () => sc.classList.toggle("more", sc.scrollWidth - sc.clientWidth - sc.scrollLeft > 4); f(); if (!sc._fd) { sc._fd = 1; sc.addEventListener("scroll", f, { passive: true }); addEventListener("resize", f); } }
 async function staffLinks(shop) {
   const fill = async () => {
     const box = $("staffLinks"); if (!box || typeof LIVE === "undefined" || !LIVE.on || !window.UD_TOKEN) return;
@@ -66,9 +74,8 @@ async function staffLinks(shop) {
     if (r === undefined) { try { r = await LIVE.rpc("staff_shop_links", { sid: shop.id }); } catch (e) { r = null; } STAFF_LK[shop.id] = r; }
     if (!r || $("staffLinks") !== box) return;
     const RV = { todo: "정보 검수 대기", done: "정보 검수 완료", skip: "검수 안 함", none: "모아 온 정보 없음" };
-    box.innerHTML = `<span class="sl-k">🔧 직원만 보여요</span>${r.web ? `<a class="sl-b" href="${esc(r.web)}" target="_blank" rel="noopener">🌐 홈페이지</a>` : ""}${r.fb ? (typeof UDCT !== "undefined" ? UDCT.link("facebook", r.fb, "페이스북", { cls: "sl-b" }) : `<a class="sl-b fb" href="${esc(r.fb)}" target="_blank" rel="noopener noreferrer">페이스북</a>`) : ""}
-      ${!r.web && !r.fb ? `<span class="sl-none">등록된 링크 없음</span>` : ""}<span class="sl-st">${RV[r.review] || ""} · 사진 ${r.photo_ok ? "허락 ✓" : "허락 전"}</span><a class="sl-adm" href="admin.html#verify:${encodeURIComponent(shop.id)}">관리자에서 검수 →</a>`;
-    box.hidden = false;
+    box.innerHTML = `<span class="sl-k">🔧 직원만 보여요</span><div class="sl-scroll">${r.web ? `<a class="sl-b" href="${esc(r.web)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">🌐 홈페이지</a>` : ""}${r.fb ? (typeof UDCT !== "undefined" ? UDCT.link("facebook", r.fb, "페이스북", { cls: "sl-b" }) : `<a class="sl-b fb" href="${esc(r.fb)}" target="_blank" rel="noopener noreferrer">페이스북</a>`) : ""}${!r.web && !r.fb ? `<span class="sl-none">등록된 링크 없음</span>` : ""}</div><div class="sl-meta"><span class="sl-st">${RV[r.review] || ""} · 사진 ${r.photo_ok ? "허락 ✓" : "허락 전"}</span><a class="sl-adm" href="admin.html#verify:${encodeURIComponent(shop.id)}">관리자에서 검수 →</a></div>`;
+    box.hidden = false; slFade(box.querySelector(".sl-scroll"));
     staffContact(box, shop.id);
   };
   STAFF_LK._cur = fill; fill();
