@@ -263,7 +263,7 @@ if (!shop) {
   // 비슷한 업체: 같은 도시 업체만 (다낭 업체면 다낭만) · 같은 업종 → 같은 큰 분류 → 나머지 순 · 최대 3곳
   const simRank = s => s.cat === shop.cat ? 0 : catGroup(s.cat) === catGroup(shop.cat) ? 1 : 2;
   const similar = SHOPS.filter(s => s.id !== shop.id && s.city === shop.city)
-    .sort((a, b) => simRank(a) - simRank(b) || (!!b.best - !!a.best)).slice(0, 3);
+    .sort((a, b) => simRank(a) - simRank(b) || pickCmp(a, b) || (!!b.best - !!a.best)).slice(0, 3);
 
   box.innerHTML = `
     <a href="${window.SPA ? "#" : "/"}" class="back">${ui("back")}</a>
@@ -275,7 +275,7 @@ if (!shop) {
         ${shop.rating ? `<span class="tag">⭐ ${shop.rating} (${shop.reviews})</span>` : ""}
         ${openBadge(shop)}${pmBadge(shop)}${ocBadge(shop)}${ptsBadge(shop)}<span id="spdBadge"></span>
         <button type="button" class="tag share-btn" id="shareBtn">🔗 ${ui("shareBtn")}</button></div>
-      <h1>${tx(shop.name)}${shop.best ? ` <span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</h1>
+      <h1>${tx(shop.name)}${isPick(shop) ? ` ${pickBadge(shop)}` : ""}${shop.best ? ` <span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</h1>
       <div class="tags">${shop.tags.map(t => `<span class="tag">#${tx(t)}</span>`).join("")}</div>
       ${hashOf(shop)}
       <div class="staff-links" id="staffLinks" hidden></div>

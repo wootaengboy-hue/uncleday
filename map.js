@@ -43,10 +43,10 @@ const UDMAP = (() => {
   // 첫 화면 카드 · 핀: 보고 있는 도시(와 같이 보는 도시)의 업체 중 ✦ 엉클 인증업체 먼저, 그다음 가까운 순 (다른 도시 인증업체는 앞으로 안 당겨요)
   // 같이 보는 도시는 거리순으로는 자리가 안 나서(다낭 업체가 훨씬 많아요) 최소 nearbyMin 곳을 따로 채워 넣어요
   function homeList() {
-    const from = homeFrom(), city = homeCity(), top = s => s.best && s.city === city ? 1 : 0;
+    const from = homeFrom(), city = homeCity(), top = s => (isPick(s) && s.city === city ? 2 : 0) + (s.best && s.city === city ? 1 : 0);   // 강추 > 인증 > 나머지
     const group = linked(city, state.city === "all");              // 도시 칩을 누른 경우에는 그 도시의 nearby 만
     const inScope = s => state.city === "all" ? s.city === city || group.has(s.city) : s.city === state.city || (city === state.city && group.has(s.city));
-    const rank = (a, b) => top(b) - top(a) || distKm(from, a.geo) - distKm(from, b.geo);
+    const rank = (a, b) => top(b) - top(a) || (isPick(a) && isPick(b) ? pickMix(a) - pickMix(b) : 0) || distKm(from, a.geo) - distKm(from, b.geo);
     const all = shops().filter(s => hasGeo(s) && inScope(s)).sort(rank);
     let pick = all.slice(0, HOME_N);
     group.forEach((min, c) => {
@@ -81,9 +81,9 @@ const UDMAP = (() => {
     const img = s.img ? `<img src="${s.img}" alt="" loading="lazy" decoding="async" style="object-position:${s.imgPos || "50% 50%"}">` : phCard(s);
     const cat = catDetail(s.cat) || catGroup(s.cat);
     const dist = me && hasGeo(s) && distKm(me, s.geo) < 100 ? `<b class="dist"><span class="pin">📍 </span>${distText(distKm(me, s.geo))}</b> · ` : "";
-    return `<a class="mc mc-link ${cls || ""}" data-id="${esc(s.id)}" href="${pageUrl(s.id)}" draggable="false" aria-label="${esc(ui("mapOpen", { n: tx(s.name) }))}">
+    return `<a class="mc mc-link ${cls || ""}${isPick(s) ? " is-pick" : ""}" data-id="${esc(s.id)}" href="${pageUrl(s.id)}" draggable="false" aria-label="${esc(ui("mapOpen", { n: tx(s.name) }))}">
       <div class="mc-top"><div class="shop-media">${img}</div></div>
-      <div class="mc-info">${hidBadge(s)}<b>${esc(tx(s.name))}</b>
+      <div class="mc-info">${hidBadge(s)}${pickBadge(s)}<b>${esc(tx(s.name))}</b>
         ${s.best ? `<span class="mc-cert">✦ ${esc(ui("certBadge"))}</span>` : ""}
         <div class="mc-line"><div class="meta">${hasAddr(s) || cityFirst ? `${cityFirst ? `${esc(cityName(s.city))} · ${dist}${esc(tx(cat.name))}` : `${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}`}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(cityName(s.city))} · ${esc(tx(cat.name))}`}</div>
           ${cardPrice(s)}</div>

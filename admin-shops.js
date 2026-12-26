@@ -191,7 +191,7 @@ function clientPage(f) {
   if (by[f.sort]) list.sort(by[f.sort]);
   const ok = shops.filter(isOk).length;
   const rows = list.slice(f.offset, f.offset + f.limit).map(s => ({
-    id: s.id, published: isPub(s), rate: rateOf(s.id) || 0, name: s.name, cat: s.cat, city: s.city, img: s.img, imgPos: s.imgPos, best: !!s.best, verified: s.verified,
+    id: s.id, published: isPub(s), rate: rateOf(s.id) || 0, name: s.name, cat: s.cat, city: s.city, img: s.img, imgPos: s.imgPos, best: !!s.best, pick: !!s.pick, verified: s.verified,
     hasGeo: !!s.geo, geoApprox: !!s.geoApprox, review: s.review || [], checks: s.checks || {},
     low: (s.menu || []).filter(m => m.price > 0 && m.price < 10000).map(m => ({ n: (m.name && (m.name.ko || m.name.en)) || "", p: m.price }))
   }));
@@ -201,7 +201,7 @@ function shopRowHtml(r) {
   const c = catOf(r.cat), ok = r.verified !== false, pub = r.published !== false, rv = r.review || [], low = r.low || [], ck = chkCount(r);
   return `<div class="row">
       <div class="thumb">${r.img ? `<img src="${esc(thumbSrc(r))}" data-full="${esc(imgSrc(r.img))}" data-pos="${esc(r.imgPos || "50% 50%")}" alt="" width="52" height="40" loading="lazy" decoding="async">` : (c ? c.icon : "✨")}</div>
-      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(r.name) : r.name.ko || r.name.en) || "(이름 없음)")}${r.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${rv.length ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${low.length ? `<span class="badge chk" title="${esc(low.map(m => m.n + " " + m.p).join(" · "))}">⚠ 가격 10,000동 미만 ${low.length}개</span>` : ""}${!pub ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc((r.name && r.name.en) || "")} · ${esc(r.id)}</small>${rv.length ? `<ul class="rv-list">${rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(r.name) : r.name.ko || r.name.en) || "(이름 없음)")}${r.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${r.pick ? `<span class="badge best" style="background:#1F2A44;color:#F2D27A">⭐ 엉클 강추</span>` : ""}${rv.length ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${low.length ? `<span class="badge chk" title="${esc(low.map(m => m.n + " " + m.p).join(" · "))}">⚠ 가격 10,000동 미만 ${low.length}개</span>` : ""}${!pub ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc((r.name && r.name.en) || "")} · ${esc(r.id)}</small>${rv.length ? `<ul class="rv-list">${rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
       <span class="c-cat">${c ? c.icon + " " : ""}${esc(catName(r.cat))}</span>
       <span class="c-city">${esc(cityName(r.city))}</span>
       <span class="c-st">${ok ? `<span class="badge ok">입점 확인됨</span>` : `<span class="badge wait">정보 확인 중</span>`}${r.hasGeo && r.geoApprox ? `<br><small class="geo-apx">📍 대략 위치</small>` : !r.hasGeo ? `<br><small class="geo-apx">📍 좌표 없음</small>` : ""}<br><small class="chk-prog ${ck[0] === ck[1] ? "full" : ""}">확인 ${ck[0]}/${ck[1]}</small><br><small class="rate-tag ${r.rate ? "" : "none"}">수수료 ${r.rate ? r.rate + "%" : "미정"}</small></span>
@@ -348,6 +348,8 @@ function openEditor(id, preset, opts = {}) {
       <div class="box">
         <label class="switch best-sw ${s.best ? "on" : ""}" id="bSw"><input type="checkbox" id="bChk" ${s.best ? "checked" : ""}>
           <div><b>✦ 엉클 인증업체 배지 달기</b><div class="hint">켜면 손님 화면의 업체 사진과 이름 옆에 반짝이는 '엉클 인증업체' 배지가 붙고, 목록에서 맨 앞에 보여요.</div></div></label>
+        <label class="switch best-sw ${s.pick ? "on" : ""}" id="pkSw"><input type="checkbox" id="pkChk" ${s.pick ? "checked" : ""}>
+          <div><b>⭐ 엉클 강추 업체로 올리기</b><div class="hint">켜면 손님 화면의 목록 · 지도 카드가 금빛 테두리와 '엉클 강추' 배지로 보이고, 각 분야 맨 앞(강추 → 인증업체 → 나머지)에 나와요. 강추 업체끼리는 하루마다 순서가 바뀌어요. 켜고 끄기만 저장하고 계약 내용은 저장하지 않아요.</div></div></label>
         <div class="sv-edit" id="pmEdit"></div>
         <div class="sv-edit" id="exEdit"></div>
         <div class="sv-edit" id="svEdit"></div>
@@ -574,6 +576,7 @@ function openEditor(id, preset, opts = {}) {
     if ($("revDone")) $("revDone").onclick = () => { delete s.review; revDraw(); toast("확인 메모를 모두 지웠어요 · '저장'을 눌러 주세요"); }; };
   revDraw();
   const drawChk = () => { const [n, t] = chkCount(s); $("chkSum").textContent = `확인 ${n} / ${t}` + (n === t ? " · 모두 확인됐어요" : ""); };
+  $("pkChk").onchange = () => { if ($("pkChk").checked) s.pick = true; else delete s.pick; $("pkSw").classList.toggle("on", !!s.pick); };
   $("bChk").onchange = () => { if ($("bChk").checked) s.best = true; else delete s.best; $("bSw").classList.toggle("on", !!s.best); };
   shopSvDraw(s); shopPmDraw(s); shopExDraw(s);
   $("ocChk").onchange = () => { if ($("ocChk").checked) s.outcall = true; else delete s.outcall; $("ocSw").classList.toggle("on", !!s.outcall); };

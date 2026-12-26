@@ -771,3 +771,19 @@ refineUI("es", {"fxNote": "Conversión orientativa · tipo de cambio del {d} · 
 refineUI("hi", {"fxNote": "बदली गई राशि सिर्फ़ अंदाज़ा है · दर {d} की · भुगतान दुकान की कीमत (₫) में होगा", "fxNoteN": "बदली गई राशि सिर्फ़ अंदाज़ा है · भुगतान दुकान की कीमत (₫) में होगा", "fxOld": "(दर पुरानी हो सकती है)"});
 refineUI("th", {"fxNote": "ราคาแปลงเป็นเพียงค่าประมาณ · อัตราแลกเปลี่ยน ณ {d} · ชำระตามราคาร้าน (₫)", "fxNoteN": "ราคาแปลงเป็นเพียงค่าประมาณ · ชำระตามราคาร้าน (₫)", "fxOld": "(อัตราอาจไม่เป็นปัจจุบัน)"});
 refineUI("id", {"fxNote": "Konversi hanya perkiraan · kurs per {d} · pembayaran sesuai harga toko (₫)", "fxNoteN": "Konversi hanya perkiraan · pembayaran sesuai harga toko (₫)", "fxOld": "(kurs mungkin sudah lama)"});
+
+// ⭐ 엉클 강추 배지 (12/27) — 인증업체 배지(certBadge)와 별개 · 새 문구도 '직접 확인' · 시간 · 수량 약속 문구 금지 · 원어민 확인 필요: ja zh zh-TW ru hi th
+UI_PIN.push("pickBadge");
+refineUI("ko", {"pickBadge": "엉클 강추"});
+refineUI("en", {"pickBadge": "Uncle's Pick"});
+refineUI("vi", {"pickBadge": "Uncle chọn"});
+refineUI("ja", {"pickBadge": "おすすめ"});
+refineUI("zh", {"pickBadge": "大叔推荐"});
+refineUI("zh-TW", {"pickBadge": "大叔推薦"});
+refineUI("ru", {"pickBadge": "Выбор Uncle"});
+refineUI("fr", {"pickBadge": "Coup de cœur"});
+refineUI("de", {"pickBadge": "Uncle-Tipp"});
+refineUI("es", {"pickBadge": "Favorito de Uncle"});
+refineUI("hi", {"pickBadge": "अंकल की पसंद"});
+refineUI("th", {"pickBadge": "แนะนำโดย Uncle"});
+refineUI("id", {"pickBadge": "Pilihan Uncle"});

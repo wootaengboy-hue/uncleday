@@ -146,7 +146,7 @@ function drawShops() {
   // 첫 화면이 병원 위주로 무겁게 보이지 않게: 피부관리 → 피부과 → 성형외과(중간) → 네일 · 헤어 · 바디 순서 (같은 업종 안에서는 인증업체 먼저, 그다음 실제 사진이 있는 곳 먼저)
   const CAT_ORDER = { skin: 0, derma: 1, surgery: 2, dental: 3, nail: 4, hair: 5, body: 6, package: 7 };
   const weight = s => CAT_ORDER[s.cat] ?? 0;
-  const list = SHOPS.slice().sort((a, b) => rank(a) - rank(b) || weight(a) - weight(b) || (b.best ? 1 : 0) - (a.best ? 1 : 0) || (b.img ? 1 : 0) - (a.img ? 1 : 0)).filter(s => {
+  const list = SHOPS.slice().sort((a, b) => rank(a) - rank(b) || pickCmp(a, b) || weight(a) - weight(b) || (b.best ? 1 : 0) - (a.best ? 1 : 0) || (b.img ? 1 : 0) - (a.img ? 1 : 0)).filter(s => {
     return (!state.cat || catGroup(s.cat).id === state.cat) &&
            (state.city === "all" || s.city === state.city) &&
            (!state.openNow || isOpenNow(s)) && (!state.outcall || s.outcall) &&
@@ -156,8 +156,8 @@ function drawShops() {
   $("shopTitle").textContent = cur ? ui("shopsOf", { n: tx(cur.name) }) : ui("recommend");
   const card = (s, extra) => {
     const img = s.img ? `<img src="${s.img}" alt="" loading="lazy" decoding="async" data-fit="${s.imgFit || ""}" style="object-position:${s.imgPos || "50% 50%"}">` : phCard(s);
-    return `<a class="shop ${s.best ? "is-best" : ""}${extra ? " more-hide" : ""}" href="${shopLink(s.id)}"><div class="shop-media">${img}${s.best ? `<span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</div><div class="info">
-      ${hidBadge(s)}<b>${tx(s.name)}</b>
+    return `<a class="shop ${s.best ? "is-best" : ""}${isPick(s) ? " is-pick" : ""}${extra ? " more-hide" : ""}" href="${shopLink(s.id)}"><div class="shop-media">${img}${s.best ? `<span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</div><div class="info">
+      ${hidBadge(s)}${pickBadge(s)}<b>${tx(s.name)}</b>
       ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${s.reviews})</small></div>` : ""}
       <div class="meta">${hasAddr(s) ? `${state.from && s.geo ? `<b class="dist">📍 ${distText(distKm(state.from, s.geo))}</b> · ` : ""}${cityName(s.city)}` : `${cityName(s.city)} · ${tx((catDetail(s.cat) || catGroup(s.cat)).name)}`}</div>
       ${cardPrice(s)}
@@ -178,7 +178,7 @@ function drawShops() {
   if (!list.length) { $("shopGrid").innerHTML = `<p class="empty">${state.openNow ? ui("op_none") : state.q ? ui("empty") : state.city !== "all" && cityState(state.city) === "coming" ? ui("citySoonMsg", { c: cityName(state.city) }) : ui("comingSoon")}</p>`; return; }
   // 카테고리를 고르지 않았으면 카테고리별로 묶어서 보여줘요
   // 가까운 순: 위치가 있는 업체를 가까운 차례로, 위치가 없는 업체는 그 뒤에
-  const byFrom = arr => !state.from ? arr : arr.filter(s => s.geo).sort((a, b) => distKm(state.from, a.geo) - distKm(state.from, b.geo)).concat(arr.filter(s => !s.geo));
+  const byFrom = arr => !state.from ? arr : arr.filter(s => s.geo).sort((a, b) => pickCmp(a, b) || distKm(state.from, a.geo) - distKm(state.from, b.geo)).concat(arr.filter(s => !s.geo));
   // 기준 장소를 고르면 한 줄로 · '내 위치에서 가까운 순'은 아래의 분야 묶음을 그대로 두고 묶음 안에서만 가까운 순
   if (state.from && state.fromName !== "me") {
     $("shopGrid").innerHTML = grid(byFrom(list));
@@ -349,7 +349,7 @@ function wuRun(box, secs) {
 }
 function drawWithUs() {
   const box = $("withUs"); if (!box) return;
-  const list = SHOPS.filter(s => s.img && s.verified && !s.hidden).sort((a, b) => (b.best ? 1 : 0) - (a.best ? 1 : 0) || (b.rating || 0) - (a.rating || 0)).slice(0, 18);
+  const list = SHOPS.filter(s => s.img && s.verified && !s.hidden).sort((a, b) => pickCmp(a, b) || (b.best ? 1 : 0) - (a.best ? 1 : 0) || (b.rating || 0) - (a.rating || 0)).slice(0, 18);
   if (list.length < 4) { box.hidden = true; return; }
   const item = (s, dup) => `<a class="wu-i" href="${shopLink(s.id)}"${dup ? ' tabindex="-1" aria-hidden="true"' : ""}><span class="wu-img"><img src="${s.img}" alt="" loading="lazy" decoding="async" onerror="this.closest('.wu-i').remove()" style="object-position:${s.imgPos || "50% 50%"}"></span><b>${esc(tx(s.name).replace(/\s*\(.*\)\s*$/, ""))}</b></a>`;
   // 넓은 화면에서도 띠가 끊기지 않게 최소 14칸이 되도록 반복한 묶음을 3번 이어 붙여요 (양쪽으로 밀 수 있게 가운데에서 시작 · 가운데 묶음만 키보드로 고를 수 있게)
