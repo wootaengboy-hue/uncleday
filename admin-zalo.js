@@ -7,7 +7,7 @@
   const TYPE = { new: "새 예약", time: "시간 변경", confirmed: "확정", cancelled: "취소", remind15: "다시 알림", test: "테스트" };
   const fdt = ts => new Date(ts).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
   const copy = async (txt, label) => { try { await navigator.clipboard.writeText(txt); toast(label + " 복사했어요"); } catch (e) { toast("복사하지 못했어요"); } };
-  const guide = (code, link) => `Xin chào! Để nhận thông báo đặt lịch từ Uncle Day qua Zalo, vui lòng gửi mã này cho bot Uncle Day${link ? " (" + link + ")" : ""}:\n${code}\n(Mã dùng 1 lần, hết hạn sau 7 ngày. Muốn ngừng nhận thông báo, nhắn HUY.)`;
+  const guide = (code, link) => `Xin chào! Để nhận thông báo đặt lịch từ Uncle Day qua Zalo, vui lòng bấm vào liên kết dưới đây rồi gửi mã này cho bot Uncle Day.${link ? "\n" + link : ""}\n\nMã của bạn:\n${code}\n\n(Mã dùng 1 lần, hết hạn sau 7 ngày. Muốn ngừng nhận thông báo, nhắn HUY.)`;
 
   window.drawZaloBox = async function (shopId, isNew) {
     const el = document.getElementById("zaloBox"); if (!el) return;
