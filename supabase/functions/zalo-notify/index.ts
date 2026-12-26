@@ -95,7 +95,44 @@ export function buildPayMsg(b: B, m: { token: string; paid?: number | null; comm
   return out.join("\n").slice(0, 2000);
 }
 
-export const TEST_MSG = "[Uncle Day] 🔔 Tin nhắn thử nghiệm. Nếu bạn thấy tin này, kết nối thông báo đặt lịch đã hoạt động.";
+export const TEST_MSG = "[Uncle Day] 🔔 TEST – Tin nhắn thử nghiệm (không phải đặt lịch thật)\nNếu bạn thấy tin này, kết nối thông báo đặt lịch đã hoạt động.\n(테스트입니다)";
+
+// ── 관리자 화면 '나가는 문구 미리보기'용 (읽기 전용 · 아무에게도 보내지 않고 DB 도 읽지 않아요 · 값은 전부 가짜 예시)
+//    한국어 뜻은 참고용이에요 — 업체에는 베트남어만 나가요. 위 buildMsg · buildSettleMsg · buildPayMsg 를 고치면 아래 한국어 뜻도 같이 고쳐 주세요.
+const FAKE: B = {
+  code: "UD-0000", status: "pending", shop_token: "<열쇠>", visit_date: "2026-12-28", visit_time: "14:00", people: 2,
+  customer_name: "예시 손님", menu_name: "예시 마사지", menu_min: 90, items: null,
+  shop_menu: [{ name: { ko: "예시 마사지", vi: "Massage mẫu" } }],
+};
+function koBook(head: string, o: { cancel?: boolean; ask?: boolean }): string {
+  const a = ["[Uncle Day] " + head, "📅 28/12/2026 · 14:00"];
+  if (o.cancel) return [...a, "👤 손님: 예시 손님", "👥 인원: 2명"].join("\n");
+  a.push("💆 예시 마사지 (90분)", "👤 손님: 예시 손님", "👥 인원: 2명");
+  a.push(o.ask ? "👉 링크를 눌러 이 예약을 수락하거나 거절해 주세요:\n" + SITE + "/partner.html?v=2#<열쇠>" : "예약을 보고, 손님이 다녀간 뒤 금액을 입력해 주세요:\n" + SITE + "/partner.html?v=2#<열쇠>");
+  return a.join("\n");
+}
+export function buildPreview() {
+  const v = (label: string, vi: string, ko: string) => ({ label, vi, ko });
+  const mk = (type: string, status = "pending") => buildMsg(type, { ...FAKE, status });
+  const pay = (remind: boolean) => buildPayMsg(FAKE, { token: "<열쇠>", paid: 1000000, commission: 150000 }, remind);
+  return [
+    { kind: "test", name: "테스트", variants: [v("테스트 알림", TEST_MSG, "[Uncle Day] 🔔 테스트예요 – 실제 예약이 아니에요.\n이 글이 보이면 예약 알림 연결이 된 거예요.\n(테스트입니다)")] },
+    { kind: "new", name: "새 예약", variants: [v("새 예약", mk("new"), koBook("새 예약 · UD-0000", { ask: true }))] },
+    { kind: "time", name: "시간 변경", variants: [
+      v("확정 전 (새 시간 확인 요청)", mk("time", "pending"), koBook("🔁 시간 변경 – 새 시간을 확인해 주세요 · UD-0000", { ask: true })),
+      v("확정 뒤 (변경 안내)", mk("time", "confirmed"), koBook("🔁 예약이 변경됐어요 · UD-0000", {})),
+    ] },
+    { kind: "confirmed", name: "확정", variants: [v("예약 확정", mk("confirmed", "confirmed"), koBook("✅ 예약이 확정됐어요 · UD-0000", {}))] },
+    { kind: "cancelled", name: "취소", variants: [v("예약 취소", mk("cancelled", "cancelled"), koBook("❌ 예약이 취소됐어요 · UD-0000", { cancel: true }))] },
+    { kind: "remind15", name: "재알림", variants: [v("답 없음 재알림", mk("remind15"), koBook("⏰ 아직 답이 없는 예약이에요 · UD-0000", { ask: true }))] },
+    { kind: "settle", name: "정산", variants: [v("방문 뒤 금액 확인", buildSettleMsg(FAKE, { token: "<열쇠>", expected: 1000000, expected_src: "menu" }),
+      "[Uncle Day] 💰 금액 확인 · UD-0000\n📅 28/12/2026 · 14:00\n💆 예시 마사지 (90분)\n👤 손님: 예시 손님\n👥 인원: 2명\n💵 가격표 기준: 1,000,000 ₫ (메뉴 가격표가 있을 때만)\n👉 링크를 눌러 손님이 낸 금액을 확인해 주세요 (손님이 안 왔으면 그렇게 알려 주세요):\n" + SITE + "/settle.html#<열쇠>")] },
+    { kind: "settle_pay", name: "수수료", variants: [
+      v("수수료 입금 안내", pay(false), "[Uncle Day] 💳 수수료 입금이 필요해요 · UD-0000\n📅 28/12/2026\n💵 손님이 낸 금액: 1,000,000 ₫\n🧾 수수료: 150,000 ₫\n👉 링크를 눌러 입금 정보를 보고, 입금한 뒤 \"입금했어요\"를 눌러 주세요:\n" + SITE + "/settle.html#<열쇠>"),
+      v("수수료 재알림", pay(true), "[Uncle Day] ⏰ 수수료 확인이 아직이에요 · UD-0000\n📅 28/12/2026\n💵 손님이 낸 금액: 1,000,000 ₫\n🧾 수수료: 150,000 ₫\n👉 링크를 눌러 입금 정보를 보고, 입금한 뒤 \"입금했어요\"를 눌러 주세요:\n" + SITE + "/settle.html#<열쇠>"),
+    ] },
+  ];
+}
 
 async function sendMessage(token: string, chatId: string, text: string): Promise<{ ok: boolean; err?: string }> {
   try {
@@ -122,7 +159,8 @@ export async function handle(req: Request, deps: {
   let body: any = {};
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const type = String(body.event_type || "");
-  if (!["new", "time", "confirmed", "cancelled", "remind15", "settle", "settle_pay", "test"].includes(type)) return json({ skip: "type" });
+  if (!["new", "time", "confirmed", "cancelled", "remind15", "settle", "settle_pay", "test", "preview"].includes(type)) return json({ skip: "type" });
+  if (type === "preview") return json({ preview: buildPreview() });   // 읽기 전용 · 아무에게도 안 보내요 · DB 도 안 읽어요
   const claim = await deps.rpc("zalo_claim_send", {
     p_type: type, p_booking: body.booking_id ?? null, p_event: body.event_id ?? null, p_shop: body.shop_id ?? null,
   });

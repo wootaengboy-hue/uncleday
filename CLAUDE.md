@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **402**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **403**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -344,6 +344,7 @@
 213. **Zalo 발송 결과 슬랙 알림** `universe150` (12/28 대표님 요청 · `admin.js ?v=20261229b`): 새 슬랙 종류 `zalo`('📨 잘로 발송' · 관리자 → 계정 → 슬랙 알림에서 웹후크는 대표님이 직접 · 비우면 예약 알림 칸 또는 기본 채널) · 실패 = `<!channel>` 개별(한 업체 연속 실패의 첫 번째만 · 3번째 '껐어요'는 기존 알림) · 정산 안내(`settle` · `settle_pay`) 실패는 기존 정산 채널 알림만 · 성공: 금액 확인 요청 · 수수료 입금 안내 → 정산 채널 · 예약 확정 → 잘로 발송 채널 · 나머지(새 예약 · 시간 변경 · 취소 · 15분 재알림)는 매일 오전 9시(베트남) `zalo_daily_digest` 요약(pg_cron `ud-zalo-digest` · 보낼 게 없으면 안 보냄) · Zalo 미연동 업체의 예약 알림은 `zalo_notify_logs` 에 `skip:no_zalo` 한 줄(예약 · 종류마다)만 남기고 요약에만 · `zalo_alert`(연결 꺼짐 · 한도 · 30분 미응답)도 잘로 발송 채널로 · 알림에는 종류 · 업체 이름 · 예약번호 · 상태 · 시각만(손님 · 연락처 · 본문 · 링크 없음) · 발송 기록 함수 `zalo_finish_send` 에서 호출하며 슬랙 오류는 삼켜 Zalo 발송을 막지 않음 · `zalo-notify` 재배포 불필요 · '지금 보기' 예약 직접 링크는 안 만듦(예약번호로 검색) · universe150 실행 · 웹후크 입력은 대표님 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 214. **업체 인스타그램 · 틱톡 열기 버튼** (12/28 대표님 '추천대로' · `staff-contact.js` `shop.js` `admin-shops.js` `?v=20261229a`~`b` · SQL 없음): 계약 정보(`shop_private.contract`)의 `instagram` · `tiktok` 칸 · 주소 또는 @아이디 입력 · 관리자(full)만 업체 페이지 '직원만 보여요' 줄에 [인스타 열기] [틱톡 열기] · 예전에 카톡 칸에 넣은 인스타 주소도 계속 읽음(중복은 하나) · CSV `ct.instagram` `ct.tiktok` · 열기만 하고 수집 없음 · 예약 상세 업체 알림에는 안 넣음 · `/s/` 자동 생성 페이지는 다음 자동 갱신 뒤 반영 · 시험: 파서 32개 · 화면 26개(390 · 360 · 1440 · 값 없음 · 손님) 통과
 215. **업체 연락 채널 정리 1단계** (12/28 대표님 '추천대로' · `shop.js` `staff-contact.js` `style.css` `?v=20261229a`~`b` · DB 변경 없음): 업체 페이지 '직원만 보여요' 줄 — 연락 칸(`kakao` 등)에 섞인 페이스북 · 홈페이지 주소가 `shop_sources` 의 `fb` · `web` 과 같으면 한 번만(다른 주소면 복사 칩으로 유지) · 버튼은 아이콘 + 짧은 이름(`UDCT.html(…, {short:true})` · 업체 편집 · 예약 상세는 예전 글자 그대로) · 한 줄 가로 스크롤(`.sl-scroll` · 넘칠 때 `.more` 로 오른쪽 끝 흐림) · 검수 상태 · 관리자 링크는 아래 줄(`.sl-meta`) · **다음 단계(대표님 확인 뒤)**: 채널 전용 칸 추가 · CSV 열 · `UDCT.channels` 로 세 화면 통일 · 이관 미리보기(값 이동은 대표님이 표를 확인한 뒤에만) · 시험: 화면 29개(390 · 360 · 1440 · 중복 · 다른 주소 · 버튼 적음) 통과
+216. **잘로 '나가는 문구 미리보기'** `universe151` (12/28 대표님 요청 · `supabase/functions/zalo-notify/index.ts` `admin-zalo.js` `admin.html` UD_V `20261229a`): 업체 잘로 연결 화면 [테스트 알림 보내기] 아래 접이식 미리보기 · 칩 테스트 · 새 예약 · 시간 변경(확정 전 · 뒤) · 확정 · 취소 · 재알림 · 정산 · 수수료(입금 안내 · 재알림) · 베트남어(실제로 나가는 글) + 한국어 뜻(참고) · 값은 가짜(UD-0000 · 예시 손님 · `<열쇠>`) · 함수에 `preview` 요청 종류(비밀값 헤더 필요 · DB · 잘로 안 부름) · 화면은 DB 함수 `zalo_preview` → `net.http_post` → `zalo_preview_result`(문구가 길어 `zalo_test_result` 와 따로) · 테스트 문구: 「[Uncle Day] 🔔 TEST – Tin nhắn thử nghiệm (không phải đặt lịch thật)」 + 베트남어 한 줄 + 「(테스트입니다)」 · 문구를 고칠 때는 `buildMsg` · `buildSettleMsg` · `buildPayMsg` 와 같은 파일의 `buildPreview` 한국어 뜻을 같이 고치기 · 업체별 잘로 언어 선택은 안 함(모든 잘로 알림은 베트남어) · **배포 순서(대표님)**: universe151 실행 → zalo-notify 새 코드 Deploy(Verify JWT 끔 · 비밀값 그대로) → 미리보기 열기 · 시험: 함수 로직 20개 · 화면 46개(390 · 1440 · 오류 5가지) 통과
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

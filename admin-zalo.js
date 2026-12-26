@@ -29,10 +29,43 @@
         <button type="button" class="btn sm danger" id="zlUnlink" ${linked ? "" : "disabled"}>연결 해제</button>
       </div>
       <div id="zlOut"></div>
+      <details id="zlPrev" style="margin:8px 0"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">👁 나가는 문구 미리보기</summary>
+        <div class="hint" style="margin:4px 0">예시 값(UD-0000 · 예시 손님)이에요 · 실제로 보내지 않고 손님 · 업체 정보도 읽지 않아요 · <b>업체에는 베트남어만 나가요</b> (한국어 뜻은 참고용)</div>
+        <div id="zlPrevBody" aria-live="polite"><span class="hint">열면 불러와요…</span></div>
+      </details>
       ${logs.length ? `<div class="hint" style="margin-top:6px">최근: ${logs.map(l => `${fdt(l.at)} ${TYPE[l.type] || l.type} ${l.ok ? "✓" : "✗"}`).join(" · ")}</div>` : ""}
       <div class="hint" style="margin-top:6px">${bots}</div>
-      <div class="hint">테스트 알림도 이번 달 보낸 수에 들어가요 · 보내는 글에는 손님 연락처가 없어요</div>`;
+      <div class="hint">테스트 알림도 이번 달 보낸 수에 들어가요 · 보내는 글에는 손님 연락처가 없어요 · 미리보기는 보낸 수에 안 들어가요</div>`;
     const out = document.getElementById("zlOut");
+    // 👁 나가는 문구 미리보기: zalo-notify 의 'preview' 요청 → 함수가 만든 문구 그대로 (읽기 전용 · DB 의 zalo_preview 가 부르고 결과는 zalo_preview_result)
+    {
+      const det = document.getElementById("zlPrev"), body = document.getElementById("zlPrevBody"); let loaded = false, data = null;
+      const msg = (t, bad) => { body.innerHTML = `<p class="hint" style="font-weight:700;color:${bad ? "#b00" : "inherit"}">${t}</p>`; };
+      const box = (t, lab) => `<div style="margin:6px 0"><div class="hint" style="margin:0 0 2px">${esc(lab)}</div><pre style="white-space:pre-wrap;word-break:break-word;margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;font:13px/1.5 inherit;max-width:100%;overflow-wrap:anywhere">${esc(t)}</pre></div>`;
+      const draw = k => {
+        const it = data.find(x => x.kind === k) || data[0];
+        body.innerHTML = `<div class="btn-row" role="tablist" aria-label="문구 종류" style="flex-wrap:wrap">${data.map(x => `<button type="button" class="btn sm${x.kind === it.kind ? " primary" : ""}" role="tab" aria-selected="${x.kind === it.kind}" data-pk="${esc(x.kind)}" style="min-height:44px">${esc(x.name)}</button>`).join("")}</div>`
+          + it.variants.map(v => `<div style="margin-top:8px"><b style="font-size:13px">${esc(v.label)}</b>${box(v.vi, "업체에 나가는 글 (베트남어)")}${box(v.ko, "한국어 뜻(참고) · 실제로는 나가지 않아요")}</div>`).join("");
+        body.querySelectorAll("[data-pk]").forEach(b => b.onclick = () => draw(b.dataset.pk));
+      };
+      det.addEventListener("toggle", async () => {
+        if (!det.open || loaded) return; loaded = true; msg("불러오는 중…");
+        try {
+          const r = await sb.rpc("zalo_preview");
+          if (r.error) { loaded = false; msg(/function .*zalo_preview|does not exist|Could not find/i.test(r.error.message || "") ? "DB 함수가 없어요 · supabase/universe151.sql 을 실행해 주세요." : "불러오지 못했어요 (" + esc(String(r.error.message || r.error.code || "").slice(0, 80)) + ")", true); return; }
+          if (!r.data || !r.data.ok) { loaded = false; msg("함수 주소 · 비밀값이 DB 설정(zalo_fn)에 없어요.", true); return; }
+          let res = null;
+          for (let i = 0; i < 15 && !res; i++) { await new Promise(s => setTimeout(s, 1000)); const q = await sb.rpc("zalo_preview_result", { p_req: r.data.req }); if (q.data && q.data.done) res = q.data; }
+          if (!res) { loaded = false; msg("함수에서 대답이 없어요 (15초). zalo-notify 가 올라가 있는지 확인해 주세요.", true); return; }
+          let j = {}; try { j = JSON.parse(res.body || "{}"); } catch (x) {}
+          if (res.timed_out || res.err) { loaded = false; msg("함수에 닿지 못했어요: " + esc(res.err || "시간 초과"), true); return; }
+          if (res.status === 401) { loaded = false; msg("비밀값 오류이거나 함수의 Verify JWT 가 켜져 있어요 (꺼야 해요).", true); return; }
+          if (res.status >= 400) { loaded = false; msg("함수 오류 (" + res.status + ")", true); return; }
+          if (!Array.isArray(j.preview)) { loaded = false; msg("함수가 아직 예전 코드예요 · zalo-notify 를 새 코드로 다시 올려 주세요 (미리보기 요청을 몰라요).", true); return; }
+          data = j.preview; draw("test");
+        } catch (x) { loaded = false; msg("불러오지 못했어요 (화면 오류)", true); }
+      });
+    }
     document.getElementById("zlOn").onchange = async e => {
       const r = await sb.rpc("zalo_set_notify", { p_shop: shopId, p_on: e.target.checked });
       if (r.error) { toast("저장하지 못했어요"); e.target.checked = !e.target.checked; return; }
