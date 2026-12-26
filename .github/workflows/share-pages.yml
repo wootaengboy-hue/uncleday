@@ -73,7 +73,7 @@ jobs:
           git diff --cached --name-only > "$RUNNER_TEMP/changed.txt"
           git config user.name "uncleday-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "공유 미리보기 자동 갱신"
-          git pull -q --rebase origin main && git push -q origin HEAD:main
+          bash tools/bot-push.sh
       - name: 빙 · IndexNow 에 바뀐 페이지 알리기
         run: |
           if [ "${{ inputs.indexnow_all }}" = "true" ]; then sleep 60; python3 tools/indexnow.py --all; exit 0; fi
