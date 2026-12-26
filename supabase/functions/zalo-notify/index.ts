@@ -76,12 +76,13 @@ export function buildMsg(type: string, b: B): string {
 }
 
 // 방문 뒤 금액 확인 안내 (손님 연락처 · 요청사항 없음 · 일회용 링크 settle.html#열쇠 · 시간을 약속하는 말 없음)
-export function buildSettleMsg(b: B, m: { token: string; expected?: number | null; expected_src?: string | null }): string {
+export function buildSettleMsg(b: B, m: { token: string; expected?: number | null; expected_src?: string | null }, again = false): string {   // again: 관리자가 [다시 확인 요청]을 눌렀을 때 (처음 요청과 구별되는 문구)
   const nm = String(b.customer_name || "").replace(/\S+@\S+/g, "").replace(/\+?\d[\d\s().-]{5,}\d/g, "").trim() || "-";
   const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-", t = b.visit_time || "-";
-  const out = [`[Uncle Day] 💰 Xác nhận số tiền · ${b.code}`, `📅 ${d} lúc ${t}`, ...menuLines(b).map((x) => "💆 " + x), `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`];
+  const head = again ? `[Uncle Day] 🔁 Vui lòng kiểm tra lại số tiền (bản trước có thể bị nhập nhầm) · ${b.code}` : `[Uncle Day] 💰 Xác nhận số tiền · ${b.code}`;
+  const out = [head, `📅 ${d} lúc ${t}`, ...menuLines(b).map((x) => "💆 " + x), `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`];
   if (m.expected && m.expected_src === "menu") out.push(`💵 Giá theo bảng giá: ${Number(m.expected).toLocaleString("en-US")} ₫`);
-  out.push("👉 Vui lòng bấm link để xác nhận số tiền khách đã thanh toán (hoặc báo khách không đến):", `${SITE}/settle.html#${m.token}`);
+  out.push(again ? "👉 Vui lòng bấm link MỚI để nhập lại số tiền khách đã thanh toán (hoặc báo khách không đến). Link cũ không còn dùng được:" : "👉 Vui lòng bấm link để xác nhận số tiền khách đã thanh toán (hoặc báo khách không đến):", `${SITE}/settle.html#${m.token}`);
   return out.join("\n").slice(0, 2000);
 }
 
@@ -126,7 +127,9 @@ export function buildPreview() {
     { kind: "cancelled", name: "취소", variants: [v("예약 취소", mk("cancelled", "cancelled"), koBook("❌ 예약이 취소됐어요 · UD-0000", { cancel: true }))] },
     { kind: "remind15", name: "재알림", variants: [v("답 없음 재알림", mk("remind15"), koBook("⏰ 아직 답이 없는 예약이에요 · UD-0000", { ask: true }))] },
     { kind: "settle", name: "정산", variants: [v("방문 뒤 금액 확인", buildSettleMsg(FAKE, { token: "<열쇠>", expected: 1000000, expected_src: "menu" }),
-      "[Uncle Day] 💰 금액 확인 · UD-0000\n📅 28/12/2026 · 14:00\n💆 예시 마사지 (90분)\n👤 손님: 예시 손님\n👥 인원: 2명\n💵 가격표 기준: 1,000,000 ₫ (메뉴 가격표가 있을 때만)\n👉 링크를 눌러 손님이 낸 금액을 확인해 주세요 (손님이 안 왔으면 그렇게 알려 주세요):\n" + SITE + "/settle.html#<열쇠>")] },
+      "[Uncle Day] 💰 금액 확인 · UD-0000\n📅 28/12/2026 · 14:00\n💆 예시 마사지 (90분)\n👤 손님: 예시 손님\n👥 인원: 2명\n💵 가격표 기준: 1,000,000 ₫ (메뉴 가격표가 있을 때만)\n👉 링크를 눌러 손님이 낸 금액을 확인해 주세요 (손님이 안 왔으면 그렇게 알려 주세요):\n" + SITE + "/settle.html#<열쇠>"),
+      v("금액 다시 확인 요청 (관리자가 [다시 확인 요청]을 누를 때)", buildSettleMsg(FAKE, { token: "<열쇠>", expected: 1000000, expected_src: "menu" }, true),
+      "[Uncle Day] 🔁 금액을 다시 확인해 주세요 (먼저 입력하신 금액이 잘못됐을 수 있어요) · UD-0000\n📅 28/12/2026 · 14:00\n💆 예시 마사지 (90분)\n👤 손님: 예시 손님\n👥 인원: 2명\n💵 가격표 기준: 1,000,000 ₫ (메뉴 가격표가 있을 때만)\n👉 아래 새 링크에서 손님이 낸 금액을 다시 입력해 주세요 (손님이 안 왔으면 그렇게 알려 주세요). 예전 링크는 더 이상 쓸 수 없어요:\n" + SITE + "/settle.html#<열쇠>")] },
     { kind: "settle_pay", name: "수수료", variants: [
       v("수수료 입금 안내", pay(false), "[Uncle Day] 💳 수수료 입금이 필요해요 · UD-0000\n📅 28/12/2026\n💵 손님이 낸 금액: 1,000,000 ₫\n🧾 수수료: 150,000 ₫\n👉 링크를 눌러 입금 정보를 보고, 입금한 뒤 \"입금했어요\"를 눌러 주세요:\n" + SITE + "/settle.html#<열쇠>"),
       v("수수료 재알림", pay(true), "[Uncle Day] ⏰ 수수료 확인이 아직이에요 · UD-0000\n📅 28/12/2026\n💵 손님이 낸 금액: 1,000,000 ₫\n🧾 수수료: 150,000 ₫\n👉 링크를 눌러 입금 정보를 보고, 입금한 뒤 \"입금했어요\"를 눌러 주세요:\n" + SITE + "/settle.html#<열쇠>"),
@@ -174,7 +177,7 @@ export async function handle(req: Request, deps: {
     const mint = await deps.rpc("settle_mint_token", { p_booking: body.booking_id ?? null });
     if (mint.error) return json({ error: "mint" }, 500);
     if (!mint.data || mint.data.skip || !mint.data.token) return json({ skip: "closed" });
-    text = buildSettleMsg(c.booking as B, mint.data);
+    text = buildSettleMsg(c.booking as B, mint.data, body.again === true);
   } else if (type === "settle_pay") {
     const mint = await deps.rpc("settle_mint_token", { p_booking: body.booking_id ?? null, p_pay: true });
     if (mint.error) return json({ error: "mint" }, 500);
