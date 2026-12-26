@@ -25,7 +25,7 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe143** (다음은 universe144)
+- 마지막 번호: **universe144** (다음은 universe145)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
