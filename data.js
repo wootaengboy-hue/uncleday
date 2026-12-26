@@ -19,21 +19,21 @@ const SITE = {
   email: "uncledayadmin@gmail.com",         // 예약 요청 받을 이메일
   formEndpoint: "",                   // (선택) 예약을 자동 수신할 폼 주소. 비워두면 카톡/이메일 방식. README 참고
   hours: { ko: "매일 09:00 ~ 21:00 (한국시간)", en: "Daily 09:00–21:00 (KST)", vi: "Hằng ngày 07:00–19:00 (giờ Việt Nam)" },
-  // 환율: 베트남 동(VND) 1동이 얼마인지. ※ 샘플 값입니다. 가끔 직접 갱신하세요.
+  // 환율: 베트남 동(VND) 1동이 얼마인지. 아래 값은 비상용 고정값이에요 · 평소에는 data/fx.json(매일 자동 갱신 · tools/fx-fetch.py)이 덮어써요 (common.js loadFx)
   rates: {
-    ko: { symbol: "₩", rate: 0.055,    round: 100 },
-    en: { symbol: "US$", rate: 0.00004, round: 1 },
+    ko: { symbol: "₩", cur: "KRW", rate: 0.055,    round: 100 },
+    en: { symbol: "US$", cur: "USD", rate: 0.00004, round: 1 },
     // 대략 환율 (2026년 11월 기준 어림값 · 가끔 고쳐 주세요)
-    ja: { symbol: "¥", rate: 0.0059, round: 10 },
-    zh: { symbol: "¥", rate: 0.00028, round: 1 },
-    "zh-TW": { symbol: "NT$", rate: 0.0012, round: 1 },
-    ru: { symbol: "₽", rate: 0.0031, round: 10 },
-    fr: { symbol: "€", rate: 0.000034, round: 1 },
-    de: { symbol: "€", rate: 0.000034, round: 1 },
-    es: { symbol: "€", rate: 0.000034, round: 1 },
-    hi: { symbol: "₹", rate: 0.0033, round: 10 },
-    th: { symbol: "฿", rate: 0.0013, round: 1 },
-    id: { symbol: "Rp", rate: 0.63, round: 1000 }
+    ja: { symbol: "¥", cur: "JPY", rate: 0.0059, round: 10 },
+    zh: { symbol: "¥", cur: "CNY", rate: 0.00028, round: 1 },
+    "zh-TW": { symbol: "NT$", cur: "TWD", rate: 0.0012, round: 1 },
+    ru: { symbol: "₽", cur: "RUB", rate: 0.0031, round: 10 },
+    fr: { symbol: "€", cur: "EUR", rate: 0.000034, round: 1 },
+    de: { symbol: "€", cur: "EUR", rate: 0.000034, round: 1 },
+    es: { symbol: "€", cur: "EUR", rate: 0.000034, round: 1 },
+    hi: { symbol: "₹", cur: "INR", rate: 0.0033, round: 10 },
+    th: { symbol: "฿", cur: "THB", rate: 0.0013, round: 1 },
+    id: { symbol: "Rp", cur: "IDR", rate: 0.63, round: 1000 }
   }
 };
 

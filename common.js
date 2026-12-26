@@ -43,6 +43,28 @@ function money(vnd) {
   }
   return s;
 }
+// 💱 환율: data/fx.json(하루 한 번 자동 갱신) → 이 브라우저에 저장해 둔 값 → data.js 의 비상용 고정값 순서 · 30일 넘게 오래된 값은 안 써요
+const FX = { d: "", src: "", age: -1 };
+(function loadFx() {
+  const apply = j => {
+    if (!j || !j.vnd || !/^\d{4}-\d\d-\d\d$/.test(j.date || "")) return false;
+    const age = Math.floor((Date.now() - Date.parse(j.date + "T00:00:00Z")) / 864e5);
+    if (!(age <= 30)) return false;
+    let n = 0;
+    for (const l in SITE.rates) { const r = SITE.rates[l], v = r.cur && j.vnd[r.cur]; if (v > 0 && v < 5) { r.rate = v; n++; } }
+    if (!n) return false;
+    FX.d = j.date; FX.src = j.source || ""; FX.age = age; return true;
+  };
+  try { apply(JSON.parse(localStorage.getItem("ud_fx") || "null")); } catch (e) {}
+  try { fetch("/data/fx.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (j && apply(j)) { try { localStorage.setItem("ud_fx", JSON.stringify(j)); } catch (e) {} } }).catch(() => {}); } catch (e) {}
+})();
+// 가격 아래 작은 안내: 환산은 참고용 · 환율 기준일 · 실제 결제는 매장 가격(₫) 기준 · 환율 값이 없으면(고정값) 기준일 없이 참고용만
+function fxNote() {
+  if (!SITE.rates[lang]) return "";
+  const old = FX.age > 7 ? " " + ui("fxOld") : "";
+  const src = FX.src === "exchangerate-api" ? ' · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>' : "";
+  return `<small class="fx-note">${FX.d ? ui("fxNote", { d: FX.d }) : ui("fxNoteN")}${old}${src}</small>`;
+}
 // 10,000동 미만 가격은 입력 실수로 보고 "~부터 가격" 계산에서만 빼요 (업체 상세의 실제 메뉴 표시는 그대로 · tools/share-build.py 의 PRICE_FLOOR 와 같은 값)
 const PRICE_FLOOR = 10000;
 // 가장 싼 메뉴 가격 (🎁 할인 중이면 할인가 기준) · 가격이 없으면 0

@@ -1519,3 +1519,7 @@ body.how-open { overflow: hidden; }
 .sc-err { margin: 8px 0 0; color: #b3261e; font-size: 14px; min-height: 0; }
 .sc-err:empty { display: none; }
 @media (max-width: 600px) { .sc-btns { flex-direction: column; } .sc-btns .btn { flex: none; width: 100%; } }
+/* 💱 환율 안내 (참고용 · 기준일 · 실제 결제는 매장 가격) */
+.fx-note { display: block; color: #6b7280; font-size: 12px; font-weight: 400; line-height: 1.5; margin: 4px 0 8px; }
+.fx-note a { color: inherit; text-decoration: underline; }
+.bk-total .fx-note { margin: 4px 0 0; }

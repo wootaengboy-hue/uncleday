@@ -297,7 +297,7 @@ if (!shop) {
     <div id="shopGal"></div>
     <div id="shopTrust"></div>
 
-    ${shop.menu.length ? `<h2>${ui("menu")}</h2>
+    ${shop.menu.length ? `<h2>${ui("menu")}</h2>${fxNote()}
     ${pms.length ? `<div class="pm-box"><b class="pm-h">${ui("pm_title")}</b><ul>${pms.map(p => `<li>${esc(pmLine(p, shop))}</li>`).join("")}</ul><small>${ui("pm_note")}</small></div>` : ""}
     ${mTabs()}<div id="menuList">${mGroups.map((g, k) => { if (g.items.length > 1) return `${mSec(g, k)}
       <div class="menu-row menu-grp" data-top="${esc(g.top || "")}"><div class="mg-h"><b>${esc(g.n)}</b><small>${ui("mgPick")}</small></div>${mOrigH(g)}${mDesc(g)}
@@ -541,7 +541,7 @@ ${f.text}
         ${cut ? `<div class="bt-r cut"><span>🎁 ${esc(pmName(pf.p) || ui("tot_disc"))} (${esc(pmTag(pf.p))})</span><span>− ${f(cut * n)}</span></div>` : ""}
         ${ex.map(x => `<div class="bt-r ex"><span>+ ${esc(x.n)} <small>${ui("ex_noDisc")}</small></span><span>${f(x.v)}${n > 1 ? ` × ${n}` : ""} = ${f(x.v * n)}</span></div>`).join("")}
         <div class="bt-r sum"><span>${ui("tot_sum")}</span><span>${money(tot)}</span></div>
-        <small class="bt-n">${ui("tot_note")}</small>`; } }
+        <small class="bt-n">${ui("tot_note")}</small>${fxNote()}`; } }
   }
   function drawCal() {
     const y = view.getFullYear(), m = view.getMonth();
@@ -600,7 +600,7 @@ ${f.text}
       if (cut) rows.push(`<div class="bt-r cut"><span>🎁 ${esc(pmName(pf.p) || ui("tot_disc"))} (${esc(pmTag(pf.p))})</span><span>− ${f(cut * it.qty)}</span></div>`);
       ex.forEach(x => rows.push(`<div class="bt-r ex"><span>+ ${esc(x.n)} <small>${ui("ex_noDisc")}</small></span><span>${f(x.v)}${it.qty > 1 ? ` × ${it.qty}` : ""} = ${f(x.v * it.qty)}</span></div>`)); });
     if (pe) { pe.textContent = L.join("\n"); pe.style.whiteSpace = "pre-line"; pe.hidden = !L.length; }
-    if (bt) { bt.hidden = !rows.length; if (rows.length) bt.innerHTML = `<b class="bt-h">🧾 ${ui("tot_title")}</b>${rows.join("")}${allp ? `<div class="bt-r sum"><span>${ui("tot_sum")}</span><span>${money(tot)}</span></div>` : ""}<small class="bt-n">${ui("tot_note")}</small>`; }
+    if (bt) { bt.hidden = !rows.length; if (rows.length) bt.innerHTML = `<b class="bt-h">🧾 ${ui("tot_title")}</b>${rows.join("")}${allp ? `<div class="bt-r sum"><span>${ui("tot_sum")}</span><span>${money(tot)}</span></div>` : ""}<small class="bt-n">${ui("tot_note")}</small>${fxNote()}`; }
   }
   const setPpl = n => { n = Math.max(1, Math.min(10, n)); $("fPeople").value = n; $("pplN").textContent = n; $("pplM").disabled = n <= 1; $("pplP").disabled = n >= 10; drawMix();
     if (AV && fDate.value) { if (fTime.value && !slotsFor().includes(fTime.value)) { fTime.value = ""; drawSum(); } if (!$("bkPanel").hidden) drawSlots(); } };

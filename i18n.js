@@ -756,3 +756,18 @@ refineUI("es", {"shareLang": "Elige el idioma del enlace"});
 refineUI("hi", {"shareLang": "शेयर करने की भाषा चुनें"});
 refineUI("th", {"shareLang": "เลือกภาษาที่จะแชร์"});
 refineUI("id", {"shareLang": "Pilih bahasa untuk dibagikan"});
+// 💱 환율 안내 문구 (12/26 · 참고용 · 기준일 · 실제 결제는 매장 가격) — ja · zh · zh-TW · ru · fr · de · es · hi · th · id 는 원어민 확인 필요
+UI_PIN.push("fxNote", "fxNoteN", "fxOld");
+refineUI("ko", {"fxNote": "환산은 참고용이에요 · 환율 {d} 기준 · 실제 결제는 매장 가격(₫) 기준이에요", "fxNoteN": "환산은 참고용이에요 · 실제 결제는 매장 가격(₫) 기준이에요", "fxOld": "(환율이 오래됐어요)"});
+refineUI("en", {"fxNote": "Converted amounts are a guide · rate as of {d} · you pay the shop's price in ₫", "fxNoteN": "Converted amounts are a guide · you pay the shop's price in ₫", "fxOld": "(rate may be out of date)"});
+refineUI("vi", {"fxNote": "Quy đổi chỉ để tham khảo · tỷ giá ngày {d} · thanh toán theo giá ₫ tại cửa hàng", "fxNoteN": "Quy đổi chỉ để tham khảo · thanh toán theo giá ₫ tại cửa hàng", "fxOld": "(tỷ giá có thể đã cũ)"});
+refineUI("ja", {"fxNote": "換算額は目安です · レート {d} 時点 · 実際のお支払いは店舗価格(₫)です", "fxNoteN": "換算額は目安です · 実際のお支払いは店舗価格(₫)です", "fxOld": "(レートが古い可能性があります)"});
+refineUI("zh", {"fxNote": "换算金额仅供参考 · 汇率截至 {d} · 实际以门店价格(₫)支付", "fxNoteN": "换算金额仅供参考 · 实际以门店价格(₫)支付", "fxOld": "(汇率可能已过时)"});
+refineUI("zh-TW", {"fxNote": "換算金額僅供參考 · 匯率截至 {d} · 實際以店家價格(₫)付款", "fxNoteN": "換算金額僅供參考 · 實際以店家價格(₫)付款", "fxOld": "(匯率可能已過時)"});
+refineUI("ru", {"fxNote": "Пересчёт ориентировочный · курс на {d} · оплата по цене салона в ₫", "fxNoteN": "Пересчёт ориентировочный · оплата по цене салона в ₫", "fxOld": "(курс мог устареть)"});
+refineUI("fr", {"fxNote": "Conversion indicative · taux du {d} · vous payez le prix du salon en ₫", "fxNoteN": "Conversion indicative · vous payez le prix du salon en ₫", "fxOld": "(taux peut-être dépassé)"});
+refineUI("de", {"fxNote": "Umrechnung nur zur Orientierung · Kurs vom {d} · bezahlt wird der Preis im Salon in ₫", "fxNoteN": "Umrechnung nur zur Orientierung · bezahlt wird der Preis im Salon in ₫", "fxOld": "(Kurs evtl. veraltet)"});
+refineUI("es", {"fxNote": "Conversión orientativa · tipo de cambio del {d} · se paga el precio del local en ₫", "fxNoteN": "Conversión orientativa · se paga el precio del local en ₫", "fxOld": "(el tipo puede estar desactualizado)"});
+refineUI("hi", {"fxNote": "बदली गई राशि सिर्फ़ अंदाज़ा है · दर {d} की · भुगतान दुकान की कीमत (₫) में होगा", "fxNoteN": "बदली गई राशि सिर्फ़ अंदाज़ा है · भुगतान दुकान की कीमत (₫) में होगा", "fxOld": "(दर पुरानी हो सकती है)"});
+refineUI("th", {"fxNote": "ราคาแปลงเป็นเพียงค่าประมาณ · อัตราแลกเปลี่ยน ณ {d} · ชำระตามราคาร้าน (₫)", "fxNoteN": "ราคาแปลงเป็นเพียงค่าประมาณ · ชำระตามราคาร้าน (₫)", "fxOld": "(อัตราอาจไม่เป็นปัจจุบัน)"});
+refineUI("id", {"fxNote": "Konversi hanya perkiraan · kurs per {d} · pembayaran sesuai harga toko (₫)", "fxNoteN": "Konversi hanya perkiraan · pembayaran sesuai harga toko (₫)", "fxOld": "(kurs mungkin sudah lama)"});
