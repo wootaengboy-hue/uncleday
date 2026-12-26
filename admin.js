@@ -142,7 +142,7 @@ async function markTest({ threads = [], inquiries = [], customers = [], bookings
     threads = [...threads, ...(l.data || []).map(x => x.thread_id)]; inquiries = [...inquiries, ...(l.data || []).map(x => x.inquiry_id)];
   }
   const have = BOOKINGS.concat(TEST_BK), bids = uniqIds(bookings).filter(id => have.some(x => x.id === id) && TEST_IDS.has(id) !== on);
-  if (bids.length) await setTest(bids, on);
+  if (bids.length && !await setTest(bids, on)) return false;   // 하나도 못 옮겼으면 "옮겼어요" 라고 하지 않아요
   if (!await writeTestRefs({ threads, inquiries, customers }, on)) return false;
   drawCounts(); toast(on ? "🧪 테스트로 표시했어요 · 숫자에서 뺐어요" : "테스트 표시를 풀었어요 · 다시 세어요");
   return true;
@@ -161,7 +161,7 @@ function splitTests(all) {
 async function setTest(ids, on) {
   const all = BOOKINGS.concat(TEST_BK);
   const ok = ids.filter(id => { const b = all.find(x => x.id === id); return b && (!on || (b.status !== "settled" && !b.settlement_id)); });
-  if (ok.length < ids.length) toast("정산에 들어간 예약은 옮기지 않았어요", 3500);
+  if (ok.length < ids.length) { const no = ids.filter(id => !ok.includes(id)).map(id => (all.find(x => x.id === id) || {}).code).filter(Boolean); toast(`정산에 들어간 예약은 테스트로 옮기지 않아요 (정산 · 대시보드 숫자가 바뀌어서요)${no.length ? " — " + no.join(", ") : ""}`, 7000); }
   if (!ok.length) return false;
   const r = await sb.from("booking_events").insert(ok.map(id => ({ booking_id: id, action: on ? "test_on" : "test_off", detail: {} })));
   if (r.error) { dbErr(r.error, "테스트 표시"); return false; }
