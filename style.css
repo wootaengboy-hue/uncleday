@@ -1531,3 +1531,6 @@ body.how-open { overflow: hidden; }
 .head h1 .pick-badge { margin: 0 0 0 8px; font-size: 14px; padding: 5px 12px; position: relative; top: -2px; }
 a.shop.is-pick, a.shop.is-pick.is-best { border-color: #C99A2E; box-shadow: 0 0 0 2px rgba(232, 199, 102, .45); }
 a.mc.is-pick { border-color: #C99A2E; box-shadow: 0 0 0 1.5px rgba(201, 154, 46, .7); }
+.ud-pin.pick i { background: #C99A2E; }
+.ud-pin.photo.pick { border-color: #C99A2E; box-shadow: 0 0 0 2px rgba(232, 199, 102, .6), 0 3px 9px #0006; }
+.ud-pin.photo.pick.on { border-color: #C99A2E; box-shadow: 0 0 0 3px #C45100, 0 3px 9px #0006; }

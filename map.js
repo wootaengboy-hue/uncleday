@@ -60,7 +60,7 @@ const UDMAP = (() => {
   const areaAll = () => shops().filter(s => s.city === area.city && CHIPS[area.cat](s));
   function areaList() {
     const from = me && nearCity(me) === area.city ? me : CENTER[area.city];
-    return areaAll().filter(hasGeo).sort((a, b) => distKm(from, a.geo) - distKm(from, b.geo));
+    return areaAll().filter(hasGeo).sort((a, b) => pickCmp(a, b) || distKm(from, a.geo) - distKm(from, b.geo));   // 강추 먼저 · 그 안에서 가까운 순
   }
   function nearCity(p) {                  // 60km 안에 있는 도시
     // 지금 열려 있는(active) 도시 중, 그 도시의 거리(radiusKm · 기본 60km) 안에서 가장 가까운 곳
@@ -163,7 +163,7 @@ const UDMAP = (() => {
       const b = document.createElement("button"); b.type = "button";
       const one = c.items.length === 1, s = c.items[0];
       const pos = one ? s.geo : [c.items.reduce((a, x) => a + +x.geo[0], 0) / c.items.length, c.items.reduce((a, x) => a + +x.geo[1], 0) / c.items.length];
-      b.className = one ? "ud-pin" + (c.sel ? " on" : "") : "ud-cluster";
+      b.className = one ? "ud-pin" + (c.sel ? " on" : "") + (isPick(s) ? " pick" : "") : "ud-cluster";
       b.setAttribute("aria-label", one ? tx(s.name) : String(c.items.length));
       if (one) { b.dataset.id = s.id; b.innerHTML = "<i></i>"; pinPhoto(b, s); } else b.textContent = c.items.length;
       b.onclick = e => { e.stopPropagation();

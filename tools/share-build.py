@@ -289,6 +289,11 @@ for f in os.listdir("s"):
 live = [x for x in d["shops"] if x.get("id") in keep_s]
 GROUPS = [("spabody", "마사지 · 스파", "Massage & spa"), ("beauty", "피부 · 뷰티 · 성형", "Skin, beauty & clinics")]
 def grp(shop): c = cats.get(shop.get("cat"), {}); return c.get("id") or "beauty"
+# ⭐ 엉클 강추 등급 (shops.data.pick) — 목록 정렬: 강추 → 인증(best) → 나머지(기존 순서) · 배지 문구는 i18n.js 의 pickBadge 와 같게
+PICK_T = {"ko": "엉클 강추", "en": "Uncle's Pick", "vi": "Uncle chọn", "ja": "おすすめ", "zh": "大叔推荐", "zh-TW": "大叔推薦", "ru": "Выбор Uncle", "fr": "Coup de cœur", "de": "Uncle-Tipp", "es": "Favorito de Uncle", "hi": "अंकल की पसंद", "th": "แนะนำโดย Uncle", "id": "Pilihan Uncle"}
+def tier_key(x): return (not x.get("pick"), not x.get("best"))
+def pk_cls(x): return " pick" if x.get("pick") else ""
+def pk_tag(x, L="ko"): return f'<span class="pk">★ {esc(PICK_T.get(L, PICK_T["en"]))}</span>' if x.get("pick") else ""
 HUB_CSS = """:root{--green:#116241;--green-t:#E5F0EA;--orange:#FD6A00;--orange-btn:#F06000;--orange-btn-d:#D95700;--orange-s:#C45100;--orange-s-d:#A84400;--navy:#0E2843;--sand:#F4EAD8;--cream:#FFF8E8;--line:#EEE2CB;--sub:#5b6676}
 body{margin:0;font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;background:var(--cream);color:var(--navy);line-height:1.7;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
 .hd{background:#FAF3E0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}.hd .in,.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
@@ -304,6 +309,7 @@ h1,h2,h3{color:var(--navy);letter-spacing:-.03em;font-weight:800}h1{font-size:27
 dl dt{font-weight:700;margin-top:12px}dl dd{margin:4px 0 0}main a{color:var(--green)}main a.cta,main a.card,main a.chip{color:inherit}main a.cta{color:#fff}
 footer{background:var(--navy);color:#C9D2DC;font-size:13.5px;padding:26px max(16px,calc((100% - 968px)/2)) 50px;margin-top:44px;max-width:none}footer a{color:#fff}
 .ph-hero{display:block;width:100%;max-width:760px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:16px;margin:6px 0 14px;background:var(--sand)}
+.card.pick{border-color:#C99A2E;box-shadow:0 0 0 2px rgba(232,199,102,.45)}.pk{display:inline-flex;align-items:center;width:fit-content;max-width:100%;margin:0 0 6px;padding:3px 10px;border-radius:999px;background:#1F2A44;color:#F2D27A;font-size:12px;font-weight:800;line-height:1.2;white-space:nowrap;box-shadow:inset 0 0 0 1px #C99A2E}h1 .pk{font-size:14px;margin:0 0 0 8px;padding:4px 12px;vertical-align:middle}.card .pk{display:flex}
 .card .ph-card{display:block;width:calc(100% + 32px);max-width:none;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:15px 15px 0 0;margin:-14px -16px 10px;background:var(--sand)}
 @media(max-width:700px){h1{font-size:24px}}"""
 # 🖼️ 글 위주 페이지(도시 목록 · 영어와 다른 언어 업체 페이지)에 넣는 업체 대표 사진 — 한국어 화면에서 쓰는 사진 그대로
@@ -318,7 +324,7 @@ def shop_img(x, alt, card=False):
 
 def hub_page(cid, shops_c):
     city = cities.get(cid, {}); cko = tx(city.get("name")); cen = CITY_EN.get(cid, lang(city.get("name"), "en")); url = f"{SITE}/c/{cid}/"
-    by = {g: [x for x in shops_c if grp(x) == g] for g, _, _ in GROUPS}
+    by = {g: sorted([x for x in shops_c if grp(x) == g], key=tier_key) for g, _, _ in GROUPS}
     allp = [p for x in shops_c for p in mprices(x) if grp(x) == "spabody"]
     upd = max([checked(x) for x in shops_c] or [BUILT])
     nko = ", ".join(f"{l} {len(by[g])}곳" for g, l, _ in GROUPS if by[g])
@@ -336,7 +342,7 @@ def hub_page(cid, shops_c):
         sec += f'<h2>{esc(cko)} {esc(l)} <small class="en">{esc(le)}</small></h2><div class="grid">'
         for x in by[g]:
             sk, _, _ = facts(x); nm = tx(x.get("name")); u = f"/s/{x['id']}/"
-            sec += f'<a class="card" href="{u}">{shop_img(x, nm, True)}<b>{esc(nm)}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{" · " + won(prices(x)[0]) + "부터" if prices(x) else ""}</small><p>{esc(sk)}</p></a>'
+            sec += f'<a class="card{pk_cls(x)}" href="{u}">{shop_img(x, nm, True)}{pk_tag(x, "ko")}<b>{esc(nm)}</b><small>{esc(SUB_KO.get(x.get("cat"), ""))}{" · " + won(prices(x)[0]) + "부터" if prices(x) else ""}</small><p>{esc(sk)}</p></a>'
             items.append({"@type": "ListItem", "position": len(items) + 1, "url": SITE + u, "name": nm})
         sec += "</div>"
     title = f"{cko} 마사지 · 스파 · 피부관리 한국어 예약 {len(shops_c)}곳 | 엉클데이"
@@ -526,7 +532,7 @@ def en_shop_page(x):
     gmap = f"https://www.google.com/maps/search/?api=1&query={x['geo'][0]},{x['geo'][1]}" if x.get("geo") else (x.get("map") or "")
     near = [y for y in live if y.get("city") == cid and y["id"] != sid and grp(y) == grp(x)][:3]
     body = f"""<p class="date"><a href="/en/c/{cid}/">← {esc(cen)} massage, spa &amp; beauty</a></p>
-<h1>{esc(nm)} <small class="en">{esc(cen)} · {esc(kind2)}</small></h1>
+<h1>{esc(nm)}{pk_tag(x, "en")} <small class="en">{esc(cen)} · {esc(kind2)}</small></h1>
 {shop_img(x, nm)}
 <p class="lead"><b>{esc(summary)}</b></p>
 {f'<p>{" ".join(f"<span class=chip>#{esc(t)}</span>" for t in tags)}</p>' if tags else ''}
@@ -544,7 +550,7 @@ def en_shop_page(x):
     return en_shell(title, meta, url, ko, cid, [ld, crumbs, faq_ld], f"<style>{css_x}</style>" + body, upd=checked(x), img=img)
 def en_hub_page(cid, shops_c):
     url = f"{SITE}/en/c/{cid}/"; cen = ecity(cid)
-    by = {g: [x for x in shops_c if grp(x) == g] for g, _, _ in GROUPS}
+    by = {g: sorted([x for x in shops_c if grp(x) == g], key=tier_key) for g, _, _ in GROUPS}
     allp = [p for x in shops_c for p in mprices(x) if grp(x) == "spabody"]
     upd = max([checked(x) for x in shops_c] or [BUILT])
     lead = f"Uncle Day lists {len(shops_c)} shops in {cen}, Vietnam ({', '.join(f'{len(by[g])} {le.lower()}' for g, _, le in GROUPS if by[g])}). Every shop is bookable online at the shop’s own price — no extra fee. Anyone can leave a review, and Uncle Day checks it before it is published."
@@ -559,7 +565,7 @@ def en_hub_page(cid, shops_c):
         sec += f'<h2>{esc(cen)} {esc(le.lower())}</h2><div class="grid">'
         for x in by[g]:
             u = f"/en/s/{x['id']}/"; pr = mprices(x) or prices(x)
-            sec += f'<a class="card" href="{u}">{shop_img(x, ename(x), True)}<b>{esc(ename(x))}</b><small>{esc(SUB_EN2.get(x.get("cat"), ""))}{" · from " + vnd(pr[0]) if pr else ""}</small><p>{esc(en_facts(x))}</p></a>'
+            sec += f'<a class="card{pk_cls(x)}" href="{u}">{shop_img(x, ename(x), True)}{pk_tag(x, "en")}<b>{esc(ename(x))}</b><small>{esc(SUB_EN2.get(x.get("cat"), ""))}{" · from " + vnd(pr[0]) if pr else ""}</small><p>{esc(en_facts(x))}</p></a>'
             items.append({"@type": "ListItem", "position": len(items) + 1, "url": SITE + u, "name": ename(x)})
         sec += "</div>"
     title = f"{cen} Massage, Spa & Beauty — {len(shops_c)} Trusted Shops | Uncle Day"
@@ -1135,7 +1141,7 @@ def blog_page(b):
     cid = b["city"]; cko = tx(cities.get(cid, {}).get("name"))
     wide = False   # 정보 글인데 검색어에 맞는 업체가 2곳 미만이면: 그 도시에서 한국어로 예약되는 업체를 붙여요
     if info and (len(xs) < 2 or not BLOG_DOM_RX.search(b.get("kw") or "")):
-        xs = sorted([x for x in live if x.get("city") == cid], key=lambda x: (not x.get("best"), "ko" not in (x.get("staffLangs") or []), -len(mprices(x) or prices(x))))[:6]
+        xs = sorted([x for x in live if x.get("city") == cid], key=lambda x: (not x.get("pick"), not x.get("best"), "ko" not in (x.get("staffLangs") or []), -len(mprices(x) or prices(x))))[:6]
         lm = None; t = None; tr = None; wide = True
     sl = blog_slug(b); url = f"{SITE}/blog/{sl}/"; n = len(xs)
     fxb = bool(tr and tr["id"] == "facial")   # 페이셜 글: 가격은 얼굴 관리 메뉴만
@@ -1527,7 +1533,7 @@ def ml_shop_page(L, x0):
     near = [y for y in live if y.get("city") == cid and y["id"] != sid and grp(y) == grp(x) and y["id"] in ML_S[L]][:3]
     book = f"/s/{sid}/?lang={L}"
     body = f"""<p class="date"><a href="/{mdir(L)}/c/{cid}/">{esc(mf(S_["back"], city=cn))}</a></p>
-<h1>{esc(nm)} <small class="en">{esc(cn)} · {esc(kind)}</small></h1>
+<h1>{esc(nm)}{pk_tag(x, L)} <small class="en">{esc(cn)} · {esc(kind)}</small></h1>
 {shop_img(x, nm)}
 <p class="lead"><b>{esc(summary)}</b></p>
 {f'<p>{" ".join(f"<span class=chip>#{esc(t)}</span>" for t in tags)}</p>' if tags else ''}
@@ -1544,7 +1550,7 @@ def ml_shop_page(L, x0):
 def ml_hub_page(L, cid, shops_c):
     S_ = MLT[L]; url = f"{SITE}/{mdir(L)}/c/{cid}/"; cn = m_city(L, cid)
     xs = [ML_S[L].get(x["id"]) or x for x in shops_c]
-    by = {g: [x for x in xs if grp(x) == g] for g, _, _ in GROUPS}
+    by = {g: sorted([x for x in xs if grp(x) == g], key=tier_key) for g, _, _ in GROUPS}
     allp = [p_ for x in xs for p_ in mprices(x) if grp(x) == "spabody"]
     upd = max([checked(x) for x in xs] or [BUILT])
     lead = mf(S_["h_lead"], n=len(xs), city=cn) + (mf(S_["h_lead_p"], p=vnd(min(allp))) if allp else "")
@@ -1556,7 +1562,7 @@ def ml_hub_page(L, cid, shops_c):
         sec += f'<h2>{esc(cn)} · {esc(S_["groups"][g])}</h2><div class="grid">'
         for x in by[g]:
             has_l = x["id"] in ML_S[L]; u = f"/{mdir(L)}/s/{x['id']}/" if has_l else f"/en/s/{x['id']}/"; pr = mprices(x) or prices(x)
-            sec += f'<a class="card" href="{u}">{shop_img(x, lt(x.get("name"), L), True)}<b>{esc(lt(x.get("name"), L))}</b><small>{esc(m_kind(L, x))}{" · " + esc(mf(S_["frm"], p=vnd(pr[0]))) if pr else ""}</small><p>{esc(m_facts(L, x) if has_l else en_facts(x))}</p></a>'
+            sec += f'<a class="card{pk_cls(x)}" href="{u}">{shop_img(x, lt(x.get("name"), L), True)}{pk_tag(x, L)}<b>{esc(lt(x.get("name"), L))}</b><small>{esc(m_kind(L, x))}{" · " + esc(mf(S_["frm"], p=vnd(pr[0]))) if pr else ""}</small><p>{esc(m_facts(L, x) if has_l else en_facts(x))}</p></a>'
             items.append({"@type": "ListItem", "position": len(items) + 1, "url": SITE + u, "name": lt(x.get("name"), L)})
         sec += "</div>"
     title = mf(S_["h_title"], city=cn, n=len(xs))
