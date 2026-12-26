@@ -69,6 +69,22 @@ function drawCities() {
       // 다른 도시를 고르면 그 도시와 맞지 않는 기준 장소는 해제
       if (state.from && state.fromName !== "me" && state.city !== "all" && PLACES[+state.fromName].city !== state.city) { state.from = null; state.fromName = ""; }
       drawCities(); drawNear(); drawShops(); UDMAP.sync(); });
+  citiesFit();
+}
+// 🏙️ 한 줄 칩 줄: 고른 칩이 화면 밖이면 보이게 옮기고, 오른쪽에 더 있으면 흐림(fade-r)을 켜요
+function citiesFade() { const el = $("cities"); if (el) el.classList.toggle("fade-r", el.scrollWidth - el.clientWidth - el.scrollLeft > 4); }
+function citiesFit() {
+  const el = $("cities"); if (!el) return;
+  if (!el._fadeWired) { el._fadeWired = true; el.addEventListener("scroll", citiesFade, { passive: true }); window.addEventListener("resize", citiesFade); }
+  const on = el.querySelector(".chip.on"), open = cityMoreOpen && el.querySelector(".cities-more .chip");
+  const t = open || on;
+  if (t && el.scrollWidth > el.clientWidth) {
+    const a = t.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft, pad = 16;
+    if (a < el.scrollLeft + pad) el.scrollLeft = Math.max(0, a - pad);
+    else if (a + t.offsetWidth > el.scrollLeft + el.clientWidth - pad) el.scrollLeft = a + t.offsetWidth - el.clientWidth + pad;
+  }
+  citiesFade();
+  requestAnimationFrame(citiesFade);
 }
 let catHtml = "";
 function drawCats() {

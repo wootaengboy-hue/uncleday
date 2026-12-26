@@ -1170,7 +1170,16 @@ header.top:has(+ main#home) #langs { display: inline-block; min-height: 44px; mi
 #home #catGrid:empty { display: block; min-height: 100vh; }
 .with-us.wu-wait[hidden] { display: block !important; visibility: hidden; height: 207px; }
 header.top:has(+ main#home) #cities { box-sizing: border-box; min-height: 44px; align-items: flex-start; }   /* 한 줄 높이는 미리 잡아 두고, 줄이 늘면 아래로 늘어나요 (옆으로 숨기지 않음) */
-@media (max-width: 700px) { header.top:has(+ main#home) #cities { min-height: 86px; } }   /* 휴대폰은 두 줄 자리 */
+/* 🏙️ 도시 칩: 휴대폰 · 태블릿(899px 이하)은 한 줄로 두고 옆으로 밀어요 (3줄이 되어 머리글이 화면 1/3을 덮던 것) */
+@media (max-width: 899px) {
+  .cities, header.top:has(+ main#home) #cities { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; -ms-overflow-style: none; align-items: center; padding-top: 6px; padding-bottom: 8px; min-height: 0; box-sizing: border-box; scroll-padding-inline: 16px; }
+  .cities::-webkit-scrollbar { display: none; }
+  .cities .chip, .cities .cities-more .chip { flex: 0 0 auto; position: relative; }
+  .cities .chip::after { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }   /* 모양은 그대로, 누르는 자리만 위아래로 넓혀 42px */
+  .cities .cities-more { display: contents; }   /* '다른 도시' 목록도 같은 한 줄에 이어 붙여요 */
+  .cities.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }   /* 오른쪽에 더 있다는 표시 · 끝까지 가면 사라져요 */
+  header.top:has(+ main#home) #cities { min-height: 52px; align-items: center; }
+}
 @media (max-width: 700px) { header.top:has(+ main#home) #search { box-sizing: border-box; height: 38px; } header.top:has(+ main#home) #langs { height: 36px; } header.top:has(+ main#home) .top-in { box-sizing: border-box; height: 108px; align-content: center; } }
 
 /* 🧳 머리글 '여행자 정보' (한국어 화면만 · 카톡 바로 옆) — 흰 알약 · 예약 조회와 같은 크기 · 테두리 */
