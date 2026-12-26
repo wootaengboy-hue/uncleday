@@ -42,9 +42,9 @@ async function loadFlags() {
 /* ⏰ 방문 2시간 전 알림 (universe103 · 106 · booking_reminders) — 예약마다 예정 · 지연 · 보냄 · 건너뜀 · 실패를 한 줄로 */
 let REM = {}, REM_OK = false, REM106 = false;
 async function loadRem() {
-  let r = await sb.from("booking_reminders").select("booking_id,remind_at,sent_at,skipped_reason,failed_at,manual_at").eq("kind", "visit_2h").limit(5000);
+  let r = await fetchAll(() => sb.from("booking_reminders").select("booking_id,remind_at,sent_at,skipped_reason,failed_at,manual_at").eq("kind", "visit_2h").order("id"));
   REM106 = !r.error;
-  if (r.error) r = await sb.from("booking_reminders").select("booking_id,remind_at,sent_at,skipped_reason").eq("kind", "visit_2h").limit(5000);
+  if (r.error) r = await fetchAll(() => sb.from("booking_reminders").select("booking_id,remind_at,sent_at,skipped_reason").eq("kind", "visit_2h").order("id"));
   REM_OK = !r.error; REM = {};
   (r.data || []).forEach(x => { REM[x.booking_id] = x; });
 }
@@ -156,7 +156,7 @@ function goTodo(k) {
 
 async function loadV97() {
   V97 = !(await sb.from("bookings").select("cancel_req_at").limit(1)).error;
-  const r = await sb.from("booking_events").select("booking_id,at,detail->>kind").eq("action", "sent_to_shop").order("at", { ascending: true }).limit(10000);
+  const r = await fetchAll(() => sb.from("booking_events").select("booking_id,at,detail->>kind").eq("action", "sent_to_shop").order("at", { ascending: true }).order("id"));
   SHOPTOLD = {};
   (r.data || []).forEach(e => { if (e.kind === "confirmed") SHOPTOLD[e.booking_id] = e.at; });
   await loadFlags();
@@ -534,7 +534,7 @@ function resvOrder(P, B, sort) {
 }
 // 상담에서 반영(문의중 · 예약)했지만 아직 예약이 없는 손님 + 모든 예약 (확정 · 취소해도 줄이 남아요)
 async function resvLogs() {
-  const r = await sb.from("customer_logs").select("*").eq("kind", "crm").order("id", { ascending: false }).limit(2000);
+  const r = await fetchAll(() => sb.from("customer_logs").select("*").eq("kind", "crm").order("id", { ascending: false }));
   return r.data || [];
 }
 const RV_PER = () => { let v = 0; try { v = +localStorage.getItem("ud_resv_per"); } catch (e) {} return [20, 50, 100].includes(v) ? v : 20; };

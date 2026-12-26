@@ -9,13 +9,13 @@ let workView = "tasks", workWho = "all", showAllDone = false;
 
 async function loadWork() {
   const [t, l, a] = await Promise.all([
-    sb.from("tasks").select("*").order("created_at", { ascending: false }).limit(3000),
-    sb.from("leads").select("*").order("updated_at", { ascending: false }).limit(3000),
+    fetchAll(() => sb.from("tasks").select("*").order("created_at", { ascending: false }).order("id")),   // 1,000줄씩 이어 받기
+    fetchAll(() => sb.from("leads").select("*").order("updated_at", { ascending: false }).order("id")),
     sb.from("admins").select("email,name").order("created_at")]);
   TASKS = t.error ? [] : t.data; LEADS = l.error ? [] : l.data; ADMINS = a.error ? [] : a.data;
-  const nt = await sb.from("notes").select("*").order("updated_at", { ascending: false }).limit(2000);
+  const nt = await fetchAll(() => sb.from("notes").select("*").order("updated_at", { ascending: false }).order("id"));
   NOTES = nt.error ? null : nt.data;
-  const c = await sb.from("comments").select("target_id").limit(20000);
+  const c = await fetchAll(() => sb.from("comments").select("target_id").order("id"));
   CMT_N = {}; (c.error ? [] : c.data).forEach(x => CMT_N[x.target_id] = (CMT_N[x.target_id] || 0) + 1);
   return !t.error && !l.error;
 }

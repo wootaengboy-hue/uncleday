@@ -88,7 +88,8 @@ async function updBooking(id, patch, what) {
 const BK_OPEN = ["requested", "shop_ok", "reschedule", "rejected", "confirmed", "visited"];   // 아직 바뀔 수 있는 상태
 let BK_HIST = false;   // 지난달 이전 예약을 불러왔는지
 const bkCut = () => { const d = new Date(Date.now() + 7 * 36e5); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 10); };
-const bkDesc = x => x.order("created_at", { ascending: false }).limit(5000);
+// 서버는 한 번에 1,000줄까지만 줘서(.limit(5000)도 1,000줄에서 잘려요) 1,000줄씩 이어 받아요 (정렬은 고유 값까지)
+const bkAll = mk => fetchAll(() => mk().order("created_at", { ascending: false }).order("id", { ascending: false }));
 /* 🧪 테스트 예약: 지우지 않고 따로 담아요. booking_events 의 test_on / test_off 중 가장 나중 것이 지금 상태예요.
    BOOKINGS 에서 빠지니 대시보드 · 정산 · 할 일 · 고객 · 월별 보기에 섞이지 않아요. */
 const TEST_IDS = new Set();
@@ -176,10 +177,10 @@ async function setTest(ids, on) {
 async function loadBookings() {
   const cut = bkCut();
   await Promise.all([loadTests(), loadDirect()]);
-  const recent = await q(bkDesc(sb.from("bookings").select("*").gte("created_at", cut)), "예약 불러오기");
+  const recent = await q(bkAll(() => sb.from("bookings").select("*").gte("created_at", cut)), "예약 불러오기");
   let old = BK_HIST ? BOOKINGS.concat(TEST_BK).filter(b => (b.created_at || "") < cut) : [];
   if (BK_HIST) {
-    const openOld = await q(bkDesc(sb.from("bookings").select("*").lt("created_at", cut).in("status", BK_OPEN)), "예약 불러오기");
+    const openOld = await q(bkAll(() => sb.from("bookings").select("*").lt("created_at", cut).in("status", BK_OPEN)), "예약 불러오기");
     const got = new Set(openOld.map(b => b.id));
     const stale = old.filter(b => BK_OPEN.includes(b.status) && !got.has(b.id)).map(b => b.id);   // 그 사이 다른 상태로 바뀐 것
     const fresh = stale.length ? await q(sb.from("bookings").select("*").in("id", stale), "예약 불러오기") : [];
@@ -192,12 +193,12 @@ async function loadBookings() {
 }
 async function loadHistory() {
   const cut = bkCut();
-  const old = await q(bkDesc(sb.from("bookings").select("*").lt("created_at", cut)), "지난 예약 불러오기");
+  const old = await q(bkAll(() => sb.from("bookings").select("*").lt("created_at", cut)), "지난 예약 불러오기");
   const all = BOOKINGS.concat(TEST_BK), have = new Set(all.map(b => b.id));
   splitTests(all.concat(old.filter(b => !have.has(b.id)))); BK_HIST = true;
   if (typeof loadFlags === "function") await loadFlags();
 }
-async function loadSettles() { SETTLES = await q(sb.from("settlements").select("*").order("billed_at", { ascending: false }), "정산 불러오기"); }
+async function loadSettles() { SETTLES = await q(fetchAll(() => sb.from("settlements").select("*").order("billed_at", { ascending: false }).order("id")), "정산 불러오기"); }
 async function loadReviews() { RVS = await q(sb.from("reviews").select("*").order("created_at", { ascending: false }).limit(500), "후기 불러오기"); }
 // 방문 통계 (월별로 불러와 둬요)
 const STATS = {};

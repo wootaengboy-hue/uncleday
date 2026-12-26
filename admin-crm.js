@@ -11,14 +11,14 @@ let CRM_V96 = false, CRM_TESTLOG = new Set(), trashSel = new Set();
 
 async function loadCrm() {
   const [c, k] = await Promise.all([
-    sb.from("customers").select("*").order("last_at", { ascending: false }).limit(10000),
-    sb.from("coupons").select("*").order("created_at", { ascending: false }).limit(10000)]);
+    fetchAll(() => sb.from("customers").select("*").order("last_at", { ascending: false }).order("id")),   // 1,000줄씩 이어 받기 (서버는 한 번에 1,000줄까지)
+    fetchAll(() => sb.from("coupons").select("*").order("created_at", { ascending: false }).order("id"))]);
   if (c.error) { CRM_READY = false; CUSTOMERS = []; COUPONS = []; return; }
   CRM_READY = true; CUSTOMERS = c.data || []; COUPONS = k.error ? [] : (k.data || []);
   CRM_V96 = !(await sb.from("customers").select("hidden_at").limit(1)).error;
   if (typeof loadV97 === "function") await loadV97();
   // 기록 글에 '테스트'가 적힌 손님 (🧪 테스트 후보 찾기용)
-  const tl = await sb.from("customer_logs").select("customer_id").or("body.ilike.%테스트%,body.ilike.%test%").limit(2000);
+  const tl = await fetchAll(() => sb.from("customer_logs").select("customer_id").or("body.ilike.%테스트%,body.ilike.%test%").order("id"));
   CRM_TESTLOG = new Set((tl.data || []).map(x => x.customer_id));
 }
 const CRM_TEST_RE = /test|테스트|テスト|测试|тест|example\.(com|org)/i;

@@ -550,7 +550,7 @@ function mqPermBind(el) {
 }
 
 async function mqLoad() {
-  const r = await sb.from("shop_media").select("*").order("created_at", { ascending: false }).limit(1000);
+  const r = await fetchAll(() => sb.from("shop_media").select("*").order("created_at", { ascending: false }).order("id"));   // 1,000줄씩 이어 받기 (사진이 1,000장을 넘어도 전부)
   if (r.error) { MQ.err = /shop_media|42P01|PGRST20|schema cache/.test((r.error.message || "") + (r.error.code || "")) ? "setup" : r.error.message; MQ.list = []; }
   else { MQ.err = ""; MQ.list = r.data || []; }
   if (!VF.src) await vfLoad(); else mqDraw();

@@ -44,8 +44,8 @@ function inqMask(c) { c = String(c || "").trim(); if (!c) return ""; if (c.inclu
 async function loadInq() {
   const key = INQ.days + ""; if (INQ.rows && INQ.key === key) return;
   await loadTestRefs();
-  const get = cols => { let q = sb.from("chat_threads").select(cols).order("created_at", { ascending: false }).limit(3000);
-    if (INQ.days) q = q.gte("created_at", new Date(Date.now() - INQ.days * 864e5).toISOString()); return q; };
+  const get = cols => fetchAll(() => { let q = sb.from("chat_threads").select(cols).order("created_at", { ascending: false }).order("id");   // 1,000줄씩 이어 받기
+    if (INQ.days) q = q.gte("created_at", new Date(Date.now() - INQ.days * 864e5).toISOString()); return q; });
   let t = await get("id,name,contact,lang,page,created_at,last_at,status,booking_id,country,shop_id,kind");
   if (t.error) t = await get("id,name,contact,lang,page,created_at,last_at,status,booking_id,country,shop_id");
   if (t.error) t = await get("id,name,contact,lang,page,created_at,last_at,status,booking_id,country");
@@ -92,9 +92,8 @@ async function loadInq() {
   }
   INQ.rows.forEach(r => inqApplyNote(r, notes[r.th.id], bkBy));
   // ✍️ 직접 입력한 문의 (카톡 · 잘로 · 전화 …)
-  let mq = sb.from("inquiries").select("*").order("asked_at", { ascending: false }).limit(3000);
-  if (INQ.days) mq = mq.gte("asked_at", new Date(Date.now() - INQ.days * 864e5).toISOString());
-  const mr = await mq; INQ.manualOk = !mr.error;
+  const mr = await fetchAll(() => { let mq = sb.from("inquiries").select("*").order("asked_at", { ascending: false }).order("id");
+    if (INQ.days) mq = mq.gte("asked_at", new Date(Date.now() - INQ.days * 864e5).toISOString()); return mq; }); INQ.manualOk = !mr.error;
   (mr.data || []).forEach(q => {
     const bk = q.booking_code && BOOKINGS.find(b => (b.code || "").toUpperCase() === q.booking_code.trim().toUpperCase());
     const key = inqDigits(q.contact) || String(q.contact || "").trim().toLowerCase();
@@ -105,7 +104,7 @@ async function loadInq() {
       res: bk ? "book" : (later && q.result !== "book" ? "later" : q.result), bk: bk || later || null, cust: (bk || later) && (bk || later).customer_id, ch: q.channel, pick: "", kind: q.kind || "guest" });
   });
   // 📌 반영 기록 (문의중 · 예약) — '예약'이면 아직 예약 번호가 없어도 '예약함'
-  const lg = await sb.from("customer_logs").select("*").eq("kind", "crm").order("id", { ascending: false }).limit(1000);
+  const lg = await fetchAll(() => sb.from("customer_logs").select("*").eq("kind", "crm").order("id", { ascending: false }));
   const mark = {}, linked = {}; (lg.data || []).forEach(l => [l.thread_id, l.inquiry_id].forEach(k => { if (k && !mark[k]) mark[k] = l; if (k && l.booking_id && !linked[k]) linked[k] = l.booking_id; }));
   await loadHolds();
   // 🧪 테스트: 문의 · 손님 표시나 테스트 예약이 하나라도 걸리면 (marked = 해제할 수 있는 것 · test 에는 이름으로 알아본 것도)
