@@ -43,6 +43,11 @@ function money(vnd) {
   }
   return s;
 }
+// 환산 부분만: " (약 ₩24,700)" · 환산이 없는 언어(베트남어)나 가격이 없으면 빈 글자 (추가 항목 · 할인 전 정가처럼 ₫ 가격 옆에 따로 붙일 때)
+function fxAfter(vnd) {
+  const r = vnd && SITE.rates[lang]; if (!r) return "";
+  return ` (${ui("approx")} ${r.symbol}${(Math.round(vnd * r.rate / r.round) * r.round).toLocaleString("en-US")})`;
+}
 // 💱 환율: data/fx.json(하루 한 번 자동 갱신) → 이 브라우저에 저장해 둔 값 → data.js 의 비상용 고정값 순서 · 30일 넘게 오래된 값은 안 써요
 const FX = { d: "", src: "", age: -1 };
 (function loadFx() {
