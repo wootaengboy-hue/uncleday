@@ -63,7 +63,7 @@ const T = {
     requested: "Chờ cơ sở xác nhận", confirmed: "Đã nhận lịch", rejected: "Đã từ chối", visited: "Khách đã đến", settled: "Đã quyết toán", cancelled: "Khách đã hủy", noshow: "Khách không đến",
     accept: "✅ Nhận lịch", reject: "Không nhận được giờ này", visited_btn: "Khách đã đến – xác nhận", noshow_btn: "Khách không đến",
     amount: "Số tiền khách đã thanh toán (₫)", amountHint: "Nhập tổng số tiền khách trả tại cơ sở. Hoa hồng được tính theo hợp đồng.",
-    memo: "Ghi chú cho Uncle Day (không bắt buộc)", saved: "Đã lưu. Cảm ơn bạn!", needAmt: "Vui lòng nhập số tiền", notFound: "Không tìm thấy lịch hẹn. Vui lòng liên hệ Uncle Day.",
+    memo: "Ghi chú cho Uncle Day (không bắt buộc)", saved: "Đã lưu. Cảm ơn bạn!", sure: "Số tiền {a} có đúng không?\nVui lòng kiểm tra xem có thừa hoặc thiếu số 0 không.", needAmt: "Vui lòng nhập số tiền", notFound: "Không tìm thấy lịch hẹn. Vui lòng liên hệ Uncle Day.",
     acceptedMsg: "Bạn đã nhận lịch này. Sau khi khách đến, hãy mở lại liên kết này để xác nhận.", closed: "Lịch hẹn này đã kết thúc.", ppln: n => n + " người",
     help: "Có thắc mắc? Nhắn cho Uncle Day qua Zalo/KakaoTalk.", change: "Đổi lại",
     shop_ok: "Đã báo nhận được – chờ Uncle Day xác nhận", reschedule: "Uncle Day đang hỏi khách giờ khác",
@@ -75,7 +75,7 @@ const T = {
     requested: "Waiting for your reply", confirmed: "Accepted", rejected: "Declined", visited: "Guest visited", settled: "Settled", cancelled: "Cancelled by guest", noshow: "No-show",
     accept: "✅ Accept booking", reject: "Can't take this time", visited_btn: "Guest visited – confirm", noshow_btn: "Guest did not come",
     amount: "Amount the guest paid (₫)", amountHint: "Enter the total the guest paid at your shop. Commission follows our agreement.",
-    memo: "Note to Uncle Day (optional)", saved: "Saved. Thank you!", needAmt: "Please enter the amount", notFound: "Booking not found. Please contact Uncle Day.",
+    memo: "Note to Uncle Day (optional)", saved: "Saved. Thank you!", sure: "Is {a} correct?\nPlease check that no zero is missing or added by mistake.", needAmt: "Please enter the amount", notFound: "Booking not found. Please contact Uncle Day.",
     acceptedMsg: "You accepted this booking. After the guest visits, open this link again to confirm.", closed: "This booking is closed.", ppln: n => n,
     help: "Questions? Message Uncle Day on Zalo/KakaoTalk.", change: "Change",
     shop_ok: "You said OK – Uncle Day is confirming", reschedule: "Uncle Day is asking the guest for another time",
@@ -87,7 +87,7 @@ const T = {
     requested: "업체 확인 대기", confirmed: "예약 수락", rejected: "예약 불가", visited: "방문 완료", settled: "정산 완료", cancelled: "손님 취소", noshow: "노쇼",
     accept: "✅ 예약 수락", reject: "이 시간은 불가", visited_btn: "손님 방문 완료", noshow_btn: "손님이 안 왔어요",
     amount: "손님이 결제한 금액 (₫)", amountHint: "손님이 업체에서 낸 총금액을 적어 주세요. 수수료는 계약대로 계산돼요.",
-    memo: "엉클데이에 남길 메모 (선택)", saved: "저장했어요. 감사합니다!", needAmt: "금액을 적어 주세요", notFound: "예약을 찾을 수 없어요. 엉클데이에 문의해 주세요.",
+    memo: "엉클데이에 남길 메모 (선택)", saved: "저장했어요. 감사합니다!", sure: "{a} 이 맞나요?\n0이 많거나 적게 들어가지 않았는지 확인해 주세요.", needAmt: "금액을 적어 주세요", notFound: "예약을 찾을 수 없어요. 엉클데이에 문의해 주세요.",
     acceptedMsg: "예약을 수락했어요. 손님이 다녀가면 이 링크를 다시 열어 방문 완료를 눌러 주세요.", closed: "끝난 예약이에요.", ppln: n => n + "명",
     help: "문의는 엉클데이 잘로/카카오톡으로 주세요.", change: "바꾸기",
     shop_ok: "가능으로 답함 · 엉클데이 확정 대기", reschedule: "엉클데이가 손님에게 다른 시간 안내 중",
@@ -177,7 +177,9 @@ function draw() {
     if (a === "back") { proposing = false; draw(); return; }
     if (a === "reject") keep();
     let amount = null;
-    if (a === "visited") { amount = +String($("amt").value).replace(/[^\d]/g, ""); if (!$("amt").value) { toast(t("needAmt")); return; } }
+    if (a === "visited") { amount = +String($("amt").value).replace(/[^\d]/g, ""); if (!$("amt").value) { toast(t("needAmt")); return; }
+      const ex = Number(b.list_price) || 0;   // 예상(가격표) 금액의 3배 이상 · 1/3 이하면 0 을 잘못 넣었는지 한 번 더 물어요
+      if (ex > 0 && (amount >= ex * 3 || amount * 3 <= ex) && !confirm(t("sure").replace("{a}", "₫" + amount.toLocaleString("en-US")))) return; }
     btn.disabled = true;
     try { B = await rpc("shop_reply", Object.assign({ t: tk, action: a, amount, memo: $("memo") ? $("memo").value : null }, a === "reject" && props.some(p => p.date && p.time) ? { times: props.filter(p => p.date && p.time) } : {})); changing = false; proposing = false; draw(); toast(t("saved")); }
     catch (e) { btn.disabled = false; toast(e.message); }

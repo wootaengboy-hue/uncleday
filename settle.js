@@ -17,7 +17,7 @@
       r_discount: "Giảm giá / khuyến mãi", r_menu_changed: "Khách đổi dịch vụ", r_extra: "Khách dùng thêm dịch vụ", r_other: "Lý do khác",
       note: "Ghi chú (không bắt buộc)", send: "Gửi", sending: "Đang gửi…", cancel: "Quay lại",
       confirmNo: "Xác nhận khách không đến?", confirmNoP: "Uncle Day sẽ kiểm tra lại trường hợp này.", yesNo: "Xác nhận: khách không đến",
-      eAmount: "Vui lòng nhập số tiền hợp lệ.", eReason: "Số tiền thấp hơn giá dự kiến. Vui lòng chọn lý do.", eFail: "Không gửi được. Vui lòng kiểm tra kết nối và thử lại.", eClosed: "Đã được xác nhận nên không thể sửa nữa.",
+      sure: "Số tiền {a} có đúng không?\nVui lòng kiểm tra xem có thừa hoặc thiếu số 0 không.", eAmount: "Vui lòng nhập số tiền hợp lệ.", eReason: "Số tiền thấp hơn giá dự kiến. Vui lòng chọn lý do.", eFail: "Không gửi được. Vui lòng kiểm tra kết nối và thử lại.", eClosed: "Đã được xác nhận nên không thể sửa nữa.",
       doneT: "Đã gửi, cảm ơn bạn", doneP: "Số tiền bạn gửi: {a}. Uncle Day sẽ kiểm tra lại.", doneNo: "Bạn đã báo khách không đến. Uncle Day sẽ kiểm tra lại.",
       edit: "Sửa lại", closedT: "Đã xác nhận", closedP: "Số tiền đã được xác nhận: {a}.",
     },
@@ -34,7 +34,7 @@
       r_discount: "할인 · 이벤트", r_menu_changed: "손님이 메뉴를 바꿈", r_extra: "추가 서비스 이용", r_other: "그 밖의 이유",
       note: "메모 (선택)", send: "보내기", sending: "보내는 중…", cancel: "돌아가기",
       confirmNo: "방문하지 않은 게 맞나요?", confirmNoP: "엉클데이가 이 건을 다시 확인해요.", yesNo: "확인: 방문하지 않았어요",
-      eAmount: "올바른 금액을 입력해 주세요.", eReason: "예상 금액보다 낮아요. 이유를 골라 주세요.", eFail: "보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.", eClosed: "이미 확인이 끝나 고칠 수 없어요.",
+      sure: "{a} 이 맞나요?\n0이 많거나 적게 들어가지 않았는지 확인해 주세요.", eAmount: "올바른 금액을 입력해 주세요.", eReason: "예상 금액보다 낮아요. 이유를 골라 주세요.", eFail: "보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.", eClosed: "이미 확인이 끝나 고칠 수 없어요.",
       doneT: "보냈어요, 감사합니다", doneP: "보낸 금액: {a}. 엉클데이가 확인해요.", doneNo: "방문하지 않았다고 알려 주셨어요. 엉클데이가 확인해요.",
       edit: "다시 고치기", closedT: "확인이 끝났어요", closedP: "확인된 금액: {a}.",
     },
@@ -51,7 +51,7 @@
       r_discount: "Discount / promotion", r_menu_changed: "Guest changed the service", r_extra: "Extra service used", r_other: "Other reason",
       note: "Note (optional)", send: "Send", sending: "Sending…", cancel: "Back",
       confirmNo: "Confirm the guest did not come?", confirmNoP: "Uncle Day will review this booking.", yesNo: "Confirm: guest did not come",
-      eAmount: "Please enter a valid amount.", eReason: "The amount is lower than expected. Please choose a reason.", eFail: "Could not send. Please check your connection and try again.", eClosed: "Already confirmed, so it can no longer be changed.",
+      sure: "Is {a} correct?\nPlease check that no zero is missing or added by mistake.", eAmount: "Please enter a valid amount.", eReason: "The amount is lower than expected. Please choose a reason.", eFail: "Could not send. Please check your connection and try again.", eClosed: "Already confirmed, so it can no longer be changed.",
       doneT: "Sent, thank you", doneP: "Amount you sent: {a}. Uncle Day will review it.", doneNo: "You reported that the guest did not come. Uncle Day will review it.",
       edit: "Edit", closedT: "Confirmed", closedP: "Confirmed amount: {a}.",
     },
@@ -168,6 +168,7 @@
       const a = amt(), e = $("#err");
       if (a == null || a < 0) { e.textContent = t("eAmount"); return; }
       if (exp != null && a < exp && !$("#fReason").value) { e.textContent = t("eReason"); return; }
+      if (exp != null && exp > 0 && (a >= exp * 3 || a * 3 <= exp) && !confirm(t("sure").replace("{a}", vnd(a)))) return;   // 예상 금액의 3배 이상 · 1/3 이하면 0 을 잘못 넣었는지 한 번 더 물어요
       send(a, $("#fReason").value, $("#fNote").value, ev.currentTarget, t("send"));
     };
   }
