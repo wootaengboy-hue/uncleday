@@ -30,7 +30,33 @@ const dayKo = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}(${DAYS[new Date(d +
 const shopById = id => shops.find(s => s.id === id);
 const shopName = b => { const s = shopById(b.shop_id); return s ? s.name.ko : (b.shop_name || "(업체 없음)"); };
 const siteUrl = path => new URL(path, location.href).href;
-const copy = async (text, msg = "복사했어요") => { try { await navigator.clipboard.writeText(text); toast(msg); return true; } catch (e) { prompt("복사해서 쓰세요", text); return false; } };
+// 📋 복사: ① 클립보드 → ② 숨은 입력칸 복사(execCommand) → ③ 둘 다 안 되면 문구를 창에 띄워 직접 복사 (예전엔 prompt() 하나라 막히면 아무 일도 안 일어났어요)
+// text 에 약속(Promise)을 줘도 돼요 (DB 에서 문구를 받아 오는 동안에도 '누른 순간'이 이어지게 ClipboardItem 으로 · 약속이 실패하면 그 오류를 그대로 던져요)
+function copyShowBox(text) {
+  const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 200;
+  d.innerHTML = `<div class="modal" style="width:min(560px,calc(100% - 32px))"><h2>📋 직접 복사해 주세요</h2><p class="hint" style="margin:0 0 8px">이 브라우저에서는 자동 복사가 막혀 있어요. 아래 글을 전체 선택(Ctrl+A) 후 복사(Ctrl+C) 해 주세요.</p>
+    <textarea readonly id="cpTa" style="width:100%;min-height:180px;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px;line-height:1.5"></textarea>
+    <div class="btns"><button class="btn main" id="cpAgain" type="button">📋 복사</button><button class="btn" data-no type="button">닫기</button></div></div>`;
+  document.body.appendChild(d);
+  const ta = d.querySelector("#cpTa"); ta.value = text; setTimeout(() => { ta.focus(); ta.select(); }, 30);
+  d.querySelector("#cpAgain").onclick = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} toast(ok ? "복사했어요" : "글을 선택했어요 · Ctrl+C 를 눌러 주세요"); };
+  d.querySelector("[data-no]").onclick = () => d.remove(); d.addEventListener("click", e => { if (e.target === d) d.remove(); });
+}
+function copyHidden(text) {
+  try { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (e) { return false; }
+}
+const copy = async (text, msg = "복사했어요") => {
+  if (text && typeof text.then === "function") {
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": text.then(t => new Blob([String(t)], { type: "text/plain" })) })]); toast(msg); return true; } catch (e) {}
+    }
+    text = await text;   // 약속이 실패했으면 여기서 그대로 던져져요
+  }
+  text = String(text == null ? "" : text);
+  try { await navigator.clipboard.writeText(text); toast(msg); return true; } catch (e) {}
+  if (copyHidden(text)) { toast(msg); return true; }
+  copyShowBox(text); return false;
+};
 const stBadge = s => `<span class="st ${s}">${ST_SHORT[s] || s}</span>`;
 const isOpenSt = s => ["requested", "shop_ok", "confirmed", "reschedule"].includes(s);
 const KAKAO_CENTER = "https://center-pf.kakao.com/";
@@ -668,6 +694,7 @@ async function openBooking(id) {
             <a class="btn sm" href="booking.html#${esc(b.customer_token)}" target="_blank" rel="noopener">예약확인증 보기</a>
           </div>
         </div>
+        ${typeof vcLine === "function" && vcLine(b) ? `<div class="box" id="vcBox"><h3>🙋 방문 확인</h3>${vcLine(b)}</div>` : ""}
       </div>
 
       <div class="box"><h3>예약 정보</h3>
@@ -875,6 +902,9 @@ async function openBooking(id) {
     await copy(custMsg(b), "손님 안내 메시지를 복사했어요.");
     await logEvent(b.id, "sent_to_customer", { status: b.status }); if (b.status === "confirmed") { TOLD.add(b.id); b._custTold = true; } loadEvents(); drawTrace(); drawNext();
   };
+  { const vb = $("vcBox"); if (vb && typeof vcCopy === "function") {   // 목록의 같은 버튼과 같은 동작 (같은 함수)
+    const again = () => openBooking(b.id), on = (sel, fn) => { const x = vb.querySelector(sel); if (x) x.onclick = e => { e.stopPropagation(); fn(); }; };
+    on("[data-vccp]", () => vcCopy(b)); on("[data-vcmk]", () => vcMark(b, again)); on("[data-vcch]", () => vcChat(b, again)); } }
   $("copyVo").onclick = () => copy(siteUrl("booking.html?v=2#" + b.customer_token), "예약확인증 링크를 복사했어요");
   // 👥 사람마다 다른 메뉴 편집 (메뉴가 2종 이상인 예약은 처음부터 · 1종이면 버튼을 눌러 바꿔요)
   let EI = BKI.multi(b) ? BKI.rows(b).map(x => ({ ...x })) : null;

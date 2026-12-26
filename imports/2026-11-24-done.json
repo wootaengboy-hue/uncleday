@@ -2211,6 +2211,12 @@
       "title": "백업 경고(backup_done HTTP 0) 고침 · Node 24 액션",
       "status": "done",
       "memo": "원인: backup_done 은 값을 안 돌려주는 함수라 응답이 비어 있는데 스크립트가 그걸 JSON 으로 읽어 'Unexpected end of JSON input' 경고 · 백업 자체와 관리자 기록은 정상이었음 · tools/db-backup.mjs 가 빈 응답을 정상으로 처리 · db-backup.yml checkout v4→v6 · upload-artifact v4→v6 (둘 다 node24) · share-pages.yml 은 안 바꿈 · 시험 tools/db-backup-test.mjs 에 빈 응답(204) 항목 추가 통과 · DB 변경 없음"
+    },
+    {
+      "date": "2026-12-26",
+      "title": "방문 확인 문구 복사 버튼 · 관리자 복사 공통 고침",
+      "status": "done",
+      "memo": "공통 copy(): 클립보드 → 숨은 입력칸 복사 → 둘 다 안 되면 문구를 창에 띄워 직접 복사(예전엔 prompt 하나) · 약속(Promise)을 받으면 ClipboardItem 으로 '누른 순간'을 이어 문구를 받아 와도 복사 · 방문 확인 문구 복사 · 손님 문구 복사는 이 방식 · 문구가 비어 오면 이유(어떤 칸이 빈지) 안내 · 예약 상세에도 '방문 확인' 상자(목록과 같은 버튼 · 같은 함수) · 시험 tools/copy-test.mjs 통과 · admin.js ?v=20261226c admin-resv.js ?v=20261226a · DB 변경 없음"
     }
   ]
 }

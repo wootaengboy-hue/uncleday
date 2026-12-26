@@ -73,9 +73,9 @@ const remLine = b => {
   return `<div class="bk-sec"><small class="${cls}" ${i[1] ? 'style="color:var(--danger);font-weight:700"' : ""}>⏰ 2시간 전 알림: ${esc(i[0])}</small>${btn}</div>`;
 };
 async function remCopy(b) {
-  const r = await sb.rpc("reminder_guest_text", { bid: b.id });
-  if (r.error || !r.data) { toast("손님 문구를 못 가져왔어요 · supabase/universe106.sql 을 한 번 실행해 주세요"); return; }
-  await copy(r.data, "손님 문구를 복사했어요 · 카톡에 붙여 넣어 보내 주세요");
+  const p = (async () => { const r = await sb.rpc("reminder_guest_text", { bid: b.id }); if (r.error || !r.data) throw new Error("none"); return r.data; })(); p.catch(() => {});
+  try { await copy(p, "손님 문구를 복사했어요 · 카톡에 붙여 넣어 보내 주세요"); }
+  catch (e) { toast("손님 문구를 못 가져왔어요 · supabase/universe106.sql 을 한 번 실행해 주세요"); }
 }
 function remMark(b, redraw) {
   confirmBox("카톡으로 직접 보냈다고 표시할까요?", async () => {
@@ -107,9 +107,20 @@ const vcLine = b => {
   return `<div class="bk-sec"><span class="vc-chip vc-${i[1]}">${i[1] === "ok" ? "🙋" : "❓"} ${esc(i[0])}</span>${btns}</div>`;
 };
 async function vcCopy(b) {
-  const r = await sb.rpc("visit_check_text", { bid: b.id });
-  if (r.error || !r.data) { toast("문구를 못 가져왔어요 · supabase/universe108.sql 을 한 번 실행해 주세요"); return; }
-  await copy(r.data, "방문 확인 문구를 복사했어요 · 카톡에 붙여 넣어 보내 주세요");
+  // 누른 순간을 유지한 채 문구를 받아 와요 (copy 가 약속을 받으면 ClipboardItem 으로 · 안 되는 브라우저는 창에 띄워 직접 복사)
+  const need = []; if (!b.customer_token) need.push("손님 확인증 열쇠"); if (!b.visit_date) need.push("방문 날짜"); if (!b.visit_time) need.push("방문 시간");
+  const getTxt = async () => {
+    const r = await sb.rpc("visit_check_text", { bid: b.id });
+    if (r.error) { const e = new Error("rpc"); e.kind = "rpc"; e.detail = r.error.message || ""; throw e; }
+    if (!r.data) { const e = new Error("empty"); e.kind = "empty"; throw e; }
+    return r.data;
+  };
+  const p = getTxt(); p.catch(() => {});
+  try { await copy(p, "방문 확인 문구를 복사했어요 · 카톡에 붙여 넣어 보내 주세요"); }
+  catch (e) {
+    if (e.kind === "empty") toast("문구를 만들지 못했어요" + (need.length ? " · 예약에 " + need.join(" · ") + "가 비어 있어요" : " · 예약 정보를 확인해 주세요"), 5000);
+    else toast(/admin only|permission|JWT/i.test(e.detail || "") ? "관리자 로그인이 풀렸어요 · 새로고침 후 다시 눌러 주세요" : "문구를 못 가져왔어요 · supabase/universe108.sql 을 한 번 실행했는지 확인해 주세요", 5000);
+  }
 }
 function vcMark(b, redraw) {
   confirmBox("방문 확인 문구를 보냈다고 표시할까요?", async () => {
