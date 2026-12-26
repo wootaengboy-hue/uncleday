@@ -4,6 +4,7 @@ Allow: /
 Disallow: /admin.html
 Disallow: /booking.html
 Disallow: /contract.html
+Disallow: /settle.html
 Disallow: /partner.html
 Disallow: /owner.html
 Disallow: /staff.html
@@ -26,6 +27,7 @@ Allow: /
 Disallow: /admin.html
 Disallow: /booking.html
 Disallow: /contract.html
+Disallow: /settle.html
 Disallow: /partner.html
 Disallow: /owner.html
 Disallow: /staff.html

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Uncle Day · Xác nhận số tiền / 금액 확인</title>
+<!-- 업체에게만 보내는 일회용 링크 화면 · 검색에 나오면 안 돼요 (noindex · 사이트맵 · 첫 화면 링크에 넣지 않기) -->
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFF7EC">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#FBF5EA;color:#1f2328;font:16px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Be Vietnam Pro",Roboto,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:#FFF7EC;border-bottom:1px solid #eadfcb;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:800;font-size:18px;color:#B04700;letter-spacing:.01em}
+.lg{display:flex;gap:6px}
+.lg button{font:inherit;font-size:14px;font-weight:700;border:1px solid #d9cdb6;background:#fff;color:#4b5563;border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer}
+.lg button[aria-pressed="true"]{background:#C45100;border-color:#C45100;color:#fff}
+main{max-width:560px;margin:0 auto;padding:16px 14px 56px}
+h1{font-size:21px;margin:6px 0 4px;line-height:1.3;word-break:keep-all;text-wrap:balance}
+.q,.hint,.sub{word-break:keep-all}
+.sub{color:#6b7280;font-size:14px;margin:0 0 12px}
+.card{background:#fff;border:1px solid #eadfcb;border-radius:14px;padding:16px;margin-top:14px}
+.center{text-align:center;padding:40px 16px}
+.center h1{font-size:22px}.center p{color:#4b5563}
+.row{display:flex;gap:10px;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1ebdd;font-size:15px}
+.row:last-child{border-bottom:0}
+.row span{color:#6b7280;flex:none}.row b{text-align:right;overflow-wrap:anywhere}
+.q{font-size:17px;font-weight:800;margin:0 0 4px}
+.hint{font-size:14px;color:#6b7280;margin:0 0 10px}
+.go{display:block;width:100%;margin-top:12px;font:inherit;font-size:19px;font-weight:800;border:0;border-radius:14px;background:#F06000;color:#fff;padding:15px 16px;min-height:56px;cursor:pointer;line-height:1.3;text-wrap:balance}
+.go:disabled{background:#d8d2c7;cursor:not-allowed}
+.alt{display:block;width:100%;margin-top:10px;font:inherit;font-size:16px;font-weight:700;border:1.5px solid #cfd4da;border-radius:14px;background:#fff;color:#1f2328;padding:12px 14px;min-height:50px;cursor:pointer;line-height:1.3;text-wrap:balance}
+.alt.no{color:#8a2b1f;border-color:#e4b9b1}
+label.f{display:block;margin-top:12px;font-weight:700;font-size:14.5px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;font:inherit;font-size:16px;font-weight:400;padding:11px 12px;border:1px solid #cfd4da;border-radius:10px;background:#fff;color:#1f2328;min-height:48px}
+label.f textarea{min-height:72px;resize:vertical}
+.err{min-height:22px;margin-top:10px;color:#b42318;font-weight:700;font-size:14.5px}
+.ok{background:#EEF8F1;border:1px solid #bfe3cc;border-radius:12px;padding:14px;margin-top:14px;color:#14532d}
+.ok b{font-size:18px}
+.note{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#FFF7EC;border:1px solid #eadfcb;font-size:14px;color:#5b4a2e}
+.big{font-size:26px;font-weight:800;color:#C45100;margin:4px 0 2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><span class="brand">Uncle Day</span><div class="lg" id="lg" role="group" aria-label="Language"><button type="button" data-l="vi" aria-pressed="true">Tiếng Việt</button><button type="button" data-l="ko" aria-pressed="false">한국어</button><button type="button" data-l="en" aria-pressed="false">English</button></div></div>
+<main id="root"><div class="center"><p id="ld">…</p></div></main>
+<script src="config.js?v=20261222a"></script>
+<script src="settle.js?v=20261226a"></script>
+</body>
+</html>

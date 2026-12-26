@@ -1,0 +1,139 @@
+// 💰 정산 탭 · '업체 금액 확인' (universe139) — 방문 완료 뒤 업체가 확인한 금액을 보고 확정해요
+// 요청은 DB 트리거가 만들어요(관리자 '방문 완료' · 손님 '다녀왔어요'). 여기서는 목록 · 확정 · 안내 문구 · 이력만 해요.
+// 업체 연락처는 화면에 안 써요. 안내 링크는 만들 때 한 번만 보이고(원문은 DB 에 없어요) 이전 링크는 바로 못 써요.
+(function () {
+  "use strict";
+  let SREQ = [], loadedAt = 0, NOTABLE = false, loading = null;
+  const ST = { requested: ["업체 답 기다림", "requested"], agreed: ["맞아요 · 입력됨", "shop_ok"], amended: ["금액 입력됨", "shop_ok"], no_visit: ["업체: 방문 안 함", "cancelled"], disputed: ["의견이 달라요", "cancelled"], confirmed: ["확정", "settled"], void: ["접음", "cancelled"] };
+  const FL = { zero: "0원", far: "예상 금액과 크게 달라요", lower_fixed: "가격표보다 낮아요", cust_not_visited: "손님: 가지 못했어요", shop_no_visit: "업체: 방문 안 함", cust_visited: "손님: 다녀왔어요" };
+  const SRC = { menu: "가격표", admin: "관리자 확인", ref: "참고 가격" };
+  const NT = { pending: "안내 보내는 중", sent: "Zalo 로 보냄", no_zalo: "직접 안내 필요", failed: "Zalo 실패 · 직접 안내 필요", manual: "직접 안내" };
+  const SITE = "https://www.uncleday.com";
+  const open = r => r.state !== "confirmed" && r.state !== "void";
+  const bk = id => (typeof BOOKINGS !== "undefined" && BOOKINGS.find(b => b.id === id)) || (typeof TEST_BK !== "undefined" && TEST_BK.find(b => b.id === id)) || null;
+  window.sreqPend = id => SREQ.find(r => r.booking_id === id && open(r)) || null;
+
+  async function load(force) {
+    if (!force && Date.now() - loadedAt < 15000) return;
+    if (loading) return loading;
+    loading = (async () => {
+      const r = await sb.from("booking_settle_req").select("*").order("requested_at", { ascending: false }).limit(800);
+      if (r.error) { NOTABLE = /42P01|PGRST205|does not exist|schema cache/i.test((r.error.code || "") + (r.error.message || "")); SREQ = []; }
+      else { NOTABLE = false; SREQ = r.data || []; }
+      loadedAt = Date.now();
+    })();
+    try { await loading; } finally { loading = null; }
+  }
+
+  // 금액 · 메모 입력 창 (확정 · 고쳐서 확정)
+  function ask(title, desc, amount, withNote) {
+    return new Promise(res => {
+      const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 75;
+      d.innerHTML = `<div class="modal"><h2>${esc(title)}</h2>${desc ? `<p class="hint" style="font-size:13.5px">${desc}</p>` : ""}
+        <label class="hint" style="display:block;margin-top:8px">확정할 금액 (₫)<input id="sqAmt" inputmode="numeric" autocomplete="off" style="width:100%;font-size:18px;padding:10px;margin-top:4px" value="${amount != null ? Number(amount).toLocaleString("en-US") : ""}"></label>
+        ${withNote ? `<label class="hint" style="display:block;margin-top:8px">메모 (선택)<textarea id="sqNote" maxlength="300" style="width:100%;margin-top:4px;min-height:56px"></textarea></label>` : ""}
+        <div class="btns"><button class="btn" data-no>취소</button><button class="btn main" data-yes>확정</button></div></div>`;
+      document.body.appendChild(d);
+      const a = d.querySelector("#sqAmt"); a.oninput = () => { const n = a.value.replace(/[^0-9]/g, ""); a.value = n === "" ? "" : Number(n).toLocaleString("en-US"); };
+      const done = v => { d.remove(); res(v); };
+      d.querySelector("[data-no]").onclick = () => done(null);
+      d.querySelector("[data-yes]").onclick = () => { const n = a.value.replace(/[^0-9]/g, ""); if (n === "") { toast("금액을 입력해 주세요"); return; } done({ amount: Number(n), note: d.querySelector("#sqNote") ? d.querySelector("#sqNote").value : "" }); };
+      setTimeout(() => a.focus(), 30);
+    });
+  }
+
+  // 업체에 직접 보낼 안내 문구 (베트남어 + 한국어 · 손님 연락처 없음 · 시간 약속 없음)
+  function msg(r, b, token) {
+    const d = b && b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-";
+    const link = `${SITE}/settle.html#${token}`;
+    const nm = b ? (b.menu_name || "-") : "-";
+    const exp = r.expected_amount && r.expected_src === "menu" ? `\n💵 Giá theo bảng giá: ${Number(r.expected_amount).toLocaleString("en-US")} ₫` : "";
+    return `[Uncle Day] 💰 Xác nhận số tiền · ${b ? b.code : ""}\n📅 ${d} lúc ${b && b.visit_time || "-"}\n💆 ${nm}\n👥 Số người: ${b ? b.people : "-"}${exp}\n👉 Vui lòng bấm link để xác nhận số tiền khách đã thanh toán (hoặc báo khách không đến):\n${link}\n—\n[엉클데이] 방문하신 손님의 결제 금액을 위 링크에서 확인해 주세요.`;
+  }
+  function showMsg(text, token) {
+    const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 75;
+    d.innerHTML = `<div class="modal" style="width:min(560px,calc(100% - 32px))"><h2>📋 정산 금액 안내 문구</h2>
+      <p class="hint" style="font-size:13.5px">링크는 지금 한 번만 보여요. 이전에 보낸 링크는 이제 못 써요. 복사해서 업체에 보내 주세요 (자동 발송 아님).</p>
+      <pre style="white-space:pre-wrap;word-break:break-word;background:#faf6ee;border:1px solid #eadfcb;border-radius:10px;padding:10px;font-size:13.5px;max-height:46vh;overflow:auto">${esc(text)}</pre>
+      <div class="btns"><button class="btn" data-no>닫기</button><button class="btn main" data-cp>📋 문구 복사</button></div></div>`;
+    document.body.appendChild(d);
+    d.querySelector("[data-no]").onclick = () => d.remove();
+    d.querySelector("[data-cp]").onclick = () => copy(text, "복사했어요 · 업체에 붙여넣어 보내 주세요");
+    copy(text, "복사했어요 · 업체에 붙여넣어 보내 주세요");
+  }
+  async function makeLink(r) {
+    const x = await sb.rpc("settle_link", { p_booking: r.booking_id });
+    if (x.error) { toast("링크를 만들지 못했어요 (" + x.error.message + ")", 5000); return; }
+    await load(true); showMsg(msg(r, bk(r.booking_id), x.data.token), x.data.token); mount();
+  }
+  async function confirmReq(r, amount, note) {
+    const x = await sb.rpc("settle_confirm", { p_req: r.id, p_amount: amount, p_note: note || null });
+    if (x.error) { toast("확정하지 못했어요 (" + x.error.message + ")", 5000); return; }
+    toast("금액을 확정했어요 ✅ 정산에 들어갈 수 있어요");
+    await Promise.all([load(true), typeof loadBookings === "function" ? loadBookings() : 0]);
+    if (typeof drawSettle === "function") drawSettle(); else mount();
+  }
+  async function history(r) {
+    const h = await sb.from("booking_settle_hist").select("*").eq("req_id", r.id).order("id");
+    const A = { created: "요청 만듦", shop_amount: "업체 금액", no_visit: "업체: 방문 안 함", confirmed: "관리자 확정", void: "접음", link_made: "안내 링크 만듦", notified: "Zalo 보냄", notify_failed: "Zalo 실패", expected: "예상 금액 바뀜" };
+    const rows = (h.data || []).map(x => `<tr><td>${esc(dt(x.at))}</td><td>${esc(x.actor)}</td><td>${esc(A[x.action] || x.action)}</td><td class="num">${x.old_amount != null ? vnd(x.old_amount) : ""}${x.old_amount != null && x.new_amount != null ? " → " : ""}${x.new_amount != null ? vnd(x.new_amount) : ""}</td></tr>`).join("");
+    const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 75;
+    d.innerHTML = `<div class="modal" style="width:min(640px,calc(100% - 32px))"><h2>🕘 금액 이력 · ${esc((bk(r.booking_id) || {}).code || "")}</h2>
+      <div class="tscroll"><table class="t"><thead><tr><th>시각</th><th>누가</th><th>내용</th><th class="num">금액</th></tr></thead><tbody>${rows || `<tr><td colspan="4" class="hint">기록이 없어요</td></tr>`}</tbody></table></div>
+      ${r.shop_reason ? `<p class="hint">업체가 고른 이유: ${esc({ discount: "할인 · 이벤트", menu_changed: "메뉴 바뀜", extra: "추가 서비스", other: "그 밖" }[r.shop_reason] || r.shop_reason)}${r.shop_note ? " · " + esc(r.shop_note) : ""}</p>` : ""}
+      <div class="btns"><button class="btn main" data-no>닫기</button></div></div>`;
+    document.body.appendChild(d); d.querySelector("[data-no]").onclick = () => d.remove();
+  }
+
+  const prio = r => ({ disputed: 0, no_visit: 1, amended: 2, agreed: 3, requested: 4 }[r.state] ?? 9) - (r.flags && r.flags.length ? 0.5 : 0);
+  function rowHtml(r) {
+    const b = bk(r.booking_id), s = ST[r.state] || [r.state, "requested"];
+    const flags = (r.flags || []).map(f => `<span class="st cancelled" style="margin-right:4px">${esc(FL[f] || f)}</span>`).join("");
+    const nm = b ? shopName(b) : (typeof shopById === "function" && shopById(r.shop_id) ? shopById(r.shop_id).name.ko : r.shop_id || "-");
+    const exp = r.expected_amount != null ? `${vnd(r.expected_amount)} <small class="hint">${SRC[r.expected_src] || ""}</small>` : `<span class="hint">예상 금액 없음</span>`;
+    const got = r.shop_amount != null ? `<b>${vnd(r.shop_amount)}</b>` : r.state === "requested" ? `<span class="hint">답 기다림</span>` : `<span class="hint">-</span>`;
+    const canOk = r.state === "agreed" || r.state === "amended";
+    const btns = [
+      canOk ? `<button class="btn sm main" data-sq-ok="${r.id}">✅ ${vnd(r.shop_amount)} 확정</button><button class="btn sm" data-sq-fix="${r.id}">고쳐서 확정</button>` : `<button class="btn sm" data-sq-fix="${r.id}">금액 직접 넣어 확정</button>`,
+      `<button class="btn sm" data-sq-link="${r.id}">📋 안내 문구 · 링크 다시 만들기</button>`,
+      b ? `<button class="btn sm" data-sq-open="${r.booking_id}">예약 보기</button>` : "",
+      `<button class="btn sm" data-sq-hist="${r.id}">🕘 이력</button>`,
+      (r.state === "no_visit" || r.state === "disputed" || r.state === "requested") ? `<button class="btn sm danger" data-sq-void="${r.id}">접기</button>` : "",
+    ].join(" ");
+    return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b> <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st ${s[1]}">${s[0]}</span>
+      <small style="display:block">${b ? esc(b.visit_date || "") + " 방문 · " + esc(b.menu_name || "") + " · " + (+b.people || 1) + "명 · " : ""}예상 ${exp} · 업체 입력 ${got} · <span class="${r.notify_state === "no_zalo" || r.notify_state === "failed" ? "err-text" : "hint"}">${NT[r.notify_state] || ""}</span></small>
+      ${flags ? `<div style="margin-top:4px">${flags}</div>` : ""}</div><div class="each-act" style="flex-wrap:wrap">${btns}</div></div>`;
+  }
+
+  async function mount() {
+    const tab = document.getElementById("tab-settle"); if (!tab) return;
+    let box = document.getElementById("sreqBox");
+    if (!box) { box = document.createElement("div"); box.id = "sreqBox"; tab.insertBefore(box, tab.firstChild); }
+    box.innerHTML = `<h2 class="sec">📝 업체 금액 확인 <small>방문 완료 뒤 업체가 확인한 금액을 확정해야 정산에 들어가요</small></h2><p class="hint">불러오는 중…</p>`;
+    try { await load(); } catch (e) { SREQ = []; }
+    if (!document.body.contains(box)) return;
+    if (NOTABLE) { box.innerHTML = `<h2 class="sec">📝 업체 금액 확인</h2><p class="hint">DB 에 universe139 를 아직 실행하지 않았어요. 실행하면 이 자리에 확인할 건이 보여요.</p>`; return; }
+    const openR = SREQ.filter(r => open(r) && !(bk(r.booking_id) === null && false)).sort((a, b) => prio(a) - prio(b) || (a.requested_at || "").localeCompare(b.requested_at || ""));
+    const doneN = SREQ.filter(r => r.state === "confirmed").length;
+    box.innerHTML = `<h2 class="sec">📝 업체 금액 확인 <small>${openR.length ? `확인할 건 ${openR.length}건` : "확인할 건이 없어요"}${doneN ? ` · 확정 ${doneN}건` : ""}</small></h2>
+      ${openR.length ? `<div class="each-list">${openR.map(rowHtml).join("")}</div>` : `<div class="todo"><div class="empty">방문 완료 뒤 금액을 기다리는 건이 없어요.</div></div>`}
+      <p class="hint" style="margin:8px 0 18px">관리자가 '방문 완료'를 누르거나 손님이 '다녀왔어요'를 누르면 요청이 만들어져요. Zalo 가 연결된 업체에는 자동으로 안내가 가고, 아닌 업체는 [📋 안내 문구]를 복사해 직접 보내 주세요. 확정하지 않은 건은 정산서 · 건별 정산에 들어가지 않아요.</p>`;
+    const by = id => SREQ.find(r => r.id === id);
+    const on = (sel, fn) => box.querySelectorAll(sel).forEach(x => x.onclick = () => fn(x));
+    on("[data-sq-ok]", x => { const r = by(x.dataset.sqOk); if (!r) return; const hi = (r.flags || []).length;
+      const go = () => confirmReq(r, null, ""); hi ? confirmBox(`이상 신호가 있어요 (${(r.flags || []).map(f => FL[f] || f).join(" · ")}). 그래도 ${vnd(r.shop_amount)} 로 확정할까요?`, go, "업체와 통화로 확인한 뒤 확정하세요. 고치려면 '고쳐서 확정'을 눌러요.", "확정", false) : go(); });
+    on("[data-sq-fix]", async x => { const r = by(x.dataset.sqFix); if (!r) return; const v = await ask("금액을 확정해요", "업체와 확인한 실제 결제 금액을 넣어 주세요. 이 금액이 정산에 들어가요.", r.shop_amount != null ? r.shop_amount : r.expected_amount, true); if (v) confirmReq(r, v.amount, v.note); });
+    on("[data-sq-link]", x => { const r = by(x.dataset.sqLink); if (r) confirmBox("안내 링크를 새로 만들까요?", () => makeLink(r), "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
+    on("[data-sq-open]", x => openBooking(x.dataset.sqOpen));
+    on("[data-sq-hist]", x => { const r = by(x.dataset.sqHist); if (r) history(r); });
+    on("[data-sq-void]", x => { const r = by(x.dataset.sqVoid); if (r) confirmBox("이 요청을 접을까요?", async () => { const e = await sb.rpc("settle_void", { p_req: r.id, p_note: null }); if (e.error) { toast("접지 못했어요 (" + e.error.message + ")", 5000); return; } await load(true); mount(); toast("접었어요 · 예약 상태는 예약관리에서 따로 바꿔 주세요"); }, "방문하지 않은 건 등을 정산 확인에서 빼요. 예약 상태(노쇼 · 취소)는 바뀌지 않아요.", "접기", false); });
+    // 건별 정산 줄: 확인이 안 끝난 예약은 입금 확인 대신 상태를 보여 줘요
+    tab.querySelectorAll(".each-row").forEach(row => {
+      const btn = row.querySelector("[data-ebk],[data-eok],[data-ecopy]"); if (!btn) return;
+      const id = btn.dataset.ebk || btn.dataset.eok || btn.dataset.ecopy, r = window.sreqPend(id); if (!r) return;
+      const act = row.querySelector(".each-act"); if (act) act.innerHTML = `<span class="st requested">금액 확인 대기</span> <small class="hint">위 '업체 금액 확인'에서 확정해 주세요</small>`;
+    });
+  }
+  window.sreqMount = mount;
+  window.sreqLoad = load;
+})();

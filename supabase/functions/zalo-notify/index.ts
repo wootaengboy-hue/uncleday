@@ -5,6 +5,7 @@
 //  · 비밀값(Supabase → Edge Functions → Secrets): ZALO_NOTIFY_SECRET (직접 정한 긴 글자 · DB settings.zalo_fn.secret 과 같은 값)
 //      ZALO_BOT_TOKEN_1~3 (봇 토큰 · 앞뒤 공백 · 줄바꿈은 자동으로 지워요)
 //  · 보낼지 말지(꺼짐 · 테스트 예약 · 중복 · 한도)는 전부 DB 함수 zalo_claim_send 가 정해요. 이 함수는 글을 만들어 보내고 결과만 알려요.
+//  · settle(방문 뒤 금액 확인 안내)는 일회용 링크 열쇠를 DB(settle_mint_token)에서 받아 글에 넣고, 보낸 결과를 settle_notify_done 으로 적어요
 //  · 글에는 손님 연락처 · 요청사항 · 메모 · 가격이 없고, 예약 답하기 링크(partner.html)만 있어요. 로그에도 글 · 링크 · 토큰을 남기지 않아요.
 //  ⚠ 아래 buildMsg 는 관리자 화면의 shopMsg(admin.js) · shopConfirmMsg(admin-resv.js) 베트남어 글과 같은 모양으로 맞춰 두었어요.
 //    한쪽을 고치면 다른 쪽도 같은 모양으로 고쳐 주세요.
@@ -74,6 +75,16 @@ export function buildMsg(type: string, b: B): string {
   return out.join("\n").slice(0, 2000);
 }
 
+// 방문 뒤 금액 확인 안내 (손님 연락처 · 요청사항 없음 · 일회용 링크 settle.html#열쇠 · 시간을 약속하는 말 없음)
+export function buildSettleMsg(b: B, m: { token: string; expected?: number | null; expected_src?: string | null }): string {
+  const nm = String(b.customer_name || "").replace(/\S+@\S+/g, "").replace(/\+?\d[\d\s().-]{5,}\d/g, "").trim() || "-";
+  const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-", t = b.visit_time || "-";
+  const out = [`[Uncle Day] 💰 Xác nhận số tiền · ${b.code}`, `📅 ${d} lúc ${t}`, ...menuLines(b).map((x) => "💆 " + x), `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`];
+  if (m.expected && m.expected_src === "menu") out.push(`💵 Giá theo bảng giá: ${Number(m.expected).toLocaleString("en-US")} ₫`);
+  out.push("👉 Vui lòng bấm link để xác nhận số tiền khách đã thanh toán (hoặc báo khách không đến):", `${SITE}/settle.html#${m.token}`);
+  return out.join("\n").slice(0, 2000);
+}
+
 export const TEST_MSG = "[Uncle Day] 🔔 Tin nhắn thử nghiệm. Nếu bạn thấy tin này, kết nối thông báo đặt lịch đã hoạt động.";
 
 async function sendMessage(token: string, chatId: string, text: string): Promise<{ ok: boolean; err?: string }> {
@@ -101,20 +112,29 @@ export async function handle(req: Request, deps: {
   let body: any = {};
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const type = String(body.event_type || "");
-  if (!["new", "time", "confirmed", "cancelled", "remind15", "test"].includes(type)) return json({ skip: "type" });
+  if (!["new", "time", "confirmed", "cancelled", "remind15", "settle", "test"].includes(type)) return json({ skip: "type" });
   const claim = await deps.rpc("zalo_claim_send", {
     p_type: type, p_booking: body.booking_id ?? null, p_event: body.event_id ?? null, p_shop: body.shop_id ?? null,
   });
   if (claim.error) return json({ error: "claim" }, 500);
   const c = claim.data || {};
   if (c.skip) return json({ skip: c.skip });
-  const text = type === "test" ? TEST_MSG : buildMsg(type, c.booking as B);
+  let text: string;
+  if (type === "test") text = TEST_MSG;
+  else if (type === "settle") {
+    // 열쇠 원문은 이 순간 한 번만 만들어져요 (DB 에는 해시만 남아요 · 로그에도 안 남겨요)
+    const mint = await deps.rpc("settle_mint_token", { p_booking: body.booking_id ?? null });
+    if (mint.error) return json({ error: "mint" }, 500);
+    if (!mint.data || mint.data.skip || !mint.data.token) return json({ skip: "closed" });
+    text = buildSettleMsg(c.booking as B, mint.data);
+  } else text = buildMsg(type, c.booking as B);
   let sent = 0, failed = 0;
   for (const r of c.recipients || []) {
     const res = await deps.send(Number(r.slot), String(r.chat_id), text);
     await deps.rpc("zalo_finish_send", { p_log: r.log_id, p_ok: res.ok, p_err: res.err ?? null });
     if (res.ok) sent++; else failed++;
   }
+  if (type === "settle") await deps.rpc("settle_notify_done", { p_booking: body.booking_id ?? null, p_ok: sent > 0 });
   return json({ sent, failed });
 }
 

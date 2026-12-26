@@ -869,8 +869,9 @@ async function openBooking(id) {
     const patch = { status: st };
     if (st === "visited") {
       const p = num($("paid").value);
-      if (p == null) { toast("손님이 낸 금액을 먼저 넣어 주세요. (모르면 0)", 3500); $("paid").focus(); return; }
-      patch.paid_amount = p; patch.commission_rate = +$("rate").value || 0;
+      // 업체가 정해진 예약은 금액을 비워 둬도 돼요 → 업체에 금액 확인 안내가 가고 정산 탭 '업체 금액 확인'에서 확정해요 (금액을 넣으면 그 금액이 예상 금액이 돼요)
+      if (p == null && !b.shop_id) { toast("손님이 낸 금액을 먼저 넣어 주세요. (모르면 0)", 3500); $("paid").focus(); return; }
+      if (p != null) { patch.paid_amount = p; patch.commission_rate = +$("rate").value || 0; }
     }
     // 누른 순간에 먼저 보여 주고, 저장에 실패하면 원래대로 돌려요
     saving = true;
@@ -1152,6 +1153,7 @@ function drawSettle() {
     confirmBox(`${shopName(b)} · ${b.code} 수수료 ${vnd(b.commission)} 입금을 확인했나요?`, () => rpcThen("settle_one", { p_booking: b.id }, "입금 완료로 바꿨어요 ✅"), "예약이 '정산 완료'로 바뀌고 금액이 잠겨요. 잘못 눌렀으면 '입금 취소'로 되돌릴 수 있어요.", "입금 확인", false); });
   $("tab-settle").querySelectorAll("[data-eundo]").forEach(x => x.onclick = () => confirmBox("건별 입금 확인을 취소할까요?", () => rpcThen("settle_one_undo", { p_id: x.dataset.eundo }, "입금 전으로 되돌렸어요. 예약은 다시 '방문 완료'예요."), "기록은 '취소됨'으로 남아요.", "되돌리기"));
   $("tab-settle").querySelectorAll("[data-void]").forEach(x => x.onclick = () => confirmBox("이 정산서를 취소할까요?", () => rpcThen("settlement_void", { p_id: x.dataset.void }, "정산서를 취소했어요. 예약은 다시 '정산할 내역'으로 돌아가요."), "취소 기록은 남아요.", "정산서 취소"));
+  if (window.sreqMount) sreqMount();   // 📝 업체 금액 확인 (admin-sreq.js)
 }
 // 건별 정산 잘로 알림 (베트남어 + 한국어)
 function eachMsg(b) {
