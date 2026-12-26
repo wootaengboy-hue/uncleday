@@ -568,7 +568,7 @@
 - [티나 스파](https://www.uncleday.com/s/tina-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [하니 헬스 스파 호이안](https://www.uncleday.com/s/hani-health-spa-hoi-an/): 호이안에 있는 스파예요. 특징: 호이안 올드타운, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [라메르 프리미엄 스파 호이안](https://www.uncleday.com/s/lamer-premium-spa-hoi-an/): 호이안에 있는 피부관리 숍이에요. 특징: 호이안 올드타운, 피부관리, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
-- [화이트 오키드 스파](https://www.uncleday.com/s/white-orchid-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 전신 아로마 마사지 등 8가지이고, 가격은 마사지 370,000동부터, 전체 메뉴는 300,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 스파, 호이안 마사지, 페이셜. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
+- [화이트 오키드 스파](https://www.uncleday.com/s/white-orchid-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 전신 아로마 마사지 등 8가지이고, 가격은 마사지 380,000동부터, 전체 메뉴는 300,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 스파, 호이안 마사지, 페이셜. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [캐슬 스파](https://www.uncleday.com/s/castle-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 아로마 마사지 등 8가지이고, 가격은 마사지 380,000동부터, 전체 메뉴는 370,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 스파, 호이안 마사지, 페이셜. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [로지 스파](https://www.uncleday.com/s/rosey-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 전신 아로마 마사지 등 7가지이고, 가격은 400,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 스파, 호이안 마사지, 무료 픽업. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [골든로즈 스파](https://www.uncleday.com/s/golden-rose-spa-hoi-an/): 호이안에 있는 스파예요. 메뉴는 전신 아로마 마사지 등 7가지이고, 가격은 마사지 450,000동부터, 전체 메뉴는 400,000동부터예요 (엉클데이 확인 참고가). 특징: 호이안 스파, 호이안 마사지, 한국어 상담. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
@@ -1089,7 +1089,7 @@ Uncle Day also has English city pages and massage guides for international trave
 
 ## Other languages
 Shop and city pages translated from Uncle Day's own data (shop names, descriptions, menus):
-- 日本語 (ja): [ホーチミン](https://www.uncleday.com/ja/c/hcm/) · [ハノイ](https://www.uncleday.com/ja/c/hanoi/) · [ダナン](https://www.uncleday.com/ja/c/danang/) · [ニャチャン](https://www.uncleday.com/ja/c/nhatrang/) · [ホイアン](https://www.uncleday.com/ja/c/hoian/) · 412 shop pages
+- 日本語 (ja): [ホーチミン](https://www.uncleday.com/ja/c/hcm/) · [ハノイ](https://www.uncleday.com/ja/c/hanoi/) · [ダナン](https://www.uncleday.com/ja/c/danang/) · [ニャチャン](https://www.uncleday.com/ja/c/nhatrang/) · [ホイアン](https://www.uncleday.com/ja/c/hoian/) · [サパ](https://www.uncleday.com/ja/c/sapa/) · [バクニン](https://www.uncleday.com/ja/c/bacninh/) · [ハロン湾](https://www.uncleday.com/ja/c/halong/) · [フエ](https://www.uncleday.com/ja/c/hue/) · [クイニョン](https://www.uncleday.com/ja/c/quynhon/) · [ダラット](https://www.uncleday.com/ja/c/dalat/) · [フーコック](https://www.uncleday.com/ja/c/phuquoc/) · 673 shop pages
 - 简体中文 (zh-CN): [胡志明市](https://www.uncleday.com/zh/c/hcm/) · [河内](https://www.uncleday.com/zh/c/hanoi/) · [岘港](https://www.uncleday.com/zh/c/danang/) · [芽庄](https://www.uncleday.com/zh/c/nhatrang/) · [会安](https://www.uncleday.com/zh/c/hoian/) · 411 shop pages
 - 繁體中文 (zh-TW): [胡志明市](https://www.uncleday.com/zh-tw/c/hcm/) · [河內](https://www.uncleday.com/zh-tw/c/hanoi/) · [峴港](https://www.uncleday.com/zh-tw/c/danang/) · [芽莊](https://www.uncleday.com/zh-tw/c/nhatrang/) · [會安](https://www.uncleday.com/zh-tw/c/hoian/) · 412 shop pages
 - Русский (ru): [Хошимин](https://www.uncleday.com/ru/c/hcm/) · [Ханой](https://www.uncleday.com/ru/c/hanoi/) · [Дананг](https://www.uncleday.com/ru/c/danang/) · [Нячанг](https://www.uncleday.com/ru/c/nhatrang/) · [Хойан](https://www.uncleday.com/ru/c/hoian/) · 409 shop pages
