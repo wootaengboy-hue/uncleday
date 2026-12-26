@@ -236,6 +236,17 @@ document.addEventListener("pointerout", e => { if (e.pointerType !== "mouse") re
 document.addEventListener("focusin", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); });
 document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); else document.querySelectorAll(".day-chart").forEach(dayTipHide); });
 const statSum = (m, kind, shop, day) => (STATS[m] || []).filter(r => r.kind === kind && (shop === undefined || r.shop_id === shop) && (!day || r.day === day)).reduce((t, r) => t + r.n, 0);
+// Supabase 는 한 번에 1,000줄까지만 줘요 → 1,000줄씩 이어 받아 전체를 가져와요 (정렬 기준은 꼭 고유 값으로: 줄이 겹치거나 빠지지 않게)
+async function fetchAll(mk, size = 1000) {
+  const out = [];
+  for (let off = 0, n = 0; n < 200; off += size, n++) {
+    const r = await mk().range(off, off + size - 1);
+    if (r.error) return { data: null, error: r.error };
+    const d = r.data || []; for (const x of d) out.push(x);
+    if (d.length < size) break;
+  }
+  return { data: out, error: null };
+}
 async function loadAll() { BK_HIST = false;   /* 전체 다시 불러오기: 지난 예약도 새로 받아요 */ await Promise.all([loadShops(), loadBookings(), loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {})]); if (!BK_HIST) await loadHistory(); }
 /* 첫 화면에는 업체 + 최근 예약만 기다려요. 나머지(정산 · 후기 · 할 일 · 채팅 · 지난 예약)는 화면이 뜬 뒤 뒤에서 받아요.
    그 데이터가 필요한 탭은 다 올 때까지 '불러오는 중…'을 보이다가 그려요 (BG_TABS). */

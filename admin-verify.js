@@ -39,7 +39,7 @@ const vfHours = h => { const m = String(h || "").match(/(\d{1,2})[:h.]?(\d{2})?\
   const z = (x, y) => String(x % 24).padStart(2, "0") + ":" + (y || "00"); return { open: z(a, m[2]), close: z(b, m[4]) }; };
 
 async function vfLoad() {
-  const r = await sb.from("shop_sources").select("*");
+  const r = await fetchAll(() => sb.from("shop_sources").select("*").order("shop_id"));
   if (r.error) { VF.err = /shop_sources|42P01|PGRST20|schema cache/.test((r.error.message || "") + (r.error.code || "")) ? "setup" : r.error.message; VF.src = []; }
   else { VF.err = ""; VF.src = r.data || []; }
   vfDraw(); if (typeof mqDraw === "function") mqDraw();

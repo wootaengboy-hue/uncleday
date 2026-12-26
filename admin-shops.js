@@ -65,8 +65,8 @@ async function dbSaveShop(s, oldId) {
 }
 async function loadShops() {
   const [a, b, c] = await Promise.all([
-    sb.from("shops").select("id,data,sort,published").order("sort").order("id"),
-    sb.from("shop_private").select("shop_id,notes,commission_rate,contract"),
+    fetchAll(() => sb.from("shops").select("id,data,sort,published").order("sort").order("id")),
+    fetchAll(() => sb.from("shop_private").select("shop_id,notes,commission_rate,contract").order("shop_id")),
     sb.from("settings").select("key,value").eq("key", "cat_imgs")]);
   if (a.error) throw a.error; if (b.error) throw b.error;
   const pv = Object.fromEntries(b.data.map(x => [x.shop_id, x]));
@@ -986,7 +986,7 @@ async function importCSV(file) {
   const keys = header.map(keyOf);
   if (!keys.includes("name.ko") && !keys.includes("name.en") && !keys.includes("id")) { toast("양식이 달라요. '업로드 양식 받기'로 받은 파일을 써 주세요.", 4000); return; }
   const hasAction = keys.includes("action");
-  try { const r = await sb.from("shop_sources").select("shop_id,web,fb"); (r.data || []).forEach(x => BULK_SRC[x.shop_id] = x); } catch (e) {}
+  try { const r = await fetchAll(() => sb.from("shop_sources").select("shop_id,web,fb").order("shop_id")); (r.data || []).forEach(x => BULK_SRC[x.shop_id] = x); } catch (e) {}
   const errs = [], jobs = { C: [], U: [], D: [] }; let skip = 0;
   const seen = new Set();
   rows.slice(1).forEach((r, i) => {
@@ -1110,7 +1110,7 @@ function initShops() {
     const dd = Object.fromEntries(COLS.map(([k]) => [k, ""])); dd.action = "D"; dd.id = "sample-spa";
     saveFile("엉클데이_업체등록양식.csv", csvText([v, u, dd].map(x => COLS.map(([k]) => csvCell(x[k])).join(",")))); };
   if (typeof GMAPS !== "undefined" && GMAPS.key) { $("gpBulk").hidden = false; $("gpBulk").onclick = gplaceBulk; }
-  $("expBtn").onclick = async () => { try { const r = await sb.from("shop_sources").select("shop_id,web,fb"); (r.data || []).forEach(x => BULK_SRC[x.shop_id] = x); } catch (e) {}
+  $("expBtn").onclick = async () => { try { const r = await fetchAll(() => sb.from("shop_sources").select("shop_id,web,fb").order("shop_id")); (r.data || []).forEach(x => BULK_SRC[x.shop_id] = x); } catch (e) {}
     saveFile(`엉클데이_업체목록_${new Date().toISOString().slice(0, 10)}.csv`, csvText(shops.map(toRow))); };
   $("bulkLogBtn").onclick = bulkHistory;
   notice("info", `<details class="grow"><summary style="cursor:pointer"><b>엑셀(CSV) 일괄 등록 쓰는 법 — 캐시바이 상품 업로드와 같은 방식</b></summary><ul style="margin:8px 0 0;padding-left:18px">

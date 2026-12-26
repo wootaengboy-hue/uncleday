@@ -2199,6 +2199,12 @@
       "title": "자동 백업을 표 나눠 받기로 (57014 시간 초과 고침)",
       "status": "done",
       "memo": "universe138: backup_tables · backup_table · backup_done(실행 시간 제한 120초는 이 함수들에만) · DB 의 모든 public 표가 자동 포함(열쇠 · 비밀값 · 세션 · 큰 로그 · 임시 백업 표만 제외) · 제외 목록에만 있고 DB 에 없는 표는 경고 · tools/db-backup.mjs(쪽 2000줄 · 실패 시 쪽 크기 절반 · 3번 재시도 · 한 표라도 못 받으면 실패) · db-backup.yml 수정 · universe138 실행 전에는 예전 방식으로 받고 경고 · 되돌리기 화면 파일 모양 그대로 · 관리자 백업 화면에 표 수 · 경고 · 시험 tools/db-backup-test.mjs 전부 통과 · universe138 실행은 대표님 확인 필요"
+    },
+    {
+      "date": "2026-12-26",
+      "title": "관리자 업체 목록 1,000곳 한도 고침 (이어 받기)",
+      "status": "done",
+      "memo": "원인: Supabase 한 번에 1,000줄 한도(.limit 를 더 크게 써도 1,000줄로 잘림) · admin.js fetchAll(1,000줄씩 이어 받기 · 정렬은 고유값) · 업체(shops) · 업체 비공개 정보(shop_private) · 검수 자료(shop_sources 3곳) · 다국어 번역 업체 목록(admin-i18n) · CSV 내보내기 · 구글 지도 일괄 연결 · 대표사진 보강은 이 목록을 쓰므로 전체 대상 · 시험 tools/fetchall-test.mjs(1,598곳) · 다른 관리자 조회와 손님 화면(live.js) · share-dump.js 도 같은 한도에 걸림 → 대표님 결정 대기 · admin.js admin-shops.js ?v=20261226 · DB 변경 없음"
     }
   ]
 }

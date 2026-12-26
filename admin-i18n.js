@@ -34,7 +34,7 @@ async function i18nSources() {
   for (const [name, root] of Object.entries(roots)) if (root) i18nWalk(root, name, site);
   ["SITE.rates"].forEach(p => Object.keys(site).filter(k => k.startsWith(p)).forEach(k => delete site[k]));
   // 업체: 게시된 업체의 공개 정보만 (비공개 메모 · 계약 정보는 안 보내요)
-  const r = await sb.from("shops").select("id,data,published").eq("published", true);
+  const r = await fetchAll(() => sb.from("shops").select("id,data,published").eq("published", true).order("id"));
   if (r.error) throw r.error;
   const shops = {};
   (r.data || []).forEach(x => { const o = {}; i18nWalk(x.data || {}, "", o); if (Object.keys(o).length) shops[x.id] = o; });
