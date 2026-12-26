@@ -2247,6 +2247,12 @@
         "title": "관리자 페이지 받는 양 줄이기: 1분 새로고침 가벼운 확인 · 채팅 15초 확인 · 변경 횟수 동시 요청",
         "status": "done",
         "memo": "admin.js admin-chat.js admin-resv.js · DB 변경 없음 · 남은 큰 항목: shops 2MB 첫 화면 전 받기 · 지난 예약 select *"
+    },
+    {
+        "date": "2026-12-27",
+        "title": "관리자 첫 화면: 업체 목록을 가벼운 칸만 먼저 받고 전체는 뒤에서 채움",
+        "status": "done",
+        "memo": "admin-shops.js admin.js admin-portal.js · 약 2MB → 약 0.3MB 먼저 · 가벼운 동안 업체 저장 막음 · DB 변경 없음"
     }
   ]
 }

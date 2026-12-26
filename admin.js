@@ -2,6 +2,9 @@
 const RECOVERY = /type=recovery/.test(location.hash);   // 비밀번호 재설정 메일의 링크로 들어왔는지 (주소가 지워지기 전에 확인)
 const ON = typeof SUPA !== "undefined" && SUPA.url && SUPA.key;
 const sb = ON ? supabase.createClient(SUPA.url, SUPA.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }) : null;
+// 업체 표 쓰기 안전장치: 업체 전체를 아직 못 받은 가벼운 상태(SHOPS_LITE)에서는 저장 · 삭제를 막아요 (빠진 칸이 지워지는 것 방지)
+if (sb) { const _from = sb.from.bind(sb); const dead = new Proxy(function () {}, { get: (t, k) => k === "then" ? (f, r) => Promise.resolve({ data: null, error: { message: "업체 정보를 아직 다 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요" } }).then(f, r) : dead, apply: () => dead });
+  sb.from = t => { const q = _from(t); if (t !== "shops") return q; for (const m of ["insert", "upsert", "update", "delete"]) { const f = q[m].bind(q); q[m] = (...a) => (typeof SHOPS_LITE !== "undefined" && SHOPS_LITE ? dead : f(...a)); } return q; }; }
 let ME = { email: "", id: "" };
 // 👷 권한: full = 관리자 전부 · field = 현장 영업 직원 (업체 정보 · 가격 · 사진 · 영업 보드 · 링크 · 매뉴얼만) — universe27
 let ROLE = "full";
@@ -284,11 +287,11 @@ function staleWork() {
   WORK_AT = Date.now();
   loadWork().then(() => { const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select"); if (TAB === "work" && !typing && !document.querySelector(".overlay")) drawWork(); else drawCounts(); }).catch(() => {});
 }
-const BG_TABS = ["dash", "work", "bk", "chat", "crm", "settle", "rv"];
+const BG_TABS = ["dash", "work", "bk", "chat", "crm", "settle", "rv", "shops"];
 function loadRest() {
   BG_BUSY = true;
   BG = (async () => {
-    try { await Promise.all([loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {}), loadHistory()]); await loadTold(); }
+    try { await Promise.all([loadShopsFull(), loadSettles(), loadReviews(), loadWork(), loadThreads().catch(() => {}), loadHistory()]); await loadTold(); }
     catch (e) { toast("일부 데이터를 못 불러왔어요 · 새로고침해 주세요", 5000); }
     BG_BUSY = false;
     if (typeof chatCount === "function") chatCount();
@@ -1716,7 +1719,7 @@ async function afterLogin(session) {
     // 👷 현장 직원은 ⚙️ 계정 화면을 못 보니 로그아웃 버튼도 위에 둬요
     const o = document.createElement("button"); o.id = "myOut"; o.className = "btn sm"; o.type = "button"; o.textContent = "로그아웃"; o.onclick = async () => { await sb.auth.signOut(); location.reload(); }; b.after(o); }
   gate(`<h1>불러오는 중…</h1>`);
-  try { if (IS_FIELD()) { await Promise.all([loadShops(), loadWork(), loadThreads().catch(() => {})]); } else { await Promise.all([loadShops(), loadBookings()]); await loadTold(); loadRest(); } }
+  try { if (IS_FIELD()) { await Promise.all([loadShops(), loadWork(), loadThreads().catch(() => {})]); } else { await Promise.all([loadShopsLite(), loadBookings()]); await loadTold(); loadRest(); } }
   catch (e) { gate(`<h1>불러오지 못했어요</h1><p class="hint" style="text-align:center">${esc(e.message || "")}<br>데이터베이스 설정(schema.sql)을 실행했는지 확인해 주세요.</p>`); started = false; return; }
   $("gate").hidden = true; $("app").hidden = false; $("tabs").hidden = false;
   $("me").textContent = ME.email;

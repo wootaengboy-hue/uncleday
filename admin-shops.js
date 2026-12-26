@@ -63,7 +63,25 @@ async function dbSaveShop(s, oldId) {
   const pv = PRIV[s.id] || { commission_rate: 0, contract: {} };
   r = await sb.from("shop_private").upsert({ shop_id: s.id, notes, commission_rate: +pv.commission_rate || 0, contract: pv.contract || {} }); if (r.error) throw r.error;
 }
+// 첫 화면용 가벼운 업체 목록: 무거운 칸(메뉴 · 소개 · 추천 · 태그 · 주소 · 안내)은 빼고 받아요. 전체는 화면이 뜬 뒤 뒤에서 받아 같은 객체에 채워 넣어요 (loadRest).
+// 가벼운 상태(SHOPS_LITE)에서는 업체 저장을 막아요 — 빠진 칸이 지워지지 않게요.
+let SHOPS_LITE = false;
+const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified"];
+async function loadShopsLite() {
+  const a = await fetchAll(() => sb.from("shops").select("id,sort,published," + LITE_KEYS.map(k => `${k}:data->${k}`).join(",")).order("sort").order("id"));
+  if (a.error) throw a.error;
+  shops = a.data.map(x => { META[x.id] = { published: x.published, sort: x.sort }; const o = { id: x.id }; LITE_KEYS.forEach(k => { if (x[k] != null) o[k] = x[k]; }); return o; });
+  SHOPS_LITE = true;
+}
+async function loadShopsFull() {
+  if (!SHOPS_LITE) return loadShops();
+  const old = new Map(shops.map(s => [s.id, s])); const keep = shops; shops = [];
+  try { await loadShops(); } catch (e) { shops = keep; SHOPS_LITE = true; throw e; }
+  shops = shops.map(n => { const o = old.get(n.id); if (!o) return n; Object.keys(o).forEach(k => delete o[k]); return Object.assign(o, n); });   // 처음 받은 객체를 그대로 두고 칸만 채워요
+  SHOPS_LITE = false;
+}
 async function loadShops() {
+  SHOPS_LITE = false;
   const [a, b, c] = await Promise.all([
     fetchAll(() => sb.from("shops").select("id,data,sort,published").order("sort").order("id")),
     fetchAll(() => sb.from("shop_private").select("shop_id,notes,commission_rate,contract").order("shop_id")),
