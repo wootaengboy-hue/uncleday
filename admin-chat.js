@@ -75,7 +75,18 @@ async function openThread(id) {
   const th = THREADS.find(x => x.id === id);
   if (th && chatUnread(th)) { th.admin_seen_at = new Date().toISOString(); sb.from("chat_threads").update({ admin_seen_at: th.admin_seen_at }).eq("id", id).then(() => {}); chatCount(); }
   await loadMsgs(); drawChat(); if (TAB === "chat") { NAV_QUIET = true; navSync(); NAV_QUIET = false; }
-  clearInterval(CHAT_TIMER); CHAT_TIMER = setInterval(async () => { if (TAB !== "chat" || CHAT_CUR !== id) { clearInterval(CHAT_TIMER); return; } const sig = () => CHAT_MSGS.length + "|" + CHAT_MSGS.filter(m => m.deleted_at).length; const n = sig(); await loadMsgs(); if (sig() !== n) drawThread(); }, 5000);
+  // 열린 대화 새로 보기: 5초마다 '가벼운 확인'(대화 한 줄의 시각 칸 4개)만 · 바뀐 게 있을 때 + 30초마다 한 번만 전체 글을 받아요 · 탭이 안 보이면 멈춤 (사용량 줄이기)
+  clearInterval(CHAT_TIMER); let sigT = "", lastFull = Date.now();
+  CHAT_TIMER = setInterval(async () => {
+    if (TAB !== "chat" || CHAT_CUR !== id) { clearInterval(CHAT_TIMER); return; }
+    if (document.hidden) return;
+    const sig = () => CHAT_MSGS.length + "|" + CHAT_MSGS.filter(m => m.deleted_at).length;
+    let changed = Date.now() - lastFull > 30000;
+    if (!changed) { try { const r = await sb.from("chat_threads").select("last_at,last_from,guest_seen_at,status").eq("id", id).maybeSingle(); const t = r.data ? [r.data.last_at, r.data.last_from, r.data.guest_seen_at, r.data.status].join("|") : ""; if (r.error || !r.data) changed = true; else { if (sigT && t !== sigT) changed = true; sigT = t; } } catch (e) { changed = true; } }
+    if (!changed || CHAT_CUR !== id) return;
+    lastFull = Date.now(); const n = sig(); await loadMsgs(); if (CHAT_CUR === id && sig() !== n) drawThread(); const tt = THREADS.find(x => x.id === id); sigT = tt ? [tt.last_at, tt.last_from, tt.guest_seen_at, tt.status].join("|") : "";
+  }, 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && CHAT_CUR === id) lastFull = 0; });
 }
 async function loadMsgs() {
   if (!CHAT_CUR) return;

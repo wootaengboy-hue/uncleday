@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe142** (다음은 universe143)
+- 마지막 번호: **universe143** (다음은 universe144)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **379**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **380**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -321,6 +321,7 @@
 190. **관리자 첫 화면: 업체 가벼운 불러오기 (2차)** (12/27 대표님 요청 · `admin-shops.js` `admin.js` `admin-portal.js` `?v=20261227b` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 첫 화면 전에는 업체마다 `LITE_KEYS`(이름 · 분야 · 도시 · 사진 · 위치 · 영업시간 · 인증 등 17칸)만 JSON 경로 선택(`name:data->name`)으로 받고(약 2MB → 약 0.3MB 예상), 메뉴 · 소개 · 추천 · 태그 · 주소 · 안내 · 업체 연락처(`shop_private`)는 화면이 뜬 뒤 `loadRest` 가 `loadShopsFull` 로 받아 **같은 객체에 채워 넣어요**(참조 유지) · 가벼운 동안(`SHOPS_LITE`)에는 ① `sb.from('shops')` 의 저장 · 삭제를 막아요(`admin.js` 맨 위 안전장치 · 빠진 칸이 지워지는 것 방지) ② 업체 탭 · 예약 · 대시보드 등은 기존 '불러오는 중…' 대기(`BG_TABS` 에 `shops` 추가) ③ 포털 앱 화면은 다 받은 뒤 열어요(`portalGo`) · 현장 영업 계정은 예전처럼 한 번에 전체 · 새 업체 칸을 첫 화면에서 쓰려면 `LITE_KEYS` 에 더하기 · 시험: 가짜 DB 7개(`tools/shops-lite-test.mjs`) + 쓰기 막기 동작 · ⚠ 실제 관리자 로그인 화면은 못 봄 → 올린 뒤 첫 열기 · 업체 탭 · 예약 확정 창 · 포털 앱 하나를 열어 보고, 네트워크 탭에서 첫 `shops` 요청 크기 확인 · 지난 예약 · 할 일 첫 받기는 이미 화면이 뜬 뒤 뒤에서 받고 있어 그대로 둠
 191. **관리자 업체 목록 페이지 나눠 보기 (1단계)** `universe141` (12/27 대표님 요청 · `admin-shops.js` `admin.js` `admin-portal.js` `admin-imgshrink.js` `admin-verify.js` `admin.html` `?v=20261227c`): 업체 탭이 20 · 50 · 100개씩(기본 20 · 이 브라우저에 기억) · 목록 아래 '전체 N개 중 a-b' · 쪽 번호(« ‹ 1 … 5 › ») · 페이지당 개수 · 정렬(기본 · 이름 · 지역 · 카테고리 · 수수료) · 검색(250ms 쉬었다가) · 지역 · 분야 · 상태 필터는 서버 함수 `shops_page`(SECURITY INVOKER · 직원만 · 목록에 필요한 칸만 · 연락처 없음)가 거르고 잘라 줘요 · 통계 4칸도 서버 숫자 · **업체 자세한 칸(메뉴 · 소개 · 태그 · 주소 · 안내 …)은 그 업체를 열 때(또는 예약 상세 · 직접 등록 · 메뉴 고르기) 그 업체 것만 받아요**(`hydrateShop` · 한꺼번에 30곳이 넘게 읽는 화면은 전체를 받아요 `ensureShopsFull`) · 전체가 필요한 CSV 내보내기 · 올리기 · 전체 백업 · 복원 · 큰 사진 줄이기 · 이미지 검수 도구는 시작할 때 전체를 먼저 받아요 · 아직 못 받은 업체는 저장이 막혀요(빠진 칸이 지워지지 않게) · **universe141 실행 전에는 예전 방식**(전체 받은 뒤 화면에서 거름) · 인덱스 3개 + 이름 검색용 trigram(확장이 없으면 건너뜀) · 시험(테스트 데이터): `tools/shops-page-test.mjs` SQL(PGlite 250곳) · `tools/shops-lite-test.mjs` 채우기 · `tools/shops-pager-test.mjs` 화면 390 · 1440 30개 모두 통과 · ⚠ 대표님 할 일: universe141 실행 → 올린 뒤 관리자 → 업체 탭 쪽 넘기기 · 검색 · 수정 열기 · CSV 내보내기 확인 · 2단계(예약 목록 페이지화)는 아직 안 함 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 192. **관리자 채팅: 손님이 대화로 알려 준 이메일 등록** `universe142` (12/26 대표님 요청 · `admin-chat.js` `admin.html ?v=20261227g` · `privacy.html` 한국어 한 줄 · `tools/chat-email-admin-test.mjs` `tools/chat-email-ui-test.mjs`): 채팅 머리글 아래 📧 줄에서 **관리자(full)만** [＋ 이메일 등록] · [변경] · [해지] (현장 영업 계정은 버튼 없음 · 서버 함수도 `is_admin()`) · 등록 창: 주소 두 번 · 오타 도메인 경고 · 메일 언어 · **'손님이 대화에서 직접 알려 준 주소이고 답변 안내 메일을 받기로 확인했어요' 체크가 있어야 등록** · 문의기록 · 채팅 연락처에 이메일 모양이 있으면 [이 주소로 등록] 제안 버튼만(첫 칸에만 넣고 두 번째 칸은 직접 · 자동 저장 없음) · **등록 직전에 이미 올라온 읽지 않은 답변(3일 안)**은 창에 'N개'로 보여 주고 기본은 등록 직후 한 번 보냄(체크가 있어야 등록되니 동의가 확인된 경우에만 · 끄면 등록 뒤 답변부터) · 해지 창: '손님이 더 받지 않겠다고 했어요' 체크 시 `chat_mail_optout`(주소 해시만)에 기록 → 같은 주소는 관리자가 다시 등록 못 하고 `chat_mail_run` 이 건너뜀 · 메일의 [수신 거부] 링크(`chat_unsub`)도 같은 기록을 남김 · 손님이 채팅에서 직접 다시 남기면 거부가 풀림 · 이력 `chat_email_hist`(날짜 · 행위자 · 등록/변경/해지/수신 거부 · 주소 해시 md5 만 · 원문 없음 · 관리자만 읽음) · `chat_emails.src`('guest'/'admin') `added_by` `added_at` `consent_note` · 슬랙에는 '등록했어요' 한 줄(주소 없음) · **보내는 규칙은 그대로**: 읽지 않은 답변만 · 3분 뒤 ~ 3일 안 · 대화당 24시간 5통 · 주소당 1시간 3통 · 한 번만 · 등록 확인 메일은 이번 범위 밖 · `privacy.html` 영어 · 베트남어는 대표님 확인 뒤 · 시험: SQL(PGlite) 39개 · 화면 25개 (390 · 1440 · 현장) 모두 통과 · 알아 둘 것: 오타 주소로 등록하면 읽지 않은 답변이 곧바로 그 주소로 가고 취소할 수 없음(한 번만 보냄) · 메일 본문은 관리자가 쓴 답변 그대로라 직원이 쓴 연락처도 같이 나감 · universe142 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
+193. **서버 사용량 줄이기 2차** `universe143` (12/26 대표님 요청 · `admin-chat.js` `admin-console.js` `admin.html ?v=20261227h` · `tools/chat-poll-test.mjs`): ① 열린 대화는 5초마다 대화 한 줄의 시각 4칸만 확인(`last_at` `last_from` `guest_seen_at` `status`) · 바뀌었거나 30초가 지나면 그때만 전체 글 + 대화 행을 받음 · 탭이 안 보이면 멈추고 다시 보이면 한 번 새로고침 ② 검색 콘솔 표(`seo_index`)는 `url verdict coverage checked_at last_crawl err` 6칸만 읽음 · 콘솔을 열 때 자동 30개 확인은 마지막 확인이 24시간 넘었을 때만(1시간 → 24시간 · 평소엔 GitHub 매시간 타이머) ③ `universe143`: pg_cron `ud-chatmail` 1분 → 3분마다 · 새 작업 `ud-cron-clean` 이 매일 3일 지난 `cron.job_run_details` 삭제 · pg_cron 꺼져 있으면 안내만 · 시험: 열린 대화 확인 4개 통과(가벼운 확인만 · 바뀌면 전체 · 숨김 0 · 복귀 새로고침) · universe143 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
