@@ -2241,6 +2241,12 @@
         "title": "업체 정산 2단계: 손님 결제 금액 확인(이상 신호 시 + 약 10% 무작위) · 수수료 입금 안내와 [입금했어요] · 관리자 입금 대기 목록",
         "status": "done",
         "memo": "universe140 · zalo-notify settle_pay · settle.js · booking.js · admin-sreq.js · 7일 뒤 한 번 다시 알림(pg_cron ud-settle-pay) · 손님 답은 업체에 안 보이고 정산을 막지 않음"
+    },
+    {
+        "date": "2026-12-27",
+        "title": "관리자 페이지 받는 양 줄이기: 1분 새로고침 가벼운 확인 · 채팅 15초 확인 · 변경 횟수 동시 요청",
+        "status": "done",
+        "memo": "admin.js admin-chat.js admin-resv.js · DB 변경 없음 · 남은 큰 항목: shops 2MB 첫 화면 전 받기 · 지난 예약 select *"
     }
   ]
 }

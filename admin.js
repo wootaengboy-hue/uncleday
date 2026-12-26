@@ -280,7 +280,7 @@ let BG_BUSY = false, BG = Promise.resolve();
 // 홈 · 업무 탭에 들어올 때, 할 일 목록이 1분 넘게 안 새로고쳐졌으면 뒤에서 한 번 다시 받아요 (1분 새로고침은 이 탭들에서만 할 일을 받아서)
 let WORK_AT = Date.now();
 function staleWork() {
-  if (BG_BUSY || IS_FIELD() || Date.now() - WORK_AT < 60000) return;
+  if (BG_BUSY || IS_FIELD() || Date.now() - WORK_AT < 300000) return;
   WORK_AT = Date.now();
   loadWork().then(() => { const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select"); if (TAB === "work" && !typing && !document.querySelector(".overlay")) drawWork(); else drawCounts(); }).catch(() => {});
 }
@@ -1736,17 +1736,25 @@ async function afterLogin(session) {
   udIdlePrefetch();
   // 1분마다 새 예약·후기 확인 (창이 숨겨져 있으면 쉬고, 다시 보이면 한 번 바로 확인해요)
   // 지금 탭에 필요한 것만 다시 받아요: 예약 · 후기는 항상(숫자 배지) · 할 일은 홈 · 업무 탭만 · 방문 통계는 대시보드만
-  let lastLive = Date.now(), liveBusy = false;
+  let lastLive = Date.now(), liveBusy = false, LIVE_SIG = null;
   const refreshLive = async () => {
     if (document.hidden || $("layer").innerHTML || BG_BUSY || liveBusy) return;
     liveBusy = true; lastLive = Date.now();
     try {
       const before = BOOKINGS.length, rvBefore = RVS.length;
       if (IS_FIELD()) { try { await Promise.all([loadWork(), loadThreads().catch(() => {})]); } catch (e) {} if (typeof chatCount === "function") chatCount(); if (TAB === "work" && !document.querySelector(".overlay")) showTab(TAB); else if (TAB === "chat" && !CHAT_CUR && !document.querySelector(".overlay")) drawChat(); return; }
-      const jobs = [loadBookings(), loadReviews()];
+      // 가벼운 확인 먼저: 예약 기록(booking_events)의 마지막 번호 · 후기 개수가 그대로면 예약 · 후기 전체를 다시 받지 않아요 (5분에 한 번은 안전하게 전부 받아요)
+      let same = false, evId = null, rvN = null;
+      try {
+        const [e, v] = await Promise.all([sb.from("booking_events").select("id").order("id", { ascending: false }).limit(1), sb.from("reviews").select("id", { count: "exact", head: true })]);
+        if (!e.error && !v.error) { evId = e.data && e.data[0] ? e.data[0].id : 0; rvN = v.count; same = !!LIVE_SIG && LIVE_SIG.ev === evId && LIVE_SIG.rv === rvN && Date.now() - LIVE_SIG.at < 300000; }
+      } catch (x) { same = false; }
+      const jobs = [];
+      if (!same) { jobs.push(loadBookings(), loadReviews()); if (evId != null) LIVE_SIG = { ev: evId, rv: rvN, at: Date.now() }; }
       if (TAB === "dash") jobs.push(loadStats(vnMonth(), true));
-      if (TAB === "home" || TAB === "work") { jobs.push(loadWork()); WORK_AT = Date.now(); }
-      try { await Promise.all(jobs); await loadTold(); } catch (e) { return; }
+      if ((TAB === "home" || TAB === "work") && Date.now() - WORK_AT > 300000) { jobs.push(loadWork()); WORK_AT = Date.now(); }   // 할 일 · 리드 · 메모 전체는 5분에 한 번
+      try { await Promise.all(jobs); if (!same) await loadTold(); } catch (e) { return; }
+      if (!jobs.length) return;
       if (BOOKINGS.length > before) toast(`🔔 새 예약 ${BOOKINGS.length - before}건이 들어왔어요`, 5000);
       if (RVS.length > rvBefore) toast(`⭐ 새 후기가 들어왔어요`, 4000);
       const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select");

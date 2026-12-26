@@ -21,11 +21,9 @@ const PRE_TODO = ["notSent", "shopOk", "noReply", "rejected", "resWait"];   // �
 // 변경 횟수: booking_flags 와 같은 규칙 (처음 확정한 뒤 날짜 · 시간 · 인원이 바뀐 기록)
 async function loadChN() {
   const ids = Object.keys(FLAGS).filter(id => FLAGS[id].ch), rows = [];
-  for (let i = 0; i < ids.length; i += 50) {
-    const r = await sb.from("booking_events").select("id,booking_id,action,detail").in("booking_id", ids.slice(i, i + 50)).in("action", ["created", "edit", "status"]).order("id", { ascending: true }).limit(1000);
-    if (r.error) { console.error(r.error); return; }
-    rows.push(...r.data);
-  }
+  const parts = []; for (let i = 0; i < ids.length; i += 50) parts.push(ids.slice(i, i + 50));
+  const got = await Promise.all(parts.map(c => sb.from("booking_events").select("id,booking_id,action,detail").in("booking_id", c).in("action", ["created", "edit", "status"]).order("id", { ascending: true }).limit(1000)));   // 묶음을 한꺼번에 요청해요 (예전엔 하나씩 차례로)
+  for (const r of got) { if (r.error) { console.error(r.error); return; } rows.push(...r.data); }
   const first = {}, n = {};
   rows.sort((a, b) => a.id - b.id).forEach(e => {
     const d = e.detail || {}, k = e.booking_id;

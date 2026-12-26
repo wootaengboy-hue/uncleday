@@ -1,5 +1,6 @@
 /* 💬 사이트 채팅 (관리자) — 손님이 사이트·예약확인증에서 보낸 대화에 답해요 */
 let CM_INFO_OPEN = false;   // 📱 [정보 ▾] 를 펼쳐 두었는지 (대화를 바꿔도 유지)
+let CHAT_SIG = "", CHAT_FULL_AT = 0;
 let THREADS = [], CHAT_CUR = null, CHAT_MSGS = [], CHAT_TIMER = null, CHAT_READY = true;
 const chatUnread = th => th.last_from === "guest" && (!th.admin_seen_at || th.admin_seen_at < th.last_at);
 const chatPhone = c => { c = String(c || ""); if (/[a-z]/i.test(c)) return ""; const n = c.replace(/[^\d+]/g, ""); return n.replace("+", "").length >= 9 ? n : ""; };
@@ -378,7 +379,12 @@ function drawThread() {
 setInterval(async () => {
   if (typeof sb === "undefined" || document.hidden || !ME || !ME.id) return;
   const before = new Set(THREADS.filter(chatUnread).map(x => x.id + x.last_at));
-  try { await loadThreads(); } catch (e) { return; }
+  // 가벼운 확인: 대화 번호 · 마지막 시각 · 읽은 시각만 받아 달라졌을 때만 전체를 다시 받아요 (15초마다 300줄 전체 + 이름 조회를 받던 것)
+  try {
+    const sg = await sb.from("chat_threads").select("id,last_at,last_from,guest_seen_at,admin_seen_at,status").order("last_at", { ascending: false }).limit(300);
+    if (!sg.error && sg.data) { const k = JSON.stringify(sg.data); if (k === CHAT_SIG && Date.now() - CHAT_FULL_AT < 300000) return; CHAT_SIG = k; }
+    CHAT_FULL_AT = Date.now(); await loadThreads();
+  } catch (e) { return; }
   const fresh = THREADS.filter(chatUnread).filter(x => !before.has(x.id + x.last_at));
   chatCount();
   if (fresh.length && before.size + fresh.length > 0) toast(`💬 새 채팅: ${chatName(fresh[0])} — ${String(fresh[0].last_body || "").slice(0, 30)}`, 5000);
