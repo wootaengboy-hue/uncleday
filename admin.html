@@ -209,6 +209,7 @@ code{background:#f1f3f5;border-radius:5px;padding:1px 5px;font-size:12px}
 }
 
 /* ===== 탭 ===== */
+body:has(#tabs[hidden]) #accBtn,.role-field #accBtn{display:none}#accBtn.on{border-color:var(--main);color:var(--main);background:#fff6ec}
 .tabs{display:flex;gap:4px;max-width:1180px;margin:0 auto;padding:0 16px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{border:0;background:none;padding:10px 14px 11px;font-weight:700;color:var(--sub);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;position:relative}
@@ -1092,6 +1093,7 @@ textarea.ed-ta:focus{overflow:auto}
   <span class="grow"></span>
   <span class="bell-wrap"><button class="bell" id="bell" hidden title="알림">🔔<span class="cnt" id="cntBell"></span></button><div class="noti" id="noti" hidden></div></span>
   <span class="me" id="me"></span>
+  <button class="btn" id="accBtn" data-tab="acc" type="button">⚙️ 계정</button>
   <a class="btn" href="./" target="_blank" rel="noopener">사이트 보기</a>
 </div>
 <nav class="tabs" id="tabs" hidden>
@@ -1108,7 +1110,6 @@ textarea.ed-ta:focus{overflow:auto}
   <button data-tab="syn">🔎 검색어</button>
   <button data-tab="rv">⭐ 후기<span class="cnt" id="cntRv"></span></button>
   <button data-tab="uni">🌌 유니버스</button>
-  <button data-tab="acc">⚙️ 계정</button>
 </nav></header>
 
 <div id="gate" class="login-card"><h1>불러오는 중…</h1></div>
@@ -1197,7 +1198,7 @@ textarea.ed-ta:focus{overflow:auto}
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
 window.UD_V = {"admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261227c", "admin-verify": "20261227c", "admin-contract-default": "20261222a", "admin-contract": "20261222b", "admin-esign": "20261222d", "admin-atm": "20261224a", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261224b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261113d", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s"};
 </script>
-<script src="admin.js?v=20261227c"></script>
+<script src="admin.js?v=20261227d"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>

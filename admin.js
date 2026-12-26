@@ -373,7 +373,7 @@ const udEnsure = n => UD_LAZY.ensure(n).catch(e => { toast("기능을 불러오�
 function showTab(t) {
   if (IS_FIELD() && !FIELD_TABS.includes(t)) t = "home";
   TAB = t;
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("#tabs button, #accBtn").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== t);
   navSync();
   const lazyDraw = (g, fn) => () => { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; udEnsure(g).then(() => { if (TAB === t) fn(); }).catch(() => {}); };
@@ -1726,7 +1726,7 @@ async function afterLogin(session) {
   $("gate").hidden = true; $("app").hidden = false; $("tabs").hidden = false;
   $("me").textContent = ME.email;
   initShops();
-  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+  document.querySelectorAll("#tabs button, #accBtn").forEach(b => b.onclick = () => showTab(b.dataset.tab));
   // 왼쪽 위 로고 · '관리자' → 관리자 첫 화면(포털 홈). 손님 사이트는 오른쪽 '사이트 보기'
   $("logoHome").onclick = e => { e.preventDefault(); PORTAL.view = "home"; try { sessionStorage.setItem("ptView", "home"); } catch (er) {} showTab("home"); window.scrollTo(0, 0); };
   oldResvHash(location.hash.slice(1));
