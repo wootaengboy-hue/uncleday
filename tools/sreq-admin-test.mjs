@@ -13,14 +13,18 @@ window.CALLS = []; window.TOASTS = []; window.COPIED = [];
 const toast = m => TOASTS.push(m); const copy = (t) => COPIED.push(t);
 const BOOKINGS = [{ id: "b1", shop_id: "s1", code: "UD-1", visit_date: "2026-12-20", visit_time: "15:00", menu_name: "발 마사지", people: 2, status: "visited" },
   { id: "b2", shop_id: "s1", code: "UD-2", visit_date: "2026-12-21", visit_time: "11:00", menu_name: "페이셜", people: 1, status: "visited" },
+  { id: "b5", shop_id: "s1", code: "UD-5", visit_date: "2026-12-10", visit_time: "10:00", menu_name: "바디", people: 1, status: "visited", commission: 32000 },
+  { id: "b6", shop_id: "s1", code: "UD-6", visit_date: "2026-12-11", visit_time: "10:00", menu_name: "바디", people: 1, status: "visited", commission: 20000 },
   { id: "b3", shop_id: "s1", code: "UD-3", visit_date: "2026-12-22", visit_time: "11:00", menu_name: "바디", people: 1, status: "visited" }];
 const TEST_BK = []; const shops = [{ id: "s1", name: { ko: "시험 마사지" } }]; const shopById = id => shops.find(s => s.id === id); const shopName = b => "시험 마사지";
 function openBooking(id) { CALLS.push(["open", id]); } async function loadBookings() { CALLS.push(["loadBookings"]); } function drawSettle() { CALLS.push(["drawSettle"]); }
 function confirmBox(m, yes) { CALLS.push(["confirm", m]); yes(); }
 const REQ = [
- { id: "r1", booking_id: "b1", shop_id: "s1", state: "amended", flags: ["lower_fixed"], expected_amount: 300000, expected_src: "menu", shop_amount: 250000, shop_reason: "discount", shop_note: "10% 할인", notify_state: "sent", requested_at: "2026-12-20T10:00:00Z" },
+ { id: "r1", booking_id: "b1", shop_id: "s1", state: "amended", flags: ["lower_fixed", "cust_diff"], cust_state: "diff", cust_amount: 200000, expected_amount: 300000, expected_src: "menu", shop_amount: 250000, shop_reason: "discount", shop_note: "10% 할인", notify_state: "sent", requested_at: "2026-12-20T10:00:00Z" },
  { id: "r2", booking_id: "b2", shop_id: "s1", state: "requested", flags: [], expected_amount: null, expected_src: null, shop_amount: null, notify_state: "no_zalo", requested_at: "2026-12-21T10:00:00Z" },
  { id: "r3", booking_id: "b3", shop_id: "s1", state: "disputed", flags: ["cust_visited", "shop_no_visit"], expected_amount: 100000, expected_src: "ref", shop_amount: null, notify_state: "failed", requested_at: "2026-12-22T10:00:00Z" },
+ { id: "r5", booking_id: "b5", shop_id: "s1", state: "confirmed", flags: [], final_amount: 160000, pay_state: "asked", pay_asked_at: new Date(Date.now() - 9 * 864e5).toISOString(), requested_at: "2026-12-10T10:00:00Z" },
+ { id: "r6", booking_id: "b6", shop_id: "s1", state: "confirmed", flags: [], final_amount: 100000, pay_state: "shop_paid", pay_asked_at: new Date(Date.now() - 1 * 864e5).toISOString(), shop_paid_at: new Date().toISOString(), requested_at: "2026-12-11T10:00:00Z" },
  { id: "r4", booking_id: "b4", shop_id: "s1", state: "confirmed", flags: [], requested_at: "2026-12-01T10:00:00Z" }];
 const q = t => ({ select() { return this; }, order() { return this; }, eq() { return this; }, limit() { return Promise.resolve(${missing} ? { data: null, error: { code: "42P01", message: "relation does not exist" } } : { data: t === "booking_settle_req" ? REQ : [], error: null }); },
   then(f) { return Promise.resolve({ data: t === "booking_settle_hist" ? [{ at: "2026-12-20T10:00:00Z", actor: "시스템", action: "created", old_amount: null, new_amount: 300000 }] : [], error: null }).then(f); } });
@@ -31,7 +35,7 @@ for (const [w, h] of [[390, 800], [1440, 900]]) {
   const ctx = await b.newContext({ viewport: { width: w, height: h } }); const p = await ctx.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
   await p.setContent(page(false)); await p.evaluate(() => sreqMount()); await p.waitForSelector("#sreqBox .each-row");
   const rows = await p.$$eval("#sreqBox .each-row", e => e.map(x => x.innerText));
-  R(`${w} 확인할 건 3건(확정은 빠짐) · 의견 충돌 · 이상 신호 먼저`, rows.length === 3 && rows[0].includes("의견이 달라요") && rows[1].includes("금액 입력됨"), rows.map(x => x.slice(0, 12)).join("|"));
+  R(`${w} 확인할 건 3건 + 입금 대기 2건(확정은 빠짐) · 의견 충돌 · 이상 신호 먼저`, rows.length === 5 && rows[0].includes("의견이 달라요") && rows[1].includes("금액 입력됨"), rows.map(x => x.slice(0, 12)).join("|"));
   R(`${w} 이상 신호 · 예상/입력 금액 · Zalo 상태 표시`, rows[1].includes("가격표보다 낮아요") && rows[1].includes("₫300,000") && rows[1].includes("₫250,000") && rows[1].includes("Zalo 로 보냄") && rows[0].includes("Zalo 실패 · 직접 안내 필요") && rows[2].includes("직접 안내 필요"));
   R(`${w} 옆 넘침 없음`, (await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0);
   R(`${w} 건별 정산 줄: 확인 대기 예약만 입금 확인 버튼이 바뀜`, await p.$eval("[data-eok=b2]", e => false).catch(() => true) && !!(await p.$("[data-eok=b9]")));
@@ -49,6 +53,13 @@ for (const [w, h] of [[390, 800], [1440, 900]]) {
   await p.click(".modal [data-no]");
   await p.click("[data-sq-hist=r1]"); await p.waitForSelector(".modal table"); R(`${w} 이력 창`, (await p.innerText(".modal")).includes("요청 만듦")); await p.click(".modal [data-no]");
   await p.click("[data-sq-void=r3]"); await p.waitForTimeout(100); R(`${w} 접기 → settle_void`, (await p.evaluate(() => CALLS)).some(x => x[0] === "settle_void" && x[1].p_req === "r3"));
+  { const pr = await p.$$eval("#sreqBox .each-row", e => e.map(x => x.innerText)); const pay = pr.filter(x => x.includes("입금")).join("|");
+    R(`${w} 손님 답 칩 · cust_diff 라벨`, pr.some(x => x.includes("₫200,000 라고 답함") && x.includes("손님이 다른 금액이라고 답했어요")));
+    R(`${w} 입금 대기: 수수료 · 9일 · 업체가 알림`, pay.includes("₫32,000") && pay.includes("9일") && pay.includes("아직 입금 확인이 없어요") && pay.includes("업체가 입금했다고 알렸어요") && pay.includes("₫20,000"));
+    await p.click("[data-sq-plink=r5]"); await p.waitForSelector(".modal pre"); const pt = await p.innerText(".modal pre");
+    R(`${w} 입금 안내 문구: 수수료 · 링크 · 연락처 · 계좌 없음 · 시간 약속 없음`, pt.includes("Hoa hồng: 32,000 ₫") && pt.includes("settle.html#" + "d".repeat(64)) && pt.includes("Đã chuyển khoản") && !/010|@|STK|Số tài khoản|1분|24\/7|선착순/.test(pt)); await p.click(".modal [data-no]");
+    await p.click("[data-sq-paid=r5]"); await p.waitForTimeout(150); const so = await p.evaluate(() => CALLS.find(c => c[0] === "settle_one"));
+    R(`${w} [입금 확인] → settle_one(예약)`, so && so[1].p_booking === "b5"); }
   R(`${w} 스크립트 오류 없음`, errs.length === 0, errs.join());
   if (w === 390) await p.screenshot({ path: "작업물/캡처/sreq-admin-390.png", fullPage: true });
   await ctx.close();

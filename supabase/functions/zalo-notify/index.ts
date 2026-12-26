@@ -85,6 +85,16 @@ export function buildSettleMsg(b: B, m: { token: string; expected?: number | nul
   return out.join("\n").slice(0, 2000);
 }
 
+// 수수료 입금 안내 (금액 · 수수료만 · 계좌는 링크 화면에서 · 계약 조건 · 손님 연락처 없음 · 시간을 약속하는 말 없음)
+export function buildPayMsg(b: B, m: { token: string; paid?: number | null; commission?: number | null }, remind: boolean): string {
+  const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-";
+  const f = (n: number | null | undefined) => Number(n || 0).toLocaleString("en-US") + " ₫";
+  const out = [remind ? `[Uncle Day] ⏰ Nhắc: hoa hồng chưa được xác nhận · ${b.code}` : `[Uncle Day] 💳 Hoa hồng cần chuyển khoản · ${b.code}`, `📅 ${d}`];
+  if (m.paid) out.push(`💵 Số tiền khách thanh toán: ${f(m.paid)}`);
+  out.push(`🧾 Hoa hồng: ${f(m.commission)}`, "👉 Vui lòng bấm link để xem thông tin chuyển khoản, sau khi chuyển hãy bấm \"Đã chuyển khoản\":", `${SITE}/settle.html#${m.token}`);
+  return out.join("\n").slice(0, 2000);
+}
+
 export const TEST_MSG = "[Uncle Day] 🔔 Tin nhắn thử nghiệm. Nếu bạn thấy tin này, kết nối thông báo đặt lịch đã hoạt động.";
 
 async function sendMessage(token: string, chatId: string, text: string): Promise<{ ok: boolean; err?: string }> {
@@ -112,7 +122,7 @@ export async function handle(req: Request, deps: {
   let body: any = {};
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const type = String(body.event_type || "");
-  if (!["new", "time", "confirmed", "cancelled", "remind15", "settle", "test"].includes(type)) return json({ skip: "type" });
+  if (!["new", "time", "confirmed", "cancelled", "remind15", "settle", "settle_pay", "test"].includes(type)) return json({ skip: "type" });
   const claim = await deps.rpc("zalo_claim_send", {
     p_type: type, p_booking: body.booking_id ?? null, p_event: body.event_id ?? null, p_shop: body.shop_id ?? null,
   });
@@ -127,6 +137,11 @@ export async function handle(req: Request, deps: {
     if (mint.error) return json({ error: "mint" }, 500);
     if (!mint.data || mint.data.skip || !mint.data.token) return json({ skip: "closed" });
     text = buildSettleMsg(c.booking as B, mint.data);
+  } else if (type === "settle_pay") {
+    const mint = await deps.rpc("settle_mint_token", { p_booking: body.booking_id ?? null, p_pay: true });
+    if (mint.error) return json({ error: "mint" }, 500);
+    if (!mint.data || mint.data.skip || !mint.data.token) return json({ skip: "closed" });
+    text = buildPayMsg(c.booking as B, mint.data, Number(body.event_id) === 2);
   } else text = buildMsg(type, c.booking as B);
   let sent = 0, failed = 0;
   for (const r of c.recipients || []) {
@@ -135,6 +150,7 @@ export async function handle(req: Request, deps: {
     if (res.ok) sent++; else failed++;
   }
   if (type === "settle") await deps.rpc("settle_notify_done", { p_booking: body.booking_id ?? null, p_ok: sent > 0 });
+  if (type === "settle_pay") await deps.rpc("settle_pay_notify_done", { p_booking: body.booking_id ?? null, p_ok: sent > 0 });
   return json({ sent, failed });
 }
 

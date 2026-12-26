@@ -121,6 +121,7 @@ function draw(b) {
     <div class="v-head"><small>${ui("vTitle")}</small><b class="v-code">${esc(b.code)}</b>
       <span class="v-st st-${esc(b.status)}">${ui("st_" + b.status)}</span></div>
     <div class="vh-box" id="vhBox" hidden></div>
+    <div class="sc-box" id="scBox" hidden></div>
     ${ask ? `<div class="vq-box"><b>${ui("vqTitle")}</b><div class="vq-btns"><button class="btn big-btn" type="button" id="vqYes">${ui("vqYes")}</button><button class="btn big-btn vq-no" type="button" id="vqNo">${ui("vqNo")}</button></div></div>` : asked ? `<p class="v-ok vq-thanks">${ui("vqThanks")}</p>` : ""}
     ${checkin ? `<div class="ci-box"><b>📍 ${ui("ciTitle")}</b><p>${ui("ciDesc")}</p><button class="btn big-btn" id="vCheckin">${ui("ciBtn")}</button></div>` : ""}
     ${inside ? `<p class="v-ok">✅ ${ui("ciDone")}</p>` : ""}
@@ -191,7 +192,7 @@ function draw(b) {
   if ($("vRv")) $("vRv").onclick = () => openRv(0);
   if (pbCan) pbInit(b, t);
   if (svCan) svInit(t, s);
-  vhInit(t);
+  vhInit(t); scInit(t);
   if (open) cxInit(t);
   function tpForm(list) {
     return `<div class="tp-pick"><span>${ui("tpRvWho")}</span><div class="tp-chips">${list.map(x => `<button type="button" class="tp-chip ${x.id === tpParam ? "on" : ""}" data-tpid="${esc(x.id)}" aria-pressed="${x.id === tpParam}">${esc(x.name)}</button>`).join("")}</div>
@@ -395,4 +396,21 @@ async function vhInit(t) {
   let n = 0; try { const h = await LIVE.rpc("customer_history", { t }); n = h && h.list ? h.list.length : 0; } catch (e) { return; }
   el.hidden = false;
   el.innerHTML = `<a class="vh-link" href="history.html#${encodeURIComponent(t)}"><span class="vh-ic">📒</span><span><b>${ui("hi_open")}${n ? ` · ${n}` : ""}</b><small>${ui("hi_openD")}</small></span><span class="vh-go">›</span></a>`;
+}
+
+// 방문 뒤 결제 금액 확인 (손님 답은 업체에 안 보이고 정산을 막지 않아요 · 서버가 물어볼 때만 보여요)
+async function scInit(t) {
+  const el = document.getElementById("scBox"); if (!el || typeof LIVE === "undefined" || !LIVE.on) return;
+  let r = null; try { r = await LIVE.rpc("settle_cust_get", { t }); } catch (e) { return; }
+  if (!r || !r.ask || r.amount == null) return;
+  const amt = Number(r.amount).toLocaleString("en-US") + " ₫";
+  el.hidden = false;
+  el.innerHTML = `<b>${esc(ui("scQ").replace("{a}", amt))}</b><div class="sc-btns"><button class="btn big-btn" type="button" id="scYes">${ui("scYes")}</button><button class="btn big-btn sc-no" type="button" id="scNo">${ui("scNo")}</button></div>
+    <div class="sc-form" id="scForm" hidden><label>${ui("scAmt")}<input id="scAmtIn" type="text" inputmode="numeric" autocomplete="off"></label><button class="btn big-btn" type="button" id="scSend">${ui("scSend")}</button></div><p class="sc-err" id="scErr" role="alert"></p>`;
+  const $s = id => document.getElementById(id), done = () => { el.innerHTML = `<p class="v-ok sc-thanks">${esc(ui("scThanks"))}</p>`; };
+  const send = async (same, a, btn) => { btn.disabled = true; $s("scErr").textContent = ""; try { const x = await LIVE.rpc("settle_cust_answer", { t, p_same: same, p_amount: a }); if (x && (x.ok || x.err === "answered")) { done(); return; } } catch (e) { /* 아래 안내 */ } $s("scErr").textContent = ui("scErr"); btn.disabled = false; };
+  $s("scYes").onclick = e => send(true, null, e.currentTarget);
+  $s("scNo").onclick = () => { $s("scForm").hidden = false; $s("scAmtIn").focus(); };
+  $s("scAmtIn").oninput = e => { const d = e.target.value.replace(/[^0-9]/g, ""); e.target.value = d ? Number(d).toLocaleString("en-US") : ""; };
+  $s("scSend").onclick = e => { const d = $s("scAmtIn").value.replace(/[^0-9]/g, ""); if (!d) { $s("scErr").textContent = ui("scErr"); return; } send(false, Number(d), e.currentTarget); };
 }

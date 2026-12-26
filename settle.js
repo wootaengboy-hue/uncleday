@@ -5,6 +5,8 @@
   "use strict";
   const T = {
     vi: {
+      payT: "Chuyển khoản hoa hồng cho Uncle Day", payC: "Hoa hồng cần chuyển", payBank: "Thông tin chuyển khoản", bName: "Ngân hàng", bBranch: "Chi nhánh", bHolder: "Chủ tài khoản", bNo: "Số tài khoản", bCur: "Tiền tệ", payMemo: "Nội dung chuyển khoản: mã đặt lịch {c}",
+      payBtn: "Đã chuyển khoản", payBtnSending: "Đang gửi…", payNone: "Thông tin tài khoản chưa có. Vui lòng liên hệ Uncle Day.", payReported: "Đã báo chuyển khoản. Uncle Day sẽ kiểm tra.", payDone: "Uncle Day đã nhận hoa hồng. Cảm ơn bạn!", payErr: "Không gửi được. Vui lòng thử lại.", copy: "Sao chép", copied: "Đã chép",
       bad: "Không thể mở liên kết", badP: "Liên kết không đúng, đã hết hạn hoặc đã được đóng. Vui lòng liên hệ Uncle Day.",
       title: "Xác nhận số tiền khách thanh toán", sub: "Vui lòng xác nhận để Uncle Day tính hoa hồng chính xác.",
       code: "Mã đặt lịch", shop: "Cơ sở", when: "Ngày giờ", menu: "Dịch vụ", people: "Số người", guest: "Khách",
@@ -20,6 +22,8 @@
       edit: "Sửa lại", closedT: "Đã xác nhận", closedP: "Số tiền đã được xác nhận: {a}.",
     },
     ko: {
+      payT: "엉클데이에 수수료 입금", payC: "입금할 수수료", payBank: "입금 계좌", bName: "은행", bBranch: "지점", bHolder: "예금주", bNo: "계좌번호", bCur: "통화", payMemo: "입금자명 또는 메모: 예약 번호 {c}",
+      payBtn: "입금했어요", payBtnSending: "보내는 중…", payNone: "계좌 정보가 아직 없어요. 엉클데이로 문의해 주세요.", payReported: "입금했다고 알려 주셨어요. 엉클데이가 확인해요.", payDone: "엉클데이가 수수료를 받았어요. 감사합니다!", payErr: "보내지 못했어요. 다시 눌러 주세요.", copy: "복사", copied: "복사됨",
       bad: "링크를 열 수 없어요", badP: "링크가 맞지 않거나 기간이 지났거나 이미 닫혔어요. 엉클데이로 문의해 주세요.",
       title: "손님이 결제한 금액을 확인해 주세요", sub: "수수료를 정확히 계산하기 위해 확인이 필요해요.",
       code: "예약 번호", shop: "업체", when: "날짜 · 시간", menu: "메뉴", people: "인원", guest: "손님",
@@ -35,6 +39,8 @@
       edit: "다시 고치기", closedT: "확인이 끝났어요", closedP: "확인된 금액: {a}.",
     },
     en: {
+      payT: "Pay the commission to Uncle Day", payC: "Commission to pay", payBank: "Bank details", bName: "Bank", bBranch: "Branch", bHolder: "Account holder", bNo: "Account number", bCur: "Currency", payMemo: "Transfer note: booking code {c}",
+      payBtn: "I have transferred", payBtnSending: "Sending…", payNone: "Bank details are not available yet. Please contact Uncle Day.", payReported: "You reported the transfer. Uncle Day will check it.", payDone: "Uncle Day has received the commission. Thank you!", payErr: "Could not send. Please try again.", copy: "Copy", copied: "Copied",
       bad: "This link can't be opened", badP: "The link is incorrect, has expired or has been closed. Please contact Uncle Day.",
       title: "Please confirm the amount the guest paid", sub: "We need this to calculate the commission correctly.",
       code: "Booking code", shop: "Shop", when: "Date & time", menu: "Service", people: "Guests", guest: "Guest",
@@ -79,6 +85,27 @@
       <div class="row"><span>${t("people")}</span><b>${+V.people || 1}</b></div>
       ${V.guest ? `<div class="row"><span>${t("guest")}</span><b>${esc(V.guest)}</b></div>` : ""}</div>`;
   }
+  function payBox() {
+    const p = V.pay; if (!p || !p.commission) return "";
+    if (p.state === "received") return `<div class="ok"><b>${t("payDone")}</b></div>`;
+    const b = p.bank || {}, row = (k, v) => v ? `<div class="row"><span>${t(k)}</span><b>${esc(v)}</b></div>` : "";
+    const rows = row("bName", b.name) + row("bBranch", b.branch) + row("bHolder", b.holder) + (b.no ? `<div class="row"><span>${t("bNo")}</span><b id="bkNo">${esc(b.no)}</b></div>` : "") + row("bCur", b.cur);
+    return `<div class="card"><h1>${t("payT")}</h1><div class="hint">${t("payC")}</div><div class="big">${vnd(p.commission)}</div>
+      ${rows ? `<p class="hint" style="margin-top:12px">${t("payBank")}</p>${rows}${b.no ? `<button type="button" class="alt" id="bCp">${t("copy")}</button>` : ""}<p class="hint">${t("payMemo").replace("{c}", esc(V.code))}</p>` : `<p class="hint">${t("payNone")}</p>`}
+      ${p.state === "shop_paid" ? `<div class="ok"><b>${t("payReported")}</b></div>` : `<div class="err" id="perr" role="alert"></div><button type="button" class="go" id="bPaid">${t("payBtn")}</button>`}</div>`;
+  }
+  function bindPay() {
+    const cp = root.querySelector("#bCp"); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(root.querySelector("#bkNo").textContent); cp.textContent = t("copied"); } catch (e) { /* 복사 못 해도 숫자는 보여요 */ } };
+    const pb = root.querySelector("#bPaid"); if (!pb) return;
+    pb.onclick = async () => {
+      pb.disabled = true; pb.textContent = t("payBtnSending"); const e = root.querySelector("#perr");
+      try { const r = await rpc("settle_paid_report", { p_key: KEY, p_note: null });
+        if (r && r.ok) { V.pay.state = "shop_paid"; draw(); return; }
+        e.textContent = t("payErr");
+      } catch (x) { e.textContent = t("payErr"); }
+      pb.disabled = false; pb.textContent = t("payBtn");
+    };
+  }
   function bad() { root.innerHTML = `<div class="center"><h1>${t("bad")}</h1><p>${t("badP")}</p></div>`; }
   function draw() {
     if (!V) return bad();
@@ -86,7 +113,8 @@
     let h = info();
     if (!V.editable) {
       h += `<div class="ok"><b>${t("closedT")}</b><p style="margin:6px 0 0">${t("closedP").replace("{a}", V.final_amount != null ? vnd(V.final_amount) : "-")}</p></div>`;
-      root.innerHTML = h; return;
+      h += payBox();
+      root.innerHTML = h; bindPay(); return;
     }
     if (MODE === "done") {
       h += `<div class="ok"><b>${t("doneT")}</b><p style="margin:6px 0 0">${sentNo ? t("doneNo") : t("doneP").replace("{a}", vnd(sentAmt))}</p></div><button type="button" class="alt" id="bEdit">${t("edit")}</button>`;

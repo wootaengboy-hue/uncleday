@@ -5,10 +5,14 @@
   "use strict";
   let SREQ = [], loadedAt = 0, NOTABLE = false, loading = null;
   const ST = { requested: ["업체 답 기다림", "requested"], agreed: ["맞아요 · 입력됨", "shop_ok"], amended: ["금액 입력됨", "shop_ok"], no_visit: ["업체: 방문 안 함", "cancelled"], disputed: ["의견이 달라요", "cancelled"], confirmed: ["확정", "settled"], void: ["접음", "cancelled"] };
-  const FL = { zero: "0원", far: "예상 금액과 크게 달라요", lower_fixed: "가격표보다 낮아요", cust_not_visited: "손님: 가지 못했어요", shop_no_visit: "업체: 방문 안 함", cust_visited: "손님: 다녀왔어요" };
+  const FL = { zero: "0원", far: "예상 금액과 크게 달라요", lower_fixed: "가격표보다 낮아요", cust_not_visited: "손님: 가지 못했어요", shop_no_visit: "업체: 방문 안 함", cust_visited: "손님: 다녀왔어요", cust_diff: "손님이 다른 금액이라고 답했어요" };
   const SRC = { menu: "가격표", admin: "관리자 확인", ref: "참고 가격" };
   const NT = { pending: "안내 보내는 중", sent: "Zalo 로 보냄", no_zalo: "직접 안내 필요", failed: "Zalo 실패 · 직접 안내 필요", manual: "직접 안내" };
   const SITE = "https://www.uncleday.com";
+  const PAYST = { asked: "입금 안내함", shop_paid: "업체가 입금했다고 알렸어요" };
+  const payOpen = r => r.state === "confirmed" && (r.pay_state === "asked" || r.pay_state === "shop_paid") && (!bk(r.booking_id) || bk(r.booking_id).status !== "settled");
+  const days = t => t ? Math.max(0, Math.floor((Date.now() - new Date(t).getTime()) / 864e5)) : 0;
+  const custChip = r => r.cust_state === "ok" ? `<span class="st settled" style="margin-right:4px">손님: 맞아요</span>` : r.cust_state === "diff" ? `<span class="st cancelled" style="margin-right:4px">손님: ${r.cust_amount != null ? vnd(r.cust_amount) : "다른 금액"} 라고 답함</span>` : r.cust_state === "pending" ? `<span class="st requested" style="margin-right:4px">손님 확인 중</span>` : "";
   const open = r => r.state !== "confirmed" && r.state !== "void";
   const bk = id => (typeof BOOKINGS !== "undefined" && BOOKINGS.find(b => b.id === id)) || (typeof TEST_BK !== "undefined" && TEST_BK.find(b => b.id === id)) || null;
   window.sreqPend = id => SREQ.find(r => r.booking_id === id && open(r)) || null;
@@ -50,6 +54,12 @@
     const exp = r.expected_amount && r.expected_src === "menu" ? `\n💵 Giá theo bảng giá: ${Number(r.expected_amount).toLocaleString("en-US")} ₫` : "";
     return `[Uncle Day] 💰 Xác nhận số tiền · ${b ? b.code : ""}\n📅 ${d} lúc ${b && b.visit_time || "-"}\n💆 ${nm}\n👥 Số người: ${b ? b.people : "-"}${exp}\n👉 Vui lòng bấm link để xác nhận số tiền khách đã thanh toán (hoặc báo khách không đến):\n${link}\n—\n[엉클데이] 방문하신 손님의 결제 금액을 위 링크에서 확인해 주세요.`;
   }
+  // 수수료 입금 안내 문구 (베트남어 + 한국어 · 계좌는 링크 화면에서 · 손님 연락처 없음 · 시간 약속 없음)
+  function payMsg(r, b, token) {
+    const d = b && b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-", f = n => Number(n || 0).toLocaleString("en-US") + " ₫";
+    const com = b && b.commission != null ? b.commission : null;
+    return `[Uncle Day] 💳 Hoa hồng cần chuyển khoản · ${b ? b.code : ""}\n📅 ${d}${r.final_amount != null ? `\n💵 Số tiền khách thanh toán: ${f(r.final_amount)}` : ""}${com != null ? `\n🧾 Hoa hồng: ${f(com)}` : ""}\n👉 Vui lòng bấm link để xem thông tin chuyển khoản, sau khi chuyển hãy bấm "Đã chuyển khoản":\n${SITE}/settle.html#${token}\n—\n[엉클데이] 위 링크에서 입금 계좌를 확인하고, 입금한 뒤 '입금했어요'를 눌러 주세요.`;
+  }
   function showMsg(text, token) {
     const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 75;
     d.innerHTML = `<div class="modal" style="width:min(560px,calc(100% - 32px))"><h2>📋 정산 금액 안내 문구</h2>
@@ -64,7 +74,21 @@
   async function makeLink(r) {
     const x = await sb.rpc("settle_link", { p_booking: r.booking_id });
     if (x.error) { toast("링크를 만들지 못했어요 (" + x.error.message + ")", 5000); return; }
-    await load(true); showMsg(msg(r, bk(r.booking_id), x.data.token), x.data.token); mount();
+    await load(true); showMsg(r.state === "confirmed" ? payMsg(r, bk(r.booking_id), x.data.token) : msg(r, bk(r.booking_id), x.data.token), x.data.token); mount();
+  }
+  async function payOk(r) {
+    const x = await sb.rpc("settle_one", { p_booking: r.booking_id, p_memo: null });
+    if (x.error) { toast("입금 확인을 하지 못했어요 (" + x.error.message + ")", 5000); return; }
+    toast("입금 확인했어요 ✅ 정산 완료로 바뀌었어요");
+    await Promise.all([load(true), typeof loadBookings === "function" ? loadBookings() : 0]);
+    if (typeof drawSettle === "function") drawSettle(); else mount();
+  }
+  function payRow(r) {
+    const b = bk(r.booking_id), nm = b ? shopName(b) : (typeof shopById === "function" && shopById(r.shop_id) ? shopById(r.shop_id).name.ko : r.shop_id || "-");
+    const com = b && b.commission != null ? vnd(b.commission) : "-", n = days(r.pay_asked_at), late = r.pay_state === "asked" && n >= 7;
+    return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b> <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st ${r.pay_state === "shop_paid" ? "shop_ok" : "requested"}">${PAYST[r.pay_state]}</span>
+      <small style="display:block">수수료 <b>${com}</b> · 손님 결제 ${r.final_amount != null ? vnd(r.final_amount) : "-"} · ${r.pay_state === "shop_paid" ? "업체가 알린 날 " + esc(dt(r.shop_paid_at)) : "안내한 지 " + n + "일"}${late ? ` · <span class="err-text">아직 입금 확인이 없어요</span>` : ""}</small></div>
+      <div class="each-act" style="flex-wrap:wrap"><button class="btn sm main" data-sq-paid="${r.id}">💳 입금 확인</button><button class="btn sm" data-sq-plink="${r.id}">📋 입금 안내 문구</button>${b ? `<button class="btn sm" data-sq-open="${r.booking_id}">예약 보기</button>` : ""}</div></div>`;
   }
   async function confirmReq(r, amount, note) {
     const x = await sb.rpc("settle_confirm", { p_req: r.id, p_amount: amount, p_note: note || null });
@@ -102,7 +126,7 @@
     ].join(" ");
     return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b> <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st ${s[1]}">${s[0]}</span>
       <small style="display:block">${b ? esc(b.visit_date || "") + " 방문 · " + esc(b.menu_name || "") + " · " + (+b.people || 1) + "명 · " : ""}예상 ${exp} · 업체 입력 ${got} · <span class="${r.notify_state === "no_zalo" || r.notify_state === "failed" ? "err-text" : "hint"}">${NT[r.notify_state] || ""}</span></small>
-      ${flags ? `<div style="margin-top:4px">${flags}</div>` : ""}</div><div class="each-act" style="flex-wrap:wrap">${btns}</div></div>`;
+      ${flags || custChip(r) ? `<div style="margin-top:4px">${custChip(r)}${flags}</div>` : ""}</div><div class="each-act" style="flex-wrap:wrap">${btns}</div></div>`;
   }
 
   async function mount() {
@@ -114,9 +138,11 @@
     if (!document.body.contains(box)) return;
     if (NOTABLE) { box.innerHTML = `<h2 class="sec">📝 업체 금액 확인</h2><p class="hint">DB 에 universe139 를 아직 실행하지 않았어요. 실행하면 이 자리에 확인할 건이 보여요.</p>`; return; }
     const openR = SREQ.filter(r => open(r) && !(bk(r.booking_id) === null && false)).sort((a, b) => prio(a) - prio(b) || (a.requested_at || "").localeCompare(b.requested_at || ""));
+    const payR = SREQ.filter(payOpen).sort((a, b) => (a.pay_asked_at || "").localeCompare(b.pay_asked_at || ""));
     const doneN = SREQ.filter(r => r.state === "confirmed").length;
     box.innerHTML = `<h2 class="sec">📝 업체 금액 확인 <small>${openR.length ? `확인할 건 ${openR.length}건` : "확인할 건이 없어요"}${doneN ? ` · 확정 ${doneN}건` : ""}</small></h2>
       ${openR.length ? `<div class="each-list">${openR.map(rowHtml).join("")}</div>` : `<div class="todo"><div class="empty">방문 완료 뒤 금액을 기다리는 건이 없어요.</div></div>`}
+      ${payR.length ? `<h2 class="sec" style="margin-top:18px">💳 수수료 입금 대기 <small>${payR.length}건 · 은행에서 입금을 확인한 뒤 [입금 확인]을 눌러요</small></h2><div class="each-list">${payR.map(payRow).join("")}</div>` : ""}
       <p class="hint" style="margin:8px 0 18px">관리자가 '방문 완료'를 누르거나 손님이 '다녀왔어요'를 누르면 요청이 만들어져요. Zalo 가 연결된 업체에는 자동으로 안내가 가고, 아닌 업체는 [📋 안내 문구]를 복사해 직접 보내 주세요. 확정하지 않은 건은 정산서 · 건별 정산에 들어가지 않아요.</p>`;
     const by = id => SREQ.find(r => r.id === id);
     const on = (sel, fn) => box.querySelectorAll(sel).forEach(x => x.onclick = () => fn(x));
@@ -124,6 +150,8 @@
       const go = () => confirmReq(r, null, ""); hi ? confirmBox(`이상 신호가 있어요 (${(r.flags || []).map(f => FL[f] || f).join(" · ")}). 그래도 ${vnd(r.shop_amount)} 로 확정할까요?`, go, "업체와 통화로 확인한 뒤 확정하세요. 고치려면 '고쳐서 확정'을 눌러요.", "확정", false) : go(); });
     on("[data-sq-fix]", async x => { const r = by(x.dataset.sqFix); if (!r) return; const v = await ask("금액을 확정해요", "업체와 확인한 실제 결제 금액을 넣어 주세요. 이 금액이 정산에 들어가요.", r.shop_amount != null ? r.shop_amount : r.expected_amount, true); if (v) confirmReq(r, v.amount, v.note); });
     on("[data-sq-link]", x => { const r = by(x.dataset.sqLink); if (r) confirmBox("안내 링크를 새로 만들까요?", () => makeLink(r), "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
+    on("[data-sq-paid]", x => { const r = by(x.dataset.sqPaid); if (r) confirmBox("입금을 확인했나요?", () => payOk(r), "은행 거래 내역에서 수수료가 들어온 것을 확인한 뒤 눌러요. 이 예약이 '정산 완료'로 바뀌어요.", "입금 확인", false); });
+    on("[data-sq-plink]", x => { const r = by(x.dataset.sqPlink); if (r) confirmBox("입금 안내 링크를 새로 만들까요?", () => makeLink(r), "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
     on("[data-sq-open]", x => openBooking(x.dataset.sqOpen));
     on("[data-sq-hist]", x => { const r = by(x.dataset.sqHist); if (r) history(r); });
     on("[data-sq-void]", x => { const r = by(x.dataset.sqVoid); if (r) confirmBox("이 요청을 접을까요?", async () => { const e = await sb.rpc("settle_void", { p_req: r.id, p_note: null }); if (e.error) { toast("접지 못했어요 (" + e.error.message + ")", 5000); return; } await load(true); mount(); toast("접었어요 · 예약 상태는 예약관리에서 따로 바꿔 주세요"); }, "방문하지 않은 건 등을 정산 확인에서 빼요. 예약 상태(노쇼 · 취소)는 바뀌지 않아요.", "접기", false); });

@@ -15,7 +15,7 @@ async function run(viewObj, vp, lang, fn) {
   const c = await b.newContext({ viewport: vp, locale: lang === "ko" ? "ko-KR" : lang === "en" ? "en-US" : "vi-VN" }); const p = await c.newPage();
   const errs = []; p.on("pageerror", e => errs.push(e.message));
   await p.route("**/rest/v1/rpc/**", async rt => { const fnn = rt.request().url().split("/rpc/")[1]; const body = JSON.parse(rt.request().postData() || "{}"); calls.push([fnn, body]);
-    let out = { ok: true }; if (fnn === "settle_view") out = viewObj; else if (fnn === "settle_submit") out = body.p_amount > 5e8 ? { ok: false, err: "amount" } : { ok: true, state: "agreed", amount: body.p_amount }; else if (fnn === "settle_no_visit") out = { ok: true, state: "no_visit" };
+    let out = { ok: true }; if (fnn === "settle_view") out = viewObj; else if (fnn === "settle_submit") out = body.p_amount > 5e8 ? { ok: false, err: "amount" } : { ok: true, state: "agreed", amount: body.p_amount }; else if (fnn === "settle_paid_report") out = { ok: true, state: "shop_paid" }; else if (fnn === "settle_no_visit") out = { ok: true, state: "no_visit" };
     await rt.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(out) }); });
   await p.goto(base + "/settle.html#" + KEY); await p.waitForSelector("#root .card, #root .center"); await p.waitForTimeout(150);
   const res = await fn(p, calls, errs); await b.close(); return res;
@@ -62,5 +62,28 @@ await run(view({ state: "confirmed", editable: false, final_amount: 250000 }), {
 });
 await run({ ok: false }, { width: 390, height: 800 }, "ko", async p => {
   const t = await p.innerText("#root"); R("잘못된 · 만료 링크 → 같은 안내 하나", t.includes("링크를 열 수 없어요") && !t.includes("UD-"));
+});
+
+// 수수료 입금 안내 (확정 뒤): 3개 언어 × 3개 폭
+const PAY = { state: "asked", commission: 32000, bank: { name: "Test Bank", branch: "Da Nang", holder: "UNCLE TEST CO", no: "0001112223", cur: "VND" } };
+for (const [vp, nm] of [[{ width: 390, height: 800 }, "390"], [{ width: 320, height: 700 }, "320"], [{ width: 1440, height: 900 }, "1440"]]) for (const lang of ["vi", "ko", "en"]) {
+  await run(view({ state: "confirmed", editable: false, final_amount: 160000, pay: PAY }), vp, lang, async (p, calls) => {
+    await p.evaluate(l => document.querySelector(`#lg button[data-l=${l}]`).click(), lang); await p.waitForTimeout(100);
+    const t = await p.innerText("#root");
+    R(`입금 안내 ${nm} ${lang}: 수수료 · 계좌 · 버튼`, t.includes("32,000 ₫") && t.includes("0001112223") && t.includes("UNCLE TEST CO") && !!(await p.$("#bPaid")) && !/\d\s?%/.test(t));
+    R(`입금 안내 ${nm} ${lang}: 옆 넘침 없음`, (await overflow(p)) <= 0);
+    const st = await p.$eval("#bPaid", e => { const c = getComputedStyle(e); return [c.fontSize, c.fontWeight, e.getBoundingClientRect().height]; });
+    R(`입금 버튼 ${nm} ${lang}: 19px · 800 · 44px 이상`, st[0] === "19px" && +st[1] >= 800 && st[2] >= 44, st.join());
+    R(`시간 약속 문구 없음 ${lang}`, !/(1분|24\/7|선착순|ngay lập tức|24 giờ|instantly|within \d)/i.test(t));
+    if (nm === "390" && lang === "ko") { await p.screenshot({ path: SHOT + "/settle-pay-390-ko.png" }); }
+    await p.click("#bPaid"); await p.waitForSelector("#bPaid", { state: "detached" });
+    R(`[입금했어요] → settle_paid_report 호출 + 보냄 표시 ${nm} ${lang}`, calls.some(c => c.includes("settle_paid_report")) && !(await p.$("#bPaid")));
+  });
+}
+await run(view({ state: "confirmed", editable: false, final_amount: 160000, pay: { ...PAY, state: "received", bank: null } }), { width: 390, height: 800 }, "ko", async p => {
+  const t = await p.innerText("#root"); R("입금 받은 뒤: 완료만 · 계좌 안 보임", t.includes("엉클데이가 수수료를 받았어요") && !t.includes("0001112223") && !(await p.$("#bPaid")));
+});
+await run(view({ state: "confirmed", editable: false, final_amount: 160000, pay: { ...PAY, bank: {} } }), { width: 390, height: 800 }, "ko", async p => {
+  R("계좌 정보 없으면 안내 글", (await p.innerText("#root")).includes("계좌 정보가 아직 없어요"));
 });
 srv.close(); console.log(fail ? "FAILED " + fail : "ALL PASS"); await new Promise(r => setTimeout(r, 300)); process.exit(fail ? 1 : 0);

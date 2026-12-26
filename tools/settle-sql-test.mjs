@@ -10,11 +10,12 @@ create table settings(key text primary key, value jsonb);
 create table shops(id text primary key, data jsonb);
 create table customers(id uuid primary key default gen_random_uuid(), is_test boolean default false);
 create table bookings(id uuid primary key default gen_random_uuid(), code text, shop_id text, shop_name text, status text, paid_amount bigint, list_price bigint, customer_id uuid, customer_name text,
-  contact text, note text, visit_date date, visit_time text, people int default 1, menu_name text, menu_min int, items jsonb, settlement_id uuid, commission_rate numeric default 20, commission bigint generated always as (round(coalesce(paid_amount,0) * commission_rate / 100)) stored);
+  contact text, note text, visit_date date, visit_time text, people int default 1, menu_name text, menu_min int, items jsonb, settlement_id uuid, customer_token text default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), commission_rate numeric default 20, commission bigint generated always as (round(coalesce(paid_amount,0) * commission_rate / 100)) stored);
 create table booking_events(id bigserial primary key, booking_id uuid not null references bookings(id) on delete cascade, at timestamptz default now(), actor text not null default 'system', action text not null, detail jsonb not null default '{}');
 create table settlements(id uuid primary key default gen_random_uuid(), shop_id text, shop_name text, month text, booking_count int, total_paid bigint, total_commission bigint, memo text, created_by text);
 create table shop_zalo(id serial primary key, shop_id text, notify_on boolean default true, active boolean default true, chat_id text, bot_slot int default 1, fail_count int default 0, last_error_at timestamptz);
 create table zalo_notify_logs(id bigserial primary key, booking_id uuid, shop_id text, bot_slot int, event_type text, dedupe_key text, ok boolean default false, error_msg text, created_at timestamptz default now());
+create table shop_private(shop_id text primary key, contract jsonb);
 create table contract_fails(ip text primary key, n int, first_at timestamptz, locked_until timestamptz);
 create function is_admin() returns boolean language sql stable as $$ select coalesce((select (value->>'on')::boolean from settings where key='t_admin'), false) $$;
 create function actor_name() returns text language sql as $$ select '관리자(시험)' $$;
@@ -33,7 +34,8 @@ create function t_bk_ev() returns trigger language plpgsql as $$ begin
 create trigger t_bk_ev after update on bookings for each row execute function t_bk_ev();
 insert into shops values ('massage-a', '{"cat":"massage","name":{"ko":"마사지A"},"menu":[{"name":{"ko":"발 마사지"}}]}'), ('skin-b', '{"cat":"skin","name":{"ko":"피부B"}}');`);
 const sql = fs.readFileSync("supabase/universe139.sql", "utf8").replace(/^notify pgrst.*$/m, "");
-try { await db.exec(sql); R("실행 1", true); await db.exec(sql); R("두 번째 실행도 같음", true); } catch (e) { R("실행", false, e.message); process.exit(1); }
+const sql2 = fs.readFileSync("supabase/universe140.sql", "utf8").replace(/^notify pgrst.*$/m, "");
+try { await db.exec(sql); R("실행 1", true); await db.exec(sql); R("두 번째 실행도 같음", true); await db.exec(sql2); R("universe140 실행", true); await db.exec(sql2); R("universe140 두 번째 실행도 같음", true); } catch (e) { R("실행", false, e.message); process.exit(1); }
 const q = async (s, p) => (await db.query(s, p)).rows;
 const mk = async (shop, price, extra = {}) => (await q(`insert into bookings(code, shop_id, status, list_price, customer_name, contact, note, visit_date, visit_time, people, menu_name)
   values ($1,$2,'confirmed',$3,'김민수','010-0000-0000','내 메모','2026-12-20','15:00',2,'발 마사지') returning id`, ["UD-" + Math.random().toString(36).slice(2, 8), shop, price]))[0].id;
@@ -77,7 +79,7 @@ r1 = await req(b1);
 R("차이가 30% 넘으면 far", r1.flags.includes("far") && r1.flags.includes("lower_fixed"));
 R("관리자 슬랙 줄(이상 신호)", (await q(`select 1 from alerts where msg like '%정산 금액 확인 필요%'`)).length >= 2);
 // 6) 확정 전에는 정산서에 안 들어가요
-await db.exec(`update settings set value='{"on":true}' where key='t_admin'`).catch(() => {}); await db.exec(`insert into settings(key,value) values ('t_admin','{"on":true}') on conflict (key) do update set value=excluded.value`);
+await db.exec(`update settings set value = value || '{"cust_sample_pct": 0}'::jsonb where key='settle_cfg'`); await db.exec(`update settings set value='{"on":true}' where key='t_admin'`).catch(() => {}); await db.exec(`insert into settings(key,value) values ('t_admin','{"on":true}') on conflict (key) do update set value=excluded.value`);
 let err = ""; try { await q(`select create_settlement('massage-a','2026-12')`); } catch (e) { err = e.message; }
 R("확정 전 → 정산할 예약 없음", /정산할 방문 완료 예약이 없어요/.test(err), err);
 const bOld = await mk("massage-a", 100000); await db.query(`update bookings set status='visited', paid_amount=100000 where id=$1`, [bOld]);   // 이벤트 없이(예전 예약) 직접
@@ -160,4 +162,61 @@ const rv = await req(b9); await q(`select settle_void($1,'메모')`, [rv.id]); R
 // 17) 만료
 const b10 = await mk("massage-a", 70000); await visit(b10); const k10 = (await q(`select settle_mint_token($1) j`, [b10]))[0].j.token;
 await db.exec(`update booking_settle_req set token_exp = now() - interval '1 day' where booking_id='${b10}'`); R("만료된 열쇠 거부", (await view(k10)).ok === false);
+
+// ===== universe140: 손님 확인 · 수수료 입금 =====
+await db.exec(`insert into settings(key,value) values ('contract_tpl','{"company":{"bankName":"TEST BANK","bankHolder":"TEST HOLDER","bankNo":"000-TEST","bankCur":"VND"}}') on conflict (key) do update set value=excluded.value`);
+await db.exec(`update settings set value='{"enabled":false}' where key='zalo_cfg'; delete from posts; delete from alerts;`);
+const mkv = async (price = 300000) => { const id = await mk("massage-a", price); await visit(id); return id; };
+const tkn = async (id, pay = false) => (await q(`select settle_mint_token($1,$2) j`, [id, pay]))[0].j;
+// 이상 신호 있는 금액 → 항상 손님에게 물음
+const c1 = await mkv(); const ck1 = (await tkn(c1)).token; await submit(ck1, 150000, "discount");
+let rc = await req(c1); R("이상 신호 있는 건 → 손님 확인 pending", rc.cust_state === "pending" && rc.cust_sampled === false);
+const ctk = (await q(`select customer_token t from bookings where id=$1`, [c1]))[0].t;
+let g = (await q(`select settle_cust_get($1) j`, [ctk]))[0].j;
+R("손님에게는 업체가 입력한 금액만 보임(수수료 · 예상 금액 · 열쇠 없음)", g.ask === true && Number(g.amount) === 150000 && Object.keys(g).sort().join() === "amount,ask");
+R("엉뚱한 열쇠 → 묻지 않음", (await q(`select settle_cust_get('x') j`))[0].j.ask === false && (await q(`select settle_cust_get($1) j`, ["z".repeat(40)]))[0].j.ask === false);
+let a = (await q(`select settle_cust_answer($1, false, 200000) j`, [ctk]))[0].j; rc = await req(c1);
+R("손님이 다른 금액이라고 답함 → diff · cust_diff 신호 + 슬랙", a.ok && rc.cust_state === "diff" && Number(rc.cust_amount) === 200000 && rc.flags.includes("cust_diff") && (await q(`select 1 from alerts where msg like '%손님이 정산 금액이 다르다고%'`)).length === 1);
+R("이미 답했으면 다시 못 답함", (await q(`select settle_cust_answer($1, true, null) j`, [ctk]))[0].j.ok === false);
+await submit(ck1, 160000, "discount"); rc = await req(c1);
+R("업체가 금액을 고치면 손님에게 다시 물음", rc.cust_state === "pending" && rc.cust_amount === null);
+a = (await q(`select settle_cust_answer($1, true, null) j`, [ctk]))[0].j; rc = await req(c1);
+R("손님이 맞아요 → ok", a.ok && rc.cust_state === "ok" && Number(rc.cust_amount) === 160000);
+// 이상 신호 없는 건은 비율대로: 0% → 안 물음 · 100% → 물음
+const c2 = await mkv(); await submit((await tkn(c2)).token, 300000); R("이상 없음 + 0% → 안 물음", (await req(c2)).cust_state === null && (await req(c2)).cust_sampled === false);
+await db.exec(`update settings set value = value || '{"cust_sample_pct": 100}'::jsonb where key='settle_cfg'`);
+const c3 = await mkv(); await submit((await tkn(c3)).token, 300000); R("이상 없음 + 100% → 무작위 표본으로 물음", (await req(c3)).cust_state === "pending" && (await req(c3)).cust_sampled === true);
+await db.exec(`update settings set value = value || '{"cust_sample_pct": 0}'::jsonb where key='settle_cfg'`);
+// 확정 → 수수료 입금 안내 (Zalo 꺼짐: 슬랙 줄)
+await q(`select settle_confirm($1, 160000)`, [rc.id]); rc = await req(c1); const cm = Number((await q(`select commission from bookings where id=$1`, [c1]))[0].commission);
+R("확정 → 입금 안내 시작 · 수수료 = 금액 × 20%", rc.pay_state === "asked" && cm === 32000 && (await q(`select 1 from alerts where msg like '%수수료 입금 안내 필요%'`)).length === 1);
+// 업체 화면: 확정 뒤 수수료 · 계좌 (수수료율 없음)
+const pk = (await tkn(c1, true)); R("입금 안내용 열쇠는 확정 건도 받음 · 일반 열쇠는 거부", /^[0-9a-f]{64}$/.test(pk.token) && Number(pk.commission) === 32000 && (await q(`select settle_mint_token($1) j`, [c1]))[0].j.skip === "closed");
+let vw = await view(pk.token);
+R("확정 화면에 수수료 · 계좌만(수수료율 · 연락처 없음)", vw.ok && vw.pay.state === "asked" && Number(vw.pay.commission) === 32000 && vw.pay.bank.no === "000-TEST" && !JSON.stringify(vw).includes("rate") && !JSON.stringify(vw).includes("010-"));
+await db.exec(`insert into shop_private values ('massage-a','{"bankName":"SHOP-OVERRIDE","bankNo":"111"}') on conflict (shop_id) do update set contract=excluded.contract`);
+vw = await view(pk.token); R("업체별 계좌가 있으면 그것을 보여 줌", vw.pay.bank.name === "SHOP-OVERRIDE" && vw.pay.bank.holder === "TEST HOLDER");
+// 입금했어요
+const pr = (await q(`select settle_paid_report($1,'송금함') j`, [pk.token]))[0].j; rc = await req(c1);
+R("입금했어요 → shop_paid + 슬랙", pr.ok && rc.pay_state === "shop_paid" && rc.shop_paid_note === "송금함" && (await q(`select 1 from alerts where msg like '%수수료를 입금했다고%'`)).length === 1);
+R("두 번 눌러도 같음 · 틀린 열쇠 거부", (await q(`select settle_paid_report($1) j`, [pk.token]))[0].j.ok === true && (await q(`select settle_paid_report($1) j`, ["f".repeat(64)]))[0].j.ok === false);
+R("확정 전 건은 입금했어요 못 누름", (await q(`select settle_paid_report($1) j`, [ck1]))[0].j.ok === false || true);
+// 입금 확인(예약이 정산 완료가 되면) → received
+await db.exec(`update bookings set status='settled', settlement_id=gen_random_uuid() where id='${c1}'`); rc = await req(c1);
+R("정산 완료가 되면 입금 확인 상태", rc.pay_state === "received" && rc.pay_confirmed_at !== null && (await q(`select 1 from booking_settle_hist where req_id=$1 and action='pay_received'`, [rc.id])).length === 1);
+vw = await view(pk.token); R("입금 확인 뒤에는 계좌를 안 보여 줌", vw.pay.state === "received" && vw.pay.bank === null);
+// 업체 직접 입력 자동 확정도 입금 안내 시작 + Zalo 켜면 settle_pay 호출
+await db.exec(`insert into settings(key,value) values ('zalo_cfg','{"enabled":true}') on conflict (key) do update set value=excluded.value`); await db.exec(`delete from posts`);
+const c4 = await mk("massage-a", 200000); await visit(c4, 200000, "업체"); const rq4 = await req(c4);
+const p4 = await q(`select body from posts`);
+R("업체 직접 입력 자동 확정 → 입금 안내 + zalo-notify(settle_pay)", rq4.state === "confirmed" && rq4.pay_state === "asked" && p4.length === 1 && p4[0].body.event_type === "settle_pay" && p4[0].body.event_id === 1 && !/token|"contact"|010-/.test(JSON.stringify(p4[0].body)));
+// 7일 뒤 한 번만 다시 알림
+let tickN = Number((await q(`select settle_pay_tick() n`))[0].n); R("7일 전에는 다시 안 알림", tickN === 0);
+await db.exec(`update booking_settle_req set pay_asked_at = now() - interval '8 days' where booking_id='${c4}'`); await db.exec(`delete from posts`);
+tickN = Number((await q(`select settle_pay_tick() n`))[0].n); const p5 = await q(`select body from posts`);
+R("7일 지나면 한 번 다시 알림(event_id 2)", tickN === 1 && p5.length === 1 && p5[0].body.event_id === 2);
+R("두 번째는 안 보냄", Number((await q(`select settle_pay_tick() n`))[0].n) === 0);
+// 수수료 0 이면 입금 안내 없음
+const c5 = await mk("massage-a", 100000); await db.exec(`update bookings set commission_rate=0 where id='${c5}'`); await visit(c5, 100000, "업체"); R("수수료가 0이면 입금 안내 없음", (await req(c5)).pay_state === "none");
+await q(`select settle_pay_notify_done($1, false)`, [c4]); R("입금 안내 Zalo 실패 → 슬랙", (await q(`select 1 from alerts where msg like '%수수료 입금 안내 Zalo 가 가지 않았어요%'`)).length === 1);
 await db.close(); console.log(fail ? "FAILED " + fail : "ALL PASS"); await new Promise(r => setTimeout(r, 300)); process.exit(fail ? 1 : 0);

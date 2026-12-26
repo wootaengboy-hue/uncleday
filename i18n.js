@@ -488,6 +488,23 @@ Object.entries({
   "id": { vSayName: "Saat tiba, mohon sebutkan kepada staf bahwa nama pemesanan adalah “엉클데이”." },
 }).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
 
+// 💬 방문 뒤 결제 금액 확인 (손님 예약확인증 · 13개 언어 · UI_FIXED 에도 넣어요 · 시간 약속 문구 없음)
+Object.entries({
+  "ko": { scQ: "{a} 결제하셨나요?", scYes: "✅ 맞아요", scNo: "❌ 금액이 달라요", scAmt: "실제 결제한 금액 (₫)", scSend: "보내기", scThanks: "답변 감사합니다", scErr: "보내지 못했어요. 다시 눌러 주세요." },
+  "en": { scQ: "Did you pay {a}?", scYes: "✅ Yes, correct", scNo: "❌ The amount was different", scAmt: "Amount you actually paid (₫)", scSend: "Send", scThanks: "Thank you for your reply", scErr: "Could not send. Please try again." },
+  "vi": { scQ: "Bạn đã thanh toán {a} đúng không?", scYes: "✅ Đúng rồi", scNo: "❌ Số tiền khác", scAmt: "Số tiền bạn thực trả (₫)", scSend: "Gửi", scThanks: "Cảm ơn bạn đã phản hồi", scErr: "Không gửi được. Vui lòng thử lại." },
+  "ja": { scQ: "{a}をお支払いになりましたか？", scYes: "✅ はい、合っています", scNo: "❌ 金額が違います", scAmt: "実際のお支払い額（₫）", scSend: "送信", scThanks: "ご回答ありがとうございます", scErr: "送信できませんでした。もう一度お試しください。" },
+  "zh": { scQ: "您支付的是 {a} 吗？", scYes: "✅ 是的", scNo: "❌ 金额不对", scAmt: "实际支付金额（₫）", scSend: "提交", scThanks: "感谢您的回复", scErr: "发送失败，请重试。" },
+  "zh-TW": { scQ: "您支付的是 {a} 嗎？", scYes: "✅ 是的", scNo: "❌ 金額不對", scAmt: "實際支付金額（₫）", scSend: "送出", scThanks: "感謝您的回覆", scErr: "送出失敗，請再試一次。" },
+  "ru": { scQ: "Вы заплатили {a}?", scYes: "✅ Да, верно", scNo: "❌ Сумма другая", scAmt: "Сколько вы заплатили (₫)", scSend: "Отправить", scThanks: "Спасибо за ответ", scErr: "Не удалось отправить. Попробуйте ещё раз." },
+  "fr": { scQ: "Avez-vous payé {a} ?", scYes: "✅ Oui, exact", scNo: "❌ Montant différent", scAmt: "Montant réellement payé (₫)", scSend: "Envoyer", scThanks: "Merci de votre réponse", scErr: "Envoi impossible. Veuillez réessayer." },
+  "de": { scQ: "Haben Sie {a} bezahlt?", scYes: "✅ Ja, stimmt", scNo: "❌ Betrag war anders", scAmt: "Tatsächlich bezahlter Betrag (₫)", scSend: "Senden", scThanks: "Danke für Ihre Antwort", scErr: "Senden fehlgeschlagen. Bitte erneut versuchen." },
+  "es": { scQ: "¿Pagó {a}?", scYes: "✅ Sí, es correcto", scNo: "❌ El importe fue otro", scAmt: "Importe que pagó (₫)", scSend: "Enviar", scThanks: "Gracias por su respuesta", scErr: "No se pudo enviar. Inténtelo de nuevo." },
+  "hi": { scQ: "क्या आपने {a} का भुगतान किया?", scYes: "✅ हाँ, सही है", scNo: "❌ राशि अलग थी", scAmt: "आपने जो राशि दी (₫)", scSend: "भेजें", scThanks: "जवाब के लिए धन्यवाद", scErr: "भेजा नहीं जा सका। कृपया फिर कोशिश करें।" },
+  "th": { scQ: "คุณจ่าย {a} ใช่ไหม", scYes: "✅ ใช่ ถูกต้อง", scNo: "❌ ยอดไม่ตรง", scAmt: "ยอดที่จ่ายจริง (₫)", scSend: "ส่ง", scThanks: "ขอบคุณสำหรับคำตอบ", scErr: "ส่งไม่สำเร็จ กรุณาลองใหม่" },
+  "id": { scQ: "Apakah Anda membayar {a}?", scYes: "✅ Ya, benar", scNo: "❌ Jumlahnya berbeda", scAmt: "Jumlah yang Anda bayar (₫)", scSend: "Kirim", scThanks: "Terima kasih atas jawaban Anda", scErr: "Gagal mengirim. Silakan coba lagi." },
+}).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
+
 // ✍️ 화면 문구 다듬기 (12/20 · 대표님 요청): 직역 느낌 · 말투(존댓말)를 고친 문구를 언어별로 덮어써요.
 // 고친 키는 UI_FIXED 에도 넣어 저장해 둔 AI 번역이 덮지 않아요 · 새로 고칠 때도 refineUI("언어", { 키: "문구" }) 한 줄이면 돼요.
 const UI_PIN = ["ridePaste", "mMore", "visitNote", "askNote2", "phSoon", "footAbout", "footBlog", "footBlogSub", "richInfo", "richInfoD"];   // 그동안 UI_FIXED 에 없던 직접 번역 키
