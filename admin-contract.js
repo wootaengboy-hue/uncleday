@@ -151,12 +151,21 @@ const CT_MSG = {
 const CT_VIA = { download: "📄 PDF 받기", share: "📤 공유", email: "✉️ 메일", zalo: "💬 잘로" };
 const zaloUrl = z => { z = String(z || "").trim(); if (/^https?:\/\//i.test(z)) return z; const n = z.replace(/[^\d]/g, ""); return n ? `https://zalo.me/${n}` : ""; };
 
-async function openContractSend(id, livePv) {
-  const s = shops.find(x => x.id === id); if (!s) { toast("먼저 업체를 저장해 주세요"); return; }
+async function openContractSend(id, livePv, opts) {
+  // 그룹 계약 모드: openContractSend(null, null, { group }) · 회사 정보는 그룹(contract_groups)에서 읽고 저장해요
+  const G = opts && opts.group || null;
+  if (G) id = "g:" + G.id;
+  const s = G ? { id, name: { ko: G.name, vi: G.name, en: G.name }, address: {} } : shops.find(x => x.id === id); if (!s) { toast("먼저 업체를 저장해 주세요"); return; }
   let ct; try { ct = await loadCt(); } catch (e) { dbErr(e, "양식 불러오기"); return; }
-  const pv = PRIV[id] = PRIV[id] || { commission_rate: 0, contract: {} };
+  const pv = G ? { commission_rate: G.commission_rate, contract: G.info || {} } : (PRIV[id] = PRIV[id] || { commission_rate: 0, contract: {} });
   const c = pv.contract = { ...(pv.contract || {}), ...(livePv ? livePv.contract : {}) };
+  if (G) G.info = c;
   const rate = livePv ? livePv.commission_rate : pv.commission_rate;
+  // 그룹: 적용 업체 고르기 · 이전 계약서 무효 안내
+  const gShops = G ? cgShopsOf(G.id).map(m => m.shop_id) : [];
+  const gSel = new Set(gShops);
+  const gOld = G && typeof ES !== "undefined" ? (ES.rows || []).some(r => !r.is_test && r.shop_id && gShops.includes(r.shop_id)) : false;
+  let gSup = gOld;
   if (!c.date) c.date = ctToday();
   delete c.ctLang;   // 예전 버전에서 저절로 저장된 값은 버려요
   let lang = c.ctLangs && ctHas(ct, c.ctLangs) ? c.ctLangs : ctHas(ct, "ko+vi") ? "ko+vi" : "ko";
@@ -164,7 +173,7 @@ async function openContractSend(id, livePv) {
     ["legalAddr", "사업장 주소 {{업체_주소}}", (s.address && (s.address.vi || s.address.en || s.address.ko)) || ""], ["person", "담당자 {{업체_담당자}}", "예: Ms. Linh"], ["phone", "전화", "+84 …"],
     ["zalo", "잘로 (보낼 곳)", "전화번호 또는 zalo.me 링크"], ["email", "이메일 (보낼 곳)", "name@example.com"], ["date", "계약일 {{계약일}}", ""]];
   const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 70;
-  d.innerHTML = `<div class="modal ct-send" style="width:min(1180px,calc(100% - 24px))"><h2>📄 계약서 보내기 · ${esc(s.name.ko || s.name.en)}</h2>
+  d.innerHTML = `<div class="modal ct-send" style="width:min(1180px,calc(100% - 24px))"><h2>📄 계약서 보내기 · ${G ? "🏢 " : ""}${esc(s.name.ko || s.name.en)}${G ? ` <small class="hint">그룹 계약 · 적용 업체 ${gShops.length}곳</small>` : ""}</h2>
     <div class="ct-cols"><div>
       <p class="hint" style="margin:0 0 8px">양식: <b>${esc(ct.ver)}</b> · <a href="#" data-tpl>양식 고치기</a> · 수수료율 <b>${rate ? +rate + "%" : "미입력"}</b> <small>(업체 정보에서 바꿔요)</small></p>
       <div class="ct-grid">${F.map(([k, n, ph]) => `<label class="f"><span>${esc(n)}</span><input data-k="${k}" ${k === "date" ? 'type="date"' : ""} value="${esc(c[k] || "")}" placeholder="${esc(ph)}"></label>`).join("")}
@@ -172,6 +181,10 @@ async function openContractSend(id, livePv) {
         <label class="f"><span>메시지 언어</span><select id="msgLang">${CT_LANGS.map(([k, n]) => `<option value="${k}" ${k === (c.msgLang || "vi") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
       <details class="box"${CT_BANK.some(([k]) => c[k]) ? " open" : ""}><summary>💳 이 계약만 다른 계좌로 받기 <small class="hint">(비우면 양식 설정의 엉클데이 계좌)</small></summary>
         <div class="ct-grid">${CT_BANK.map(([k, n, ph]) => Array.isArray(ph) ? `<label class="f"><span>${esc(n)}</span><select data-k="${k}"><option value="">양식 설정 따름</option>${ph.map(o => `<option ${c[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>` : `<label class="f"><span>${esc(n)}</span><input data-k="${k}" value="${esc(c[k] || "")}" placeholder="양식 설정 따름" autocomplete="off"></label>`).join("")}</div></details>
+      ${G ? `<div class="box" id="ctGrp"><h3>🏢 적용 업체 <small>이 계약서 별지에 자동으로 들어가요</small></h3>
+        <div class="cg-shops">${gShops.map(sid => `<label><input type="checkbox" data-gs="${esc(sid)}" checked> <span>${esc(cgShopName(sid))}</span> <span class="hint">${cgRate(G, cgMemOf(sid)) != null ? cgRate(G, cgMemOf(sid)) + "%" : "수수료율 없음"}</span> ${cgStateChip(cgShopState(sid).k)}</label>`).join("")}</div>
+        <label class="cg-shops"><span style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="gSup" ${gSup ? "checked" : ""}> <span>이전에 업체별로 각각 보낸 계약서는 무효라는 안내를 <b>계약서 별지와 보내는 메시지</b>에 넣기</span></span></label>
+        <p class="hint" style="margin:4px 0 0">업체 · 수수료율 예외는 <a href="#" data-cgm>🏢 그룹 관리</a>에서 바꿔요. 서명 끝난 계약이 있는 업체는 그룹에 못 넣어요.</p></div>` : ""}
       <div id="ctWarn" class="ct-warn"></div>
       <div class="ct-acts">
         <button class="btn" data-a="download">📄 PDF 받기</button>
@@ -192,7 +205,7 @@ async function openContractSend(id, livePv) {
   let cur;
   const draw = () => {
     val();
-    const parts = lang.split("+").map(k => ({ k, ...ctFill(ct[k] || ct.ko, ctVals(s, c, rate, k, ct.company)) }));
+    const parts = lang.split("+").map(k => { const r = ctFill(ct[k] || ct.ko, ctVals(s, c, rate, k, ct.company)); if (G) r.html = ctGroupify(r.html, k, { ...G, nameShow: c.legalName || G.name }, cgApxRows(gShops.filter(x => gSel.has(x)), G, k), rate, gSup); return { k, ...r }; });
     cur = { html: parts.map(x => `<section class="ct-part" lang="${x.k}">${x.html}</section>`).join(`<div class="html2pdf__page-break"></div>`),
       miss: parts.reduce((a, x) => a + x.miss, 0), brackets: parts.reduce((a, x) => a + x.brackets, 0), hidden: parts.reduce((a, x) => a + x.hidden, 0) };
     d.querySelector("#ctPaper").innerHTML = cur.html;
@@ -201,22 +214,29 @@ async function openContractSend(id, livePv) {
   };
   const drawLog = () => {
     const L = (c.sends || []).slice().reverse();
-    d.querySelector("#ctLog").innerHTML = L.length ? L.map(x => `<div class="ct-li"><span>${CT_VIA[x.via] || esc(x.via)}</span><span class="hint">${esc(dt(x.at))} · ${esc(who(x.by || ""))}${x.to ? " → " + esc(x.to) : ""} · ${esc(x.ver || "")}</span>${x.path ? `<button type="button" class="btn sm" data-open="${esc(x.path)}">열기</button>` : ""}</div>`).join("") : `<div class="hint">아직 보낸 적 없어요.</div>`;
+    d.querySelector("#ctLog").innerHTML = L.length ? L.map(x => `<div class="ct-li"><span>${CT_VIA[x.via] || esc(x.via)}</span><span class="hint">${esc(dt(x.at))} · ${esc(who(x.by || ""))}${x.to ? " → " + esc(x.to) : ""} · ${esc(x.ver || "")}</span>${x.revoked ? `<span class="hint">🚫 링크 끊음 ${esc(dt(x.revoked))}</span>` : x.path ? `<button type="button" class="btn sm" data-open="${esc(x.path)}">열기</button>` : ""}</div>`).join("") + ((c.sends || []).some(x => x.path && !x.revoked) ? `<button type="button" class="btn sm" data-revoke style="margin-top:6px">🚫 보낸 PDF 링크 모두 끊기</button><div class="hint">저장소의 PDF 파일을 지워서 이미 보낸 임시 링크가 열리지 않게 해요 · 보낸 기록은 남아요</div>` : "") : `<div class="hint">아직 보낸 적 없어요.</div>`;
+    const rv = d.querySelector("[data-revoke]"); if (rv) rv.onclick = async () => { if (!confirm("이미 보낸 PDF 임시 링크를 모두 끊을까요?\n받은 사람이 더는 열 수 없어요. (보낸 기록은 남아요)")) return; rv.disabled = true; const n = await cgRevokePdfs(G ? "group" : "shop", G ? G.id : id); if (n >= 0) { if (G) Object.assign(c, G.info); else { const r = await sb.from("shop_private").select("contract").eq("shop_id", id).maybeSingle(); if (r.data) c.sends = (r.data.contract || {}).sends || c.sends; } toast(n ? `PDF 링크 ${n}개를 끊었어요 ✅` : "끊을 링크가 없어요"); drawLog(); } else rv.disabled = false; };
     d.querySelectorAll("[data-open]").forEach(b => b.onclick = async () => { const w = window.open("", "_blank"); const u = await sb.storage.from("files").createSignedUrl(b.dataset.open, 300); if (u.error) { if (w) w.close(); dbErr(u.error, "열기"); return; } if (w) w.location = u.data.signedUrl; });
   };
   const persist = async () => {
     if (livePv) Object.assign(livePv.contract, c);
+    if (G) { const r = await sb.rpc("cgroup_save", { p_id: G.id, p_name: G.name, p_rate: G.commission_rate, p_info: c }); if (r.error) { dbErr(r.error, "그룹 정보 저장"); return false; } return true; }
     const r = await sb.from("shop_private").upsert({ shop_id: id, contract: c }, { onConflict: "shop_id" });
     if (r.error) { dbErr(r.error, "계약 정보 저장"); return false; } return true;
   };
   d.querySelector("#ctLang").addEventListener("change", () => { c.ctLangs = d.querySelector("#ctLang").value; persist(); });   // 직접 고른 경우만 기억해요
+  if (G) {
+    d.querySelectorAll("[data-gs]").forEach(i => i.addEventListener("change", () => { if (i.checked) gSel.add(i.dataset.gs); else gSel.delete(i.dataset.gs); draw(); }));
+    d.querySelector("#gSup").addEventListener("change", e => { gSup = e.target.checked; draw(); });
+    d.querySelector("[data-cgm]").onclick = e => { e.preventDefault(); d.remove(); openCgroups(G.id, () => openCgroupSend(G.id)); };
+  }
   d.querySelectorAll("[data-k], #ctLang, #msgLang").forEach(i => i.addEventListener(i.tagName === "SELECT" ? "change" : "input", draw));
   d.querySelectorAll("[data-k]").forEach(i => i.addEventListener("change", persist));
   d.querySelector("[data-tpl]").onclick = e => { e.preventDefault(); d.remove(); openContractTpl(); };
   d.querySelector("[data-no]").onclick = async () => { val(); await persist(); d.remove(); };
   d.querySelector("[data-signed]").onclick = async () => {
     if (c.signedAt) delete c.signedAt; else { c.signedAt = ctToday(); if (!c.date) c.date = c.signedAt; }
-    if (await persist()) { toast(c.signedAt ? "서명 완료로 표시했어요 ✅ 서명본은 영업 카드 📎에 올려 두세요" : "표시를 지웠어요", 4000); d.remove(); openContractSend(id, livePv); }
+    if (await persist()) { toast(c.signedAt ? "서명 완료로 표시했어요 ✅ 서명본은 영업 카드 📎에 올려 두세요" : "표시를 지웠어요", 4000); d.remove(); openContractSend(G ? null : id, livePv, opts); }
   };
   const busy = (on, label) => d.querySelectorAll("[data-a]").forEach(b => { b.disabled = on; if (on && label && b.dataset.a === label[0]) { b.dataset.t = b.textContent; b.textContent = label[1]; } else if (!on && b.dataset.t) { b.textContent = b.dataset.t; delete b.dataset.t; } });
   d.querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
@@ -225,6 +245,7 @@ async function openContractSend(id, livePv) {
     if (via === "zalo" && !zaloUrl(c.zalo)) { toast("잘로 번호를 먼저 적어 주세요"); d.querySelector('[data-k="zalo"]').focus(); return; }
     if (via === "email" && !/^\S+@\S+\.\S+$/.test(c.email || "")) { toast("이메일 주소를 먼저 적어 주세요"); d.querySelector('[data-k="email"]').focus(); return; }
     if ((cur.miss || cur.brackets) && !confirm(`입력 필요 ${cur.miss}개, [대괄호] ${cur.brackets}개가 남아 있어요.\n그래도 ${via === "download" || via === "share" ? "PDF를 만들까요" : "보낼까요"}?`)) return;
+    if (G && !gSel.size) { toast("적용할 업체를 하나 이상 골라 주세요"); return; }
     const fname = `UncleDay_${name.replace(/[\\/:*?"<>|]+/g, " ").trim()}_${lang.toUpperCase().replace("+", "-")}_${c.date || ctToday()}.pdf`;
     const w = via === "zalo" ? window.open("", "_blank") : null;   // 팝업 차단을 피하려고 미리 열어요
     busy(true, [via, "PDF 만드는 중…"]);
@@ -235,14 +256,14 @@ async function openContractSend(id, livePv) {
       const log = { at: new Date().toISOString(), via, by: (ME.email || "").toLowerCase(), ver: ct.ver, lang };
       if (via === "download" || via === "share") {
         if (via === "share" && navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: M.subj(name), text: M.body(c.person, name, "") }); } catch (e) { if (e.name === "AbortError") { busy(false); if (w) w.close(); return; } throw e; }
+          try { await navigator.share({ files: [file], title: M.subj(name), text: M.body(c.person, name, "") + (G ? cgNoteTxt(msgLang, gSup) : "") }); } catch (e) { if (e.name === "AbortError") { busy(false); if (w) w.close(); return; } throw e; }
         } else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
       } else {
-        const path = `contract/${id}/${Date.now().toString(36)}.pdf`;
+        const path = `contract/${id.replace(":", "-")}/${Date.now().toString(36)}.pdf`;
         const up = await sb.storage.from("files").upload(path, blob, { contentType: "application/pdf", upsert: false });
         if (up.error) throw Object.assign(new Error(/bucket|not found/i.test(up.error.message) ? "비공개 저장소가 아직 없어요. Supabase에서 supabase/files.sql을 먼저 실행해 주세요" : up.error.message), { keep: true });
         const sg = await sb.storage.from("files").createSignedUrl(path, CT_LINK_DAYS * 86400, { download: fname }); if (sg.error) throw sg.error;
-        const text = M.body(c.person, name, sg.data.signedUrl); log.path = path;
+        const text = M.body(c.person, name, sg.data.signedUrl) + (G ? cgNoteTxt(msgLang, gSup) : ""); log.path = path;
         if (via === "zalo") {
           try { await navigator.clipboard.writeText(text); } catch (e) {}
           if (w) w.location = zaloUrl(c.zalo); else window.open(zaloUrl(c.zalo), "_blank");
@@ -261,7 +282,8 @@ async function openContractSend(id, livePv) {
     if (typeof esCreate !== "function") { toast("전자서명 기능을 불러오는 중이에요 · 잠시 뒤 다시 눌러 주세요"); return; }
     const nm = c.legalName || s.name.vi || s.name.en || s.name.ko;
     await persist();
-    esCreate({ shopId: id, name: nm, lang, html: cur.miss ? cur.html : cur.html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1"), rate, miss: cur.miss, brackets: cur.brackets, c });
+    if (G && !gSel.size) { toast("적용할 업체를 하나 이상 골라 주세요"); return; }
+    esCreate({ shopId: G ? null : id, group: G ? { id: G.id, shopIds: gShops.filter(x => gSel.has(x)), sup: gSup } : null, name: nm, lang, html: cur.miss ? cur.html : cur.html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1"), rate, miss: cur.miss, brackets: cur.brackets, c });
   };
   draw(); drawLog();
   if (typeof esBadge === "function") esBadge(id).then(h => { const e = d.querySelector("#ctEs"); if (h && e) { e.innerHTML = h; const g = e.querySelector("[data-es-go]"); if (g) g.onclick = ev => { ev.preventDefault(); d.remove(); showTab("esign"); }; } });

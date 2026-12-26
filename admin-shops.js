@@ -387,6 +387,7 @@ function openEditor(id, preset, opts = {}) {
           <div class="f"><span>계약서 ${pv.contract.signedAt ? `<span class="badge new">✅ 서명 완료 ${esc(pv.contract.signedAt)}</span>` : (pv.contract.sends || []).length ? `<small class="hint">마지막 발송 ${esc(dt(pv.contract.sends[pv.contract.sends.length - 1].at))}</small>` : ""}</span>
             <button type="button" class="btn" id="ctSendBtn">📄 계약서 만들기·보내기 (PDF · 잘로 · 메일)</button> <button type="button" class="btn" id="prSendBtn">📄 제안서</button></div>
         </div>
+        ${ctOK() ? `<div class="f"><span>🏢 운영 회사(그룹) <small class="hint">같은 회사가 운영하는 업체는 그룹으로 묶어 계약서를 한 번만 보내요</small></span><div id="cgBox"><span class="hint">불러오는 중…</span></div></div>` : ""}
         <label class="f"><span>계약 메모</span><textarea data-c="memo" placeholder="예: 계약서 사진 위치, 특이 조건, 프로모션 합의 내용">${esc(pv.contract.memo || "")}</textarea></label>
         <div class="hint">수수료율은 <b>새로 들어오는 예약</b>에 적용돼요. 이미 들어온 예약의 수수료율은 예약 화면에서 따로 고칠 수 있어요.</div>
         <div class="f" style="margin-top:12px"><span>👤 사장님 페이지 계정 <small class="hint">업체가 직접 예약에 답하고 휴무·시간을 막는 페이지</small></span><div id="ownBox"><p class="hint">불러오는 중…</p></div></div>
@@ -532,7 +533,12 @@ function openEditor(id, preset, opts = {}) {
   if (typeof drawBenefitsBox === "function") drawBenefitsBox(s.id, isNew || !shops.some(x => x.id === s.id));
   if (typeof drawOwnerBox === "function") drawOwnerBox(s.id, isNew || !shops.some(x => x.id === s.id), (s.name && (s.name.vi || s.name.en || s.name.ko)) || s.id);
   if ($("prSendBtn")) $("prSendBtn").onclick = () => { if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 제안서를 만들 수 있어요"); return; } udEnsure("proposal").then(() => openProposal(s.id)).catch(() => {}); };
-  $("ctSendBtn").onclick = () => { if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 계약서를 보낼 수 있어요"); return; } openContractSend(s.id, pv); };
+  $("ctSendBtn").onclick = async () => {
+    if (isNew || !shops.some(x => x.id === s.id)) { toast("업체를 먼저 저장한 뒤에 계약서를 보낼 수 있어요"); return; }
+    if (typeof cgLoad === "function") { await cgLoad(); const gg = cgOf(s.id); if (gg) { toast("이 업체는 운영 회사(그룹)에 속해 있어요 · 그룹 계약서 창을 열어요", 4000); openCgroupSend(gg.id); return; } }
+    openContractSend(s.id, pv);
+  };
+  if ($("cgBox") && typeof cgShopBox === "function") cgShopBox(s.id, isNew || !shops.some(x => x.id === s.id));
   $("pChk").onchange = () => { pub = $("pChk").checked; $("pSw").classList.toggle("on", pub); };
   if ($("gpIn")) {
     const showMap = id => `<iframe style="width:100%;height:200px;border:0;border-radius:10px" loading="lazy" src="https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(GMAPS.key)}&q=place_id:${encodeURIComponent(id)}&language=ko"></iframe>`;

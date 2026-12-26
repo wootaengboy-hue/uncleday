@@ -4,10 +4,14 @@
    - 자동 발송은 하지 않아요 (예약 상세의 '업체에 알리기'처럼 복사 · 잘로 열기 · 왓츠앱 열기)
    - 서명본 PDF = 계약서 + 양쪽 서명 + 서명 확인서 한 장 (브라우저 인쇄 → PDF로 저장)
    - 표는 관리자만 읽을 수 있고 쓰기는 DB 함수로만 해요 (현장 영업 계정에는 탭도 안 보여요) */
-const ES = { rows: [], test: false, loaded: false, err: "", shopMap: null };
+const ES = { rows: [], test: false, loaded: false, err: "", shopMap: null, cover: {} };   // cover: 계약 id → 적용 업체 id 목록 (그룹 계약)
 const ES_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : "https://www.uncleday.com";
 const ES_ST = { sent: ["📨 보냄", "info"], opened: ["👀 열람", "warn"], signed: ["✅ 서명 완료", "ok"], expired: ["⌛ 만료", "off"], cancelled: ["🚫 취소", "off"], draft: ["📝 초안", "off"] };
 const esShopName = id => { const s = (typeof shops !== "undefined" ? shops : []).find(x => x.id === id); return s ? (s.name.ko || s.name.vi || s.name.en || id) : id; };
+// 계약 한 줄의 이름: 업체 계약은 업체 이름 · 그룹 계약은 '🏢 그룹 이름'
+const esGroupName = gid => { const g = (typeof CG !== "undefined" ? CG.groups : []).find(x => x.id === gid); return g ? ((g.info && g.info.legalName) || g.name) : "그룹"; };
+const esName = r => r.group_id ? `🏢 ${esGroupName(r.group_id)}` : esShopName(r.shop_id);
+const esCover = r => r.group_id ? (ES.cover[r.id] || []) : [];
 const esDays = ts => ts ? Math.ceil((new Date(ts).getTime() - Date.now()) / 86400000) : null;
 const esFull = ts => ts ? new Date(ts).toLocaleString("ko-KR", { timeZone: "Asia/Ho_Chi_Minh", hour12: false }) + " (베트남 시간)" : "";
 // 화면에 보이는 상태 (만료는 저장된 값이 아니라 만료일로 계산해요)
@@ -30,7 +34,16 @@ function esState(r) {
 
 /* ---------- 계약 탭 ---------- */
 async function esLoad() {
-  const r = await sb.from("contracts").select("id,shop_id,version,lang,status,expires_at,sent_at,first_opened_at,open_count,signed_at,signer_name,signer_title,sign_method,sign_lang,is_test,commission_rate,created_at,ud_signed_at").order("created_at", { ascending: false }).limit(500);
+  const COLS = "id,shop_id,version,lang,status,expires_at,sent_at,first_opened_at,open_count,signed_at,signer_name,signer_title,sign_method,sign_lang,is_test,commission_rate,created_at,ud_signed_at";
+  let r = await sb.from("contracts").select(COLS + ",group_id,cancelled_at,cancel_note").order("created_at", { ascending: false }).limit(500);
+  const grp = !r.error;   // universe148 전이면 예전 칸만 읽어요
+  if (!grp) r = await sb.from("contracts").select(COLS).order("created_at", { ascending: false }).limit(500);
+  ES.cover = {};
+  if (grp && typeof cgLoad === "function") {
+    await cgLoad(true);
+    const cs = await sb.from("contract_shops").select("contract_id,shop_id").limit(5000);
+    (cs.data || []).forEach(x => { (ES.cover[x.contract_id] = ES.cover[x.contract_id] || []).push(x.shop_id); });
+  }
   if (r.error) { ES.err = /relation|does not exist|schema cache|permission/i.test(r.error.message || "") ? "아직 DB 준비가 안 됐어요 · Supabase에서 universe120 을 실행해 주세요" : (r.error.message || "불러오지 못했어요"); ES.rows = []; }
   else { ES.err = ""; ES.rows = r.data || []; }
   ES.loaded = true;
@@ -48,21 +61,30 @@ async function drawEsign() {
       <label class="es-note" style="display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="esTest" ${ES.test ? "checked" : ""}> 🧪 테스트 계약도 보기 (${nTest})</label></div>
     ${need ? `<p class="es-warnb">👀 열어 봤지만 아직 서명하지 않은 계약이 ${need}건 있어요 · 재안내가 필요할 수 있어요</p>` : ""}
     ${ES.err ? `<p class="es-warnb">${esc(ES.err)}</p>` : ""}
-    ${rows.length ? `<table class="es-tb"><thead><tr><th>업체</th><th>버전</th><th>상태</th><th>보냄</th><th>처음 열람</th><th>만료 · 서명</th><th></th></tr></thead><tbody>${rows.map(esRow).join("")}</tbody></table>` : (ES.err ? "" : `<div class="empty">아직 만든 전자서명 계약이 없어요</div>`)}</div>`;
+    ${esGroupPanel()}
+    ${rows.length ? `<table class="es-tb"><thead><tr><th>업체 · 그룹</th><th>버전</th><th>상태</th><th>보냄</th><th>처음 열람</th><th>만료 · 서명</th><th></th></tr></thead><tbody>${rows.map(esRow).join("")}</tbody></table>` : (ES.err ? "" : `<div class="empty">아직 만든 전자서명 계약이 없어요</div>`)}</div>`;
   $("esSig").onclick = () => esSigSetup();
   $("esRef").onclick = async () => { ES.loaded = false; await drawEsign(); toast("새로고침했어요"); };
   $("esTest").onchange = e => { ES.test = e.target.checked; drawEsign(); };
   box.querySelectorAll("[data-esa]").forEach(b => b.onclick = () => esAct(b.dataset.esa, b.dataset.id));
+  box.querySelectorAll("[data-esg]").forEach(b => b.onclick = () => openCgroups(b.dataset.esg, () => { ES.loaded = false; drawEsign(); }));
+}
+// 그룹별 업체 계약 현황: 그룹 계약이 서명되면 적용 업체 전부에 '계약됨'이 떠요
+function esGroupPanel() {
+  if (typeof CG === "undefined" || !CG.groups.length) return "";
+  const gs = CG.groups.filter(g => cgShopsOf(g.id).length);
+  if (!gs.length) return "";
+  return `<details class="es-box" open><summary><b>🏢 그룹별 업체 계약 현황</b> <small class="es-note">그룹 계약이 서명되면 적용 업체 전부가 '계약됨'으로 보여요</small></summary>${gs.map(g => `<div style="margin:8px 0"><b>${esc(g.name)}</b> <button class="btn sm" data-esg="${esc(g.id)}">🏢 관리</button><div class="es-acts" style="margin-top:4px">${cgShopsOf(g.id).map(m => `<span>${esc(esShopName(m.shop_id))} ${cgStateChip(cgShopState(m.shop_id).k)}</span>`).join(" · ")}</div></div>`).join("")}</details>`;
 }
 function esRow(r) {
   const st = esState(r), [lb, cls] = ES_ST[st] || [st, "off"], d = esDays(r.expires_at);
   const need = st === "opened";
   const last = st === "signed" ? `<b>${esc(r.signer_name || "")}</b>${r.signer_title ? " · " + esc(r.signer_title) : ""}<br><span class="es-note">${esc(esFull(r.signed_at))}</span>`
-    : st === "expired" || st === "cancelled" ? `<span class="es-note">${st === "expired" ? "만료 " + esc(dt(r.expires_at)) : "취소됨"}</span>`
+    : st === "expired" || st === "cancelled" ? `<span class="es-note">${st === "expired" ? "만료 " + esc(dt(r.expires_at)) : "취소됨" + (r.cancelled_at ? " " + esc(dt(r.cancelled_at)) : "")}</span>`
     : `${esc(dt(r.expires_at))} 까지${d != null && d <= 3 ? ` <span class="es-warnb">· ${d <= 0 ? "오늘 만료" : d + "일 남음"}</span>` : ""}`;
   const acts = st === "signed" ? [["pdf", "📄 서명본 PDF"], ["ev", "🔍 증거"], ["view", "👁 내용"]] : st === "sent" || st === "opened" ? [["re", "🔗 링크 다시 만들기"], ["cancel", "취소"], ["view", "👁 내용"]] : st === "expired" ? [["re", "🔗 링크 다시 만들기"], ["view", "👁 내용"]] : [["view", "👁 내용"]];
   acts.push([r.is_test ? "untest" : "test", r.is_test ? "🧪 해제" : "🧪 테스트로"]);
-  return `<tr class="${need ? "need" : ""} ${r.is_test ? "test" : ""}"><td><b>${esc(esShopName(r.shop_id))}</b>${r.is_test ? ` <span class="es-chip off">🧪 테스트</span>` : ""}<br><span class="es-note">${esc(r.lang || "")}${r.commission_rate != null ? " · " + +r.commission_rate + "%" : ""}</span></td>
+  return `<tr class="${need ? "need" : ""} ${r.is_test ? "test" : ""}"><td><b>${esc(esName(r))}</b>${r.is_test ? ` <span class="es-chip off">🧪 테스트</span>` : ""}${r.group_id ? `<br><span class="es-note">적용 업체 ${esCover(r).length}곳: ${esc(esCover(r).map(esShopName).join(", ") || "-")}</span>` : ""}${r.cancel_note ? `<br><span class="es-note">${esc(r.cancel_note)}</span>` : ""}<br><span class="es-note">${esc(r.lang || "")}${r.commission_rate != null ? " · " + +r.commission_rate + "%" : ""}</span></td>
     <td>v${r.version}</td><td><span class="es-chip ${cls}">${lb}</span>${need ? `<br><span class="es-warnb">재안내 필요</span>` : ""}</td>
     <td>${esc(dt(r.sent_at))}</td><td>${r.first_opened_at ? esc(dt(r.first_opened_at)) + (r.open_count > 1 ? ` <span class="es-note">(${r.open_count}번)</span>` : "") : `<span class="es-note">아직 안 열었어요</span>`}</td>
     <td>${last}</td><td><div class="es-acts">${acts.map(([a, n]) => `<button class="btn sm" data-esa="${a}" data-id="${r.id}">${n}</button>`).join("")}</div></td></tr>`;
@@ -73,10 +95,12 @@ async function esAct(a, id) {
     if (a === "re") {
       if (!confirm("새 링크를 만들까요?\n예전 링크는 바로 쓸 수 없게 돼요.")) return;
       const x = await sb.rpc("contract_reissue", { p_id: id, p_days: 14 }); if (x.error) throw x.error;
-      ES.loaded = false; drawEsign(); esLinkShow({ shopId: r.shop_id, key: x.data.key, expires: x.data.expires_at, version: r.version, test: r.is_test });
+      ES.loaded = false; drawEsign(); esLinkShow({ shopId: r.shop_id, group: r.group_id, key: x.data.key, expires: x.data.expires_at, version: r.version, test: r.is_test });
     } else if (a === "cancel") {
-      if (!confirm("이 계약의 서명 링크를 취소할까요?\n취소하면 업체는 서명할 수 없어요.")) return;
-      const x = await sb.rpc("contract_cancel", { p_id: id }); if (x.error) throw x.error; toast("취소했어요"); ES.loaded = false; drawEsign();
+      if (!confirm(`이 계약을 취소할까요?\n\n· 이미 보낸 서명 링크는 바로 열리지 않아요\n· 보낸 날짜 · 열람 기록은 지우지 않고 '취소'로 남아요\n· 이 ${r.group_id ? "그룹" : "업체"}로 보낸 PDF 임시 링크도 함께 끊어요\n· 이미 서명한 계약은 취소할 수 없어요`)) return;
+      const x = await sb.rpc("contract_cancel", { p_id: id, p_note: "관리자가 화면에서 취소" }); if (x.error) throw x.error;
+      let n = 0; if (typeof cgRevokePdfs === "function") n = await cgRevokePdfs(r.group_id ? "group" : "shop", r.group_id || r.shop_id);
+      toast(n > 0 ? `취소했어요 · PDF 링크 ${n}개도 끊었어요` : "취소했어요"); ES.loaded = false; drawEsign();
     } else if (a === "test" || a === "untest") {
       const x = await sb.rpc("contract_set_test", { p_id: id, p_on: a === "test" }); if (x.error) throw x.error; ES.loaded = false; drawEsign(); toast(a === "test" ? "🧪 테스트로 표시했어요 (정산 · 대시보드에 안 섞여요)" : "테스트 표시를 풀었어요");
     } else if (a === "view") esView(id);
@@ -85,9 +109,9 @@ async function esAct(a, id) {
   } catch (e) { dbErr(e, "계약 전자서명"); }
 }
 async function esView(id) {
-  const x = await sb.from("contracts").select("body_html,shop_id,version,body_hash").eq("id", id).maybeSingle(); if (x.error || !x.data) { dbErr(x.error || { message: "없어요" }, "내용 보기"); return; }
+  const x = await sb.from("contracts").select("body_html,shop_id,group_id,version,body_hash").eq("id", id).maybeSingle(); if (x.error || !x.data) { dbErr(x.error || { message: "없어요" }, "내용 보기"); return; }
   const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 90;
-  d.innerHTML = `<div class="modal" style="width:min(880px,calc(100% - 24px))"><h2>${esc(esShopName(x.data.shop_id))} · v${x.data.version} <small class="hint">보낸 그대로의 내용이에요 (고칠 수 없어요)</small></h2><div class="ct-sheet"><div class="ct-paper">${esClean(x.data.body_html)}</div></div><p class="es-note">내용 해시(SHA-256): ${esc(x.data.body_hash)}</p><div class="btns"><button class="btn main" data-no>닫기</button></div></div>`;
+  d.innerHTML = `<div class="modal" style="width:min(880px,calc(100% - 24px))"><h2>${esc(esName(x.data))} · v${x.data.version} <small class="hint">보낸 그대로의 내용이에요 (고칠 수 없어요)</small></h2><div class="ct-sheet"><div class="ct-paper">${esClean(x.data.body_html)}</div></div><p class="es-note">내용 해시(SHA-256): ${esc(x.data.body_hash)}</p><div class="btns"><button class="btn main" data-no>닫기</button></div></div>`;
   document.body.appendChild(d); d.querySelector("[data-no]").onclick = () => d.remove();
 }
 
@@ -167,17 +191,18 @@ function esSignify(html) {
 
 /* ---------- 링크 만들기 (업체 → 📄 계약서 창에서 불러요) ---------- */
 async function esCreate(ctx) {
-  // ctx: { shopId, name, lang, html, rate, miss, brackets, c }
+  // ctx: { shopId, name, lang, html, rate, miss, brackets, c, group: { id, shopIds, sup } | null }  (그룹 계약이면 shopId 는 null)
   if (IS_FIELD && IS_FIELD()) return;
   if (ctx.miss) { toast(`입력 필요 칸이 ${ctx.miss}개 남아 있어요. 계약서를 다 채운 뒤에 링크를 만들 수 있어요`, 5000); return; }
   const sig = await esSigLoad().catch(() => null);
-  const act = (await sb.from("contracts").select("id,version,status,expires_at,signed_at").eq("shop_id", ctx.shopId).is("signed_at", null).in("status", ["sent", "opened"]).order("created_at", { ascending: false }).limit(1)).data || [];
+  const GR = ctx.group || null;
+  const act = (await sb.from("contracts").select("id,version,status,expires_at,signed_at").eq(GR ? "group_id" : "shop_id", GR ? GR.id : ctx.shopId).is("signed_at", null).in("status", ["sent", "opened"]).order("created_at", { ascending: false }).limit(1)).data || [];
   const old = act[0] && (!act[0].expires_at || new Date(act[0].expires_at) > new Date()) ? act[0] : null;
-  const signedBefore = ((await sb.from("contracts").select("id").eq("shop_id", ctx.shopId).eq("status", "signed").eq("is_test", false).limit(1)).data || []).length;
+  const signedBefore = ((await sb.from("contracts").select("id").eq(GR ? "group_id" : "shop_id", GR ? GR.id : ctx.shopId).eq("status", "signed").eq("is_test", false).limit(1)).data || []).length;
   const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 80;
-  d.innerHTML = `<div class="modal" style="width:min(560px,calc(100% - 24px))"><h2>✍️ 전자서명 링크 만들기 · ${esc(ctx.name)}</h2>
+  d.innerHTML = `<div class="modal" style="width:min(560px,calc(100% - 24px))"><h2>✍️ 전자서명 링크 만들기 · ${GR ? "🏢 " : ""}${esc(ctx.name)}</h2>
     <div class="es-box"><div>계약서 언어: <b>${esc(ctx.lang)}</b> · 수수료율 <b>${ctx.rate ? +ctx.rate + "%" : "미입력"}</b></div>
-      <div class="es-note">지금 미리보기에 보이는 내용 그대로 얼려서 보내요. 만든 뒤에는 내용을 고칠 수 없어요 (바꾸려면 새 계약을 만들어요).</div></div>
+      ${GR ? `<div>적용 업체 <b>${GR.shopIds.length}곳</b>: ${esc(GR.shopIds.map(esShopName).join(", "))}${GR.sup ? ` · 이전 계약서 무효 안내 포함` : ""}</div>` : ""}<div class="es-note">지금 미리보기에 보이는 내용 그대로 얼려서 보내요. 만든 뒤에는 내용을 고칠 수 없어요 (바꾸려면 새 계약을 만들어요).</div></div>
     ${ctx.brackets ? `<p class="es-warnb">⚠ 아직 정하지 않은 [대괄호]가 ${ctx.brackets}개 있어요. 그대로 서명받게 돼요.</p>` : ""}
     ${sig && sig.image ? `<div class="es-box"><div class="es-note">엉클데이 서명 (${esc(sig.signer)}${sig.title ? " · " + esc(sig.title) : ""})</div><img class="es-sig" alt="" src="${esc(sig.image)}"> <button class="btn sm" id="esSg2">바꾸기</button></div>`
       : `<div class="es-box"><p class="es-warnb">엉클데이 서명이 아직 없어요. 먼저 한 번 서명을 만들어 주세요.</p><button class="btn main sm" id="esSg2">🖊 엉클데이 서명 만들기</button></div>`}
@@ -193,10 +218,12 @@ async function esCreate(ctx) {
     if (ctx.brackets && !confirm(`[대괄호] ${ctx.brackets}개가 남아 있어요.\n그대로 만들까요?`)) return;
     const b = d.querySelector("[data-yes]"); b.disabled = true; b.textContent = "만드는 중…";
     try {
-      const x = await sb.rpc("contract_issue", { p_shop_id: ctx.shopId, p_lang: ctx.lang, p_html: esSignify(ctx.html), p_rate: ctx.rate ? +ctx.rate : null, p_days: +d.querySelector("#esD").value, p_test: d.querySelector("#esTs").checked, p_replace: old ? old.id : null });
-      if (x.error) throw x.error;
+      const x = GR
+        ? await sb.rpc("contract_issue_group", { p_group: GR.id, p_shops: GR.shopIds, p_lang: ctx.lang, p_html: esSignify(ctx.html), p_rate: ctx.rate ? +ctx.rate : null, p_days: +d.querySelector("#esD").value, p_test: d.querySelector("#esTs").checked, p_replace: old ? old.id : null })
+        : await sb.rpc("contract_issue", { p_shop_id: ctx.shopId, p_lang: ctx.lang, p_html: esSignify(ctx.html), p_rate: ctx.rate ? +ctx.rate : null, p_days: +d.querySelector("#esD").value, p_test: d.querySelector("#esTs").checked, p_replace: old ? old.id : null });
+      if (x.error) { if (/서명 대기 중|이미 서명|속해 있어요/.test(x.error.message || "")) { alert("링크를 만들지 못했어요.\n\n" + x.error.message); b.disabled = false; b.textContent = "링크 만들기"; return; } throw x.error; }
       d.remove(); ES.loaded = false;
-      esLinkShow({ shopId: ctx.shopId, name: ctx.name, key: x.data.key, expires: x.data.expires_at, version: x.data.version, c: ctx.c });
+      esLinkShow({ shopId: ctx.shopId, group: GR ? GR.id : null, sup: GR ? GR.sup : false, name: ctx.name, key: x.data.key, expires: x.data.expires_at, version: x.data.version, c: ctx.c });
     } catch (e) { dbErr(e, "전자서명 링크 만들기"); b.disabled = false; b.textContent = "링크 만들기"; }
   };
 }
@@ -208,6 +235,7 @@ const ES_MSG = {
 const esZalo = z => { z = String(z || "").trim(); if (/^https?:\/\//i.test(z)) return z; const n = z.replace(/[^\d]/g, ""); return n ? `https://zalo.me/${n}` : ""; };
 async function esLinkShow(o) {
   let c = o.c;
+  if (!c && o.group) { if (typeof cgLoad === "function") await cgLoad(); const g = (typeof CG !== "undefined" ? CG.groups : []).find(x => x.id === o.group); c = (g && g.info) || {}; if (!o.name) o.name = (g && ((g.info && g.info.legalName) || g.name)) || "그룹"; }
   if (!c) { const r = await sb.from("shop_private").select("contract").eq("shop_id", o.shopId).maybeSingle(); c = (r.data && r.data.contract) || {}; }
   const name = o.name || c.legalName || esShopName(o.shopId), link = `${ES_BASE}/contract.html#${o.key}`;
   const ex = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(o.expires));
@@ -215,6 +243,7 @@ async function esLinkShow(o) {
   d.innerHTML = `<div class="modal" style="width:min(620px,calc(100% - 24px))"><h2>🔗 서명 링크 · ${esc(name)} <small class="hint">v${o.version}</small></h2>
     <p class="es-warnb">이 링크는 지금 한 번만 보여요. 닫기 전에 복사해 주세요 (잃어버리면 '링크 다시 만들기').</p>
     <input class="es-link" id="esL" readonly value="${esc(link)}"><div class="es-acts" style="margin-top:6px"><button class="btn sm" id="esCL">📋 링크 복사</button><span class="es-note">${esc(ex)} 까지 · 자동으로 보내지 않아요</span></div>
+    ${o.group ? `<label class="f"><span style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="esSup" ${o.sup ? "checked" : ""}> 이전에 업체별로 각각 보낸 계약서는 무효라는 안내를 메시지에 넣기</span></label>` : ""}
     <label class="f"><span>안내 문구 언어</span><select id="esLg"><option value="vi">베트남어</option><option value="ko">한국어</option><option value="en">영어</option></select></label>
     <textarea class="es-msg" id="esM"></textarea>
     <div class="es-acts" style="margin-top:8px"><button class="btn main" id="esCM">📋 문구 복사 (링크 포함)</button><button class="btn" id="esZ">💬 잘로 열기</button><button class="btn" id="esW">🟢 왓츠앱 열기</button></div>
@@ -222,7 +251,8 @@ async function esLinkShow(o) {
     <div class="btns"><button class="btn main" data-no>닫기</button></div></div>`;
   document.body.appendChild(d);
   const lg = d.querySelector("#esLg"), ta = d.querySelector("#esM"); lg.value = c.msgLang && ES_MSG[c.msgLang] ? c.msgLang : "vi";
-  const fill = () => { ta.value = ES_MSG[lg.value](c.person || "", name, link, ex); }; fill(); lg.onchange = fill;
+  const sp = d.querySelector("#esSup");
+  const fill = () => { ta.value = ES_MSG[lg.value](c.person || "", name, link, ex) + (sp ? cgNoteTxt(lg.value, sp.checked) : ""); }; fill(); lg.onchange = fill; if (sp) sp.onchange = fill;
   const copy = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok || "복사했어요 📋"); } catch (e) { toast("복사하지 못했어요 · 직접 선택해서 복사해 주세요"); } };
   const open = url => { window.open(url, "_blank", "noopener,noreferrer"); };   // 엉클데이 주소가 업체 쪽에 따라가지 않게 (Referer 없음)
   d.querySelector("#esCL").onclick = () => copy(link, "링크를 복사했어요 📋");
@@ -234,20 +264,26 @@ async function esLinkShow(o) {
 // 계약서 창에서 보여 줄 상태 한 줄 (이 업체의 가장 최근 전자서명 계약)
 async function esBadge(shopId) {
   try {
-    const r = await sb.from("contracts").select("version,status,expires_at,signed_at,signer_name,first_opened_at,is_test").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(1);
-    const x = r.data && r.data[0]; if (!x) return "";
+    let r = await sb.from("contracts").select("version,status,expires_at,signed_at,signer_name,first_opened_at,is_test,group_id").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(1);
+    let x = r.data && r.data[0];
+    if (!x) {   // 그룹 계약으로 적용된 업체인지도 살펴요
+      const cv = await sb.from("contract_shops").select("contract_id").eq("shop_id", shopId).limit(50);
+      const ids = (cv.data || []).map(v => v.contract_id);
+      if (ids.length) { r = await sb.from("contracts").select("version,status,expires_at,signed_at,signer_name,first_opened_at,is_test,group_id").in("id", ids).order("created_at", { ascending: false }).limit(1); x = r.data && r.data[0]; }
+    }
+    if (!x) return "";
     const st = esState(x), [lb] = ES_ST[st] || [st];
-    return `✍️ 전자서명 v${x.version}${x.is_test ? " (🧪 테스트)" : ""}: <b>${lb}</b>${st === "signed" ? " · " + esc(x.signer_name || "") + " · " + esc(dt(x.signed_at)) : st === "opened" ? " · 아직 서명 전이에요" : ""} · <a href="#esign" data-es-go>계약 탭에서 보기</a>`;
+    return `✍️ ${x.group_id ? "🏢 그룹 계약 " : "전자서명 "}v${x.version}${x.is_test ? " (🧪 테스트)" : ""}: <b>${lb}</b>${st === "signed" ? " · " + esc(x.signer_name || "") + " · " + esc(dt(x.signed_at)) : st === "opened" ? " · 아직 서명 전이에요" : ""} · <a href="#esign" data-es-go>계약 탭에서 보기</a>`;
   } catch (e) { return ""; }
 }
 
 /* ---------- 서명 증거 · 서명본 PDF ---------- */
 async function esEvidence(id) {
-  const x = await sb.from("contracts").select("id,shop_id,version,lang,signed_at,signer_name,signer_title,sign_method,sign_lang,sign_ip,sign_ua,sign_hdr,sign_hash,body_hash,ud_signer,ud_signed_at,sign_image").eq("id", id).maybeSingle();
+  const x = await sb.from("contracts").select("id,shop_id,group_id,version,lang,signed_at,signer_name,signer_title,sign_method,sign_lang,sign_ip,sign_ua,sign_hdr,sign_hash,body_hash,ud_signer,ud_signed_at,sign_image").eq("id", id).maybeSingle();
   if (x.error || !x.data) { dbErr(x.error || { message: "없어요" }, "증거 보기"); return; }
   const v = await sb.rpc("contract_verify", { p_id: id }); const m = v.data || {}; const r = x.data;
   const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 90;
-  d.innerHTML = `<div class="modal" style="width:min(640px,calc(100% - 24px))"><h2>🔍 서명 증거 · ${esc(esShopName(r.shop_id))} v${r.version}</h2>
+  d.innerHTML = `<div class="modal" style="width:min(640px,calc(100% - 24px))"><h2>🔍 서명 증거 · ${esc(esName(r))} v${r.version}</h2>
     <table class="es-tb"><tbody>${[["서명자", `${esc(r.signer_name)} · ${esc(r.signer_title)}`], ["서명 시각", esc(esFull(r.signed_at)) + `<br><span class="es-note">${esc(r.signed_at)}</span>`], ["서명 방식 · 화면 언어", `${r.sign_method === "type" ? "이름 입력" : "손으로 그림"} · ${esc(r.sign_lang || "-")}`], ["IP", esc(r.sign_ip || "")], ["원본 헤더", esc(JSON.stringify(r.sign_hdr || {}))], ["기기", esc(r.sign_ua || "")], ["계약서 해시", `<code style="word-break:break-all">${esc(r.body_hash)}</code>`], ["서명 당시 해시", `<code style="word-break:break-all">${esc(r.sign_hash || "")}</code>`], ["내용 일치", m.match === true ? `<b style="color:#14683d">✅ 내용 일치</b> <span class="es-note">(저장된 값 · 지금 다시 계산한 값 · 서명 당시 값이 모두 같아요)</span>` : `<b class="es-warnb">❌ 내용이 달라졌어요</b>`], ["엉클데이 서명", esc(r.ud_signer || "(없음)") + (r.ud_signed_at ? " · " + esc(esFull(r.ud_signed_at)) : "")]].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>
     <img class="es-sig" alt="" src="${esc(r.sign_image)}">
     <div class="btns"><button class="btn" data-no>닫기</button><button class="btn main" data-pdf>📄 서명본 PDF</button></div></div>`;
@@ -264,9 +300,10 @@ async function esPdf(id) {
   try {
     const x = await sb.from("contracts").select("*").eq("id", id).maybeSingle(); if (x.error || !x.data) throw x.error || new Error("없어요");
     const r = x.data; if (!r.signed_at) throw new Error("아직 서명 전이에요");
+    if (r.group_id) { if (typeof cgLoad === "function") await cgLoad(); if (!ES.cover[r.id]) { const cs = await sb.from("contract_shops").select("shop_id").eq("contract_id", r.id); ES.cover[r.id] = (cs.data || []).map(v => v.shop_id); } }
     const v = (await sb.rpc("contract_verify", { p_id: id })).data || {};
-    const name = esShopName(r.shop_id), pic = s => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s || "") ? `<img src="${s}" alt="">` : `<span class="blank">&nbsp;</span>`;
-    const vals = { agr: `Uncle Day Partner Agreement · v${r.version} · ${esc(r.lang)} · ${esc(String(r.id).slice(0, 8))}`, shop: esc(name), who: `${esc(r.signer_name)} · ${esc(r.signer_title)}`,
+    const name = esName(r), appl = esCover(r).map(esShopName), pic = s => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s || "") ? `<img src="${s}" alt="">` : `<span class="blank">&nbsp;</span>`;
+    const vals = { agr: `Uncle Day Partner Agreement · v${r.version} · ${esc(r.lang)} · ${esc(String(r.id).slice(0, 8))}`, shop: esc(name) + (appl.length ? `<br><small>적용 업체 · Cửa hàng áp dụng · Applied shops (${appl.length}): ${esc(appl.join(", "))}</small>` : ""), who: `${esc(r.signer_name)} · ${esc(r.signer_title)}`,
       at: `${esc(esFull(r.signed_at))}<br><small>${esc(r.signed_at)}</small>`, how: `${r.sign_method === "type" ? "이름 입력 · Gõ tên · Typed name" : "직접 그림 · Vẽ tay · Drawn"} (${esc(r.sign_lang || "-")})`,
       ip: esc(r.sign_ip || ""), ua: esc(r.sign_ua || ""), hash: `<code>${esc(r.body_hash)}</code>`, shash: `<code>${esc(r.sign_hash || "")}</code>`,
       match: v.match === true ? "✔ 일치 · Khớp · Match" : "✘ 불일치 · Không khớp · MISMATCH", ud: `${esc(r.ud_signer || "-")}${r.ud_signed_at ? " · " + esc(esFull(r.ud_signed_at)) : ""}` };

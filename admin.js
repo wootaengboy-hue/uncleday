@@ -345,8 +345,8 @@ const UD_LAZY = (() => {
     guide: ["admin-seo", "admin-guide"], brand: ["admin-brand"], udlib: ["admin-udlib"],
     con: ["admin-seo", "admin-console"], crawl: ["admin-crawl", "admin-blog"], blog: ["admin-crawl", "admin-blog"],
     field: ["admin-field"], links: ["vendor/qrcode-generator-1.4.4", "admin-links"], syn: ["admin-syn"],
-    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-esign"], atm: ["admin-atm"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
-    shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-contract", "sigpad", "admin-esign", "admin-owner", "admin-zalo", "admin-push", "admin-benefits"]
+    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-cgroup", "admin-esign"], cgroup: ["admin-cgroup"], atm: ["admin-atm"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
+    shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-cgroup", "admin-contract", "sigpad", "admin-esign", "admin-owner", "admin-zalo", "admin-push", "admin-benefits"]
   };
   const F = {}, D = new Set();   // 파일 → Promise (한 번만) · 다 불러온 파일
   const file = f => F[f] || (F[f] = new Promise((ok, no) => {
@@ -1096,7 +1096,11 @@ function newBooking(pre = {}) {
 
 /* ===== 정산 ===== */
 let setMonth = null;
+// 정산서 옆 '같은 그룹' 표시 (그룹 계약 업체 · 정산은 업체 단위 그대로) · 그룹 정보를 처음 한 번만 불러와요
+function cgTagS(id) { return typeof cgTag === "function" ? cgTag(id) : ""; }
+let CG_SETTLE_ASKED = false;
 function drawSettle() {
+  if (!CG_SETTLE_ASKED && !(typeof IS_FIELD === "function" && IS_FIELD())) { CG_SETTLE_ASKED = true; UD_LAZY.ensure("cgroup").then(() => cgLoad()).then(() => { if (TAB === "settle") drawSettle(); }).catch(() => {}); }
   const months = [...new Set([vnMonth(), addMonth(vnMonth(), -1), ...BOOKINGS.map(b => (b.visit_date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
   setMonth = setMonth || addMonth(vnMonth(), -1);
   const pend = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "").startsWith(setMonth));
@@ -1116,14 +1120,14 @@ function drawSettle() {
     <h2 class="sec">💰 건별 정산 <small>손님 1건마다 수수료 입금 확인 · 처음 시작한 가게는 이렇게 해요</small></h2>
     ${each.length ? `<div class="each-list">
       ${each.map(b => { const d = ago(b.visit_date), late = d > 7;
-        return `<div class="each-row${late ? " late" : ""}"><div class="each-main"><b>${esc(shopName(b))}</b> <span class="hint">${esc(b.code || "")}</span>
+        return `<div class="each-row${late ? " late" : ""}"><div class="each-main"><b>${esc(shopName(b))}</b>${cgTagS(b.shop_id)} <span class="hint">${esc(b.code || "")}</span>
             <small>${esc(b.visit_date || "")} 방문 · <span class="${late ? "err-text" : ""}">${d ? d + "일 지남" : "오늘"}${late ? " (7일 넘음)" : ""}</span>${b.menu_name ? " · " + esc(b.menu_name) : ""}</small></div>
           <div class="each-amt">${b.paid_amount == null ? `<span class="err-text">금액 미입력</span>` : `<small>${vnd(b.paid_amount)} × ${+b.commission_rate ? +b.commission_rate + "%" : `<span class="err-text">수수료율 미정</span>`}</small><b>${b.commission == null ? "-" : vnd(b.commission)}</b>`}</div>
           <div class="each-act">${b.paid_amount == null ? `<button class="btn sm" data-ebk="${b.id}">금액 넣기</button>` : `<button class="btn sm" data-ecopy="${b.id}">📋 잘로 알림 복사</button><button class="btn sm main" data-eok="${b.id}">✅ 입금 확인</button>`}</div></div>`; }).join("")}
       </div>` : `<div class="todo"><div class="empty">입금을 기다리는 방문 완료 예약이 없어요.</div></div>`}
     ${eachDone.length ? `<details class="each-done"><summary>최근 건별 입금 확인 ${eachDone.length}건</summary><div class="tscroll"><table class="t"><tbody>
       ${eachDone.map(s => { const bk = BOOKINGS.find(b => b.settlement_id === s.id);
-        return `<tr><td>${dt(s.paid_at)}</td><td><b>${esc(s.shop_name || "")}</b><br><span class="hint">${esc(bk ? bk.code : s.memo || "")}</span></td><td class="num"><b>${vnd(s.total_commission)}</b></td><td><span class="st settled">입금 완료</span></td><td class="num"><button class="btn sm" data-eundo="${s.id}">입금 취소</button></td></tr>`; }).join("")}
+        return `<tr><td>${dt(s.paid_at)}</td><td><b>${esc(s.shop_name || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${esc(bk ? bk.code : s.memo || "")}</span></td><td class="num"><b>${vnd(s.total_commission)}</b></td><td><span class="st settled">입금 완료</span></td><td class="num"><button class="btn sm" data-eundo="${s.id}">입금 취소</button></td></tr>`; }).join("")}
       </tbody></table></div></details>` : ""}
     <p class="hint" style="margin:8px 0 22px">순서: 방문 완료(금액 입력) → <b>📋 잘로 알림 복사</b>해서 가게에 보내기 → 수수료가 들어오면 <b>✅ 입금 확인</b>. 예약이 많아져 월말 정산으로 바꾼 가게는 아래 '정산할 내역'에서 한 달 치를 묶어요.</p>
 
@@ -1146,7 +1150,7 @@ function drawSettle() {
 
     <h2 class="sec">정산서 <small>만든 순서</small></h2>
     ${SETTLES.length ? `<div class="tscroll"><table class="t"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
-      ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b><br><span class="hint">${dt(s.billed_at)} 청구</span></td>
+      ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${dt(s.billed_at)} 청구</span></td>
         <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}</td><td class="num"><b>${vnd(s.total_commission)}</b></td>
         <td>${s.status === "paid" ? `<span class="st settled">입금 완료</span><br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>` : `<span class="st requested">입금 대기</span>`}</td>
         <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">입금 취소</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : ""}</td></tr>`).join("")}
