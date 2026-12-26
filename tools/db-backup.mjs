@@ -12,7 +12,7 @@ async function rpc(fn, body, tries = 3) {
     try {
       const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const txt = await r.text();
-      if (r.ok) return JSON.parse(txt);
+      if (r.ok) return txt.trim() ? JSON.parse(txt) : null;   // 값을 안 돌려주는 함수(backup_done)는 응답이 비어 있어요 (정상)
       last = { status: r.status, body: txt.slice(0, 300) };
       if (r.status === 404 || r.status === 401 || r.status === 403) break;   // 다시 해도 소용없는 오류
     } catch (e) { last = { status: 0, body: String(e.message || e) }; }

@@ -56,16 +56,18 @@ const srv = http.createServer((req, res) => {
       const keys = { backup_tables: ["t"], backup_table: ["t", "p_name", "p_off", "p_lim"], backup_done: ["t", "p_size", "p_tables", "p_note"] }[fn];
       if (!keys) { res.writeHead(404); return res.end("{}"); }
       const r = await db.query(`select public.${fn}(${keys.map((_, i) => "$" + (i + 1)).join(",")}) j`, keys.map(x => a[x] ?? null));
+      if (fn === "backup_done") { res.writeHead(204); return res.end(); }
       res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify(r.rows[0].j));
     } catch (e) { res.writeHead(400); res.end(JSON.stringify({ message: e.message })); }
   });
 }).listen(0);
 await new Promise(r => srv.on("listening", r));
 const OUT = "작업물/시험파일/raw-test.json";
+let lastOut = "";
 for (const flaky of [false, true]) {
   hits = 0; failOnce = 0;
   const run = await spawnSync("node", ["tools/db-backup.mjs", OUT], { env: { ...process.env, ...(flaky ? { FLAKY: "1" } : {}), SUPA_URL: "http://127.0.0.1:" + srv.address().port, SUPA_KEY: "k", MIN_TABLES: "3", BACKUP_TOKEN: TOKEN }, encoding: "utf8" });
-  const o = JSON.parse(fs.readFileSync(OUT, "utf8"));
+  lastOut = run.stdout; const o = JSON.parse(fs.readFileSync(OUT, "utf8"));
   R(`스크립트 성공 ${flaky ? "(중간에 500 한 번 → 다시 시도)" : ""}`, run.status === 0, run.stderr.slice(0, 200));
   R("  모든 줄 받음 (shops 45 · chat_messages 2600 · bookings 5 · 기본키 없는 표 7)", o.shops.length === 45 && o.chat_messages.length === 2600 && o.bookings.length === 5 && o.notes_nopk.length === 7, JSON.stringify(o.meta.counts));
   R("  비밀 표 · admins 비밀 칸 없음", !o.slack_cfg && !o.chat_mail_cfg && !o.slack_log && !("secret" in o.admins[0]) && !JSON.stringify(o).includes("SECRET"));
@@ -73,6 +75,7 @@ for (const flaky of [false, true]) {
   R("  chat_messages 줄 순서 · 중복 없음", new Set(o.chat_messages.map(r => r.id)).size === 2600 && o.chat_messages[0].id === 1 && o.chat_messages[2599].id === 2600);
 }
 const k2 = await call(`select last_tables from backup_keys`); R("스크립트가 backup_done 호출", k2.last_tables === 6);
+R("backup_done 빈 응답(204)에도 경고 없음", !/backup_done\) 실패/.test(lastOut), lastOut.slice(-300));
 // universe138 전에는 예전 방식으로
 const srv2 = http.createServer((req, res) => { res.writeHead(req.url.includes("backup_dump") ? 200 : 404, { "Content-Type": "application/json" }); res.end(req.url.includes("backup_dump") ? '{"version":1,"shops":[]}' : "{}"); }).listen(0);
 await new Promise(r => srv2.on("listening", r));

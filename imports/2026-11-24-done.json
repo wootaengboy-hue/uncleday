@@ -2205,6 +2205,12 @@
       "title": "관리자 업체 목록 1,000곳 한도 고침 (이어 받기)",
       "status": "done",
       "memo": "원인: Supabase 한 번에 1,000줄 한도(.limit 를 더 크게 써도 1,000줄로 잘림) · admin.js fetchAll(1,000줄씩 이어 받기 · 정렬은 고유값) · 업체(shops) · 업체 비공개 정보(shop_private) · 검수 자료(shop_sources 3곳) · 다국어 번역 업체 목록(admin-i18n) · CSV 내보내기 · 구글 지도 일괄 연결 · 대표사진 보강은 이 목록을 쓰므로 전체 대상 · 시험 tools/fetchall-test.mjs(1,598곳) · 다른 관리자 조회와 손님 화면(live.js) · share-dump.js 도 같은 한도에 걸림 → 대표님 결정 대기 · admin.js admin-shops.js ?v=20261226 · DB 변경 없음"
+    },
+    {
+      "date": "2026-12-26",
+      "title": "백업 경고(backup_done HTTP 0) 고침 · Node 24 액션",
+      "status": "done",
+      "memo": "원인: backup_done 은 값을 안 돌려주는 함수라 응답이 비어 있는데 스크립트가 그걸 JSON 으로 읽어 'Unexpected end of JSON input' 경고 · 백업 자체와 관리자 기록은 정상이었음 · tools/db-backup.mjs 가 빈 응답을 정상으로 처리 · db-backup.yml checkout v4→v6 · upload-artifact v4→v6 (둘 다 node24) · share-pages.yml 은 안 바꿈 · 시험 tools/db-backup-test.mjs 에 빈 응답(204) 항목 추가 통과 · DB 변경 없음"
     }
   ]
 }

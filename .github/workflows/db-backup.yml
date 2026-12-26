@@ -13,7 +13,7 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: 백업 받아서 잠그기
         id: b
         env:
@@ -36,7 +36,7 @@ jobs:
           openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -salt -in raw.json.gz -out "out/uncleday-backup-$D.enc" -pass env:BACKUP_PASSWORD
           rm -f raw.json.gz
           echo "name=uncleday-backup-$D" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: steps.b.outputs.skip != '1'
         with:
           name: ${{ steps.b.outputs.name }}
