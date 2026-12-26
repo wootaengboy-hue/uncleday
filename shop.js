@@ -56,7 +56,7 @@ async function staffContact(box, id) {
   if (!ct || $("staffLinks") !== box || box.querySelector(".udct:not(.udct-facebook)")) return;   // 페이스북 버튼도 .udct 라서 그것만 있을 땐 계속 진행
   // 칸에 적힌 글자를 이름표 · 주소 · 번호로 읽어 열기 버튼으로 (staff-contact.js · 열기만 하고 보내지 않아요 · noreferrer)
   if (typeof UDCT === "undefined") return;
-  let its = UDCT.all([[ct.kakao], [ct.zalo, { bare: "zalo" }], [ct.instagram, { bare: "instagram" }], [ct.tiktok, { bare: "tiktok" }]]);
+  let its = UDCT.all([[ct.kakao], [ct.kakao_id, { bare: "kakao_id" }], [ct.whatsapp, { bare: "whatsapp" }], [ct.zalo, { bare: "zalo" }], [ct.line, { bare: "line" }], [ct.wechat, { bare: "wechat" }], [ct.instagram, { bare: "instagram" }], [ct.tiktok, { bare: "tiktok" }], [ct.facebook, { bare: "facebook" }], [ct.web, { bare: "web" }]]);
   // 위 줄의 홈페이지 · 페이스북(shop_sources)과 같은 주소는 한 번만 — 연락 칸에 섞여 들어온 페이스북 주소가 복사 칩으로 또 나오던 것
   const norm = u => String(u || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^(www|m|web|mobile)\./, "").replace(/[?#].*$/, "").replace(/\/+$/, "");
   const urlIn = t => { const m = String(t || "").match(/(?:https?:\/\/)?(?:[a-z]+\.)?(?:facebook|fb)\.com\/[^\s]+/i); return m ? norm(m[0]) : ""; };

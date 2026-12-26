@@ -380,8 +380,19 @@ function openEditor(id, preset, opts = {}) {
           <label class="f"><span>인스타그램</span><input data-c="instagram" value="${esc(pv.contract.instagram || "")}" placeholder="@아이디 또는 https://www.instagram.com/…"></label>
           <label class="f"><span>틱톡</span><input data-c="tiktok" value="${esc(pv.contract.tiktok || "")}" placeholder="@아이디 또는 https://www.tiktok.com/@…"></label>
         </div>
-        <div class="hint" style="margin:-4px 0 4px">이름표(카톡 · 왓츠앱 · 잘로 · 라인)와 주소나 번호를 적으면 열기 버튼이 만들어져요 · 인스타그램 · 틱톡 칸은 아이디만 써도 돼요 · 여러 개는 쉼표나 줄바꿈으로 나눠 적어요</div>
+        <div class="three">
+          <label class="f"><span>왓츠앱</span><input data-c="whatsapp" value="${esc(pv.contract.whatsapp || "")}" placeholder="+84 … 번호"></label>
+          <label class="f"><span>라인</span><input data-c="line" value="${esc(pv.contract.line || "")}" placeholder="@계정 · 아이디 · line.me 주소"></label>
+          <label class="f"><span>위챗 아이디</span><input data-c="wechat" value="${esc(pv.contract.wechat || "")}" placeholder="아이디 (복사만 돼요)"></label>
+        </div>
+        <div class="three">
+          <label class="f"><span>페이스북</span><input data-c="facebook" value="${esc(pv.contract.facebook || "")}" placeholder="페이지 주소 또는 @이름"></label>
+          <label class="f"><span>홈페이지</span><input data-c="web" value="${esc(pv.contract.web || "")}" placeholder="https://…"></label>
+          <label class="f"><span>카카오톡 아이디</span><input data-c="kakao_id" value="${esc(pv.contract.kakao_id || "")}" placeholder="아이디 (복사만 돼요)"></label>
+        </div>
+        <div class="hint" style="margin:-4px 0 4px">칸마다 알맞은 곳에 적으면 열기 버튼이 만들어져요 · 주소나 @아이디, 번호 모두 돼요 · '카카오톡 / 기타 메신저' 칸은 예전처럼 이름표(카톡 · 왓츠앱 …)와 주소를 적어도 돼요 · 여러 개는 쉼표나 줄바꿈으로 나눠 적어요</div>
         <div class="btn-row" id="ctOpenRow" aria-live="polite"></div>
+        <div id="ctWarn" class="hint" style="color:#b45309;font-weight:700" aria-live="polite"></div>
         <div class="two">
           <label class="f"><span>업체 예약 알림 언어</span><select data-c="msgLang">${[["vi", "베트남어"], ["en", "영어"], ["ko", "한국어"]].map(([k, n]) => `<option value="${k}" ${(pv.contract.msgLang || "vi") === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
           <label class="f"><span>정산 방법 (계좌·주기 등)</span><input data-c="settle" value="${esc(pv.contract.settle || "")}" placeholder="예: 매월 5일 계좌이체, Vietcombank …"></label>
@@ -528,9 +539,11 @@ function openEditor(id, preset, opts = {}) {
   $("idIn").oninput = () => { idTouched = true; };
   $("cRate").oninput = () => { pv.commission_rate = Math.min(100, Math.max(0, +$("cRate").value || 0)); };
   // 적은 글자가 제대로 읽혔는지 바로 눌러 볼 수 있게 (열기만 해요 · 보내지 않아요)
-  const ctOpen = () => { const row = $("ctOpenRow"); if (!row) return; const its = typeof UDCT !== "undefined" ? UDCT.all([[pv.contract.kakao], [pv.contract.zalo, { bare: "zalo" }], [pv.contract.instagram, { bare: "instagram" }], [pv.contract.tiktok, { bare: "tiktok" }]]) : [];
-    row.innerHTML = its.length ? UDCT.html(its, { cls: "btn sm" }) : `<span class="hint">${(pv.contract.kakao || pv.contract.zalo || pv.contract.instagram || pv.contract.tiktok) ? "읽을 수 있는 이름표 · 주소가 없어요" : ""}</span>`; };
-  $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; if (["kakao", "zalo", "instagram", "tiktok"].includes(el.dataset.c)) ctOpen(); });
+  const ctOpen = () => { const row = $("ctOpenRow"); if (!row) return; const its = typeof UDCT !== "undefined" ? UDCT.all([[pv.contract.kakao], [pv.contract.kakao_id, { bare: "kakao_id" }], [pv.contract.whatsapp, { bare: "whatsapp" }], [pv.contract.zalo, { bare: "zalo" }], [pv.contract.line, { bare: "line" }], [pv.contract.wechat, { bare: "wechat" }], [pv.contract.instagram, { bare: "instagram" }], [pv.contract.tiktok, { bare: "tiktok" }], [pv.contract.facebook, { bare: "facebook" }], [pv.contract.web, { bare: "web" }]]) : [];
+    row.innerHTML = its.length ? UDCT.html(its, { cls: "btn sm" }) : `<span class="hint">${CT_KEYS.some(k => pv.contract[k]) ? "읽을 수 있는 이름표 · 주소가 없어요" : ""}</span>`;
+    const w = typeof UDCT !== "undefined" ? ["whatsapp", "zalo", "line", "instagram", "tiktok", "facebook", "web"].map(k => UDCT.check(k, pv.contract[k])).filter(Boolean) : [];   // 열 수 없는 형식 안내 (저장은 막지 않아요)
+    const wb = $("ctWarn"); if (wb) wb.innerHTML = w.length ? w.map(x => `<div>⚠ ${esc(x)}</div>`).join("") : ""; };
+  $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; if (CT_KEYS.includes(el.dataset.c)) ctOpen(); });
   ctOpen();
   if (typeof drawZaloBox === "function") drawZaloBox(s.id, isNew || !shops.some(x => x.id === s.id));
   if (typeof drawPushBox === "function") drawPushBox(s.id, isNew || !shops.some(x => x.id === s.id));
@@ -997,9 +1010,10 @@ const COLS = [
   ["open", "여는시간"], ["close", "닫는시간"], ["closed", "휴무요일"], ["staffLangs", "응대언어"],
   ["rating", "평점"], ["reviews", "후기수"], ["menu", "메뉴"], ["review", "확인필요(;로 구분)"],
   // 🔒 업체 연락처 — 계약 정보(shop_private)에만 저장돼요. 손님 화면 · 업체 공개 정보에는 절대 안 들어가요
-  ["ct.person", "담당자(관리자만)"], ["ct.phone", "전화·왓츠앱(관리자만)"], ["ct.zalo", "잘로(관리자만)"], ["ct.kakao", "카톡·기타메신저(관리자만)"], ["ct.instagram", "인스타그램(관리자만)"], ["ct.tiktok", "틱톡(관리자만)"], ["ct.email", "이메일(관리자만)"]
+  ["ct.person", "담당자(관리자만)"], ["ct.phone", "전화·왓츠앱(관리자만)"], ["ct.zalo", "잘로(관리자만)"], ["ct.kakao", "카톡·기타메신저(관리자만)"], ["ct.instagram", "인스타그램(관리자만)"], ["ct.tiktok", "틱톡(관리자만)"], ["ct.whatsapp", "왓츠앱(관리자만)"], ["ct.line", "라인(관리자만)"], ["ct.wechat", "위챗(관리자만)"], ["ct.facebook", "페이스북(관리자만)"], ["ct.web", "홈페이지(관리자만)"], ["ct.kakao_id", "카톡아이디(관리자만)"], ["ct.email", "이메일(관리자만)"]
 ];
 const isCt = k => /^ct\./.test(k);
+const CT_KEYS = ["kakao", "kakao_id", "whatsapp", "zalo", "line", "wechat", "instagram", "tiktok", "facebook", "web"];   // 열기 버튼이 만들어지는 연락 칸
 const ctOK = () => !(typeof IS_FIELD === "function" && IS_FIELD());   // 현장 영업 직원은 연락처 칸을 못 보고 못 바꿔요
 const COL_ALIAS = { "사진주소": "img", "thumbnail": "img", "썸네일": "img", "action": "action", "productUrl": "web", "홈페이지": "web", "참고링크": "web" };
 // 한 칸이 바뀌면 업체 정보의 어느 부분을 바꾸나요 (U 고치기)
@@ -1026,7 +1040,7 @@ function rowVals(s) {
     case "staffLangs": return (s.staffLangs || []).map(l => langName[l] || l).join(",");
     case "review": return (s.review || []).join(" ; ");
     case "menu": return (s.menu || []).map(menuCell).join(" ; ");
-    case "ct.person": case "ct.phone": case "ct.zalo": case "ct.kakao": case "ct.instagram": case "ct.tiktok": case "ct.email":
+    case "ct.person": case "ct.phone": case "ct.zalo": case "ct.kakao": case "ct.instagram": case "ct.tiktok": case "ct.whatsapp": case "ct.line": case "ct.wechat": case "ct.facebook": case "ct.web": case "ct.kakao_id": case "ct.email":
       return ctOK() ? String((((PRIV[s.id] || {}).contract) || {})[k.slice(3)] || "") : "";
     default: { const [a, b] = k.split("."); const v = b ? (s[a] || {})[b] : s[a]; return v == null ? "" : String(v); }
   } })()]));
@@ -1120,6 +1134,8 @@ async function importCSV(file) {
   const hasAction = keys.includes("action");
   try { const r = await fetchAll(() => sb.from("shop_sources").select("shop_id,web,fb").order("shop_id")); (r.data || []).forEach(x => BULK_SRC[x.shop_id] = x); } catch (e) {}
   const errs = [], jobs = { C: [], U: [], D: [] }; let skip = 0;
+  const warns = [];   // 연락 칸이 열 수 없는 형식이면 알려 줘요 (올리는 것은 막지 않아요 · 복사만 되는 값으로 저장)
+  const ctWarn = (ct, name, line) => { if (typeof UDCT === "undefined" || !ct) return; ["whatsapp", "zalo", "line", "instagram", "tiktok", "facebook", "web"].forEach(k => { const w = UDCT.check(k, ct[k]); if (w) warns.push(`${line}번째 줄 (${name}): ${w}`); }); };
   const seen = new Set();
   rows.slice(1).forEach((r, i) => {
     const line = i + 2, obj = {}; keys.forEach((k, j) => { if (k && (!isCt(k) || ctOK())) obj[k] = (r[j] ?? "").replace(/\r/g, ""); });
@@ -1137,6 +1153,7 @@ async function importCSV(file) {
       if (shops.some(x => x.id === s.id) || seen.has(s.id)) { errs.push(`${line}번째 줄 (${s.name.ko}): 자동으로 만든 아이디 "${s.id}"가 이미 있어요 — 아이디 칸에 다른 이름을 적어 주세요.`); return; }
       seen.add(s.id);
       const ct = Object.fromEntries(Object.entries(ctOf(obj)).filter(([, v]) => v));
+      ctWarn(ct, s.name.ko, line);
       jobs.C.push({ s, pub: !/^(n|no|x|0|false|비공개)$/i.test((obj.published || "").trim()), web: (obj.web || "").trim(), fb: (obj.fb || "").trim(), ct, line });
       return;
     }
@@ -1154,6 +1171,7 @@ async function importCSV(file) {
     changed.forEach(k => { if (["published", "web", "fb"].includes(k) || isCt(k)) return; const f = COL_FIELD(k); fields.add(f); });
     fields.forEach(f => { if (f === "menu") n.menu = bulkMenuMerge(orig.menu, tmp.menu); else if (tmp[f] === undefined || tmp[f] === "" && f !== "img" && f !== "map") delete n[f]; else n[f] = clone(tmp[f]); });
     if (fields.has("name")) n.name = { ...orig.name, ...tmp.name };
+    ctWarn(Object.fromEntries(changed.filter(isCt).map(k => [k.slice(3), String(merged[k]).trim()])), orig.name.ko, line);
     jobs.U.push({ s: n, orig, changed, pub: changed.includes("published") ? !/^(n|no|x|0|false|비공개)?$/i.test(String(merged.published).trim()) : null,
       web: changed.includes("web") ? String(merged.web).trim() : null, fb: changed.includes("fb") ? String(merged.fb).trim() : null,
       ct: Object.fromEntries(changed.filter(isCt).map(k => [k.slice(3), String(merged[k]).trim()])), line });
@@ -1170,6 +1188,7 @@ async function importCSV(file) {
     ${jobs.D.length ? `<b>D · 숨기기</b> <span class="hint">손님 화면에서만 안 보여요 (지우지 않아요 · 다시 보이게 하려면 U + 공개 Y)</span>${li(jobs.D, j => `<li>${esc(j.s.name.ko)} <small>(${esc(j.s.id)})</small></li>`)}` : ""}
     ${utf8 ? "" : `<p class="err-text">⚠️ 이 파일은 'CSV UTF-8'로 저장되지 않아 베트남어 글자가 깨졌을 수 있어요 → 베트남어 칸은 바꾸지 않았어요. 엑셀에서 <b>다른 이름으로 저장 → CSV UTF-8(쉼표로 분리)</b>로 저장해 주세요.</p>`}
     ${ext ? `<p class="hint">🖼 바깥 사이트 썸네일 <b>${ext}</b>장은 엉클데이 저장소로 옮겨 담아요 — <b>업체가 사진 사용을 허락한 것만</b> 올려 주세요.</p>` : ""}
+    ${warns.length ? `<b style="color:#b45309">⚠ 열 수 없는 연락 칸 ${warns.length}곳</b> <span class="hint">올리는 것은 막지 않아요 · 값은 복사만 되는 상태로 저장돼요</span>${li(warns, w => `<li>${esc(w)}</li>`)}` : ""}
     ${errs.length ? `<b style="color:var(--danger)">확인이 필요한 줄</b><ul class="err-text">${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
     <div class="btns"><button class="btn" data-no>취소</button><button class="btn main" data-yes ${total ? "" : "disabled"}>${total}곳 적용</button></div></div>`;
   document.body.appendChild(d);

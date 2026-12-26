@@ -2394,6 +2394,7 @@
     },
     {"date": "2026-12-28", "title": "업체 인스타그램 · 틱톡 열기 버튼 (직원만 보여요)", "status": "done", "memo": "shop_private.contract 의 instagram · tiktok 칸(SQL 없음) · @아이디나 주소 입력 · 관리자(full)만 업체 페이지 직원 줄에 버튼 · CSV ct.instagram/ct.tiktok · 기존 kakao 칸의 인스타 주소도 계속 읽음 · rel noopener noreferrer"},
     {"date": "2026-12-28", "title": "업체 연락 채널 정리 1단계: 직원 줄 페이스북 중복 제거 · 짧은 버튼 · 한 줄 스크롤", "status": "done", "memo": "shop_sources 의 페이스북 · 홈페이지와 같은 주소가 연락 칸에서 또 나오면 하나만 · 직원 줄 버튼은 아이콘 + 짧은 이름(카톡 · 잘로 · 인스타 · 틱톡) · 한 줄 가로 스크롤(넘치면 오른쪽 끝 흐림) · 검수 상태는 아래 줄 · 저장 구조 변경 없음 · DB 변경 없음"},
-    {"date": "2026-12-28", "title": "잘로 '나가는 문구 미리보기' · 테스트 문구 강화 (universe151)", "status": "done", "memo": "zalo-notify 에 preview 요청(읽기 전용 · 가짜 예시) · 업체 잘로 연결 화면에 접이식 미리보기(8종 칩 · 베트남어 + 한국어 뜻 참고) · 테스트 제목 'TEST – … (không phải đặt lịch thật)' + 끝 줄 '(테스트입니다)' · DB 함수 zalo_preview · zalo_preview_result (표 변경 없음) · zalo-notify 다시 배포 필요"}
+    {"date": "2026-12-28", "title": "잘로 '나가는 문구 미리보기' · 테스트 문구 강화 (universe151)", "status": "done", "memo": "zalo-notify 에 preview 요청(읽기 전용 · 가짜 예시) · 업체 잘로 연결 화면에 접이식 미리보기(8종 칩 · 베트남어 + 한국어 뜻 참고) · 테스트 제목 'TEST – … (không phải đặt lịch thật)' + 끝 줄 '(테스트입니다)' · DB 함수 zalo_preview · zalo_preview_result (표 변경 없음) · zalo-notify 다시 배포 필요"},
+    {"date": "2026-12-28", "title": "업체 연락 채널 정리 2단계: 채널별 전용 칸 · 입력 변환 · 형식 검사", "status": "done", "memo": "shop_private.contract 에 whatsapp · line · wechat · facebook · web · kakao_id 칸 추가(SQL 없음) · 주소 · @아이디 · 번호를 열기 주소로 변환(왓츠앱 wa.me · 라인 line.me · 페이스북 · 홈페이지) · 위챗 · 카톡 아이디는 복사 칩 · 열 수 없는 형식은 편집 화면에 주황 안내(저장은 막지 않음) · CSV ct.* 열 6개 + 업로드 미리보기 경고 · 직원 줄 중복 제거는 홈페이지에도 · 기존 값은 안 바꿈"}
   ]
 }

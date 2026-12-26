@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **403**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **404**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -345,6 +345,7 @@
 214. **업체 인스타그램 · 틱톡 열기 버튼** (12/28 대표님 '추천대로' · `staff-contact.js` `shop.js` `admin-shops.js` `?v=20261229a`~`b` · SQL 없음): 계약 정보(`shop_private.contract`)의 `instagram` · `tiktok` 칸 · 주소 또는 @아이디 입력 · 관리자(full)만 업체 페이지 '직원만 보여요' 줄에 [인스타 열기] [틱톡 열기] · 예전에 카톡 칸에 넣은 인스타 주소도 계속 읽음(중복은 하나) · CSV `ct.instagram` `ct.tiktok` · 열기만 하고 수집 없음 · 예약 상세 업체 알림에는 안 넣음 · `/s/` 자동 생성 페이지는 다음 자동 갱신 뒤 반영 · 시험: 파서 32개 · 화면 26개(390 · 360 · 1440 · 값 없음 · 손님) 통과
 215. **업체 연락 채널 정리 1단계** (12/28 대표님 '추천대로' · `shop.js` `staff-contact.js` `style.css` `?v=20261229a`~`b` · DB 변경 없음): 업체 페이지 '직원만 보여요' 줄 — 연락 칸(`kakao` 등)에 섞인 페이스북 · 홈페이지 주소가 `shop_sources` 의 `fb` · `web` 과 같으면 한 번만(다른 주소면 복사 칩으로 유지) · 버튼은 아이콘 + 짧은 이름(`UDCT.html(…, {short:true})` · 업체 편집 · 예약 상세는 예전 글자 그대로) · 한 줄 가로 스크롤(`.sl-scroll` · 넘칠 때 `.more` 로 오른쪽 끝 흐림) · 검수 상태 · 관리자 링크는 아래 줄(`.sl-meta`) · **다음 단계(대표님 확인 뒤)**: 채널 전용 칸 추가 · CSV 열 · `UDCT.channels` 로 세 화면 통일 · 이관 미리보기(값 이동은 대표님이 표를 확인한 뒤에만) · 시험: 화면 29개(390 · 360 · 1440 · 중복 · 다른 주소 · 버튼 적음) 통과
 216. **잘로 '나가는 문구 미리보기'** `universe151` (12/28 대표님 요청 · `supabase/functions/zalo-notify/index.ts` `admin-zalo.js` `admin.html` UD_V `20261229a`): 업체 잘로 연결 화면 [테스트 알림 보내기] 아래 접이식 미리보기 · 칩 테스트 · 새 예약 · 시간 변경(확정 전 · 뒤) · 확정 · 취소 · 재알림 · 정산 · 수수료(입금 안내 · 재알림) · 베트남어(실제로 나가는 글) + 한국어 뜻(참고) · 값은 가짜(UD-0000 · 예시 손님 · `<열쇠>`) · 함수에 `preview` 요청 종류(비밀값 헤더 필요 · DB · 잘로 안 부름) · 화면은 DB 함수 `zalo_preview` → `net.http_post` → `zalo_preview_result`(문구가 길어 `zalo_test_result` 와 따로) · 테스트 문구: 「[Uncle Day] 🔔 TEST – Tin nhắn thử nghiệm (không phải đặt lịch thật)」 + 베트남어 한 줄 + 「(테스트입니다)」 · 문구를 고칠 때는 `buildMsg` · `buildSettleMsg` · `buildPayMsg` 와 같은 파일의 `buildPreview` 한국어 뜻을 같이 고치기 · 업체별 잘로 언어 선택은 안 함(모든 잘로 알림은 베트남어) · **배포 순서(대표님)**: universe151 실행 → zalo-notify 새 코드 Deploy(Verify JWT 끔 · 비밀값 그대로) → 미리보기 열기 · 시험: 함수 로직 20개 · 화면 46개(390 · 1440 · 오류 5가지) 통과
+217. **업체 연락 채널 정리 2단계** (12/28 대표님 '추천대로' · `staff-contact.js` `shop.js` `admin-shops.js` `?v=20261229c` · SQL 없음 · 값 이관 없음): `shop_private.contract` 에 **평평한 새 칸** `whatsapp` · `line` · `wechat` · `facebook` · `web` · `kakao_id` (기존 `kakao` · `zalo` · `instagram` · `tiktok` · `phone` · `email` 그대로) · 입력은 주소 · @아이디 · 번호 모두 → `UDCT.parse(raw, {bare: 종류})` 가 열기 주소로 (왓츠앱 `wa.me` · 라인 @계정 `line.me/R/ti/p/@id` · 개인 `~id` · 페이스북 주소 · @이름(5자 이상) · `profile.php?id=` 만 물음표 유지 · 홈페이지 https · 도메인 · 위챗 · 카톡 아이디는 복사 칩 `복사 · 위챗 …`) · 페이스북은 **전용 칸에서만** 열고 '카카오톡 / 기타 메신저' 칸에 섞인 페이스북 주소는 예전처럼 복사만(직원 줄이 위 `shop_sources` 버튼과 합침) · `UDCT.check(종류, 값)` 이 열 수 없는 형식이면 안내 글 → 업체 편집 계약 칸 아래 주황 `#ctWarn`(저장은 막지 않음) · CSV `ct.whatsapp` `ct.line` `ct.wechat` `ct.facebook` `ct.web` `ct.kakao_id` + 업로드 미리보기에 '⚠ 열 수 없는 연락 칸 N곳'(올리는 것은 막지 않음 · 값은 복사만 되는 상태로 저장) · 직원 줄은 `shop_sources` 의 홈페이지 · 페이스북과 같은 주소를 한 번만 · 예약 상세 [업체에 알리기]는 아직 `kakao` 칸만 읽음(**3단계**에서 `UDCT.channels` 로 통일) · 5단계(예전 `kakao` 칸 글자를 새 칸으로 옮기는 이관)는 미리보기 표를 대표님이 확인한 뒤에만 · 시험: 읽기 규칙 88개(1단계 코드와 같은 결과 회귀 포함) · 업체 페이지 화면 43개(390 · 360 · 1440) 통과 · ⚠ 관리자 업체 편집 창과 CSV 올리기 화면은 코드 점검(문법)만 했고 실제 화면은 못 봄
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

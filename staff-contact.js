@@ -5,10 +5,10 @@
    - 알아보지 못한 글자는 그대로 보여 주고 [복사] 버튼만 (잘못된 곳을 열지 않기) */
 (function () {
   "use strict";
-  var ORDER = ["kakao", "whatsapp", "zalo", "line", "telegram", "instagram", "tiktok", "wechat", "facebook", "etc"];
-  var NAME = { kakao: "카톡", whatsapp: "왓츠앱", zalo: "잘로", line: "라인", telegram: "텔레그램", wechat: "위챗", instagram: "인스타", tiktok: "틱톡", etc: "기타" };
-  var BTN = { kakao: "카톡 열기", whatsapp: "왓츠앱 열기", zalo: "잘로 열기", line: "라인 열기", telegram: "텔레그램 열기", wechat: "위챗 열기", instagram: "인스타 열기", tiktok: "틱톡 열기", facebook: "페이스북 열기" };
-var ARIA = { kakao: "카카오톡 열기", whatsapp: "왓츠앱 열기", zalo: "잘로 열기", line: "라인 열기", telegram: "텔레그램 열기", wechat: "위챗 열기", instagram: "인스타그램 열기", tiktok: "틱톡 열기", facebook: "페이스북 열기" };
+  var ORDER = ["kakao", "whatsapp", "zalo", "line", "telegram", "instagram", "tiktok", "wechat", "facebook", "web", "etc"];
+  var NAME = { kakao: "카톡", whatsapp: "왓츠앱", zalo: "잘로", line: "라인", telegram: "텔레그램", wechat: "위챗", instagram: "인스타", tiktok: "틱톡", facebook: "페이스북", web: "홈페이지", etc: "기타" };
+  var BTN = { kakao: "카톡 열기", whatsapp: "왓츠앱 열기", zalo: "잘로 열기", line: "라인 열기", telegram: "텔레그램 열기", wechat: "위챗 열기", instagram: "인스타 열기", tiktok: "틱톡 열기", facebook: "페이스북 열기", web: "홈페이지 열기" };
+var ARIA = { kakao: "카카오톡 열기", whatsapp: "왓츠앱 열기", zalo: "잘로 열기", line: "라인 열기", telegram: "텔레그램 열기", wechat: "위챗 열기", instagram: "인스타그램 열기", tiktok: "틱톡 열기", facebook: "페이스북 열기", web: "홈페이지 열기" };
 /* 앱 심볼: simple-icons (CC0) 의 path 를 그대로 (늘리거나 색을 바꾸지 않아요) · 외부 요청 없음 · 해당 서비스로 연결하는 버튼에만 써요 (엉클데이 로고 · 홍보물에 섞지 않기) */
 var IC = {
   kakao: "M22.125 0H1.875C.8394 0 0 .8394 0 1.875v20.25C0 23.1606.8394 24 1.875 24h20.25C23.1606 24 24 23.1606 24 22.125V1.875C24 .8394 23.1606 0 22.125 0zM12 18.75c-.591 0-1.1697-.0413-1.7317-.1209-.5626.3965-3.813 2.6797-4.1198 2.7225 0 0-.1258.0489-.2328-.0141s-.0876-.2282-.0876-.2282c.0322-.2198.8426-3.0183.992-3.5333-2.7452-1.36-4.5701-3.7686-4.5701-6.5135C2.25 6.8168 6.6152 3.375 12 3.375s9.75 3.4418 9.75 7.6875c0 4.2457-4.3652 7.6875-9.75 7.6875zM8.0496 9.8672h-.8777v3.3417c0 .2963-.2523.5372-.5625.5372s-.5625-.2409-.5625-.5372V9.8672h-.8777c-.3044 0-.552-.2471-.552-.5508s.2477-.5508.552-.5508h2.8804c.3044 0 .552.2471.552.5508s-.2477.5508-.552.5508zm10.9879 2.9566a.558.558 0 0 1 .108.4167.5588.5588 0 0 1-.2183.371.5572.5572 0 0 1-.3383.1135.558.558 0 0 1-.4493-.2236l-1.3192-1.7479-.1952.1952v1.2273a.5635.5635 0 0 1-.5627.5628.563.563 0 0 1-.5625-.5625V9.3281c0-.3102.2523-.5625.5625-.5625s.5625.2523.5625.5625v1.209l1.5694-1.5694c.0807-.0807.1916-.1252.312-.1252.1404 0 .2814.0606.3871.1661.0985.0984.1573.2251.1654.3566.0082.1327-.036.2542-.1241.3425l-1.2818 1.2817 1.3845 1.8344zm-8.3502-3.5023c-.095-.2699-.3829-.5475-.7503-.5557-.3663.0083-.6542.2858-.749.5551l-1.3455 3.5415c-.1708.5305-.0217.7272.1333.7988a.8568.8568 0 0 0 .3576.0776c.2346 0 .4139-.0952.4678-.2481l.2787-.7297 1.7152.0001.2785.7292c.0541.1532.2335.2484.4681.2484a.8601.8601 0 0 0 .3576-.0775c.1551-.0713.3041-.2681.1329-.7999l-1.3449-3.5398zm-1.3116 2.4433l.5618-1.5961.5618 1.5961H9.3757zm5.9056 1.3836c0 .2843-.2418.5156-.5391.5156h-1.8047c-.2973 0-.5391-.2314-.5391-.5156V9.3281c0-.3102.2576-.5625.5742-.5625s.5742.2523.5742.5625v3.3047h1.1953c.2974 0 .5392.2314.5392.5156z",
@@ -29,9 +29,9 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
   ];
   var HOST = [
     ["kakao", /(?:open|pf)\.kakao\.com/i], ["whatsapp", /(?:wa\.me|api\.whatsapp\.com|whatsapp\.com)/i], ["zalo", /zalo\.me/i],
-    ["line", /line\.me/i], ["telegram", /(?:^|\/\/|\.)t\.me\/|telegram\.me/i], ["instagram", /instagram\.com/i], ["tiktok", /tiktok\.com/i], ["wechat", /weixin\.qq\.com|wechat\.com/i]
+    ["line", /line\.me/i], ["telegram", /(?:^|\/\/|\.)t\.me\/|telegram\.me/i], ["instagram", /instagram\.com/i], ["tiktok", /tiktok\.com/i], ["wechat", /weixin\.qq\.com|wechat\.com/i], ["facebook", /(?:facebook|fb)\.com|fb\.me/i]
   ];
-  var URL_RE = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:open\.kakao\.com|pf\.kakao\.com|wa\.me|api\.whatsapp\.com|whatsapp\.com|zalo\.me|line\.me|t\.me|telegram\.me|instagram\.com|tiktok\.com|weixin\.qq\.com|wechat\.com)\/[^\s,;|·]*/i;
+  var URL_RE = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:open\.kakao\.com|pf\.kakao\.com|wa\.me|api\.whatsapp\.com|whatsapp\.com|zalo\.me|line\.me|t\.me|telegram\.me|instagram\.com|tiktok\.com|weixin\.qq\.com|wechat\.com|facebook\.com|fb\.com|fb\.me)\/[^\s,;|·]*/i;
   var SAFE = /^[A-Za-z0-9._~:\/?#@!$&'()*+=%-]+$/;
   var SPLIT = /[\n\r,;|·]+|\s\/\s|\s+(?=(?:카톡|카카오|kakao|왓츠앱|왓스앱|와츠앱|whatsapp|잘로|zalo|라인|텔레그램|telegram|위챗|wechat|인스타|instagram|틱톡|tiktok)\s*[:：]?\s*[\s+0-9h@])/i;
 
@@ -65,6 +65,28 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
     if (kind === "tiktok") return /^[A-Za-z0-9._]{2,24}$/.test(t) ? "https://www.tiktok.com/@" + t : "";
     return "";
   }
+  // 페이스북: profile.php?id=숫자 만 물음표 글자를 남기고 나머지는 추적 글자를 지워요
+  function fbUrl(u) {
+    var id = String(u || "").match(/profile\.php\?(?:[^#]*&)?id=(\d+)/i);
+    return id ? fixUrl(String(u).replace(/[?#].*$/, "") + "?id=" + id[1]) : socialUrl(u);
+  }
+  function fbHandle(seg) {
+    var t = String(seg || "").replace(/페이스북|facebook|fb/ig, " ").replace(/[:：]/g, " ").trim().split(/\s+/)[0] || "";
+    t = t.replace(/^@+/, "");
+    return /^[A-Za-z0-9.]{5,50}$/.test(t) && !/^\d{8,}$/.test(t) ? "https://www.facebook.com/" + t : "";
+  }
+  // 라인: @공식계정 · 개인 아이디 → 친구 추가 주소
+  function lineHandle(seg) {
+    var t = String(seg || "").replace(/라인|line/ig, " ").replace(/[:：]/g, " ").trim().split(/\s+/)[0] || "";
+    if (/^@[A-Za-z0-9._-]{3,20}$/.test(t)) return "https://line.me/R/ti/p/" + t;
+    return /^[A-Za-z0-9._-]{4,20}$/.test(t) && !/^\d{8,}$/.test(t) ? "https://line.me/R/ti/p/~" + t : "";
+  }
+  // 홈페이지: https 주소나 도메인(점이 있고 공백 없음)만
+  function webUrl(raw) {
+    var t = String(raw || "").trim().split(/\s+/)[0] || "";
+    if (!t || (!/^https?:\/\//i.test(t) && !/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t))) return "";
+    return fixUrl(t);
+  }
   function kakaoUrl(u) {
     var ch = u.match(/pf\.kakao\.com\/(_[A-Za-z0-9]+)/i), op = u.match(/open\.kakao\.com\/o\/[A-Za-z0-9]+/i);
     return ch ? "https://pf.kakao.com/" + ch[1] + "/chat" : op ? "https://" + op[0] : "";
@@ -73,13 +95,18 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
   // raw: 칸에 적힌 글자 · opts.bare: 이름표 없이 번호만 있을 때 어떤 수단으로 볼지 ("zalo" 처럼 · 없으면 복사만)
   function parse(raw, opts) {
     opts = opts || {};
-    var out = [], seen = {};
+    var out = [], seen = {}, pfx = opts.bare === "kakao_id" ? "kakao" : opts.bare === "wechat" ? "wechat" : "";
+    if (opts.bare === "web") {   // 홈페이지 칸: 주소 하나
+      var wu = webUrl(raw), wt = String(raw || "").trim();
+      return !wt ? [] : [wu ? { kind: "web", href: wu, text: wt, label: BTN.web } : { kind: "etc", href: "", text: wt, label: "복사", pfx: "" }];
+    }
     String(raw || "").split(SPLIT).forEach(function (seg) {
       seg = (seg || "").trim(); if (!seg) return;
       var kind = "", href = "", m = seg.match(URL_RE);
       if (m) {
         for (var i = 0; i < HOST.length; i++) if (HOST[i][1].test(m[0])) { kind = HOST[i][0]; break; }
-        href = kind === "kakao" ? kakaoUrl(m[0]) : (kind === "instagram" || kind === "tiktok") ? socialUrl(m[0]) : fixUrl(m[0]);
+        if (kind === "facebook" && opts.bare !== "facebook") kind = "";   // 페이스북은 전용 칸에서만 열어요 (카톡 칸에 섞인 것은 예전처럼 복사만)
+        href = !kind ? "" : kind === "kakao" ? kakaoUrl(m[0]) : kind === "facebook" ? fbUrl(m[0]) : (kind === "instagram" || kind === "tiktok") ? socialUrl(m[0]) : fixUrl(m[0]);
         if (m.index > 0 && /[a-z0-9.-]/i.test(seg.charAt(m.index - 1))) { kind = ""; href = ""; }   // evilinstagram.com 처럼 다른 주소 안에 낀 것은 열지 않아요
       } else {
         for (var j = 0; j < LABEL.length; j++) if (LABEL[j][1].test(seg)) { kind = LABEL[j][0]; break; }
@@ -89,12 +116,15 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
         if (kind === "whatsapp" && num) href = "https://wa.me/" + num;
         else if (kind === "zalo" && num) href = "https://zalo.me/" + local(num);
         else if (kind === "instagram" || kind === "tiktok") href = handleUrl(kind, seg);
+        else if (kind === "line") href = lineHandle(seg);
         if (!kind && !href && (opts.bare === "instagram" || opts.bare === "tiktok")) { var hu = handleUrl(opts.bare, seg); if (hu) { kind = opts.bare; href = hu; } }   // 전용 칸: 아이디만 써도 돼요
+        if (!kind && !href && opts.bare === "facebook") { var fu = fbHandle(seg); if (fu) { kind = "facebook"; href = fu; } }
+        if (!kind && !href && opts.bare === "line") { var lu = lineHandle(seg); if (lu) { kind = "line"; href = lu; } }
       }
       if (!kind || !href) { kind = kind || "etc"; href = ""; }
       var key = href || ("c:" + seg);
       if (seen[key]) return; seen[key] = 1;
-      out.push({ kind: href ? kind : "etc", href: href, text: seg, label: href ? BTN[kind] : "복사" });
+      out.push({ kind: href ? kind : "etc", href: href, text: seg, label: href ? BTN[kind] : "복사", pfx: href ? "" : pfx });   // pfx: 전용 칸(위챗 · 카톡 아이디) 복사 칩에 붙일 채널 이름
     });
     out.sort(function (a, b) { return ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind); });
     return out;
@@ -103,6 +133,7 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   // 앱 심볼 (장식이라 aria-hidden · 버튼 글자는 그대로 · 20px / 모바일 18px)
   function icon(kind) {
+    if (kind === "web") return '<span class="udct-ic" aria-hidden="true" style="font-size:16px;line-height:20px;text-align:center">🌐</span>';
     var d = IC[kind]; if (!d) return "";
     var inner = kind === "kakao"
       ? '<rect x=".6" y=".6" width="22.8" height="22.8" rx="1.4" fill="#191919"/><path fill="#FEE500" d="' + d + '"/>'   // 노란 타일 + 검정 말풍선
@@ -115,13 +146,13 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
     return '<a class="' + (o.cls || "") + ' udct udct-' + kind + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="' + esc(ARIA[kind] || text) + '"' + (o.msgSrc ? ' data-udct-msg="' + esc(o.msgSrc) + '"' : "") + (o.title ? ' title="' + esc(o.title) + '"' : "") + ">" + icon(kind) + "<span>" + esc(text) + "</span></a>";
   }
   // o.short: 짧은 글자 (아이콘 + 이름만 · "열기" 는 뺌 · 복사 칩은 12자까지) — 직원 줄처럼 좁은 곳용
-  var SHORT = { kakao: "카톡", whatsapp: "왓츠앱", zalo: "잘로", line: "라인", telegram: "텔레그램", wechat: "위챗", instagram: "인스타", tiktok: "틱톡", facebook: "페이스북" };
+  var SHORT = { web: "홈페이지", kakao: "카톡", whatsapp: "왓츠앱", zalo: "잘로", line: "라인", telegram: "텔레그램", wechat: "위챗", instagram: "인스타", tiktok: "틱톡", facebook: "페이스북" };
   function html(items, o) {
     o = o || {};
     return items.map(function (it) {
       if (it.href) return link(it.kind, it.href, o.short && SHORT[it.kind] ? SHORT[it.kind] : it.label, { cls: o.cls, msgSrc: o.msgSrc, title: it.text });
-      var lim = o.short ? 12 : 24;
-      return '<button type="button" class="' + (o.cls || "") + ' udct udct-etc" data-udct-copy="' + esc(it.text) + '" title="' + esc(it.text) + '"><span aria-hidden="true">📋</span><span>복사 · ' + esc(it.text.length > lim ? it.text.slice(0, lim - 1) + "…" : it.text) + "</span></button>";
+      var lim = o.short ? 12 : 24, pre = it.pfx && NAME[it.pfx] ? NAME[it.pfx] + " " : "";
+      return '<button type="button" class="' + (o.cls || "") + ' udct udct-etc" data-udct-copy="' + esc(it.text) + '" title="' + esc(it.text) + '"><span aria-hidden="true">📋</span><span>복사 · ' + esc(pre + (it.text.length > lim ? it.text.slice(0, lim - 1) + "…" : it.text)) + "</span></button>";
     }).join("");
   }
   // 버튼 모양 (한 곳에서): 둥근 모양 · 높이 일정 · 글자는 남색(4.5:1 이상) · 카톡만 노랑 · 나머지는 연한 브랜드 색 배경 + 브랜드 색 테두리
@@ -164,5 +195,13 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
     list.forEach(function (p) { parse(p[0], p[1]).forEach(function (it) { var k = it.href || ("c:" + it.text); if (!seen[k]) { seen[k] = 1; out.push(it); } }); });
     return out.sort(function (a, b) { return ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind); });
   }
-  window.UDCT = { parse: parse, all: all, html: html, link: link, icon: icon, intl: intl, NAME: NAME };
+  // 입력 검사: 열 수 없는 형식이면 안내 글을 돌려줘요 (저장은 막지 않아요 · 빈칸 · 위챗 · 카톡 아이디는 늘 통과)
+  var HINT = { whatsapp: "번호를 +84…나 0으로 시작하게 적어 주세요", zalo: "번호를 +84…나 0으로 시작하게 적거나 zalo.me 주소로 적어 주세요", line: "@공식계정이나 아이디, 또는 line.me 주소로 적어 주세요",
+    instagram: "@아이디나 instagram.com 주소로 적어 주세요", tiktok: "@아이디나 tiktok.com 주소로 적어 주세요", facebook: "페이지 주소나 @이름으로 적어 주세요", web: "https:// 로 시작하는 주소나 도메인으로 적어 주세요" };
+  function check(kind, raw) {
+    if (!String(raw || "").trim() || kind === "wechat" || kind === "kakao_id" || !HINT[kind]) return "";
+    var its = parse(raw, { bare: kind });
+    return its.some(function (x) { return x.href; }) ? "" : (NAME[kind] || kind) + ": 열 수 없는 형식이라 복사만 돼요 · " + HINT[kind];
+  }
+  window.UDCT = { parse: parse, all: all, check: check, html: html, link: link, icon: icon, intl: intl, NAME: NAME };
 })();
