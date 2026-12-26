@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **382**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **383**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -324,6 +324,7 @@
 193. **서버 사용량 줄이기 2차** `universe143` (12/26 대표님 요청 · `admin-chat.js` `admin-console.js` `admin.html ?v=20261227h` · `tools/chat-poll-test.mjs`): ① 열린 대화는 5초마다 대화 한 줄의 시각 4칸만 확인(`last_at` `last_from` `guest_seen_at` `status`) · 바뀌었거나 30초가 지나면 그때만 전체 글 + 대화 행을 받음 · 탭이 안 보이면 멈추고 다시 보이면 한 번 새로고침 ② 검색 콘솔 표(`seo_index`)는 `url verdict coverage checked_at last_crawl err` 6칸만 읽음 · 콘솔을 열 때 자동 30개 확인은 마지막 확인이 24시간 넘었을 때만(1시간 → 24시간 · 평소엔 GitHub 매시간 타이머) ③ `universe143`: pg_cron `ud-chatmail` 1분 → 3분마다 · 새 작업 `ud-cron-clean` 이 매일 3일 지난 `cron.job_run_details` 삭제 · pg_cron 꺼져 있으면 안내만 · 시험: 열린 대화 확인 4개 통과(가벼운 확인만 · 바뀌면 전체 · 숨김 0 · 복귀 새로고침) · universe143 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 194. **환율 매일 자동 갱신 · 환산 안내** (12/26 대표님 요청 · `tools/fx-fetch.py` `data/fx.json` `common.js loadFx · fxNote` `data.js`(통화 코드 `cur`) `i18n.js`(`fxNote` `fxNoteN` `fxOld`) `shop.js` `booking.js` `style.css` `?v=20261226b` · `.github/workflows/share-pages.yml` · `tools/fx-test.mjs`): 환율은 USD 기준으로 받아 VND 로 나눠 `data/fx.json`(VND 1동 = 각 통화) 에 저장 · 출처 1 open.er-api.com(ExchangeRate-API 열린 주소 · 키 없음 · 하루 한 번만 요청 · **출처 표시 링크 필수** → 환산 안내 끝에 'Rates By Exchange Rate API' 링크 · 다시 배포 금지) · 예비 fawazahmed0 currency-api · 값이 지난번과 20% 넘게 다르면 저장하지 않음 · 못 받으면 지난 파일 유지 · 매시간 share-previews 안에서 하루 한 번만 받음 · 손님 화면: fx.json → 이 브라우저에 저장한 값 → `data.js` 비상용 고정값 순서 · 30일 넘게 오래된 값은 안 씀 · 7일 넘으면 '(환율이 오래됐을 수 있어요)' 표시 · 언어 하나에 통화 하나(그대로) · vi 는 환산 없음 · 통화 선택 칸은 다음 단계 · 안내 문구 `환산은 참고용이에요 · 환율 {날짜} 기준 · 실제 결제는 매장 가격(₫) 기준이에요` 는 업체 상세 메뉴 머리 · 예약 합계 · 예약확인증 · 가격표 이미지 · `/s/` 페이지는 ₫ 만이라 영향 없음 · 관리자 `krw()` 는 아직 고정값 · ja zh zh-TW ru fr de es hi th id 문구는 원어민 확인 필요 · 시험 20개 통과(가짜 fx.json) · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 195. **예약관리 목록 쪽 나누기** (12/26 대표님 요청 · `admin-resv.js` `admin.html ?v=20261226a` · `tools/resv-pager-test.mjs` · DB 변경 없음): 표 위 · 아래에 쪽 이동(« ‹ n / N쪽 › »)과 '한 쪽에 20 · 50 · 100개'(이 브라우저에 기억 `ud_resv_per` · 기본 20) · 조건(상태 칩 · 깔때기 · 검색 · 방문일 · 카드 · 정렬)이 바뀌면 1쪽으로 · **기본은 최근 30일 기록 + 진행 중(문의중 · 대기 · 보류 · 확정)만** · 숨긴 오래된 기록은 '오래된 기록 N건 숨김 [전체 기간 보기]' · 검색 · 방문일 · 기록일 고르기 · 숫자 카드 · 🧪 테스트 · 할 일 보기에서는 기간을 안 걸어요 · '이 쪽 전부 고르기'는 이 쪽 줄만 · CSV 내보내기는 조건에 맞는 전체 · 상태 계산(`bkState`)은 그대로라 숫자 · 카드 · 칩은 달라지지 않음 · **서버에서 쪽 · 검색 · 정렬하는 `resv_page` 는 아직 안 함**(상태 규칙을 SQL 뷰로 옮겨야 해서 큰 작업 · 받는 양은 그대로, 그리는 양만 줄어듦) · 문의 기록 · 예약관련 손님은 2단계 · 시험(가짜 예약 130건) 1440 · 390 각 15개 통과 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
+196. **문의 기록 목록 쪽 나누기** (12/26 대표님 요청 · 195번의 2단계 · `admin-inq.js` `admin.html ?v=20261226a` · `tools/inq-pager-test.mjs` · DB 변경 없음): 예전 '앞의 400건만 보여요' 제한을 없애고 쪽 이동 + '한 쪽에 20 · 50 · 100개'(`ud_inq_per` · 기본 20) · 조건(검색 · 칩 · 기간 · 나라 · 업체 · 테스트 · 숨김)이 바뀌면 1쪽으로 · 기간은 위의 7일 · 30일 · 90일 · 전체 칩 그대로(기본 30일 · 서버에서 기간을 걸어 받음) · CSV 는 조건에 맞는 전체 · 예약관련고객은 96번에서 예약관리에 합쳐져 따로 작업 없음 · 문의 기록의 대화 글 전체 받기(대화 60개씩)는 그대로 → 서버 방식(`inq_page` · 요약 표)은 아직 안 함 · 시험(가짜 문의 130건) 1440 · 390 각 10개 통과 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

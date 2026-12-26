@@ -142,6 +142,14 @@ function inqApplyNote(r, n, bkBy) {
 
 // 평소에는 테스트를 빼고, '🧪 테스트 문의' 를 누르면 테스트만
 const inqInView = r => INQ.test ? !!r.test : !r.test && !!r.hidden === INQ.hid;
+// 📄 쪽 나누기 (20 · 50 · 100개 · 이 브라우저에 기억) · 조건이 바뀌면 1쪽으로 · 기간은 위의 '최근 30일 · 전체' 칩 그대로
+const INQ_PER = () => { let v = 0; try { v = +localStorage.getItem("ud_inq_per"); } catch (e) {} return [20, 50, 100].includes(v) ? v : 20; };
+function inqPager(total) {
+  const per = INQ_PER(), n = Math.max(1, Math.ceil(total / per)), pg = Math.min(Math.max(1, INQ.page || 1), n);
+  const from = total ? (pg - 1) * per + 1 : 0, to = Math.min(total, pg * per);
+  const nb = (l, p, label, dis) => `<button type="button" class="pg-n" data-inqpg="${p}" aria-label="${label}" ${dis ? "disabled" : ""}>${l}</button>`;
+  return `<div class="pager"><span class="pg-info">조건에 맞는 ${total}건 중 ${from}-${to}</span><span class="pg-nav">${nb("«", 1, "첫 쪽", pg <= 1)}${nb("‹", pg - 1, "이전 쪽", pg <= 1)}<span class="pg-info">${pg} / ${n}쪽</span>${nb("›", pg + 1, "다음 쪽", pg >= n)}${nb("»", n, "마지막 쪽", pg >= n)}</span><label class="pg-per">한 쪽에 <select class="inq-per" aria-label="한 쪽에 보이는 개수">${[20, 50, 100].map(v => `<option value="${v}" ${v === per ? "selected" : ""}>${v}개</option>`).join("")}</select></label></div>`;
+}
 function inqFilter() {
   const q = INQ.q.trim().toLowerCase();
   return INQ.rows.filter(r => inqInView(r) && (!INQ.cty || (r.geo.home || "?") === INQ.cty) && (!INQ.shop || r.shops.includes(INQ.shop))
@@ -176,6 +184,10 @@ async function drawInq(el) {
   const nHid = INQ.rows.filter(r => r.hidden && !r.test).length, nTest = INQ.rows.filter(r => r.test).length;
   if (!nHid) INQ.hid = false;
   const base = INQ.rows.filter(inqInView), list = inqFilter();
+  const perN = INQ_PER(), sigI = JSON.stringify([INQ.wish, INQ.days, INQ.q, INQ.cty, INQ.shop, INQ.topic, INQ.res, INQ.ch, INQ.kind, INQ.test, INQ.hid, perN]);
+  if (INQ.sigI !== sigI) { INQ.sigI = sigI; INQ.page = 1; }
+  INQ.page = Math.min(Math.max(1, INQ.page || 1), Math.max(1, Math.ceil(list.length / perN)));
+  const PGL = list.slice((INQ.page - 1) * perN, INQ.page * perN);
   const gb = base.filter(r => r.kind === "guest"), n = base.length, ng = gb.length, conv = gb.filter(r => r.res === "book" || r.res === "later").length, wait = base.filter(r => r.res === "wait").length;
   const reps = base.map(r => r.repMin).filter(x => x != null).sort((a, b) => a - b), med = reps.length ? reps[Math.floor(reps.length / 2)] : null;
   const mm = m => m == null ? "-" : m < 1 ? "1분 미만" : m < 60 ? `${m}분` : m < 1440 ? `${(m / 60).toFixed(1)}시간` : `${(m / 1440).toFixed(1)}일`;
@@ -210,7 +222,8 @@ async function drawInq(el) {
     ${(() => { const on = [INQ.res && ["res", INQ_RES[INQ.res]], INQ.topic && ["topic", tName(INQ.topic)], INQ.kind && ["kind", INQ_KIND[INQ.kind]], INQ.ch && ["ch", INQ.ch === "site" ? "🌐 사이트 채팅" : INQ_CH[INQ.ch]], INQ.cty && ["cty", INQ.cty === "?" ? "나라 모름" : ccName(INQ.cty)], INQ.shop && ["shop", inqShopNm(INQ.shop)], INQ.q && ["q", `"${INQ.q}"`], INQ.wish && ["wish", INQ.wish === "y" ? "희망 날짜 있음" : "희망 날짜 없음"]].filter(Boolean);
       return `<div class="inq-on"><b>${INQ.days ? `최근 ${INQ.days}일` : "전체 기간"} · ${list.length}건</b>${on.length ? ` 보는 중: ${on.map(([k, v]) => `<button class="inq-x" data-inqx="${k}">${esc(v)} ✕</button>`).join("")}<button class="inq-x all" data-inqx="all">모두 풀기</button>` : ` <span class="hint">· 필터 없이 전부 보는 중</span>`}</div>`; })()}
     ${INQ.err ? `<p class="err-text">불러오기 실패: ${esc(INQ.err)}</p>` : ""}
-    <div class="inq-list">${list.slice(0, 400).map(r => { const th = r.th, g = r.geo;
+    ${inqPager(list.length)}
+    <div class="inq-list">${PGL.map(r => { const th = r.th, g = r.geo;
       return `<a class="inq-row${r.test ? " is-test" : ""}${r.manual ? " manual" : ""}" ${r.manual ? `href="javascript:void 0" data-inqedit="${esc(th.id)}"` : `href="#chat/${esc(th.id)}" onclick="event.preventDefault();goChat('${esc(th.id)}')"`}>
         <div class="inq-when"><b>${esc(inqTime(th.created_at))}</b><small>베트남 시각${g.tz && g.tz !== "Asia/Ho_Chi_Minh" && g.tz !== "Asia/Saigon" ? `<br>손님 쪽 ${esc(inqTime(th.created_at, g.tz).split(" ").pop())}` : ""}</small></div>
         <div class="inq-who"><b>${esc(th.name || "손님")}</b>${r.test ? ` <span class="ctag">🧪 테스트</span>` : ""}<br><small class="hint">${esc(inqMask(th.contact) || "연락처 없음")}</small>
@@ -222,10 +235,12 @@ async function drawInq(el) {
         <div class="inq-res">${inqState(r)}${r.bk ? `<small>${esc(r.bk.code || "")}${r.bk.visit_date ? ` · ${esc(r.bk.visit_date.slice(5).replace("-", "/"))} 방문` : ""}</small>` : ""}
           ${r.manual ? `<small class="hint">✍️ 직접 입력${r.manual.memo ? " · 메모 있음" : ""} · 눌러서 고치기</small>` : `<small class="hint">손님 ${r.nG} · 답장 ${r.nA}${r.repMin != null ? ` · ${mm(r.repMin)} 만에` : ""}</small>`}<span class="inq-btns">${CRM_V96 ? `<button type="button" class="btn sm" data-inqref="${esc(r.th.id)}">👤 예약관리로 반영</button>` : ""}${INQ.hideOk ? `<button type="button" class="btn sm" data-inqhide="${esc(r.th.id)}">${r.hidden ? "👁 다시 보이기" : "숨김"}</button>` : ""}${r.manual ? "" : `<button type="button" class="btn sm" data-inqset="${esc(r.th.id)}">📝 ${r.note ? "상담 기록 고치기" : "상담 기록 추가"}</button>`}<button type="button" class="btn sm" data-inqtest="${esc(r.th.id)}">${r.marked ? "해제" : "🧪 테스트로 표시"}</button>${r.cust ? `<button type="button" class="btn sm" data-inqcust="${esc(r.cust)}">👤 손님 카드</button>` : ""}</span></div>
       </a>`; }).join("") || `<div class="todo"><div class="empty">조건에 맞는 문의가 없어요.</div></div>`}</div>
-    ${list.length > 400 ? `<p class="hint">앞의 400건만 보여요. 조건으로 좁혀 주세요.</p>` : ""}
+    ${inqPager(list.length)}
     <p class="hint" style="margin:12px 0 30px">💡 따로 적지 않아도 채팅이 들어오면 자동으로 쌓여요. <b>언제 · 누구 · 나라 · 기기 · 들어온 곳 · 보던 업체 · 물어본 것(자동 분류) · 예약했는지 · 답장 속도</b>까지.
       나라 · 기기는 11/27 이후 채팅부터 정확해요. '나중에 예약' = 문의 뒤에 같은 연락처로 들어온 예약이에요. 줄을 누르면 그 채팅이 열려요. <b>📝 상담 기록 추가</b>를 누르면 상담 내용 · 연락처 · 결과를 덧붙이고, 종류 · 업체 · 나라도 고칠 수 있어요.<br>
       카톡 · 잘로 · 전화로 온 문의는 <b>＋ 카톡 · 전화 문의 입력</b>으로 넣으면 같은 목록 · 숫자에 함께 들어가요. 사이트 채팅의 업체는 채팅 화면 위 <b>🏪 문의 업체</b>에서 직접 고를 수 있어요.</p>`;
+  el.querySelectorAll("[data-inqpg]").forEach(b => b.onclick = () => { INQ.page = +b.dataset.inqpg; drawCrm().then(() => scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - 120), behavior: "smooth" })); });
+  el.querySelectorAll(".inq-per").forEach(x => x.onchange = () => { try { localStorage.setItem("ud_inq_per", x.value); } catch (e) {} drawCrm(); });
   el.querySelectorAll("[data-inq]").forEach(b => b.onclick = () => { const k = b.dataset.inq, v = b.dataset.v; INQ[k] = k === "days" ? +v : v; drawCrm(); });
   const qi = $("inqQ"); qi.oninput = () => { INQ.q = qi.value; clearTimeout(qi._t); qi._t = setTimeout(() => { drawCrm().then(() => { const x = $("inqQ"); if (x) { x.focus(); x.setSelectionRange(x.value.length, x.value.length); } }); }, 250); };
   el.querySelectorAll("[data-inqx]").forEach(b => b.onclick = () => { const k = b.dataset.inqx; if (k === "all") Object.assign(INQ, { wish: "", res: "", topic: "", cty: "", shop: "", q: "", ch: "", kind: "" }); else INQ[k] = ""; drawCrm(); });
