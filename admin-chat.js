@@ -204,24 +204,110 @@ function chatPh(th) {
   return CTR.on && ctrGuestLang(th) !== CTR.me ? `${esc(ctrName(CTR.me))}로 쓰면 ${esc(ctrName(ctrGuestLang(th)))}로 바꿔서 보내요 · Enter 보내기` : "답장 입력 · Enter 보내기, Shift+Enter 줄바꿈";
 }
 // 답변 안내 이메일: 주소 · 보낸 기록은 관리자 화면에서만 (chat_email_admin 은 직원만 · 손님 화면 · 슬랙에는 주소가 안 가요)
+// 등록 · 해지는 관리자(full)만 (universe142) · 손님이 대화에서 직접 알려 준 주소만 · 주소 두 번 · 확인 체크 · 문의기록 연락처는 제안만
 const CHAT_EM = {};
-async function chatEmailLine(box, th) {
-  const bar = box.querySelector(".cm-trbar"); if (!bar) return;
-  const paint = d => {
-    const old = box.querySelector(".cm-em"); if (old) old.remove();
-    if (!d) return;
-    const fm = x => x ? new Date(x).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-    const lg = (d.log || []).map(l => `${fm(l.at)} · ${l.n}건 · ${esc(l.status)}`).join("<br>");
-    const el = document.createElement("div"); el.className = "cm-em";
-    el.innerHTML = `📧 <b>이메일 있음</b> <span class="hint">${esc(d.email)} · 보낸 안내 ${d.sent_count || 0}번${d.last_sent_at ? " (마지막 " + esc(fm(d.last_sent_at)) + ")" : ""}</span>${lg ? `<details><summary>보낸 기록</summary><div class="hint">${lg}</div></details>` : ""}`;
-    bar.after(el);
+const EM_RE = /[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]+/;
+const EM_TYPO = { "gamil.com": "gmail.com", "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com", "naver.co": "naver.com", "naver.con": "naver.com", "nave.com": "naver.com", "hotmial.com": "hotmail.com", "yaho.com": "yahoo.com", "yahoo.co": "yahoo.com", "daum.com": "daum.net" };
+function emFull() { return !(typeof IS_FIELD === "function" && IS_FIELD()); }
+async function emSuggest(th) {   // 문의기록 · 대화에 적힌 연락처 중 이메일 모양만 (제안용 · 자동 입력 안 함)
+  const list = [];
+  const add = v => { const m = EM_RE.exec(String(v || "")); if (m && !list.includes(m[0].toLowerCase())) list.push(m[0].toLowerCase()); };
+  add(th.contact);
+  try { const r = await sb.from("chat_notes").select("contact").eq("thread_id", th.id).maybeSingle(); if (r.data) add(r.data.contact); } catch (e) {}
+  return list.slice(0, 2);
+}
+function emDialog(th, cur, pre) {
+  if (document.querySelector(".em-dlg")) return;
+  const d = document.createElement("div"); d.className = "overlay center em-dlg"; d.style.zIndex = 200;
+  const lg0 = (cur && cur.lang) || th.lang || "ko";
+  d.innerHTML = `<div class="modal" style="width:min(520px,calc(100% - 32px))"><h2>📧 ${cur ? "이메일 변경" : "이메일 등록"}</h2>
+    <p class="hint" style="margin:0 0 10px">손님이 <b>대화에서 직접 알려 준 주소</b>만 등록해 주세요. 이 대화에 내가 쓴 답변이 손님이 읽지 않았을 때 <b>그대로</b> 메일로 가요 (3분 뒤 · 하루 5통까지 · 메일마다 수신 거부 링크).</p>
+    <label class="fld">이메일<input type="email" id="emA" autocomplete="off" inputmode="email" style="width:100%"></label>
+    <label class="fld">이메일 한 번 더<input type="email" id="emB" autocomplete="off" inputmode="email" style="width:100%"></label>
+    <div class="hint" id="emWarn" style="color:#b3261e;min-height:18px"></div>
+    <label class="fld">메일 언어<select id="emL" style="width:100%"><option value="ko">한국어</option><option value="en">English</option><option value="vi">Tiếng Việt</option><option value="ja">日本語</option><option value="zh">中文</option><option value="zh-TW">繁體中文</option><option value="ru">Русский</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="th">ไทย</option><option value="id">Indonesia</option><option value="hi">हिन्दी</option></select></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0 6px;font-size:14px;line-height:1.5"><input type="checkbox" id="emC" style="margin-top:4px;width:20px;height:20px;flex:none"><span>손님이 대화에서 직접 알려 준 주소이고, 답변 안내 메일을 받기로 확인했어요</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;font-size:13.5px;line-height:1.5"><input type="checkbox" id="emBk" checked style="margin-top:3px;width:18px;height:18px;flex:none"><span id="emBkT">등록하고 읽지 않은 답변도 한 번 보내기 <b id="emBkN" class="hint"></b></span></label>
+    <div class="hint" id="emMsg" style="min-height:18px"></div>
+    <div class="btns"><button class="btn main" id="emOk" type="button">등록</button><button class="btn" data-no type="button">닫기</button></div></div>`;
+  document.body.appendChild(d);
+  const q = x => d.querySelector(x), close = () => d.remove();
+  q("#emL").value = [...q("#emL").options].some(o => o.value === lg0) ? lg0 : "ko";
+  if (pre) q("#emA").value = pre;
+  d.addEventListener("click", e => { if (e.target === d || e.target.hasAttribute("data-no")) close(); });
+  d.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  setTimeout(() => (pre ? q("#emB") : q("#emA")).focus(), 30);
+  sb.rpc("chat_email_backlog", { thread: th.id }).then(r => {
+    const n = typeof r.data === "number" ? r.data : 0;
+    q("#emBkN").textContent = r.error ? "" : `(읽지 않은 답변 ${n}개 · 3일 안)`;
+    if (!r.error && n === 0) q("#emBkT").parentElement.style.display = "none";
+  }).catch(() => {});
+  const chk = () => {
+    const a = q("#emA").value.trim().toLowerCase(), dom = a.split("@")[1] || "";
+    q("#emWarn").textContent = EM_TYPO[dom] ? `혹시 ${a.split("@")[0]}@${EM_TYPO[dom]} 아닌가요? 주소를 다시 확인해 주세요.` : "";
   };
-  if (th.id in CHAT_EM) paint(CHAT_EM[th.id]);
+  q("#emA").addEventListener("input", chk);
+  q("#emOk").onclick = async () => {
+    const a = q("#emA").value.trim(), b = q("#emB").value.trim(), m = q("#emMsg");
+    m.style.color = "#b3261e";
+    if (!EM_RE.test(a) || a.length > 254) { m.textContent = "이메일 주소를 확인해 주세요."; return; }
+    if (a.toLowerCase() !== b.toLowerCase()) { m.textContent = "두 번 입력한 주소가 달라요."; return; }
+    if (!q("#emC").checked) { m.textContent = "손님이 직접 알려 준 주소인지 확인 체크가 필요해요."; return; }
+    q("#emOk").disabled = true; m.style.color = ""; m.textContent = "등록하는 중…";
+    const r = await sb.rpc("chat_email_admin_set", { thread: th.id, em: a, em2: b, lg: q("#emL").value, consent: true, send_backlog: q("#emBk").checked });
+    if (r.error) { q("#emOk").disabled = false; m.style.color = "#b3261e"; m.textContent = /function|schema cache/i.test(r.error.message || "") ? "universe142 SQL 실행이 필요해요." : (r.error.message || "등록하지 못했어요"); return; }
+    delete CHAT_EM[th.id]; close(); toast("이메일을 등록했어요"); chatEmailLine(document.querySelector(".chat-main") || document.body, th, true);
+  };
+}
+function emClearDialog(th) {
+  if (document.querySelector(".em-dlg")) return;
+  const d = document.createElement("div"); d.className = "overlay center em-dlg"; d.style.zIndex = 200;
+  d.innerHTML = `<div class="modal" style="width:min(480px,calc(100% - 32px))"><h2>📧 이메일 해지</h2>
+    <p class="hint" style="margin:0 0 10px">이 대화로는 더 이상 답변 안내 메일이 가지 않아요.</p>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px;line-height:1.5"><input type="checkbox" id="emO" style="margin-top:4px;width:20px;height:20px;flex:none"><span>손님이 더 받지 않겠다고 했어요 <span class="hint">(같은 주소는 다시 등록할 수 없어요 · 주소 원문은 남기지 않아요)</span></span></label>
+    <div class="hint" id="emMsg" style="min-height:18px"></div>
+    <div class="btns"><button class="btn main" id="emOk" type="button">해지</button><button class="btn" data-no type="button">닫기</button></div></div>`;
+  document.body.appendChild(d);
+  const close = () => d.remove();
+  d.addEventListener("click", e => { if (e.target === d || e.target.hasAttribute("data-no")) close(); });
+  d.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  d.querySelector("#emOk").onclick = async () => {
+    const btn = d.querySelector("#emOk"), m = d.querySelector("#emMsg"); btn.disabled = true;
+    const r = await sb.rpc("chat_email_admin_clear", { thread: th.id, optout: d.querySelector("#emO").checked });
+    if (r.error) { btn.disabled = false; m.style.color = "#b3261e"; m.textContent = r.error.message || "해지하지 못했어요"; return; }
+    delete CHAT_EM[th.id]; close(); toast("이메일을 해지했어요"); chatEmailLine(document.querySelector(".chat-main") || document.body, th, true);
+  };
+}
+async function chatEmailLine(box, th, force) {
+  const bar = box.querySelector(".cm-trbar"); if (!bar) return;
+  const full = emFull();
+  const paint = (d, sug) => {
+    const old = box.querySelector(".cm-em"); if (old) old.remove();
+    const fm = x => x ? new Date(x).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+    const el = document.createElement("div"); el.className = "cm-em";
+    if (!d) {
+      if (!full) return;
+      const sg = (sug || []).map(a => `<button type="button" class="btn sm" data-emsug="${esc(a)}">💡 문의기록의 ${esc(a)} · 이 주소로 등록</button>`).join(" ");
+      el.innerHTML = `📧 <b>이메일 없음</b> <button type="button" class="btn sm" data-emreg>＋ 이메일 등록</button> ${sg}`;
+    } else {
+      const lg = (d.log || []).map(l => `${fm(l.at)} · ${l.n}건 · ${esc(l.status)}`).join("<br>");
+      const hs = (d.hist || []).map(h => `${fm(h.at)} · ${esc(h.actor)} · ${({ register: "등록", change: "변경", clear: "해지", unsub: "수신 거부" })[h.action] || esc(h.action)}${h.note ? " · " + esc(h.note) : ""}`).join("<br>");
+      const adm = d.src === "admin" ? ` <span class="hint" style="background:#fff0d6;border-radius:6px;padding:1px 6px">관리자 등록${d.added_by ? " · " + esc(d.added_by) : ""}${d.added_at ? " · " + esc(fm(d.added_at)) : ""}</span>` : "";
+      el.innerHTML = `📧 <b>이메일 있음</b>${adm} <span class="hint">${esc(d.email)} · 보낸 안내 ${d.sent_count || 0}번${d.last_sent_at ? " (마지막 " + esc(fm(d.last_sent_at)) + ")" : ""}</span>${full ? ` <button type="button" class="btn sm" data-emchg>변경</button> <button type="button" class="btn sm" data-emclr>해지</button>` : ""}${lg ? `<details><summary>보낸 기록</summary><div class="hint">${lg}</div></details>` : ""}${hs ? `<details><summary>등록 이력</summary><div class="hint">${hs}</div></details>` : ""}`;
+    }
+    bar.after(el);
+    const rg = el.querySelector("[data-emreg]"); if (rg) rg.onclick = () => emDialog(th, null, "");
+    el.querySelectorAll("[data-emsug]").forEach(b => b.onclick = () => emDialog(th, null, b.getAttribute("data-emsug")));
+    const ch = el.querySelector("[data-emchg]"); if (ch) ch.onclick = () => emDialog(th, d, "");
+    const cl = el.querySelector("[data-emclr]"); if (cl) cl.onclick = () => emClearDialog(th);
+  };
+  if (th.id in CHAT_EM && !force) paint(CHAT_EM[th.id], CHAT_EM[th.id + ":sug"]);
   try {
     const r = await sb.rpc("chat_email_admin", { thread: th.id });
     if (r.error) return;   // universe119 실행 전에는 조용히 건너뛰어요
     CHAT_EM[th.id] = r.data || null;
-    if (CHAT_CUR === th.id) paint(CHAT_EM[th.id]);
+    CHAT_EM[th.id + ":sug"] = !r.data && full ? await emSuggest(th) : [];
+    if (CHAT_CUR === th.id) paint(CHAT_EM[th.id], CHAT_EM[th.id + ":sug"]);
   } catch (e) {}
 }
 function drawThread() {
