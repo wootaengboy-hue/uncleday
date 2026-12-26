@@ -120,20 +120,25 @@
     var rowHtml = function (p, n) {
       return '<tr><td style="' + TD + ';width:32px">' + (p.state === "move" ? '<input type="checkbox" data-n="' + n + '" aria-label="이 줄 옮기기">' : "") + '</td><td style="' + TD + ';min-width:110px">' + esc(shopLabel(p.shop)) + '</td><td style="' + TD + ';word-break:break-all;min-width:160px">' + esc(p.text) + '</td><td style="' + TD + ';white-space:nowrap">' + esc(NAME[p.kind] || p.kind) + '</td><td style="' + TD + ';white-space:nowrap">' + (p.to ? esc(NAME[p.to]) : "-") + '</td><td style="' + TD + ';min-width:120px">' + esc(STATE[p.state]) + (p.note ? '<br><small class="hint">' + esc(p.note) + '</small>' : "") + '</td></tr>';
     };
-    var TH = '<thead><tr>' + ["", "업체", "예전 칸 글자", "읽은 종류", "옮길 곳", "상태"].map(function (h) { return '<th style="padding:6px 8px;text-align:left;white-space:nowrap;border-bottom:2px solid #cbd5e1">' + h + "</th>"; }).join("") + "</tr></thead>";
+    var TH = function (st) { return '<thead><tr>' + [st === "move" ? '<input type="checkbox" id="cmHead" aria-label="옮길 수 있는 것 전체 선택">' : "", "업체", "예전 칸 글자", "읽은 종류", "옮길 곳", "상태"].map(function (h) { return '<th style="padding:6px 8px;text-align:left;white-space:nowrap;border-bottom:2px solid #cbd5e1">' + h + "</th>"; }).join("") + "</tr></thead>"; };
     var mk = function (st) { return list.map(function (p, n) { return p.state === st ? rowHtml(p, n) : ""; }).join(""); };
-    var tb = function (st) { return '<div style="overflow:auto;max-height:50vh"><table style="width:100%;border-collapse:collapse;table-layout:auto;font-size:13px">' + TH + "<tbody>" + mk(st) + "</tbody></table></div>"; };
+    var tb = function (st) { return '<div style="overflow:auto;max-height:50vh"><table style="width:100%;border-collapse:collapse;table-layout:auto;font-size:13px">' + TH(st) + "<tbody>" + mk(st) + "</tbody></table></div>"; };
     var tbl = (cnt.move ? '<h3 style="margin:10px 0 4px">옮길 수 있는 것 ' + cnt.move + "개</h3>" + tb("move") : '<p class="hint">옮길 수 있는 것이 없어요.</p>')
       + (cnt.skip ? '<details style="margin-top:8px"><summary>건너뜀 ' + cnt.skip + "개 (이미 값이 있어요)</summary>" + tb("skip") + "</details>" : "")
       + (cnt.check ? '<details style="margin-top:8px"><summary>확인 필요 ' + cnt.check + "개 (직접 봐야 해요 · 옮기지 않아요)</summary>" + tb("check") + "</details>" : "")
       + (cnt.keep ? '<p class="hint" style="margin-top:8px">그대로 ' + cnt.keep + "개(카톡 채널 등 지금 칸이 맞는 것)는 표에서 뺐어요.</p>" : "");
     body.innerHTML = '<span>옮길 수 있음 <b>' + cnt.move + '</b> · 건너뜀 <b>' + cnt.skip + '</b> · 확인 필요 <b>' + cnt.check + '</b> · 그대로 <b>' + cnt.keep + '</b></span>'
       + '<p class="hint">체크한 줄만 옮겨요 · 이미 값이 있는 칸은 건드리지 않아요 · 예전 카톡 칸의 글자는 지우지 않아요 · 옮기기 전에 백업을 남겨요.</p>' + tbl
-      + '<div class="btns" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="cmAll">옮길 수 있는 것 모두 체크</button><button class="btn main" id="cmGo" disabled>체크한 것 옮기기</button><button class="btn" id="cmUndo">↩ 마지막 옮기기 되돌리기</button></div><p class="hint" id="cmMsg" role="status"></p>';
+      + '<div class="btns" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="cmAll">옮길 수 있는 것 모두 체크</button><button class="btn" id="cmNone">모두 해제</button><button class="btn main" id="cmGo" disabled>체크한 것 옮기기</button><button class="btn" id="cmUndo">↩ 마지막 옮기기 되돌리기</button></div><p class="hint" id="cmMsg" role="status"></p>';
     var msg = body.querySelector("#cmMsg"), go = body.querySelector("#cmGo");
     var boxes = function () { return Array.prototype.slice.call(body.querySelectorAll("input[data-n]")); };
-    var sync = function () { var n = boxes().filter(function (b) { return b.checked; }).length; go.disabled = !n; go.textContent = n ? "체크한 " + n + "건 옮기기" : "체크한 것 옮기기"; };
-    body.addEventListener("change", sync);
+    var sync = function () { var n = boxes().filter(function (b) { return b.checked; }).length;
+      var h = body.querySelector("#cmHead"); if (h) { h.checked = n > 0 && n === boxes().length; h.indeterminate = n > 0 && n < boxes().length; } go.disabled = !n; go.textContent = n ? "체크한 " + n + "건 옮기기" : "체크한 것 옮기기"; };
+    body.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "cmHead") boxes().forEach(function (b) { b.checked = e.target.checked; });
+      sync();
+    });
+    body.querySelector("#cmNone").onclick = function () { boxes().forEach(function (b) { b.checked = false; }); sync(); };
     body.querySelector("#cmAll").onclick = function () { boxes().forEach(function (b) { b.checked = true; }); sync(); };
 
     go.onclick = async function () {
