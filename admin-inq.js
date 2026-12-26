@@ -281,7 +281,7 @@ async function drawInq(el) {
 // ✍️ 카톡 · 전화 등 사이트 밖 문의 입력 / 고치기
 function inqEdit(q, focus) {
   if (INQ.manualOk === false) return toast("먼저 supabase/universe57.sql 을 실행해 주세요", 5000);
-  q = q || {}; const isNew = !q.id;
+  q = q || {}; let isNew = !q.id;
   const pad = n => String(n).padStart(2, "0"), dt = new Date(q.asked_at || Date.now());
   const local = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
   const d = document.createElement("div"); d.className = "overlay center";
@@ -300,7 +300,8 @@ function inqEdit(q, focus) {
     <div class="two"><label class="f"><span>결과</span><select id="iqRes">${Object.entries(INQ_RES).map(([k, v]) => `<option value="${k}" ${(q.result || "only") === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
       <label class="f"><span>예약 번호 <small class="hint">(예약했으면)</small></span><input id="iqCode" value="${esc(q.booking_code || "")}" placeholder="UD-1127-1234"></label></div>
     <label class="f"><span>메모 (팀만 봐요)</span><input id="iqMemo" value="${esc(q.memo || "")}" placeholder="예: 가격 비싸다고 고민 중 · 다음 주에 다시 연락"></label>
-    <div class="btns"><button class="btn" data-no>취소</button><button class="btn main" data-yes>${isNew ? "저장" : "고친 것 저장"}</button></div></div>`;
+    <div class="inq-bkerr err-text" id="iqBkErr" role="alert" hidden></div>
+    <div class="btns"><button class="btn" data-no>취소</button>${inqBookBtn(inqBkOf(q.booking_code, null))}<button class="btn main" data-yes>${isNew ? "저장" : "고친 것 저장"}</button></div></div>`;
   document.body.appendChild(d);
   if (focus === "wish") d.querySelector('[data-wish="date"]').focus();
   const getShop = spBind(d);
@@ -310,7 +311,7 @@ function inqEdit(q, focus) {
   body.oninput = auto; if (isNew) auto();
   d.querySelector("#iqCode").oninput = e => { if (e.target.value.trim()) d.querySelector("#iqRes").value = "book"; };
   d.querySelector("[data-no]").onclick = () => d.remove();
-  d.querySelector("[data-yes]").onclick = async () => {
+  const doSave = async book => {
     const v = id => d.querySelector(id).value.trim();
     const row = { channel: (d.querySelector('[name="iqCh"]:checked') || {}).value || "kakao", asked_at: v("#iqAt") ? new Date(v("#iqAt")).toISOString() : new Date().toISOString(),
       name: v("#iqName") || null, contact: ctRead("iq") || null, country: v("#iqCty") || null, shop_id: (s0 => s0 && s0 !== "-" ? s0 : null)(getShop()), kind: (d.querySelector('[name="iqKind"]:checked') || {}).value || "guest", body: v("#iqBody") || null,
@@ -318,12 +319,22 @@ function inqEdit(q, focus) {
     if (!row.name && !row.contact && !row.body) return toast("이름 · 연락처 · 문의 내용 중 하나는 적어 주세요");
     const wish = wishRead(d); if (!wish) return toast("인원은 1~30 사이로 적어 주세요");
     Object.assign(row, wish);
-    const send = x => isNew ? sb.from("inquiries").insert(x) : sb.from("inquiries").update(x).eq("id", q.id);
+    const wasNew = isNew;
+    const send = x => isNew ? sb.from("inquiries").insert(x).select("id").single() : sb.from("inquiries").update(x).eq("id", q.id);
     let r = await wishSave(row, send);
     if (r.error && /kind/.test(r.error.message || "")) { if (row.kind !== "guest") return dbErr(r.error, "문의 종류 저장 (supabase/universe58.sql 실행 필요)"); delete row.kind; r = await wishSave(row, send); }
     if (r.error) return dbErr(r.error, "문의 저장");
-    d.remove(); toast(r.wishSkipped ? NEED109 : r.timeSkipped ? "저장했어요 · " + NEED137 : r.itemsSkipped ? "저장했어요 · " + NEED147 : r.notifySkipped ? "저장했어요 · 오픈 알림 체크는 " + NEED112 : isNew ? "문의를 기록했어요" : "고쳤어요", r.wishSkipped || r.timeSkipped || r.itemsSkipped || r.notifySkipped ? 6000 : undefined); INQ.rows = null; drawCrm();
+    if (isNew && r.data && r.data.id) { q.id = r.data.id; isNew = false; }   // 한 번 저장했으면 다시 눌러도 새 문의를 또 만들지 않아요
+    if (book) return { inquiryId: q.id, row, wish };
+    d.remove(); toast(r.wishSkipped ? NEED109 : r.timeSkipped ? "저장했어요 · " + NEED137 : r.itemsSkipped ? "저장했어요 · " + NEED147 : r.notifySkipped ? "저장했어요 · 오픈 알림 체크는 " + NEED112 : wasNew ? "문의를 기록했어요" : "고쳤어요", r.wishSkipped || r.timeSkipped || r.itemsSkipped || r.notifySkipped ? 6000 : undefined); INQ.rows = null; drawCrm();
   };
+  d.querySelector("[data-yes]").onclick = () => doSave(false);
+  const bkBtn = d.querySelector("[data-book]");
+  if (bkBtn) bkBtn.onclick = () => inqBookGo({ d, btn: bkBtn, errBox: d.querySelector("#iqBkErr"),
+    collect: () => { const v = id => d.querySelector(id).value.trim(), ch = (d.querySelector('[name="iqCh"]:checked') || {}).value || "kakao", s0 = getShop();
+      return { shopId: s0 && s0 !== "-" ? s0 : null, wish: wishRead(d), name: v("#iqName"), contact: ctRead("iq"), lang: "ko", src: ({ kakao: "kakao", phone: "phone" })[ch] || "etc", code: v("#iqCode"), bk: inqBkOf(v("#iqCode"), null), threadId: null }; },
+    save: () => doSave(true), after: () => { INQ.rows = null; drawCrm(); } });
+  const bo = d.querySelector("[data-bookopen]"); if (bo) bo.onclick = () => { d.remove(); openBooking(bo.dataset.bookopen); };
 }
 
 // 🔎 업체 고르기 — 스크롤 대신 검색 · 채팅에서 복사한 업체 이름이나 주소(/s/업체id)를 붙여 넣어도 찾아요
@@ -379,7 +390,8 @@ async function inqSetChat(th, first, bk, focus) {
     <div class="f"><span>어느 업체 문의?</span>${spHtml(th.shop_id || "", auto ? "자동: " + inqShopNm(auto) + " (보던 화면 기준)" : "자동 (보던 화면 기준 · 지금은 모름)")}</div>
     <label class="f"><span>나라</span><select id="isCty"><option value="">${g.home ? "자동: " + esc(ccName(g.home)) + (g.how ? ` (${esc(g.how)})` : "") : "자동 (지금은 모름)"}</option><option value="ZZ" ${th.country === "ZZ" ? "selected" : ""}>🧪 테스트 (통계에서 빼기)</option>
       ${CC_PICK.map(c => `<option value="${c}" ${th.country === c ? "selected" : ""}>${esc(ccName(c))}</option>`).join("")}</select></label>
-    <div class="btns">${TAB === "chat" ? "" : `<button class="btn" data-open>💬 채팅 열기</button>`}<span style="flex:1"></span><button class="btn" data-no>취소</button><button class="btn main" data-yes>저장</button></div></div>`;
+    <div class="btns">${TAB === "chat" ? "" : `<button class="btn" data-open>💬 채팅 열기</button>`}<span style="flex:1"></span><button class="btn" data-no>취소</button>${noteOk ? inqBookBtn(inqBkOf(null, th.booking_id)) : ""}<button class="btn main" data-yes>저장</button></div>
+    <div class="inq-bkerr err-text" id="isBkErr" role="alert" hidden></div></div>`;
   document.body.appendChild(d);
   if (focus === "wish" && noteOk) d.querySelector('[data-wish="date"]').focus();
   const getShop = spBind(d);
@@ -387,7 +399,7 @@ async function inqSetChat(th, first, bk, focus) {
     t.value = (t.value.trim() ? t.value.replace(/\s+$/, "") + "\n" : "") + `[${now.getMonth() + 1}/${now.getDate()}] `; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; };
   d.querySelector("[data-no]").onclick = () => d.remove();
   const op = d.querySelector("[data-open]"); if (op) op.onclick = () => { d.remove(); goChat(th.id); };
-  d.querySelector("[data-yes]").onclick = async () => {
+  const doSave = async book => {
     const kind = (d.querySelector('[name="isKind"]:checked') || {}).value || "guest";
     const row = { shop_id: getShop() || null, country: d.querySelector("#isCty").value || null, kind: kind === "guest" ? null : kind };
     const wish = noteOk ? wishRead(d) : null; if (noteOk && !wish) return toast("인원은 1~30 사이로 적어 주세요");
@@ -407,8 +419,136 @@ async function inqSetChat(th, first, bk, focus) {
       skipped = !!w.wishSkipped; noNotify = !!w.notifySkipped; noTime = !!w.timeSkipped; noItems = !!w.itemsSkipped;
     }
     Object.assign(th, row); const T = (typeof THREADS !== "undefined" ? THREADS : []).find(t => t.id === th.id); if (T) Object.assign(T, row);
+    if (book) return { threadId: th.id, row, wish };
     d.remove(); toast(skipped ? NEED109 : noTime ? "저장했어요 · " + NEED137 : noItems ? "저장했어요 · " + NEED147 : noNotify ? "저장했어요 · 오픈 알림 체크는 " + NEED112 : "저장했어요", skipped || noTime || noItems || noNotify ? 6000 : undefined); INQ.rows = null;
     if (typeof loadChatNames === "function") await loadChatNames();
     if (TAB === "chat" && typeof drawChat === "function") drawChat(); else crmRefresh();
   };
+  d.querySelector("[data-yes]").onclick = () => doSave(false);
+  const bkBtn = d.querySelector("[data-book]");
+  if (bkBtn) bkBtn.onclick = () => inqBookGo({ d, btn: bkBtn, errBox: d.querySelector("#isBkErr"),
+    collect: () => { const v = id => d.querySelector(id).value.trim(), s0 = getShop();
+      return { shopId: s0 && s0 !== "-" ? s0 : (s0 === "-" ? null : auto || null), wish: wishRead(d), name: v("#isName") || th.name || "", contact: ctRead("is") || th.contact || "", lang: th.lang || "ko", src: "web", code: v("#isCode"), bk: inqBkOf(null, th.booking_id), threadId: th.id }; },
+    save: () => doSave(true),
+    after: async () => { if (typeof loadChatNames === "function") await loadChatNames(); if (TAB === "chat" && typeof drawChat === "function") drawChat(); else crmRefresh(); } });
+  const bo = d.querySelector("[data-bookopen]"); if (bo) bo.onclick = () => { d.remove(); openBooking(bo.dataset.bookopen); };
+}
+
+/* ===== ⚡ 저장하고 예약 확정 (문의 기록 창 → 예약관리에 확정 예약) =====
+   기존 [예약 확정]과 같은 길: 문의 저장 → crm_reflect('booked') → crm_confirm_new → (사람마다 다른 메뉴면) items 저장.
+   예약관련고객 탭을 거치지 않아요. 같은 손님 · 업체 · 날짜 · 시간 예약은 crm_confirm_new 가 새로 만들지 않고 이어 붙여요. */
+const BK_LIVE = ["requested", "shop_ok", "reschedule", "confirmed", "visited", "settled"];
+// 이 문의에 이미 이어진 예약 (예약 번호를 적어 뒀거나, 채팅에 예약이 붙어 있을 때) · 취소 · 거절 · 노쇼는 없는 것으로 봐요
+function inqBkOf(code, bookingId) {
+  const c = String(code || "").trim().toUpperCase();
+  const b = (typeof BOOKINGS !== "undefined" ? BOOKINGS : []).find(x => (bookingId && x.id === bookingId) || (c && String(x.code || "").toUpperCase() === c));
+  return b && BK_LIVE.includes(b.status) ? b : null;
+}
+function inqBookBtn(bk) {
+  if (bk) return `<button type="button" class="btn" data-bookopen="${esc(bk.id)}" title="이 문의에는 이미 예약이 있어서 새로 만들지 않아요">${["confirmed", "visited", "settled"].includes(bk.status) ? "✅ 이미 확정됨" : "📥 이미 예약 있음"} · ${esc(bk.code || "")} 열기</button>`;
+  return `<button type="button" class="btn" data-book style="border-color:#F06000;color:#C45100;font-weight:800">⚡ 저장하고 예약 확정</button>`;
+}
+// 메뉴판에서 이름으로 찾기 (예약 확정 창 newBooking 과 같은 규칙)
+const inqMenuIdx = (s, t) => { const w = String(t || "").trim().toLowerCase(); return !w ? -1 : s.menu.findIndex(m => [m.name.ko, m.name.en, m.name.vi].some(n => n && (String(n).toLowerCase() === w || w.includes(String(n).toLowerCase()) || String(n).toLowerCase().includes(w)))); };
+// 필수값 검사 + 예약 행 만들기 (아무것도 저장하지 않아요)
+async function inqBookPlan(c) {
+  const err = [], miss = [];
+  const w = c.wish;
+  if (w === false) return { err: ["인원은 1~30 사이로 적어 주세요"] };
+  const s = c.shopId ? shopById(c.shopId) : null;
+  if (!s) miss.push("업체 (어느 업체 문의인지 골라 주세요)"); else if (typeof isLiteShop === "function" && isLiteShop(s.id)) { try { await hydrateShop(s.id); } catch (e) {} }
+  const date = (w && w.wish_date) || "";
+  if (!/^\d{4}-\d\d-\d\d$/.test(date)) miss.push("정확한 날짜 (희망 날짜 칸에 날짜를 골라 주세요 · '1월 중순' 같은 대략은 안 돼요)");
+  else if (date < vnToday()) miss.push(`날짜 (${date} 은 지난 날짜예요)`);
+  const its = (w && Array.isArray(w.wish_items)) ? w.wish_items : [];
+  const times = its.map(x => x.time).filter(Boolean);
+  const time = (w && w.wish_time) || [...times].sort()[0] || "";
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) miss.push("시간 (희망 시간 칸)");
+  const people = its.length || (w && +w.wish_people) || 0;
+  if (!(people >= 1)) miss.push("인원 (희망 인원 칸)");
+  if (!String(c.name || "").trim()) miss.push("손님 이름");
+  if (miss.length) return { err: miss };
+  // 메뉴: 사람별이면 사람마다, 아니면 희망 메뉴 한 줄 (비어 있으면 '메뉴 미정'으로 확정 · 예약 상세에서 고칠 수 있어요)
+  const menus = its.length ? its.map(x => String(x.menu || "").trim()) : [String((w && w.wish_menu) || "").trim()];
+  let lines = [], rowMenu = {}, itemsArr = null;
+  if (s && s.menu && s.menu.length) {
+    const idx = menus.map(m => m ? inqMenuIdx(s, m) : -2);
+    const bad = menus.map((m, k) => idx[k] === -1 ? `${its.length ? (k + 1) + "번째 손님 · " : ""}'${m}' 는 ${s.name.ko} 메뉴판에 없어요` : (idx[k] === -2 && its.length ? `${k + 1}번째 손님 메뉴가 비었어요` : "")).filter(Boolean);
+    if (bad.length) return { err: bad.concat(["메뉴를 메뉴판 이름대로 고치거나, 사람별 메뉴를 비우고 확정한 뒤 예약 상세에서 고쳐 주세요"]) };
+    if (idx.every(k => k >= 0)) {
+      const mk = k => { const m = s.menu[k]; return { name: m.name.ko, names: m.name.en || m.name.vi ? m.name : null, min: +m.min || 0, price: m.price || null, qty: 1 }; };
+      const merged = BKI.merge(idx.map(mk));
+      Object.assign(rowMenu, BKI.sum(merged)); itemsArr = BKI.store(merged);
+      lines = merged.map(x => `${x.name}${x.min && !/분|min/i.test(x.name) ? ` · ${x.min}분` : ""} × ${x.qty}명${x.price ? " · " + vnd(x.price) : " · 가격 상담"}`);
+      if (merged.length === 1) { const m = merged[0]; rowMenu.unit_price = m.price || null; }
+    } else { lines = [`메뉴 미정 (${people}명)`]; rowMenu = { menu_name: null, menu_min: null, unit_price: null, people, list_price: null }; }
+  } else { lines = [menus[0] ? `${menus[0]} (메뉴판 없음 · 직접 입력)` : `메뉴 미정 (${people}명)`]; rowMenu = { menu_name: menus[0] || null, menu_min: null, unit_price: null, people, list_price: null }; }
+  rowMenu.people = people;
+  const diffT = its.length > 1 && new Set(its.map(x => x.time || "")).size > 1;
+  const note = diffT ? "사람별 희망 시간: " + its.map((x, k) => `${k + 1}) ${x.time || "미정"}`).join(" · ") : "";
+  const row = { shop_id: s.id, shop_name: s.name.ko, ...rowMenu, visit_date: date, visit_time: time, customer_name: String(c.name).trim(), contact: c.contact || "", note, lang: c.lang || "ko", source: c.src || "etc", commission_rate: typeof rateOf === "function" ? rateOf(s.id) : 0 };
+  return { err: [], row, itemsArr, lines, diffT, times, shop: s, time, menuMiss: lines.some(x => /^메뉴 미정/.test(x)) };
+}
+async function inqBookGo(o) {
+  const c = o.collect(), say = a => { if (o.errBox) { o.errBox.hidden = !a.length; o.errBox.innerHTML = a.length ? `<b>예약을 확정하지 않았어요 · 아래를 채워 주세요</b><ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""; } if (a.length) toast("예약을 확정하지 않았어요 · 빈 칸을 확인해 주세요", 4500); };
+  say([]);
+  if (c.bk) return openBooking(c.bk.id);
+  if (c.code) return say(["예약 번호가 이미 적혀 있어요. 새로 만들지 않아요 · 예약관리에서 그 예약을 확인해 주세요"]);
+  if (typeof V97 !== "undefined" && V97 === false) return toast("먼저 supabase/universe97.sql 을 실행해 주세요", 5000);
+  const plan = await inqBookPlan(c);
+  if (plan.err.length) return say(plan.err);
+  const r = plan.row, dw = (typeof wishDay === "function" ? wishDay(r.visit_date) : r.visit_date);
+  const ov = document.createElement("div"); ov.className = "overlay center";
+  ov.innerHTML = `<div class="modal" style="width:min(480px,calc(100% - 32px))"><h2>예약 확정할까요?</h2>
+    <div class="inq-bkbox">
+      <div><b>🏪 업체</b> ${esc(r.shop_name)}</div>
+      <div><b>📅 일시</b> ${esc(dw)} ${esc(r.visit_time)}</div>
+      <div><b>👥 인원</b> ${r.people}명</div>
+      <div><b>💆 메뉴</b> ${plan.lines.map(x => `<div class="inq-bkln">${esc(x)}</div>`).join("")}</div>
+      <div><b>🙋 손님</b> ${esc(r.customer_name)}${r.contact ? "" : ' <small class="hint">(연락처 없음)</small>'}</div>
+      ${plan.diffT ? `<div class="warn">⚠ 사람별 시간이 달라요 (${esc(plan.times.join(" · "))}). 예약에는 시간이 하나만 들어가서 가장 이른 ${esc(plan.time)} 로 확정하고, 사람별 시간은 요청사항에 적어요.</div>` : ""}
+      ${plan.menuMiss ? `<div class="warn">⚠ 메뉴가 정해지지 않았어요. 예약 상세에서 메뉴를 골라 주세요.</div>` : ""}
+    </div>
+    <p class="hint">문의 기록을 저장하고 📅 예약관리에 <b>확정 예약</b>을 만들어요.<br>${c.threadId ? "이 손님의 사이트 채팅에 확정 안내가 남아요." : "사이트 채팅이 없는 손님이라 채팅방을 새로 만들어 확정 안내를 남겨 둬요. 카톡 · 문자 · 메일로는 아무것도 나가지 않아요. 확인증 링크는 직접 붙여 넣어 보내 주세요."}<br>잘못 만들었으면 예약 상세의 <b>확정 후 취소</b>로 정리해요.</p>
+    <div class="btns"><button class="btn" data-no>아니요</button><button class="btn main" data-yes>예약 확정</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("[data-no]").onclick = () => ov.remove();
+  ov.querySelector("[data-yes]").onclick = async e => {
+    const yb = e.currentTarget; yb.disabled = true; o.btn.disabled = true;   // 두 번 눌러도 한 번만
+    const done = () => { yb.disabled = false; o.btn.disabled = false; };
+    try {
+      const sv = await o.save(); if (!sv) { ov.remove(); return done(); }
+      const ref = sv.threadId ? { p_thread: sv.threadId } : { p_inquiry: sv.inquiryId };
+      const rf = await sb.rpc("crm_reflect", { p_status: "booked", p_booking: null, p_reason: null, p_thread: null, ...ref });
+      if (rf.error) { ov.remove(); done(); return dbErr(rf.error, "문의는 저장했어요 · 예약관리 반영 (supabase/universe96 · 97.sql 실행 필요)"); }
+      const lg = await sb.from("customer_logs").select("id,booking_id").eq("kind", "crm").eq("status", "booked").eq(sv.threadId ? "thread_id" : "inquiry_id", sv.threadId || sv.inquiryId).order("id", { ascending: false }).limit(1);
+      const log = lg.data && lg.data[0]; if (!log) { ov.remove(); done(); return toast("문의는 저장했어요 · 반영 기록을 찾지 못했어요. 문의 기록에서 [예약관리로 반영]을 눌러 주세요", 6000); }
+      const cf = await sb.rpc("crm_confirm_new", { p_log: log.id, p: r });
+      if (cf.error) { ov.remove(); done(); return dbErr(cf.error, "문의는 저장했어요 · 예약 확정"); }
+      const bo = cf.data;
+      let b = await q(sb.from("bookings").select("*").eq("id", bo.id).single(), "예약 불러오기");
+      if (bo.created && plan.itemsArr) b = await updBooking(bo.id, { items: plan.itemsArr, menu_name: r.menu_name, menu_min: r.menu_min, unit_price: r.unit_price, people: r.people, list_price: r.list_price }, "메뉴별 인원");
+      const i = BOOKINGS.findIndex(z => z.id === b.id); if (i >= 0) BOOKINGS[i] = b; else BOOKINGS.unshift(b);
+      await loadCrm(); if (typeof drawCounts === "function") drawCounts();
+      ov.remove(); inqBookDone(b, bo.created, o); o.after && o.after();
+    } catch (x) { ov.remove(); done(); if (x && x.message) dbErr(x, "예약 확정"); }
+  };
+}
+// 확정이 끝난 창: 예약번호 · 확인증 링크 복사 · 예약 상세 (업체에 알리기는 예약 상세에서 직접)
+function inqBookDone(b, created, o) {
+  if (o.d) o.d.remove();
+  const link = siteUrl("booking.html?v=2#" + b.customer_token);
+  const ov = document.createElement("div"); ov.className = "overlay center";
+  ov.innerHTML = `<div class="modal" style="width:min(460px,calc(100% - 32px))"><h2>${created ? "✅ 예약을 확정했어요" : "ℹ️ 이미 있던 예약에 이어 붙였어요"}</h2>
+    <p class="inq-bkcode"><b>${esc(b.code || "")}</b> · ${esc(shopName(b))} · ${esc(b.visit_date || "")} ${esc(b.visit_time || "")} · ${b.people}명</p>
+    ${created ? "" : `<p class="hint">같은 손님 · 업체 · 날짜 · 시간 예약이 이미 있어서 새로 만들지 않았어요.</p>`}
+    <div class="btns" style="flex-direction:column;align-items:stretch;gap:8px">
+      <button class="btn main" data-cp>🔗 손님에게 보낼 확인증 링크 복사 (카톡에 붙여 넣기)</button>
+      <button class="btn" data-open>📅 예약관리에서 예약 상세 열기</button>
+      <button class="btn" data-no>닫기</button></div>
+    <p class="hint">업체에 알리는 건 예약 상세의 <b>업체에 알리기</b>에서 직접 해 주세요 (자동으로 보내지 않아요).</p></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("[data-cp]").onclick = () => copy(link, "예약확인증 링크를 복사했어요");
+  ov.querySelector("[data-open]").onclick = () => { ov.remove(); openBooking(b.id); };
+  ov.querySelector("[data-no]").onclick = () => ov.remove();
 }
