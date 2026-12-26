@@ -203,5 +203,37 @@ var IC_TT = "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.1
     var its = parse(raw, { bare: kind });
     return its.some(function (x) { return x.href; }) ? "" : (NAME[kind] || kind) + ": 열 수 없는 형식이라 복사만 돼요 · " + HINT[kind];
   }
-  window.UDCT = { parse: parse, all: all, check: check, html: html, link: link, icon: icon, intl: intl, NAME: NAME };
+  // 한 업체의 연락 채널을 한 목록으로 (업체 페이지 직원 줄 · 업체 편집 열기 확인 줄 · 예약 상세 [업체에 알리기]가 모두 이 함수 하나를 써요)
+  //   ct: shop_private.contract (관리자만 읽는 값) · src: shop_sources 의 {web, fb} (없으면 null) · o.phone: 전화 칸 번호를 왓츠앱 · 잘로 후보로도 (이미 그 채널이 열려 있으면 안 더해요)
+  //   순서는 늘 같아요: 카톡 → 왓츠앱 → 잘로 → 라인 → 텔레그램 → 인스타 → 틱톡 → 위챗 → 페이스북 → 홈페이지 → 복사 칩 · 같은 주소는 한 번만
+  var CHF = [["kakao_id", "kakao_id"], ["whatsapp", "whatsapp"], ["zalo", "zalo"], ["line", "line"], ["wechat", "wechat"], ["instagram", "instagram"], ["tiktok", "tiktok"], ["facebook", "facebook"], ["web", "web"]];
+  function normU(u) { return String(u || "").toLowerCase().replace(/^https?:\/\//, "").replace(/^(www|m|web|mobile)\./, "").replace(/[?#].*$/, "").replace(/\/+$/, ""); }
+  function channels(ct, src, o) {
+    ct = ct || {}; src = src || {}; o = o || {};
+    var list = [[ct.kakao]];
+    CHF.forEach(function (k) { list.push([ct[k[0]], { bare: k[1] }]); });
+    list.push([src.fb, { bare: "facebook" }], [src.web, { bare: "web" }]);
+    var its = all(list);
+    if (o.phone) {
+      var ph = String(ct.phone || "").split(/[,\/·]/)[0].trim();
+      if (ph) ["whatsapp", "zalo"].forEach(function (k) {
+        if (its.some(function (x) { return x.kind === k && x.href; })) return;
+        parse(ph, { bare: k }).forEach(function (x) { if (x.href && !its.some(function (y) { return y.href === x.href; })) its.push(x); });
+      });
+    }
+    var opened = {};
+    its = its.filter(function (x) {   // 끝의 / · www · 추적 글자만 다른 같은 주소는 하나만 (먼저 나온 것을 남겨요)
+      if (!x.href) return true;
+      var k = normU(x.href); if (opened[k]) return false; opened[k] = 1; return true;
+    });
+    its = its.filter(function (x) {   // 같은 주소가 복사 칩으로 또 있으면 하나만
+      if (x.href) return true;
+      var m = String(x.text || "").match(/(?:https?:\/\/)?[a-z0-9.-]+\.[a-z]{2,}\/[^\s,;|·]*/i);
+      return !(m && opened[normU(m[0])]);
+    });
+    return its.sort(function (a, b) { return ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind); });
+  }
+  // 연락 수단이 하나라도 있나 (전화 · 이메일 포함)
+  function hasAny(ct) { ct = ct || {}; return ["phone", "email", "kakao", "kakao_id", "whatsapp", "zalo", "line", "wechat", "instagram", "tiktok", "facebook", "web"].some(function (k) { return String(ct[k] || "").trim(); }); }
+  window.UDCT = { parse: parse, all: all, check: check, channels: channels, hasAny: hasAny, html: html, link: link, icon: icon, intl: intl, NAME: NAME };
 })();

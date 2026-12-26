@@ -539,11 +539,11 @@ function openEditor(id, preset, opts = {}) {
   $("idIn").oninput = () => { idTouched = true; };
   $("cRate").oninput = () => { pv.commission_rate = Math.min(100, Math.max(0, +$("cRate").value || 0)); };
   // 적은 글자가 제대로 읽혔는지 바로 눌러 볼 수 있게 (열기만 해요 · 보내지 않아요)
-  const ctOpen = () => { const row = $("ctOpenRow"); if (!row) return; const its = typeof UDCT !== "undefined" ? UDCT.all([[pv.contract.kakao], [pv.contract.kakao_id, { bare: "kakao_id" }], [pv.contract.whatsapp, { bare: "whatsapp" }], [pv.contract.zalo, { bare: "zalo" }], [pv.contract.line, { bare: "line" }], [pv.contract.wechat, { bare: "wechat" }], [pv.contract.instagram, { bare: "instagram" }], [pv.contract.tiktok, { bare: "tiktok" }], [pv.contract.facebook, { bare: "facebook" }], [pv.contract.web, { bare: "web" }]]) : [];
+  const ctOpen = () => { const row = $("ctOpenRow"); if (!row) return; const its = typeof UDCT !== "undefined" ? UDCT.channels(pv.contract, null, { phone: true }) : [];
     row.innerHTML = its.length ? UDCT.html(its, { cls: "btn sm" }) : `<span class="hint">${CT_KEYS.some(k => pv.contract[k]) ? "읽을 수 있는 이름표 · 주소가 없어요" : ""}</span>`;
     const w = typeof UDCT !== "undefined" ? ["whatsapp", "zalo", "line", "instagram", "tiktok", "facebook", "web"].map(k => UDCT.check(k, pv.contract[k])).filter(Boolean) : [];   // 열 수 없는 형식 안내 (저장은 막지 않아요)
     const wb = $("ctWarn"); if (wb) wb.innerHTML = w.length ? w.map(x => `<div>⚠ ${esc(x)}</div>`).join("") : ""; };
-  $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; if (CT_KEYS.includes(el.dataset.c)) ctOpen(); });
+  $("layer").querySelectorAll("[data-c]").forEach(el => el.oninput = () => { pv.contract[el.dataset.c] = el.value; if (CT_KEYS.includes(el.dataset.c) || el.dataset.c === "phone") ctOpen(); });
   ctOpen();
   if (typeof drawZaloBox === "function") drawZaloBox(s.id, isNew || !shops.some(x => x.id === s.id));
   if (typeof drawPushBox === "function") drawPushBox(s.id, isNew || !shops.some(x => x.id === s.id));

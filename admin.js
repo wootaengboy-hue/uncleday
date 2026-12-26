@@ -677,12 +677,11 @@ async function openBooking(id) {
 
       <div class="two">
         <div class="box" id="shopBox"><h3>🏪 업체에 알리기</h3>
-          <div class="hint">${esc(shop ? shop.name.ko : b.shop_name || "")}${ct.person ? " · " + esc(ct.person) : ""}${ct.phone ? " · " + esc(ct.phone) : ""}${!ct.phone && !ct.zalo && !ct.kakao ? ` · <span style="color:var(--danger)">업체 연락처가 없어요 (업체 수정 → 계약·정산)</span>` : ""}</div>
+          <div class="hint">${esc(shop ? shop.name.ko : b.shop_name || "")}${ct.person ? " · " + esc(ct.person) : ""}${ct.phone ? " · " + esc(ct.phone) : ""}${!(typeof UDCT !== "undefined" ? UDCT.hasAny(ct) : (ct.phone || ct.zalo || ct.kakao)) ? ` · <span style="color:var(--danger)">업체 연락처가 없어요 (업체 수정 → 계약·정산)</span>` : ""}</div>
           <div class="btn-row">${[["vi", "베트남어"], ["en", "영어"], ["ko", "한국어"]].map(([k, n]) => `<button class="btn sm ${k === msgLang ? "main" : ""}" data-ml="${k}">${n}</button>`).join("")}</div>
           <pre class="msg-prev" id="shopMsg"></pre>
           <div class="btn-row">
             <button class="btn main" id="copyShop">📋 메시지 복사</button>
-            ${zaloLink(ct.zalo || ct.phone) ? (typeof UDCT !== "undefined" ? UDCT.link("zalo", zaloLink(ct.zalo || ct.phone), "잘로 열기", { cls: "btn", msgSrc: "shopMsg" }) : `<a class="btn" href="${esc(zaloLink(ct.zalo || ct.phone))}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">잘로 열기</a>`) : ""}
             ${typeof shopOpenBtns === "function" ? shopOpenBtns(ct) : ""}
             <a class="btn sm" href="partner.html#${esc(b.shop_token)}" target="_blank" rel="noopener">업체 화면 미리보기</a>
           </div>
