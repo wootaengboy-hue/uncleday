@@ -186,6 +186,8 @@
   <url><loc>https://www.uncleday.com/en/c/sapa/sauna/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/sapa/nail/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/sapa/nail/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/c/sapa/clinic/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.uncleday.com/en/c/sapa/clinic/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/bacninh/korean/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/en/c/bacninh/korean/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.uncleday.com/c/bacninh/foot/</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority></url>
@@ -732,8 +734,6 @@
   <url><loc>https://www.uncleday.com/p/hanoi/july-beauty-care-n11652137674/vi/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/chi-mai-n11656924767/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/chi-mai-n11656924767/vi/</loc></url>
-  <url><loc>https://www.uncleday.com/p/hanoi/moc-n11671752241/</loc></url>
-  <url><loc>https://www.uncleday.com/p/hanoi/moc-n11671752241/vi/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/viet-massage-by-the-blind-n11671786853/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/viet-massage-by-the-blind-n11671786853/vi/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/tra-my-beauty-spa-n11680976229/</loc></url>
@@ -788,8 +788,6 @@
   <url><loc>https://www.uncleday.com/p/hanoi/thao-nail-n14182291301/vi/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/dao-care-n14218770801/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/dao-care-n14218770801/vi/</loc></url>
-  <url><loc>https://www.uncleday.com/p/hanoi/facialbar-n14277223801/</loc></url>
-  <url><loc>https://www.uncleday.com/p/hanoi/facialbar-n14277223801/vi/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/nail-nhi-n14358055302/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/nail-nhi-n14358055302/vi/</loc></url>
   <url><loc>https://www.uncleday.com/p/hanoi/olivia-n14364397072/</loc></url>
@@ -997,15 +995,18 @@
   <url><loc>https://www.uncleday.com/s/an-an-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-an-yen-yen-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-moc-hoa-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/an-moc-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-nhien-head-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-phuoc-therapy-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-sen-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-spa-1-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/an-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-spa-sauna-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/an-spa-therapy-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ana-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/anam-qt-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/anantara-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/anantara-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ang-spa-nail-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1032,6 +1033,7 @@
   <url><loc>https://www.uncleday.com/s/audrey-nail-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/aura-beauty/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/aura-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/aurum-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/av-spa-beauty-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/azit-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/b-and-b-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1048,6 +1050,7 @@
   <url><loc>https://www.uncleday.com/s/bella-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/best-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/best-spa-massage-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/beyou-beauty-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/big-bang-spa-massage-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/biha-beautyspa-que-vo/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/blingskin-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1083,6 +1086,7 @@
   <url><loc>https://www.uncleday.com/s/cha-all-beauty-center/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/cham-massage-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/cham-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/chaming-skinlab-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/champa-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/chan-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/chang-korea-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1106,6 +1110,7 @@
   <url><loc>https://www.uncleday.com/s/chill-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/chill-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/chillax-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/chin-beaute-lab-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/chloe-beauty-spa-quan-7/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/chom-beauty-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/chous-beauty-center-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1159,6 +1164,7 @@
   <url><loc>https://www.uncleday.com/s/diamond-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/dibi-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/diem-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/dmv-skinform-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/doctor-international/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/doctor-skinlab/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/dotiva-spa-que-vo/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1166,37 +1172,51 @@
   <url><loc>https://www.uncleday.com/s/dr-quang-tuan/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/s/dr-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/dr-tam-care-dalat/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/dung-nguyen-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/dung-nhi-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/duong-sinh-truong-minh-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/duyen-hoa-beauty-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/eden-central-massage-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/eden-massage-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/elegant-suites-massage-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/elina-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/elite-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/elite-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/elsa-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ely-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/emi-spa-beauty-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/emly-beauty/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/emmy-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/en-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/esthera-beauty-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/estheva-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/eva-beauty-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/eva-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/evi-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/evl-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/excellence-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/face-wash-fox/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/facial-bar-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/facial-bar-le-thi-rieng-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/facial-bar-nguyen-dinh-chieu-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/facial-bar-vo-thi-sau-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/fafa-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/feel-good-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/fiona-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/five-senses-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/five-senses-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/foxy-md-clinic/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/fuji-spa-center-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/furama-v-senses-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/ga-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ga-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/gain-skincare-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/gao-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/garden-beauty-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/gb-massage-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/gecko-beauty-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/ghs-skinlab-academy-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/giaochi-legend-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/glow-day-spa-massage-1-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/glow-skin-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1225,6 +1245,7 @@
   <url><loc>https://www.uncleday.com/s/haku-beauty-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/halony-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/halosa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/hamii-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/han-river-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hana-beauty-spa-que-vo/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hana-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1243,8 +1264,9 @@
   <url><loc>https://www.uncleday.com/s/happy-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/happy-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/harin-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/hato-beauty-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/havana-spa-massage-sapa/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://www.uncleday.com/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/haxu-beauty-house/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hb-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hb-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1269,8 +1291,10 @@
   <url><loc>https://www.uncleday.com/s/herbs-spa-grand-world-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/here-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/herena-massage-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/hi-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hidden-lagoon-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hieu-dep/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/hills-spa-beauty-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hl-spa-head-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hnm-massage-tien-du/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/hoa-binh-massage-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1302,6 +1326,7 @@
   <url><loc>https://www.uncleday.com/s/huong-giang-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/huong-giang-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/huong-sen-massage/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/huong-sen-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/huong-sen-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/huong-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/huyen-beauty-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1310,14 +1335,17 @@
   <url><loc>https://www.uncleday.com/s/hya-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ima-spa-retreat-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/inbalance-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/isola-wellness-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/j-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/jang-mi-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/jasmine-spa-an-bang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/jeju-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/jessi-skinlab-spa-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/jk-beauty-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/joy-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/jp-de-beaute/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/julia-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/jumy-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/juni-spa-beauty-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/jw-korea-hospital/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/k-beauty-zen-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1326,6 +1354,7 @@
   <url><loc>https://www.uncleday.com/s/kamy-phuong-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/kangbeauty/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/kanna-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/kany-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/kelly-spa-beauty-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/kelly-spa-quan-7/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/kha-chau-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1372,6 +1401,7 @@
   <url><loc>https://www.uncleday.com/s/lami-massage-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lami-spa-yen-phong/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lani-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/lani-spa-nail-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/laonspa-nail-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/laputa-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lasenta-spa-laundry-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1379,14 +1409,17 @@
   <url><loc>https://www.uncleday.com/s/lavender-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lavender-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lavie-spa-massage-sapa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/le-kha-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/le-parfum-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/le-spa-azerai-la-residence-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/le-spa-indochine-palace-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/leda-premium/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lee-royal-beauty-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lela-skincare-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/lemon-tree-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lemongrass-flavor-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/len-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/lena-beauty-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/leo-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/leo-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lessence-de-la-vie-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1394,6 +1427,7 @@
   <url><loc>https://www.uncleday.com/s/levenin-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/linda-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ling-spa-yen-bai/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/ling-tran-cosmetics-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/linh-beauty-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/linh-chau/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/little-la-head-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1410,9 +1444,11 @@
   <url><loc>https://www.uncleday.com/s/lu-tran-massage-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lua-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lucky-spa-center-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/lucy-s-house-beauty-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lumi-lux-nail/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lumi-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lumi-spa-massage-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/luna-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/s/luvina-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/luxe-spa-nails-1-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1420,6 +1456,7 @@
   <url><loc>https://www.uncleday.com/s/luxury-beauty-yen-trung/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/luxury-healthy-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/luxury-massage-hotel-muong-hoa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/luxvia-skin-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ly-ly-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lylyn-by-linh-thao-dien/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
@@ -1438,6 +1475,7 @@
   <url><loc>https://www.uncleday.com/s/maison-skinlab-by-mee-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/maison-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/male-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/malia-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mandala-the-sen-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mandala-wellness-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mango-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1464,6 +1502,7 @@
   <url><loc>https://www.uncleday.com/s/maya-spa-nail-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/me-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mee-skin-beauty-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/meixiang-beauty-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mer-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/metis-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/metta-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1477,15 +1516,23 @@
   <url><loc>https://www.uncleday.com/s/min-luxury-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/min-min-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/min-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/min-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/mina-spa-spa-dieu-tri-mun-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/minh-chau-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/minh-thu-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mire-home-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/misa-n-spa-skincare-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/miss-one-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/miss-skin-beauty-clinic-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/miss-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/missd-beauty-clinic-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/miti-nail-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/miu-miu-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/miu-miu-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/miumiu-spa-2-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/miumiu-spa-5-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mk-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/moc-corner-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moc-huong-spa-thao-dien/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moc-huong-thao-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moc-kim-spa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1494,11 +1541,13 @@
   <url><loc>https://www.uncleday.com/s/moc-spa-2-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moc-spa-fansipan-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moc-spa-tien-du/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/moc-spa-wellness-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moc-tam-an-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moc-tra-massage-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moc-van-spa-yen-phong/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/momo-spa-ben-thanh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mon-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/mona-beauty-home-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/mong-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moon-moon-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/moon-spa-bach-dang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1516,8 +1565,10 @@
   <url><loc>https://www.uncleday.com/s/myno-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/n-spa-massage-quan-7/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nachi-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/nagon-beauty-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nalod-sen-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nam-cuong-foot-massage-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/nana-spa-2-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nang-beauty-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/natasa-beauty-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nau-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1547,6 +1598,7 @@
   <url><loc>https://www.uncleday.com/s/nhaan-resort-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nhat-le-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nhealthy-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/nhien-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nho-hoai-spa-que-vo/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nhu-y-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nhung-an-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1565,8 +1617,10 @@
   <url><loc>https://www.uncleday.com/s/nova-skin-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nq-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nskin-skincare/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/nu-hoang-beauty-center-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nuages-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nurture-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/nuu-skinbeauty-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ny-ny-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/nyny-beauty-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/oanh-beauty-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1578,7 +1632,9 @@
   <url><loc>https://www.uncleday.com/s/ocean-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ocean-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ocean-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/ohara-spa-nail-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/olala-45-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/olive-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/omamori-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/onda-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/orchid-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1591,6 +1647,8 @@
   <url><loc>https://www.uncleday.com/s/paragon-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/pattaya-thai-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/pearl-spa-tuan-chau/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/peony-chill-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/perla-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ph-beauty-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/pho-co-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/pho-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1605,6 +1663,7 @@
   <url><loc>https://www.uncleday.com/s/pine-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/plumeria-spa-royal-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/plush-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/pure-vietnam-beauty-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/pusan-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/q-aura-beauty-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/qlady-spa-beauty-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1616,11 +1675,15 @@
   <url><loc>https://www.uncleday.com/s/queen-spa-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/queen-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/queen-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/queen-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/quyen-cat-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/quyen-facialcare-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/quyen-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/quynh-anh-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/quynh-nhu-137-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/r-nail-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/raca-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/raw-skin-center-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/regal-healthy-spa-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/relax-massage-spa-hoang-lien-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/relax-massage-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1636,6 +1699,7 @@
   <url><loc>https://www.uncleday.com/s/rooster-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/rora-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/rora-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/rose-beauty-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/rose-massage-ham-rong-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/rose-massage-spa-sapa-thac-bac/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/rose-spa-dakao-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1673,6 +1737,7 @@
   <url><loc>https://www.uncleday.com/s/sen-viet-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/senses-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/senses-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/seoul-barbershop-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/seoul-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/seoul-plastic-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/seoul-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1682,6 +1747,7 @@
   <url><loc>https://www.uncleday.com/s/sform-clinic/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/shang-hai-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/shella-nails-lashes/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/shiny-beauty-clinic-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/silk-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/silver-moon-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/simply-elegant-nails-spa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1706,6 +1772,7 @@
   <url><loc>https://www.uncleday.com/s/sosono-spa-massage-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/soul-skin-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/sousse-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/spa-an-bui-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-be-nguyen-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-beauty-mytrang-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-camel-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1718,14 +1785,17 @@
   <url><loc>https://www.uncleday.com/s/spa-gallery-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-heaven-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-honey-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/spa-hung-hong-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-khanh-ngoc-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-lavender-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/spa-lavie-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-le-quy-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-linh-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-massage-holidays-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-ngoc-bich-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-ngoc-kim-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-phuong/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/spa-pumr-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-rio-trinh-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-sen-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/spa-tam-thien-tue-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1736,6 +1806,8 @@
   <url><loc>https://www.uncleday.com/s/stone-massage-in-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/su-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/su-spa-massage-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/su-spa-nha-trang-229/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/suly-home-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/suna-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/sunam-spa-massage-nails-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/sunny-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1744,6 +1816,7 @@
   <url><loc>https://www.uncleday.com/s/sy-beauty-salon-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/t-lounge-moon-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/t-ra-skincare/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/tam-an-beauty-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tam-an-medical/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tam-an-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tam-duyen-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1757,6 +1830,7 @@
   <url><loc>https://www.uncleday.com/s/taza-skin-clinic-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tea-tree-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/temple-leaf-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/tham-my-lina-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/thanh-binh-duong-sinh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/thanh-nhan-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1794,14 +1868,18 @@
   <url><loc>https://www.uncleday.com/s/thuong-ta-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/thuy-dung-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/thuy-duong-head-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/thuy-ella-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/thuy-moc-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/ti-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tigon-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tigon-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tiki-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tina-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tina-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tintin-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/tn-beauty-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tokyo-relax-spa-quan-10/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/tonkin-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tourane-spa-nails/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tra-que-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/traditional-spa-beauty-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1812,11 +1890,13 @@
   <url><loc>https://www.uncleday.com/s/trees-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tri-thien-blind-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/trinh-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/trinh-thao-beauty-spa-cosmetic-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/trio-hair-studio/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tropic-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/truc-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/truc-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/trung-hoa-vien-massage/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/trung-tam-cham-soc-da-fam-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/trust-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tsc-tuyet-therapy-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tue-an-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1827,6 +1907,7 @@
   <url><loc>https://www.uncleday.com/s/tymy-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/tyni-kid-family-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/uma-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/urban-beauty-by-ppn-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/urban-oasis-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/uri-hair-2/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/ut-hin-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1837,6 +1918,7 @@
   <url><loc>https://www.uncleday.com/s/vela-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/venus-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/victoria-hoi-an-beach-resort-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/viet-beauty-hub-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/viet-herbal-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/vietcare-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/view-spa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1845,11 +1927,13 @@
   <url><loc>https://www.uncleday.com/s/vincharm-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/viva-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/vn-spa-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/vtm-ngoc-hai-lam-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/vuong-sen-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/vy-luxury-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/vy-phuong-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/vy-spa-nail-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/w-spa-nail/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/s/warda-spa-organics-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/waxing-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/well-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/s/wellness-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1911,15 +1995,18 @@
   <url><loc>https://www.uncleday.com/en/s/an-an-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-an-yen-yen-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-moc-hoa-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/an-moc-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-nhien-head-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-phuoc-therapy-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-sen-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-spa-1-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/an-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-spa-sauna-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/an-spa-therapy-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ana-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/anam-qt-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/anantara-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/anantara-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ang-spa-nail-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1946,6 +2033,7 @@
   <url><loc>https://www.uncleday.com/en/s/audrey-nail-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/aura-beauty/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/aura-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/aurum-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/av-spa-beauty-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/azit-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/b-and-b-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1962,6 +2050,7 @@
   <url><loc>https://www.uncleday.com/en/s/bella-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/best-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/best-spa-massage-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/beyou-beauty-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/big-bang-spa-massage-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/biha-beautyspa-que-vo/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/blingskin-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
@@ -1997,6 +2086,7 @@
   <url><loc>https://www.uncleday.com/en/s/cha-all-beauty-center/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/cham-massage-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/cham-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/chaming-skinlab-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/champa-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/chan-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/chang-korea-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2020,6 +2110,7 @@
   <url><loc>https://www.uncleday.com/en/s/chill-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/chill-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/chillax-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/chin-beaute-lab-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/chloe-beauty-spa-quan-7/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/chom-beauty-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/chous-beauty-center-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2073,6 +2164,7 @@
   <url><loc>https://www.uncleday.com/en/s/diamond-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/dibi-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/diem-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/dmv-skinform-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/doctor-international/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/doctor-skinlab/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/dotiva-spa-que-vo/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2080,37 +2172,51 @@
   <url><loc>https://www.uncleday.com/en/s/dr-quang-tuan/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/dr-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/dr-tam-care-dalat/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/dung-nguyen-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/dung-nhi-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/duong-sinh-truong-minh-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/duyen-hoa-beauty-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/eden-central-massage-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/eden-massage-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/elegant-suites-massage-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/elina-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/elite-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/elite-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/elsa-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ely-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/emi-spa-beauty-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/emly-beauty/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/emmy-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/en-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/esthera-beauty-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/estheva-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/eva-beauty-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/eva-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/evi-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/evl-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/excellence-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/face-wash-fox/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/face-wash-fox-aeon-mall-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/facial-bar-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/facial-bar-le-thi-rieng-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/facial-bar-nguyen-dinh-chieu-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/facial-bar-vo-thi-sau-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/fafa-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/feel-good-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/fiona-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/five-senses-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/five-senses-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/foxy-md-clinic/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/fuji-spa-center-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/furama-v-senses-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/ga-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ga-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/gain-skincare-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/gao-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/garden-beauty-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/gb-massage-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/gecko-beauty-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/ghs-skinlab-academy-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/giaochi-legend-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/glow-day-spa-massage-1-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/glow-skin-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2139,6 +2245,7 @@
   <url><loc>https://www.uncleday.com/en/s/haku-beauty-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/halony-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/halosa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/hamii-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/han-river-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hana-beauty-spa-que-vo/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hana-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2157,8 +2264,9 @@
   <url><loc>https://www.uncleday.com/en/s/happy-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/happy-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/harin-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/hato-beauty-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/havana-spa-massage-sapa/</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://www.uncleday.com/en/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/haxu-beauty-house/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hb-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hb-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2183,8 +2291,10 @@
   <url><loc>https://www.uncleday.com/en/s/herbs-spa-grand-world-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/here-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/herena-massage-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/hi-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hidden-lagoon-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hieu-dep/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/hills-spa-beauty-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hl-spa-head-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hnm-massage-tien-du/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/hoa-binh-massage-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2216,6 +2326,7 @@
   <url><loc>https://www.uncleday.com/en/s/huong-giang-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/huong-giang-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/huong-sen-massage/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/huong-sen-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/huong-sen-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/huong-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/huyen-beauty-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2224,14 +2335,17 @@
   <url><loc>https://www.uncleday.com/en/s/hya-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ima-spa-retreat-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/inbalance-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/isola-wellness-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/j-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/jang-mi-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/jasmine-spa-an-bang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/jeju-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/jessi-skinlab-spa-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/jk-beauty-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/joy-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/jp-de-beaute/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/julia-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/jumy-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/juni-spa-beauty-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/jw-korea-hospital/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/k-beauty-zen-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2240,6 +2354,7 @@
   <url><loc>https://www.uncleday.com/en/s/kamy-phuong-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/kangbeauty/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/kanna-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/kany-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/kelly-spa-beauty-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/kelly-spa-quan-7/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/kha-chau-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2286,6 +2401,7 @@
   <url><loc>https://www.uncleday.com/en/s/lami-massage-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lami-spa-yen-phong/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lani-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/lani-spa-nail-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/laonspa-nail-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/laputa-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lasenta-spa-laundry-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2293,14 +2409,17 @@
   <url><loc>https://www.uncleday.com/en/s/lavender-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lavender-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lavie-spa-massage-sapa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/le-kha-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/le-parfum-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/le-spa-azerai-la-residence-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/le-spa-indochine-palace-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/leda-premium/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lee-royal-beauty-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lela-skincare-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/lemon-tree-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lemongrass-flavor-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/len-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/lena-beauty-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/leo-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/leo-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lessence-de-la-vie-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2308,6 +2427,7 @@
   <url><loc>https://www.uncleday.com/en/s/levenin-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/linda-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ling-spa-yen-bai/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/ling-tran-cosmetics-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/linh-beauty-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/linh-chau/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/little-la-head-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2324,9 +2444,11 @@
   <url><loc>https://www.uncleday.com/en/s/lu-tran-massage-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lua-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lucky-spa-center-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/lucy-s-house-beauty-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lumi-lux-nail/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lumi-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lumi-spa-massage-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/luna-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/luvina-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/luxe-spa-nails-1-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2334,6 +2456,7 @@
   <url><loc>https://www.uncleday.com/en/s/luxury-beauty-yen-trung/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/luxury-healthy-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/luxury-massage-hotel-muong-hoa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/luxvia-skin-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ly-ly-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lylyn-by-linh-thao-dien/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
@@ -2352,6 +2475,7 @@
   <url><loc>https://www.uncleday.com/en/s/maison-skinlab-by-mee-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/maison-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/male-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/malia-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mandala-the-sen-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mandala-wellness-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mango-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2378,6 +2502,7 @@
   <url><loc>https://www.uncleday.com/en/s/maya-spa-nail-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/me-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mee-skin-beauty-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/meixiang-beauty-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mer-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/metis-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/metta-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2391,15 +2516,23 @@
   <url><loc>https://www.uncleday.com/en/s/min-luxury-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/min-min-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/min-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/min-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/mina-spa-spa-dieu-tri-mun-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/minh-chau-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/minh-thu-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mire-home-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/misa-n-spa-skincare-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/miss-one-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/miss-skin-beauty-clinic-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/miss-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/missd-beauty-clinic-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/miti-nail-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/miu-miu-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/miu-miu-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/miumiu-spa-2-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/miumiu-spa-5-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mk-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/moc-corner-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moc-huong-spa-thao-dien/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moc-huong-thao-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moc-kim-spa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2408,11 +2541,13 @@
   <url><loc>https://www.uncleday.com/en/s/moc-spa-2-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moc-spa-fansipan-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moc-spa-tien-du/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/moc-spa-wellness-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moc-tam-an-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moc-tra-massage-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moc-van-spa-yen-phong/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/momo-spa-ben-thanh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mon-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/mona-beauty-home-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/mong-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moon-moon-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/moon-spa-bach-dang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2430,8 +2565,10 @@
   <url><loc>https://www.uncleday.com/en/s/myno-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/n-spa-massage-quan-7/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nachi-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/nagon-beauty-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nalod-sen-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nam-cuong-foot-massage-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/nana-spa-2-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nang-beauty-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/natasa-beauty-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nau-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2461,6 +2598,7 @@
   <url><loc>https://www.uncleday.com/en/s/nhaan-resort-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nhat-le-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nhealthy-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/nhien-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nho-hoai-spa-que-vo/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nhu-y-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nhung-an-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2479,8 +2617,10 @@
   <url><loc>https://www.uncleday.com/en/s/nova-skin-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nq-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nskin-skincare/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/nu-hoang-beauty-center-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nuages-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nurture-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/nuu-skinbeauty-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ny-ny-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/nyny-beauty-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/oanh-beauty-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2492,7 +2632,9 @@
   <url><loc>https://www.uncleday.com/en/s/ocean-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ocean-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ocean-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/ohara-spa-nail-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/olala-45-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/olive-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/omamori-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/onda-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/orchid-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2505,6 +2647,8 @@
   <url><loc>https://www.uncleday.com/en/s/paragon-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/pattaya-thai-spa-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/pearl-spa-tuan-chau/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/peony-chill-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/perla-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ph-beauty-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/pho-co-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/pho-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2519,6 +2663,7 @@
   <url><loc>https://www.uncleday.com/en/s/pine-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/plumeria-spa-royal-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/plush-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/pure-vietnam-beauty-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/pusan-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/q-aura-beauty-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/qlady-spa-beauty-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2530,11 +2675,15 @@
   <url><loc>https://www.uncleday.com/en/s/queen-spa-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/queen-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/queen-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/queen-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/quyen-cat-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/quyen-facialcare-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/quyen-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/quynh-anh-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/quynh-nhu-137-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/r-nail-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/raca-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/raw-skin-center-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/regal-healthy-spa-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/relax-massage-spa-hoang-lien-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/relax-massage-spa-sapa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2550,6 +2699,7 @@
   <url><loc>https://www.uncleday.com/en/s/rooster-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/rora-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/rora-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/rose-beauty-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/rose-massage-ham-rong-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/rose-massage-spa-sapa-thac-bac/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/rose-spa-dakao-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2587,6 +2737,7 @@
   <url><loc>https://www.uncleday.com/en/s/sen-viet-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/senses-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/senses-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/seoul-barbershop-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/seoul-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/seoul-plastic-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/seoul-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2596,6 +2747,7 @@
   <url><loc>https://www.uncleday.com/en/s/sform-clinic/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/shang-hai-massage-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/shella-nails-lashes/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/shiny-beauty-clinic-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/silk-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/silver-moon-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/simply-elegant-nails-spa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2620,6 +2772,7 @@
   <url><loc>https://www.uncleday.com/en/s/sosono-spa-massage-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/soul-skin-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/sousse-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/spa-an-bui-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-be-nguyen-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-beauty-mytrang-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-camel-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2632,14 +2785,17 @@
   <url><loc>https://www.uncleday.com/en/s/spa-gallery-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-heaven-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-honey-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/spa-hung-hong-sapa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-khanh-ngoc-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-lavender-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/spa-lavie-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-le-quy-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-linh-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-massage-holidays-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-ngoc-bich-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-ngoc-kim-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-phuong/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/spa-pumr-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-rio-trinh-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-sen-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/spa-tam-thien-tue-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2650,6 +2806,8 @@
   <url><loc>https://www.uncleday.com/en/s/stone-massage-in-hue/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/su-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/su-spa-massage-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/su-spa-nha-trang-229/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/suly-home-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/suna-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/sunam-spa-massage-nails-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/sunny-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2658,6 +2816,7 @@
   <url><loc>https://www.uncleday.com/en/s/sy-beauty-salon-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/t-lounge-moon-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/t-ra-skincare/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/tam-an-beauty-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tam-an-medical/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tam-an-spa-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tam-duyen-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2671,6 +2830,7 @@
   <url><loc>https://www.uncleday.com/en/s/taza-skin-clinic-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tea-tree-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/temple-leaf-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/tham-my-lina-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tham-my-vien-bs-dung-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/thanh-binh-duong-sinh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/thanh-nhan-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2708,14 +2868,18 @@
   <url><loc>https://www.uncleday.com/en/s/thuong-ta-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/thuy-dung-spa-tu-son/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/thuy-duong-head-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/thuy-ella-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/thuy-moc-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/ti-spa-nha-trang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tigon-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tigon-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tiki-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tina-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tina-spa-quan-1/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tintin-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/tn-beauty-spa-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tokyo-relax-spa-quan-10/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/tonkin-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tourane-spa-nails/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tra-que-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/traditional-spa-beauty-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2726,11 +2890,13 @@
   <url><loc>https://www.uncleday.com/en/s/trees-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tri-thien-blind-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/trinh-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/trinh-thao-beauty-spa-cosmetic-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/trio-hair-studio/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tropic-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/truc-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/truc-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/trung-hoa-vien-massage/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/trung-tam-cham-soc-da-fam-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/trust-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tsc-tuyet-therapy-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tue-an-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2741,6 +2907,7 @@
   <url><loc>https://www.uncleday.com/en/s/tymy-spa-nhatrang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/tyni-kid-family-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/uma-spa-dalat/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/urban-beauty-by-ppn-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/urban-oasis-spa-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/uri-hair-2/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/ut-hin-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2751,6 +2918,7 @@
   <url><loc>https://www.uncleday.com/en/s/vela-spa-massage-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/venus-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/victoria-hoi-an-beach-resort-spa/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/viet-beauty-hub-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/viet-herbal-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/vietcare-bac-ninh/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/view-spa/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2759,11 +2927,13 @@
   <url><loc>https://www.uncleday.com/en/s/vincharm-spa-ha-long/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/viva-spa-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/vn-spa-ho-chi-minh/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/vtm-ngoc-hai-lam-phu-quoc/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/vuong-sen-massage/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/vy-luxury-spa-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/vy-phuong-hoi-an/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/vy-spa-nail-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/w-spa-nail/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://www.uncleday.com/en/s/warda-spa-organics-hanoi/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/waxing-danang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/well-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/en/s/wellness-spa-quy-nhon/</loc><lastmod>2026-12-25</lastmod></url>
@@ -2812,7 +2982,7 @@
   <url><loc>https://www.uncleday.com/ja/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/ja/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/ja/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/ja/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -3229,7 +3399,7 @@
   <url><loc>https://www.uncleday.com/zh/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/zh/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/zh/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/zh/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -3645,7 +3815,7 @@
   <url><loc>https://www.uncleday.com/zh-tw/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/zh-tw/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/zh-tw/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/zh-tw/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -4062,7 +4232,7 @@
   <url><loc>https://www.uncleday.com/ru/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/ru/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/ru/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/ru/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -4476,7 +4646,7 @@
   <url><loc>https://www.uncleday.com/fr/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/fr/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/fr/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/fr/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -4893,7 +5063,7 @@
   <url><loc>https://www.uncleday.com/de/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/de/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/de/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/de/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -5310,7 +5480,7 @@
   <url><loc>https://www.uncleday.com/es/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/es/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/es/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/es/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -5727,7 +5897,7 @@
   <url><loc>https://www.uncleday.com/hi/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/hi/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/hi/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/hi/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -6138,7 +6308,7 @@
   <url><loc>https://www.uncleday.com/th/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/th/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/th/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/th/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
@@ -6550,7 +6720,7 @@
   <url><loc>https://www.uncleday.com/id/s/l-spa-da-nang/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/lamer-premium-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/oani-spa/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://www.uncleday.com/id/s/havi-beauty-spa/</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://www.uncleday.com/id/s/havi-beauty-spa/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/lytra-skinlab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/lunaria-skin-lab/</loc><lastmod>2026-12-22</lastmod></url>
   <url><loc>https://www.uncleday.com/id/s/skin-glow-studio/</loc><lastmod>2026-12-22</lastmod></url>
