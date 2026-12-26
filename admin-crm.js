@@ -174,7 +174,7 @@ async function openCustomer(cid) {
   const d = document.createElement("div"); d.className = "overlay center";
   d.innerHTML = `<div class="modal crm-modal" style="width:min(1040px,calc(100% - 32px))">
     <div class="crm-head"><div>${c.hidden_at ? `<div class="notice warn">🙈 숨긴 손님이에요 (${dt(c.hidden_at)} 에 숨김)</div>` : ""}<h2 style="margin:0">👤 <input id="cuName" class="cu-name" value="${esc(c.name || "")}" placeholder="이름"></h2>
-      <div class="hint">${esc(c.contact || "")} · ${LANG_KO[c.lang] || c.lang || ""} · 처음 ${dt(c.first_at)} · 최근 ${dt(c.last_at)}</div>${wishLine((logs.data || []).find(l => l.kind === "crm" && wishHas(l)))}</div>
+      <div class="hint">${esc(c.contact || "")} · ${LANG_KO[c.lang] || c.lang || ""} · 처음 ${dt(c.first_at)} · 최근 ${dt(c.last_at)}</div>${(w0 => wishLine(w0) + wishItemsHtml(w0))((logs.data || []).find(l => l.kind === "crm" && wishHas(l)))}</div>
       <div class="btn-row" style="margin:0"><button class="btn main" id="cuMsg">💬 메시지</button><button class="btn" id="cuCoupon">🎟 쿠폰 발급</button>${!CRM_V96 ? "" : c.hidden_at ? `<button class="btn" id="cuRestore">👁 다시 보이기</button>` : `<button class="btn" id="cuHide">🙈 숨기기</button>`}</div></div>
     <div class="crm-body">
     <div class="kpis crm-kpis">
@@ -301,10 +301,17 @@ function drawTrash(el) {
 const histKo = a => ({ "문의중": "예약관리 등록(문의중)", "예약함": "예약관리 등록(예약함)", "예약 변경": "확정 후 변경" })[a] || a;
 
 /* ----- 📅 희망 날짜 · 인원 · 메뉴 (universe109) · 채팅 상담 기록 · 카톡/전화 문의 · 반영 기록이 같은 칸 이름을 써요 ----- */
-const wishHas = w => !!(w && (w.wish_date || w.wish_people || w.wish_menu || w.wish_time));
+const wishHas = w => !!(w && (w.wish_date || w.wish_people || w.wish_menu || w.wish_time || wishItems(w).length));
+// 👥 사람마다 다르게 (universe147): wish_items = [{menu, time}] · 사람 한 명이 한 줄 · 비어 있으면 예전처럼 메뉴 한 줄(wish_menu)
+const wishItems = w => Array.isArray(w && w.wish_items) ? w.wish_items.filter(x => x && (x.menu || x.time)) : [];
+const wishItemsTxt = w => wishItems(w).map((x, i) => `${i + 1}) ${[x.menu || "메뉴 미정", x.time || ""].filter(Boolean).join(" ")}`).join(" · ");
+// 요약: 첫 메뉴 + 다른 메뉴인 사람 수 → '아로마 90분 외 3명' · 모두 같으면 메뉴 하나
+const wishSummary = rows => { const ms = rows.map(x => x.menu || ""), first = ms.find(Boolean) || ""; if (!first) return null; const diff = ms.filter(m => m !== first).length; return diff ? `${first} 외 ${diff}명` : first; };
 const wishDay = v => { const d = new Date(v + "T00:00:00Z"); return `${v.slice(5, 7)}/${v.slice(8, 10)}(${"일월화수목금토"[d.getUTCDay()]})`; };
 const wishTxt = w => !wishHas(w) ? "" : [(w.wish_date ? wishDay(w.wish_date) : "날짜 미정") + (w.wish_time ? " " + w.wish_time : ""), w.wish_people ? w.wish_people + "명" : "", w.wish_menu || ""].filter(Boolean).join(" · ");
-const wishLine = w => wishHas(w) ? `<span class="wish">📅 희망 ${esc(wishTxt(w))}</span>` : "";
+const wishLine = w => wishHas(w) ? `<span class="wish"${wishItems(w).length ? ` title="${esc("👥 사람별 · " + wishItemsTxt(w))}"` : ""}>📅 희망 ${esc(wishTxt(w))}${wishItems(w).length > 1 ? " 👥" : ""}</span>` : "";
+// 사람별 목록(고객 카드 · 예약 확정 창 안내용)
+const wishItemsHtml = w => wishItems(w).length > 1 ? `<div class="wish-ppl"><b>👥 사람별 희망</b>${wishItems(w).map((x, i) => `<div>${i + 1}. ${esc(x.menu || "메뉴 미정")}${x.time ? " · " + esc(x.time) : ""}</div>`).join("")}</div>` : "";
 // 예약에 붙은 희망 날짜: 그 예약에 연결된 반영 기록 → 없으면 같은 손님의 연결 안 된 기록(확정 전이거나 희망 날짜가 방문일과 같을 때)
 // 예약 오픈일 칩: 희망 날짜 - 업체의 예약 가능 기간(일, 없으면 7) · 방문일이 지났으면 안 보여요
 // 오픈 = 희망 날짜 - 기간, 베트남 시간 오전 9시 (슬랙 알림과 같은 기준). waiting = 아직 오픈 전
@@ -329,23 +336,52 @@ function wishForBooking(logs, b) {
   return has.find(l => l.booking_id === b.id) || has.find(l => !l.booking_id && b.customer_id && l.customer_id === b.customer_id
     && (["requested", "shop_ok", "reschedule"].includes(b.status) || l.wish_date === b.visit_date)) || null;
 }
-const wishFields = w => `<div class="wish-f"><label class="f"><span>희망 날짜</span><input type="date" data-wish="date" value="${esc((w && w.wish_date) || "")}"></label>
+const wishPPRow = (i, x) => `<div class="wish-pr"><b>${i + 1}</b><input data-pp="menu" maxlength="80" value="${esc((x && x.menu) || "")}" placeholder="메뉴 (예: 아로마 90분)" aria-label="${i + 1}번째 손님 메뉴"><input type="time" data-pp="time" value="${esc((x && x.time) || "")}" aria-label="${i + 1}번째 손님 시간"></div>`;
+const wishFields = w => { const its = wishItems(w), on = its.length > 0;
+  return `<div class="wish-wrap"><div class="wish-f"><label class="f"><span>희망 날짜</span><input type="date" data-wish="date" value="${esc((w && w.wish_date) || "")}"></label>
   <label class="f"><span>희망 시간</span><input type="time" data-wish="time" value="${esc((w && w.wish_time) || "")}"></label>
-  <label class="f"><span>인원</span><input type="number" min="1" max="30" inputmode="numeric" data-wish="people" value="${esc(String((w && w.wish_people) || ""))}"></label>
-  <label class="f"><span>희망 메뉴</span><input data-wish="menu" maxlength="200" value="${esc((w && w.wish_menu) || "")}" placeholder="예: 아로마 90분"></label></div>
+  <label class="f"><span>인원</span><input type="number" min="1" max="30" inputmode="numeric" data-wish="people" value="${esc(String((w && w.wish_people) || ""))}" oninput="wishPP(this)"></label>
+  <label class="f" data-wish-menu ${on ? "hidden" : ""}><span>희망 메뉴</span><input data-wish="menu" maxlength="200" value="${esc((w && w.wish_menu) || "")}" placeholder="예: 아로마 90분"></label></div>
+  <label class="sl-ck wish-nt"><input type="checkbox" data-wish="pp" ${on ? "checked" : ""} onchange="wishPP(this)"><span><b>👥 사람마다 다르게</b><small>인원수만큼 줄이 생겨요 · 손님마다 메뉴 · 시간이 다를 때만 켜요</small></span></label>
+  <div class="wish-pps" data-wish="pprows" ${on ? "" : "hidden"}>${its.map((x, i) => wishPPRow(i, x)).join("")}</div>
   <label class="sl-ck wish-nt"><input type="checkbox" data-wish="notify" ${w && w.wish_notify ? "checked" : ""}><span><b>📅 오픈 알림 받기</b><small>켠 건만 예약 오픈일 오전 9시에 슬랙으로 알려요</small></span></label>
-  <p class="hint">날짜가 '1월 중순'처럼 대략이면 날짜 칸은 비우고 메모에 적어 주세요.</p>`;
+  <p class="hint">날짜가 '1월 중순'처럼 대략이면 날짜 칸은 비우고 메모에 적어 주세요.</p></div>`; };
+// 👥 줄 늘리기 · 줄이기: 인원 칸 · 체크를 바꿀 때 불러요 (줄 수 = 인원수 · 적어 둔 값은 남겨요)
+function wishPP(el) {
+  const w = el.closest(".wish-wrap"); if (!w) return;
+  const cb = w.querySelector('[data-wish="pp"]'), box = w.querySelector('[data-wish="pprows"]'), pe = w.querySelector('[data-wish="people"]'), mi = w.querySelector('[data-wish="menu"]'), ml = w.querySelector("[data-wish-menu]");
+  if (!cb.checked) { box.hidden = true; ml.hidden = false; return; }
+  const had = box.querySelectorAll(".wish-pr").length;
+  let n = Math.floor(+pe.value) || had || 2; n = Math.max(1, Math.min(30, n));
+  if (el === cb || !pe.value) pe.value = n;
+  while (box.querySelectorAll(".wish-pr").length < n) { const i = box.querySelectorAll(".wish-pr").length; box.insertAdjacentHTML("beforeend", wishPPRow(i, i === 0 && !had && mi ? { menu: mi.value.trim() } : null)); }
+  while (box.querySelectorAll(".wish-pr").length > n) box.lastElementChild.remove();
+  box.hidden = false; ml.hidden = true;
+}
 // 창에서 읽기 · 인원이 1~30 밖이면 null 대신 false
 function wishRead(d) {
   const v = k => d.querySelector(`[data-wish="${k}"]`).value.trim(), p = v("people");
   if (p && !(/^\d+$/.test(p) && +p >= 1 && +p <= 30)) return false;
-  return { wish_date: v("date") || null, wish_time: v("time") || null, wish_people: p ? +p : null, wish_menu: v("menu") || null, wish_notify: d.querySelector('[data-wish="notify"]').checked };
+  const out = { wish_date: v("date") || null, wish_time: v("time") || null, wish_people: p ? +p : null, wish_menu: v("menu") || null, wish_items: null, wish_notify: d.querySelector('[data-wish="notify"]').checked };
+  const pp = d.querySelector('[data-wish="pp"]');
+  if (pp && pp.checked) {   // 👥 사람마다 다르게: 줄마다 메뉴 · 시간 (다 비어 있으면 예전처럼 한 줄)
+    const rows = [...d.querySelectorAll('[data-wish="pprows"] .wish-pr')].map(r => ({ menu: r.querySelector('[data-pp="menu"]').value.trim(), time: r.querySelector('[data-pp="time"]').value || "" }));
+    if (rows.some(x => x.menu || x.time)) {
+      out.wish_items = rows.map(x => x.time ? { menu: x.menu, time: x.time } : { menu: x.menu });
+      out.wish_people = rows.length; out.wish_menu = wishSummary(rows) || out.wish_menu;
+    }
+  }
+  return out;
 }
 const NEED137 = "희망 시간은 저장되지 않았어요 · supabase/universe137.sql 을 실행해 주세요";
+const NEED147 = "사람별 메뉴는 저장되지 않았어요 · supabase/universe147.sql 을 실행해 주세요";
 const NEED109 = "희망 날짜는 저장되지 않았어요 · supabase/universe109.sql 을 실행해 주세요";
 // universe109 전에도 나머지는 저장돼요: 칸이 없다는 오류면 희망 칸을 빼고 한 번 더
 async function wishSave(row, send) {
-  let r = await send(row), noNotify = false, noTime = false;
+  let r = await send(row), noNotify = false, noTime = false, noItems = false;
+  if (r.error && /wish_items/.test(r.error.message || "")) {   // universe147 전: 사람별 칸만 빼고 저장
+    noItems = !!row.wish_items; row = { ...row }; delete row.wish_items; r = await send(row);
+  }
   if (r.error && /wish_time/.test(r.error.message || "")) {   // universe137 전: 시간 칸만 빼고 저장
     noTime = !!row.wish_time; row = { ...row }; delete row.wish_time; r = await send(row);
   }
@@ -353,12 +389,13 @@ async function wishSave(row, send) {
     noNotify = !!row.wish_notify; row = { ...row }; delete row.wish_notify; r = await send(row);
   }
   if (r.error && /wish_/.test(r.error.message || "")) {
-    const rest = { ...row }; delete rest.wish_date; delete rest.wish_time; delete rest.wish_people; delete rest.wish_menu; delete rest.wish_notify;
+    const rest = { ...row }; delete rest.wish_date; delete rest.wish_time; delete rest.wish_people; delete rest.wish_menu; delete rest.wish_items; delete rest.wish_notify;
     r = await send(rest);
     if (!r.error && wishHas(row)) r.wishSkipped = true;
   }
   if (!r.error && noNotify) r.notifySkipped = true;
   if (!r.error && noTime) r.timeSkipped = true;
+  if (!r.error && noItems) r.itemsSkipped = true;
   return r;
 }
 

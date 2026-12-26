@@ -1028,19 +1028,33 @@ function newBooking(pre = {}) {
   // 👥 사람마다 다른 메뉴: 위 메뉴 = 첫 메뉴 (인원은 '총 인원 − 아래 추가 메뉴 인원'), 아래 줄 = 추가 메뉴와 인원
   const exOpts = () => { const s = shopById($$("nShop").value); return s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : ""; };
   const exRows = () => [...d.querySelectorAll("#nExRows .ei-r")].map(r => ({ i: +r.querySelector("select").value, q: Math.max(1, Math.floor(+r.querySelector("input").value) || 1) }));
+  const addEx = (i, q) => { const r = document.createElement("div"); r.className = "ei-r"; r.innerHTML = `<select>${exOpts()}</select><input type="number" min="1" max="30" value="${q || 1}" aria-label="인원"><button type="button" class="btn sm" aria-label="빼기">✕</button>`;
+    if (i != null) r.querySelector("select").value = String(i);
+    r.querySelector("select").onchange = exHint; r.querySelector("input").oninput = exHint; r.querySelector("button").onclick = () => { r.remove(); exHint(); }; $$("nExRows").appendChild(r); exHint(); };
   const exHint = () => { const ex = exRows(), tot = Math.max(1, +$$("nPpl").value || 1), sx = ex.reduce((a, x) => a + x.q, 0); $$("nExHint").textContent = ex.length ? `첫 메뉴 ${tot - sx}명 + 추가 ${sx}명 = 총 ${tot}명${tot - sx < 1 ? " · 총 인원을 늘려 주세요" : ""}` : ""; };
   const exShow = () => { const s = shopById($$("nShop").value), ok = !!s && s.menu.length && $$("nMenu").value !== "custom"; $$("nExWrap").hidden = !ok; if (!ok) $$("nExRows").innerHTML = ""; exHint(); };
-  $$("nExAdd").onclick = () => { const r = document.createElement("div"); r.className = "ei-r"; r.innerHTML = `<select>${exOpts()}</select><input type="number" min="1" max="30" value="1" aria-label="인원"><button type="button" class="btn sm" aria-label="빼기">✕</button>`;
-    r.querySelector("select").onchange = exHint; r.querySelector("input").oninput = exHint; r.querySelector("button").onclick = () => { r.remove(); exHint(); }; $$("nExRows").appendChild(r); exHint(); };
+  $$("nExAdd").onclick = () => addEx();
   $$("nPpl").oninput = exHint;
   // 📝 문의기록에서 가져온 희망 메뉴 · 인원 · 다른 업체 칩 (비어 있으면 그대로 두고, 값은 고칠 수 있어요)
   const wishNote = $$("nErr").insertAdjacentElement("beforebegin", Object.assign(document.createElement("div"), { className: "hint", id: "nWishNote", hidden: true }));
+  const wItems = (pre.wish && Array.isArray(pre.wish.items)) ? pre.wish.items : [];
+  const findIdx = (s, t) => { const w = String(t || "").trim().toLowerCase(); return !w ? -1 : s.menu.findIndex(m => [m.name.ko, m.name.en, m.name.vi].some(n => n && (String(n).toLowerCase() === w || w.includes(String(n).toLowerCase()) || String(n).toLowerCase().includes(w)))); };
+  // 👥 문의기록의 사람별 메뉴 → 첫 손님은 위 메뉴, 나머지는 '다른 메뉴 추가' 줄로 (메뉴판에 없는 이름은 비워 두고 안내)
+  const wishPeople = () => { const s = shopById($$("nShop").value); if (!s || wItems.length < 2) return "";
+    const idx = wItems.map(x => findIdx(s, x.menu)), i0 = idx[0], miss = wItems.map((x, k) => idx[k] < 0 ? (x.menu || "메뉴 미정") : "").filter(Boolean), cnt = {};
+    $$("nPpl").value = wItems.length; $$("nExRows").innerHTML = "";
+    if (i0 >= 0) { $$("nMenu").value = String(i0); $$("nCustomWrap").hidden = true; }
+    idx.forEach(k => { if (k >= 0 && k !== i0) cnt[k] = (cnt[k] || 0) + 1; }); exShow();
+    Object.entries(cnt).forEach(([k, q]) => addEx(+k, q));
+    const lines = wItems.map((x, k) => `${k + 1}. ${esc(x.menu || "메뉴 미정")}${x.time ? " · " + esc(x.time) : ""}${idx[k] < 0 ? " <b>(메뉴판에 없음)</b>" : ""}`).join("<br>");
+    if (i0 < 0) { $$("nMenu").insertAdjacentHTML("afterbegin", `<option value="" selected>— 메뉴를 골라 주세요 —</option>`); $$("nMenu").value = ""; }
+    exHint(); return `👥 문의기록의 사람별 희망 (직접 확인하고 고쳐 주세요)<br>${lines}${miss.length ? "<br>메뉴판에 없는 이름은 비워 두었어요. 위 메뉴나 '다른 메뉴 추가'에서 골라 주세요." : ""}`; };
   const wishMenu = () => { const w = String((pre.wish && pre.wish.menu) || "").trim().toLowerCase(), s = shopById($$("nShop").value); if (!w || !s) return "";
     const i = s.menu.findIndex(m => [m.name.ko, m.name.en, m.name.vi].some(n => n && (String(n).toLowerCase() === w || w.includes(String(n).toLowerCase()) || String(n).toLowerCase().includes(w))));
     if (i >= 0) { $$("nMenu").value = String(i); $$("nCustomWrap").hidden = true; return ""; }
     $$("nMenu").insertAdjacentHTML("afterbegin", `<option value="" selected>— 메뉴를 골라 주세요 —</option>`); $$("nMenu").value = ""; exShow();
     return `문의기록의 희망 메뉴 '${esc(pre.wish.menu)}' 는 이 업체 메뉴판에 없어서 비워 뒀어요. 메뉴를 골라 주세요.`; };
-  const wishApply = () => { wishNote.hidden = true; const m = wishMenu(); if (m) { wishNote.innerHTML = m; wishNote.hidden = false; } };
+  const wishApply = () => { wishNote.hidden = true; const pm = wishPeople(), m = pm || wishMenu(); if (m) { wishNote.innerHTML = m; wishNote.hidden = false; } };
   if (pre.save && pre.wish) { const n = +pre.wish.people; if (n >= 1 && n <= 30) $$("nPpl").value = n; if (/^([01]\d|2[0-3]):[0-5]\d$/.test(pre.wish.time || "")) $$("nTime").value = pre.wish.time; }
   if (pre.save && pre.shops && pre.shops.length > 1) {
     const row = document.createElement("div"); row.className = "hint"; row.id = "nShopChips";

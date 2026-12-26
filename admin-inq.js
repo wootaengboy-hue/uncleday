@@ -161,7 +161,7 @@ const inqWish = r => r.manual || r.note || null;
 const inqWishHtml = r => { const w = inqWish(r) || {}, st = inqCur(r).s;
   const chip = (text, cls = "", tip = "") => `<button type="button" class="wchip${cls}" data-inqwish="${esc(r.th.id)}"${tip ? ` title="${esc(tip)}"` : ""}>${esc(text)}</button>`;
   const off = r.hidden || r.test || (st && ["ok", "cx", "cxb", "done", "direct"].includes(st.k)) || wishBooked(r.cust || (r.bk && r.bk.customer_id) || (r.log && r.log.customer_id), w.wish_date);
-  return `<div class="inq-wish">${w.wish_date ? chip("📅 " + wishDay(w.wish_date) + (w.wish_time ? " " + w.wish_time : "")) : chip("📅 희망 날짜 추가", " add")}${w.wish_people ? chip(`👥 ${w.wish_people}명`) : ""}${w.wish_menu ? chip("🍽 " + w.wish_menu, "", w.wish_menu) : ""}${off ? "" : wishOpenChip(w, r.shops[0])}</div>`; };
+  return `<div class="inq-wish">${w.wish_date ? chip("📅 " + wishDay(w.wish_date) + (w.wish_time ? " " + w.wish_time : "")) : chip("📅 희망 날짜 추가", " add")}${w.wish_people ? chip(`👥 ${w.wish_people}명`) : ""}${w.wish_menu ? chip("🍽 " + w.wish_menu + (wishItems(w).length > 1 ? " 👥" : ""), "", wishItems(w).length ? "👥 " + wishItemsTxt(w) : w.wish_menu) : ""}${off ? "" : wishOpenChip(w, r.shops[0])}</div>`; };
 // 행 옆 최신 상태 배지 하나 (예약관리와 같은 함수) + '나중에 예약' · '답장 안 함'
 function inqCur(r) {
   let b = r.bk || (r.linked && BOOKINGS.find(x => x.id === r.linked)) || null, s = null;
@@ -323,7 +323,7 @@ function inqEdit(q, focus) {
     let r = await wishSave(row, send);
     if (r.error && /kind/.test(r.error.message || "")) { if (row.kind !== "guest") return dbErr(r.error, "문의 종류 저장 (supabase/universe58.sql 실행 필요)"); delete row.kind; r = await wishSave(row, send); }
     if (r.error) return dbErr(r.error, "문의 저장");
-    d.remove(); toast(r.wishSkipped ? NEED109 : r.timeSkipped ? "저장했어요 · " + NEED137 : r.notifySkipped ? "저장했어요 · 오픈 알림 체크는 " + NEED112 : isNew ? "문의를 기록했어요" : "고쳤어요", r.wishSkipped || r.timeSkipped || r.notifySkipped ? 6000 : undefined); INQ.rows = null; drawCrm();
+    d.remove(); toast(r.wishSkipped ? NEED109 : r.timeSkipped ? "저장했어요 · " + NEED137 : r.itemsSkipped ? "저장했어요 · " + NEED147 : r.notifySkipped ? "저장했어요 · 오픈 알림 체크는 " + NEED112 : isNew ? "문의를 기록했어요" : "고쳤어요", r.wishSkipped || r.timeSkipped || r.itemsSkipped || r.notifySkipped ? 6000 : undefined); INQ.rows = null; drawCrm();
   };
 }
 
@@ -392,7 +392,7 @@ async function inqSetChat(th, first, bk, focus) {
     const kind = (d.querySelector('[name="isKind"]:checked') || {}).value || "guest";
     const row = { shop_id: getShop() || null, country: d.querySelector("#isCty").value || null, kind: kind === "guest" ? null : kind };
     const wish = noteOk ? wishRead(d) : null; if (noteOk && !wish) return toast("인원은 1~30 사이로 적어 주세요");
-    let skipped = false, noNotify = false, noTime = false;
+    let skipped = false, noNotify = false, noTime = false, noItems = false;
     let x = await sb.from("chat_threads").update(row).eq("id", th.id);
     if (x.error && /kind/.test(x.error.message || "")) { if (row.kind) return dbErr(x.error, "문의 종류 저장 (supabase/universe58.sql 실행 필요)"); delete row.kind; x = await sb.from("chat_threads").update(row).eq("id", th.id); }
     if (x.error) return dbErr(x.error, /shop_id|country/.test(x.error.message || "") ? "저장 (supabase/universe56 · 57.sql 실행 필요)" : "저장");
@@ -405,10 +405,10 @@ async function inqSetChat(th, first, bk, focus) {
           : n.thread_id ? sb.from("chat_notes").delete().eq("thread_id", th.id) : Promise.resolve({}); };
       const w = await wishSave({ thread_id: th.id, ...note, updated_at: new Date().toISOString() }, send);
       if (w.error) return dbErr(w.error, "상담 기록 저장");
-      skipped = !!w.wishSkipped; noNotify = !!w.notifySkipped; noTime = !!w.timeSkipped;
+      skipped = !!w.wishSkipped; noNotify = !!w.notifySkipped; noTime = !!w.timeSkipped; noItems = !!w.itemsSkipped;
     }
     Object.assign(th, row); const T = (typeof THREADS !== "undefined" ? THREADS : []).find(t => t.id === th.id); if (T) Object.assign(T, row);
-    d.remove(); toast(skipped ? NEED109 : noTime ? "저장했어요 · " + NEED137 : noNotify ? "저장했어요 · 오픈 알림 체크는 " + NEED112 : "저장했어요", skipped || noTime || noNotify ? 6000 : undefined); INQ.rows = null;
+    d.remove(); toast(skipped ? NEED109 : noTime ? "저장했어요 · " + NEED137 : noItems ? "저장했어요 · " + NEED147 : noNotify ? "저장했어요 · 오픈 알림 체크는 " + NEED112 : "저장했어요", skipped || noTime || noItems || noNotify ? 6000 : undefined); INQ.rows = null;
     if (typeof loadChatNames === "function") await loadChatNames();
     if (TAB === "chat" && typeof drawChat === "function") drawChat(); else crmRefresh();
   };

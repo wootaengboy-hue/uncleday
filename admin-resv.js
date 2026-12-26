@@ -675,7 +675,7 @@ async function drawResv(el) {
   const ctShow = t => String(t || "").split("/").map(x => x.trim()).filter(x => x && !/^(none|null|undefined)$/i.test(x)).join(" / ");
   const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
-    ${td("메뉴", p.l.wish_menu ? esc(p.l.wish_menu) : `<span class="hint">-</span>`)}
+    ${td("메뉴", p.l.wish_menu ? `<span${wishItems(p.l).length ? ` title="${esc("👥 " + wishItemsTxt(p.l))}"` : ""}>${esc(p.l.wish_menu)}${wishItems(p.l).length > 1 ? " 👥" : ""}</span>` : `<span class="hint">-</span>`)}
     ${td("희망 날짜", `${wishLine(p.l) || `<span class="chip today">날짜 입력 전</span><br><small class="hint">희망 날짜 미입력</small>`}${["ask", "wait", "hold"].includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
     ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && ["ask", "wait"].includes(p.s.k) ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}`)}
     ${td("", inTest ? "" : btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`), "", p.l.customer_id))}</tr>`;
@@ -836,7 +836,7 @@ async function drawResv(el) {
     if (!V97) return toast(RESV_NEED);
     const mine = P.filter(z => z.l.customer_id && z.l.customer_id === p.l.customer_id).sort((x, y) => String(y.l.at || "").localeCompare(String(x.l.at || "")));   // 같은 손님이 기록한 업체들 (최근 순)
     newBooking({ title: "예약 확정", name: p.name, contact: p.contact, lang: p.lang, shop: p.winShop || p.shop, src: p.src,
-      wish: { date: p.l.wish_date, time: p.l.wish_time, people: p.l.wish_people, menu: p.l.wish_menu }, shops: [...new Set([p.winShop || p.shop, ...mine.map(z => z.winShop || z.shop)].filter(Boolean))],
+      wish: { date: p.l.wish_date, time: p.l.wish_time, people: p.l.wish_people, menu: p.l.wish_menu, items: wishItems(p.l) }, shops: [...new Set([p.winShop || p.shop, ...mine.map(z => z.winShop || z.shop)].filter(Boolean))],
       save: async row => {
         const r = await sb.rpc("crm_confirm_new", { p_log: p.l.id, p: row });
         if (r.error) { dbErr(r.error, "예약 확정"); throw r.error; }

@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe146** (다음은 universe147)
+- 마지막 번호: **universe147** (다음은 universe148)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **388**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **389**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -330,6 +330,7 @@
 199. **엉클 강추 업체 등급** (12/27 대표님 요청 · 대상 티엔푹 마사지 & 스파 · NQ 스파 · SQL 없음 · `common.js` `style.css` `i18n.js` `app.js` `map.js` `shop.js` `admin-shops.js` `?v=20261227a` · `tools/pick-test.mjs`): 저장 = `shops.data.pick = true`(켜짐/꺼짐만 · 계약 내용 · 금액 · 담당자는 저장하지 않음) · 관리자 업체 편집 '⭐ 엉클 강추 업체로 올리기' 스위치 + 목록에 '⭐ 엉클 강추' 표시 · 인증(`best`)과 별개 · **정렬 = 강추 → 인증 → 나머지**: 첫 화면 분야 목록(`pickCmp`)과 가까운 순(`byFrom`) · 지도 카드 · 핀 목록(`homeList` 의 `top` 2점) · 비슷한 업체 · '함께하는 곳' 띠 · 강추끼리는 베트남 날짜 기준 하루 한 번 순서가 바뀜(`pickMix`) · 카드 = 금빛 테두리 `#C99A2E` + 남색 `#1F2A44` 바탕 금색 `#F2D27A` 글씨 배지(반짝임 없음 · 인증 주황 배지는 사진 위, 강추 배지는 이름 줄 앞) · 문구 `pickBadge` 13개 언어(ko 엉클 강추 · en Uncle's Pick · vi Uncle chọn · ja おすすめ · zh 大叔推荐 · zh-TW 大叔推薦 · ru Выбор Uncle · fr Coup de cœur · de Uncle-Tipp · es Favorito de Uncle · hi अंकल की पसंद · th แนะนำโดย Uncle · id Pilihan Uncle · 원어민 확인 필요: ja zh zh-TW ru hi th) · '직접 확인' · 시간 · 수량 약속 문구 안 씀 · **아직 안 한 것**: `/s/` `/c/` 13개 언어 자동 생성 페이지(`share-build.py` · 다음 단계) · 지도 핀 금색 테두리 · 지역찾기 목록 정렬(강추 먼저는 `homeList` 만 적용) · 시험(테스트 데이터 · 실제 업체 목록에 가짜로 2곳 켬): 390 · 1440 · th 320 · ru 390 강추 카드 2곳 · 배지 · 옆 넘침 0 · 분야 맨 앞 통과 · 지도 카드 모양은 눈으로 못 봄 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 200. **엉클 강추 2단계** (12/27 대표님 '진행' · `tools/share-build.py` `map.js` `style.css` `?v=20261227b` · SQL 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 199번의 '아직 안 한 것' 중 자동 생성 페이지 · 지도 핀 · 지역찾기를 함 · `share-build.py` 의 `tier_key`(강추 → 인증) 로 `/c/<도시>/` 한국어 · 영어 · 10개 언어 도시 페이지 카드 정렬 + 블로그 도시 추천 · 강추 카드 금빛 테두리(`.card.pick`) + `.pk` 배지(`PICK_T` = `i18n.js` pickBadge 와 같은 13개 문구) · 영어 · 10개 언어 `/s/` 업체 페이지 제목에도 배지 · 한국어 `/s/` 는 shop.js 가 그려서 이미 배지가 보임 · 배지 문구 · 색을 바꾸면 `i18n.js` · `style.css` · `share-build.py` 세 곳을 같이 · 지도 핀: 강추 핀 금색 테두리(`.ud-pin.pick`) · 지역찾기 목록: 강추 먼저 그다음 가까운 순 · 시험: 격리 작업 폴더에서 `share-build.py` 를 실제로 돌려(가짜로 강추 2곳 켬 · 글꼴은 임시 대체) `/c/danang/` 한국어 · 영어 · 일본어 카드 정렬(스파 · 바디 첫 카드 티엔푹, 그다음 인증업체) · 금빛 카드 2장 · 배지 문구 · 영어 · 일본어 · 번체 `/s/nq-spa/` 제목 배지 확인 · 지도 핀 모양은 눈으로 못 봄(위치 허용 필요) · 알아 둘 것: 자동 생성 페이지는 다음 share-previews 실행 때 반영되고 강추는 DB 값을 읽으므로 관리자에서 먼저 켜야 해요 · 강추끼리는 자동 생성 페이지에서 순서를 안 섞음(고정)
 201. **정산 알림 슬랙 채널 따로** `universe146` (12/27 대표님 요청 · `admin.js ?v=20261227h`): 원인 = 정산 관련 알림(금액 확인 요청 · 금액 확인 필요 · 업체 '방문 안 했어요' · 손님 금액 다름 · 수수료 입금 안내 필요 · 업체 입금 알림 · 7일 재안내)이 `zalo_alert()` 를 거쳐 '⏰ 예약 알림'(reminder) 채널로 섞여 왔음 · 고침 = 슬랙 종류 `settle`('💰 정산 알림') 추가(`slack_cfg.events` + 기본값) · `zalo_alert(msg)` 가 글에 '정산' 또는 '수수료'가 있으면 settle, 아니면 reminder (Zalo 봇 한도 · 연속 실패 · 30분 미응답은 그대로 reminder · 앞으로 새 알림 문구에 이 두 낱말이 들어가면 자동으로 정산 채널로 가요) · 관리자 → 계정 → 슬랙 알림의 '💰 정산 알림'에 채널 주소를 넣음(비우면 기본 채널) · 알림 종류 목록(`SLACK_EVS`)에 항목 추가 · 시험(PGlite): 글 8종 분류 · 두 번 실행해도 같음 통과 · 알아 둘 것: 수수료 입금 안내(`settle_pay`)는 Zalo 가 없거나 보내기가 실패하면 이미 슬랙 알림이 있어요(universe140) · universe146 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
+202. **문의 기록: 사람마다 다르게 (메뉴 · 시간)** `universe147` (12/28 대표님 요청 · `admin-crm.js` `admin-inq.js` `admin-resv.js` `admin.js` `admin.html` `?v=20261228a`): 예약 확정 창의 '다른 메뉴 추가'(메뉴 + 메뉴별 인원 · 시간은 예약 한 건에 하나)와 같은 생각으로 문의 기록 창(📝 상담 기록 · ✍️ 문의 고치기)에 '👥 사람마다 다르게' 스위치 · 켜면 인원수만큼 줄(메뉴 직접 입력 · 시간 선택) · 인원을 바꾸면 줄이 늘고 줄고 값은 남음 · **저장** `wish_items` jsonb `[{menu, time?}]` (`chat_notes` · `inquiries` · `customer_logs` · 1~30개 배열만) + `wish_menu` 는 요약('아로마 90분 외 3명' = 첫 메뉴와 다른 메뉴인 사람 수) · `wish_people` = 줄 수 · 스위치를 끄면 `wish_items = null` 로 예전 한 줄 · 기존 기록은 그대로(칸 비어 있음) · `crm_reflect` · `wish_sync` 가 `wish_items` 도 옮김 · 예약 확정 창(`admin.js` `wishPeople`)은 첫 사람 메뉴를 위 메뉴로, 나머지는 '다른 메뉴 추가' 줄로 미리 채우고(메뉴판 이름과 안 맞으면 비워 두고 안내) 사람별 시간은 안내 글로만 · 표(`wishLine` · 예약관리 메뉴 칸 · 문의 칩)는 요약 + 👥 + 툴팁 · 고객 카드는 목록 · universe147 실행 전에는 사람별 칸만 빼고 저장하고 '사람별 메뉴는 저장되지 않았어요 · universe147 실행' 안내(`wishSave` 폴백) · 시험(테스트 데이터): 화면 로직 15개 × 390 · 1440 · SQL(PGlite 가짜 표 · 두 번 실행 · 트리거 전달 · 잘못된 형식 거부) 10개 통과 · ⚠ 실제 `crm_reflect` 실행과 예약 확정 창 미리 채우기는 실제 관리자 화면으로 못 봄 · universe147 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
