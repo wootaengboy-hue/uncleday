@@ -1329,7 +1329,7 @@ async function drawBackup() {
   const late = k.last_run && (Date.now() - new Date(k.last_run)) > 2 * 864e5;
   box.innerHTML = `<h3>🛟 자동 백업 ${has ? (k.last_run ? `<span class="sl-pill ${late ? "" : "ok"}">${late ? "⚠️ 2일 넘게 안 됨" : "작동 중"}</span>` : `<span class="sl-pill">첫 백업 기다림</span>`) : `<span class="sl-pill">꺼짐</span>`}</h3>
     <div class="hint">매일 새벽 4시쯤 DB 전체(업체·예약·정산·후기·할 일·영업)를 받아서 <b>사장님 비밀번호로 잠근 파일</b>로 30일 보관해요. 해킹·실수로 내용이 바뀌면 아래 <b>되돌리기</b>로 복구해요.</div>
-    ${has ? `<div style="margin:8px 0">🔑 열쇠 만든 날: ${dt(k.created_at)} · ${esc(who ? who(k.created_by || "") : k.created_by || "")}<br>🕓 마지막 자동 백업: ${k.last_run ? `<b>${dt(k.last_run)}</b> (${Math.round((k.last_size || 0) / 1024)}KB)` : "아직 없음"}</div>` : ""}
+    ${has ? `<div style="margin:8px 0">🔑 열쇠 만든 날: ${dt(k.created_at)} · ${esc(who ? who(k.created_by || "") : k.created_by || "")}<br>🕓 마지막 자동 백업: ${k.last_run ? `<b>${dt(k.last_run)}</b> (${Math.round((k.last_size || 0) / 1024)}KB${k.last_tables ? ` · 표 ${k.last_tables}개` : ""})${k.last_note ? `<br><span style="color:var(--danger)">⚠ ${esc(k.last_note)}</span>` : ""}` : "아직 없음"}</div>` : ""}
     <div class="btn-row"><button class="btn ${has ? "" : "main"}" id="bkKey">🔑 백업 열쇠 ${has ? "다시 " : ""}만들기</button><a class="btn" href="${REPO_URL}/actions/workflows/db-backup.yml" target="_blank">📦 백업 파일 목록 (GitHub)</a><button class="btn main" id="bkRestore">↩️ 백업에서 되돌리기</button></div>`;
   $("bkKey").onclick = () => confirmBox(has ? "열쇠를 다시 만들까요?" : "백업 열쇠를 만들까요?", async () => {
     const tok = hex(crypto.getRandomValues(new Uint8Array(32)));

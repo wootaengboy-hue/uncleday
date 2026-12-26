@@ -28,9 +28,8 @@ jobs:
           KEY=$(node -e 'eval(require("fs").readFileSync("config.js","utf8").replace(/^const /gm,"var "));process.stdout.write(SUPA.key)')
           D=$(TZ=Asia/Seoul date +%Y%m%d-%H%M)
           umask 077; mkdir -p out
-          printf '{"t":"%s"}' "$BACKUP_TOKEN" > req.json
-          curl -sS --fail-with-body -X POST "$URL/rest/v1/rpc/backup_dump" -H "apikey: $KEY" -H "Content-Type: application/json" --data @req.json -o raw.json
-          rm -f req.json
+          # 표를 나눠서 받아요 (tools/db-backup.mjs · supabase/universe138.sql) — 한 번에 전부 만들면 DB 시간 제한(57014)에 걸렸어요
+          SUPA_URL="$URL" SUPA_KEY="$KEY" node tools/db-backup.mjs raw.json
           SIZE=$(stat -c %s raw.json); echo "백업 크기: $SIZE 바이트"
           [ "$SIZE" -gt 500 ] || { echo "::error::백업 내용이 너무 작아요"; exit 1; }
           gzip -9 raw.json
