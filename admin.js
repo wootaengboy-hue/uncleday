@@ -160,8 +160,8 @@ function splitTests(all) {
 }
 async function setTest(ids, on) {
   const all = BOOKINGS.concat(TEST_BK);
-  const ok = ids.filter(id => { const b = all.find(x => x.id === id); return b && (!on || (b.status !== "settled" && !b.settlement_id)); });
-  if (ok.length < ids.length) { const no = ids.filter(id => !ok.includes(id)).map(id => (all.find(x => x.id === id) || {}).code).filter(Boolean); toast(`정산에 들어간 예약은 테스트로 옮기지 않아요 (정산 · 대시보드 숫자가 바뀌어서요)${no.length ? " — " + no.join(", ") : ""}`, 7000); }
+  const ok = ids.filter(id => all.some(x => x.id === id));
+  const inSet = on ? ok.filter(id => { const b = all.find(x => x.id === id); return b.status === "settled" || b.settlement_id; }) : [];
   if (!ok.length) return false;
   const r = await sb.from("booking_events").insert(ok.map(id => ({ booking_id: id, action: on ? "test_on" : "test_off", detail: {} })));
   if (r.error) { dbErr(r.error, "테스트 표시"); return false; }
@@ -170,7 +170,7 @@ async function setTest(ids, on) {
   await syncTestRefs(ok, on);
   if (typeof loadFlags === "function") await loadFlags();
   drawCounts();
-  toast(on ? `${ok.length}건을 🧪 테스트 보관함으로 옮겼어요` : `${ok.length}건을 예약 목록으로 되돌렸어요`);
+  toast(on ? `${ok.length}건을 🧪 테스트 보관함으로 옮겼어요${inSet.length ? ` (정산에 들어갔던 ${inSet.length}건 포함 · 이미 만든 정산서 숫자는 그대로예요)` : ""}` : `${ok.length}건을 예약 목록으로 되돌렸어요`);
   return true;
 }
 async function loadBookings() {
