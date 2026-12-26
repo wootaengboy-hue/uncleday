@@ -641,7 +641,7 @@ ${T.shop}: ${sn}${ad ? `\n📍 ${ad}` : ""}${/^https:\/\//i.test(LC.map || "") ?
 ${changed ? T.chgAt : T.at}: ${d} ${b.visit_time || ""}
 ${T.menu}: ${BKI.multi(b) ? "\n" + BKI.rows(b).map(x => `• ${BKI.nm(x.name, s, l, x.names)} · ${T.ppl(x.qty)}`).join("\n") : `${BKI.nm(b.menu_name, s, l)} · ${T.ppl(b.people)}`}
 ${T.vo}: ${link}
-${b.status === "confirmed" && !changed ? T.say + "\n" : ""}${b.status === "confirmed" ? T.tail : ""}`.trim();
+${b.status === "confirmed" ? T.say + "\n" : ""}${b.status === "confirmed" ? T.tail : ""}`.trim();
 }
 const zaloLink = v => { const d = String(v || "").replace(/[^\d]/g, ""); return /^https?:/.test(v || "") ? v : d ? `https://zalo.me/${d.startsWith("84") ? "0" + d.slice(2) : d}` : ""; };
 
