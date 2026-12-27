@@ -66,8 +66,11 @@
   }
   // 금액 미입력 줄: 방문 완료 뒤 업체가 아직 금액을 안 넣은 요청 (universe155 · 칸이 없으면 횟수는 0 으로 봐요)
   const unfilled = r => r.state === "requested" && r.shop_amount == null && (!bk(r.booking_id) || bk(r.booking_id).status === "visited");
-  const baseAt = r => r.notified_at || r.requested_at;
-  const unfRows = () => SREQ.filter(r => unfilled(r) && (days(baseAt(r)) >= 1 || (r.sr_count || 0) > 0 || r.sr_manual)).sort((a, b) => (baseAt(a) || "").localeCompare(baseAt(b) || ""));
+  // 'N일째'는 요청이 만들어진 날(방문 완료)부터 세요. 직접 안내 문구를 만들어도(notified_at 이 안 바뀌어요 · universe158) 구역에서 안 사라져요.
+  const baseAt = r => r.requested_at || r.notified_at;
+  const unfRows = () => SREQ.filter(r => unfilled(r) && (days(baseAt(r)) >= 1 || (r.sr_count || 0) > 0 || r.sr_manual || r.sr_link_at)).sort((a, b) => (baseAt(a) || "").localeCompare(baseAt(b) || ""));
+  // 방금 다른 관리자가 링크를 만들었으면 알려 줘요 (새로 만들면 앞 링크는 못 쓰게 돼요)
+  const linkWarn = r => { const t = r && r.sr_link_at ? Date.now() - new Date(r.sr_link_at).getTime() : null; return t != null && t >= 0 && t < 30 * 60000 ? `⚠ ${Math.max(1, Math.round(t / 60000))}분 전에 ${r.sr_link_by ? r.sr_link_by + " 님이" : "다른 관리자가"} 링크를 만들었어요. 새로 만들면 앞 링크는 못 써요. ` : ""; };
   const isTestBk = id => typeof TEST_BK !== "undefined" && TEST_BK.some(b => b.id === id);
   // 이 건을 Zalo 로 바로 보낼 수 있는지 (안 되면 왜 안 되는지 한 줄 · 서버가 한 번 더 확인해요)
   function zalo(r) {
@@ -83,10 +86,10 @@
   function unfRow(r) {
     const b = bk(r.booking_id), nm = b ? shopName(b) : (typeof shopById === "function" && shopById(r.shop_id) ? shopById(r.shop_id).name.ko : r.shop_id || "-");
     const n = days(baseAt(r)), c = r.sr_count || 0, last = r.sr_last_at || r.notified_at, zl = zalo(r);
-    const nowAt = r.sr_now_at ? new Date(r.sr_now_at).getTime() : 0, nowN = r.sr_now_n || 0, calm = nowAt && Date.now() < nowAt + 864e5;
+    const nowAt = Math.max(r.sr_now_at ? new Date(r.sr_now_at).getTime() : 0, r.sr_link_at ? new Date(r.sr_link_at).getTime() : 0), nowN = r.sr_now_n || 0, calm = nowAt && Date.now() < nowAt + 864e5;
     return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b> <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st requested">금액 미입력 ${n}일째</span>${r.sr_manual ? ` <span class="st cancelled">직접 연락 필요</span>` : ""}
       <small style="display:block">${b ? esc(b.visit_date || "") + " 방문 · " : ""}업체 재알림 ${c}/2번 · 마지막 알림 ${last ? esc(dt(last)) : "-"}${r.sr_final_at ? " · 업체 재알림 끝 (슬랙으로 알림)" : ""}</small>
-      ${nowN ? `<small style="display:block">📨 직접 보냄 ${esc(dt(r.sr_now_at))} · 총 ${nowN}번${calm ? " · 24시간 동안은 자동 재알림이 쉬어요" : ""}</small>` : ""}
+      ${nowN || r.sr_link_at ? `<small style="display:block">${nowN ? `📨 Zalo 직접 보냄 ${esc(dt(r.sr_now_at))} · 총 ${nowN}번` : ""}${nowN && r.sr_link_at ? " · " : ""}${r.sr_link_at ? `📋 직접 안내 문구 ${esc(dt(r.sr_link_at))}${r.sr_link_by ? " · " + esc(r.sr_link_by) : ""}` : ""}${calm ? " · 24시간 동안은 자동 재알림이 쉬어요" : ""}</small>` : ""}
       ${zl.can ? "" : `<small class="hint" style="display:block">${esc(zl.why)} · 문구를 복사해 직접 보내 주세요</small>`}</div>
       <div class="each-act" style="flex-wrap:wrap">${zl.can ? `<button class="btn sm main" data-sq-znow="${r.id}">📨 Zalo로 지금 보내기</button><button class="btn sm" data-sq-rmd="${r.id}">📋 문구 복사</button>` : `<button class="btn sm main" data-sq-rmd="${r.id}">📋 업체에 직접 알리기</button>`}${b ? `<button class="btn sm" data-sq-open="${r.booking_id}">예약 보기</button>` : ""}<button class="btn sm" data-sq-hist="${r.id}">🕘 이력</button></div></div>`;
   }
@@ -203,10 +206,10 @@
       const go = () => confirmReq(r, null, ""); hi ? confirmBox(`이상 신호가 있어요 (${(r.flags || []).map(f => FL[f] || f).join(" · ")}). 그래도 ${vnd(r.shop_amount)} 로 확정할까요?`, go, "업체와 통화로 확인한 뒤 확정하세요. 고치려면 '고쳐서 확정'을 눌러요.", "확정", false) : go(); });
     on("[data-sq-fix]", async x => { const r = by(x.dataset.sqFix); if (!r) return; const v = await ask("금액을 확정해요", "업체와 확인한 실제 결제 금액을 넣어 주세요. 이 금액이 정산에 들어가요.", r.shop_amount != null ? r.shop_amount : r.expected_amount, true); if (v) confirmReq(r, v.amount, v.note); });
     on("[data-sq-reask]", x => { const r = by(x.dataset.sqReask); if (r) confirmBox("업체에 다시 확인을 요청할까요?", () => reask(r), "업체가 입력한 금액을 비우고 새 링크로 다시 받아요 (이전 금액은 이력에 남아요 · 이전 링크는 못 쓰게 돼요). Zalo 가 연결된 업체는 Zalo 로 바로 가고, 아니면 복사할 문구가 나와요.", "다시 확인 요청", false); });
-    on("[data-sq-link]", x => { const r = by(x.dataset.sqLink); if (r) confirmBox("안내 링크를 새로 만들까요?", () => makeLink(r), "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
+    on("[data-sq-link]", x => { const r = by(x.dataset.sqLink); if (r) confirmBox("안내 링크를 새로 만들까요?", () => makeLink(r), linkWarn(r) + "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
     on("[data-sq-paid]", x => { const r = by(x.dataset.sqPaid); if (r) confirmBox("입금을 확인했나요?", () => payOk(r), "은행 거래 내역에서 수수료가 들어온 것을 확인한 뒤 눌러요. 이 예약이 '정산 완료'로 바뀌어요.", "입금 확인", false); });
     on("[data-sq-plink]", x => { const r = by(x.dataset.sqPlink); if (r) confirmBox("입금 안내 링크를 새로 만들까요?", () => makeLink(r), "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
-    on("[data-sq-rmd]", x => { const r = by(x.dataset.sqRmd); if (r) confirmBox("업체에 보낼 안내 문구를 만들까요?", () => makeRemind(r), "새 링크가 들어간 문구가 복사돼요 (자동 발송 아님 · 이전에 보낸 링크는 바로 못 쓰게 돼요). 만들면 재알림 일정이 새로 시작해요.", "만들기", false); });
+    on("[data-sq-rmd]", x => { const r = by(x.dataset.sqRmd); if (r) confirmBox("업체에 보낼 안내 문구를 만들까요?", () => makeRemind(r), linkWarn(r) + "새 링크가 들어간 문구가 복사돼요 (자동 발송 아님 · 이전에 보낸 링크는 바로 못 쓰게 돼요). 재알림 횟수와 일정은 그대로예요. 만든 뒤 24시간은 자동 재알림이 쉬어요.", "만들기", false); });
     on("[data-sq-znow]", x => { const r = by(x.dataset.sqZnow); if (!r) return; const night = vnHour() >= 21 || vnHour() < 8;
       confirmBox(night ? "지금은 베트남 밤 시간이에요. 그래도 보낼까요?" : "업체 Zalo 로 지금 보낼까요?", async () => {
         x.disabled = true;
