@@ -3,7 +3,7 @@
 // 업체 연락처는 화면에 안 써요. 안내 링크는 만들 때 한 번만 보이고(원문은 DB 에 없어요) 이전 링크는 바로 못 써요.
 (function () {
   "use strict";
-  let SREQ = [], loadedAt = 0, NOTABLE = false, loading = null;
+  let SREQ = [], loadedAt = 0, NOTABLE = false, loading = null, ZST = null;   // ZST: Zalo 전체 켜짐 · 업체별 연결 상태 (universe157 버튼용 · 못 읽으면 null)
   const ST = { requested: ["업체 답 기다림", "requested"], agreed: ["맞아요 · 입력됨", "shop_ok"], amended: ["금액 입력됨", "shop_ok"], no_visit: ["업체: 방문 안 함", "cancelled"], disputed: ["의견이 달라요", "cancelled"], confirmed: ["확정", "settled"], void: ["접음", "cancelled"] };
   const FL = { zero: "0원", far: "예상 금액과 크게 달라요", lower_fixed: "가격표보다 낮아요", cust_not_visited: "손님: 가지 못했어요", shop_no_visit: "업체: 방문 안 함", cust_visited: "손님: 다녀왔어요", cust_diff: "손님이 다른 금액이라고 답했어요" };
   const SRC = { menu: "가격표", admin: "관리자 확인", ref: "참고 가격" };
@@ -24,6 +24,10 @@
       const r = await sb.from("booking_settle_req").select("*").order("requested_at", { ascending: false }).limit(800);
       if (r.error) { NOTABLE = /42P01|PGRST205|does not exist|schema cache/i.test((r.error.code || "") + (r.error.message || "")); SREQ = []; }
       else { NOTABLE = false; SREQ = r.data || []; }
+      try {   // 업체 Zalo 연결 상태 (읽기만 · 연락처 칸은 안 읽어요)
+        const [cf, zr] = await Promise.all([sb.from("settings").select("value").eq("key", "zalo_cfg").maybeSingle(), sb.from("shop_zalo").select("shop_id,notify_on,active")]);
+        ZST = cf.error || zr.error ? null : { on: !!(cf.data && cf.data.value && cf.data.value.enabled), rows: zr.data || [] };
+      } catch (e) { ZST = null; }
       loadedAt = Date.now();
     })();
     try { await loading; } finally { loading = null; }
@@ -64,12 +68,27 @@
   const unfilled = r => r.state === "requested" && r.shop_amount == null && (!bk(r.booking_id) || bk(r.booking_id).status === "visited");
   const baseAt = r => r.notified_at || r.requested_at;
   const unfRows = () => SREQ.filter(r => unfilled(r) && (days(baseAt(r)) >= 1 || (r.sr_count || 0) > 0 || r.sr_manual)).sort((a, b) => (baseAt(a) || "").localeCompare(baseAt(b) || ""));
+  const isTestBk = id => typeof TEST_BK !== "undefined" && TEST_BK.some(b => b.id === id);
+  // 이 건을 Zalo 로 바로 보낼 수 있는지 (안 되면 왜 안 되는지 한 줄 · 서버가 한 번 더 확인해요)
+  function zalo(r) {
+    if (isTestBk(r.booking_id)) return { can: false, why: "테스트 예약이라 Zalo 로 보내지 않아요" };
+    if (!ZST) return { can: false, why: "Zalo 연결 상태를 읽지 못했어요" };
+    if (!ZST.on) return { can: false, why: "Zalo 기능이 전체 꺼져 있어요" };
+    const rows = ZST.rows.filter(z => z.shop_id === r.shop_id && z.active);
+    if (!rows.length) return { can: false, why: "이 업체는 Zalo가 연결되지 않았어요" };
+    if (!rows.some(z => z.notify_on)) return { can: false, why: "이 업체는 Zalo 알림이 꺼져 있어요" };
+    return { can: true };
+  }
+  const vnHour = () => Number(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh", hour: "numeric", hour12: false })) % 24;
   function unfRow(r) {
     const b = bk(r.booking_id), nm = b ? shopName(b) : (typeof shopById === "function" && shopById(r.shop_id) ? shopById(r.shop_id).name.ko : r.shop_id || "-");
-    const n = days(baseAt(r)), c = r.sr_count || 0, last = r.sr_last_at || r.notified_at;
+    const n = days(baseAt(r)), c = r.sr_count || 0, last = r.sr_last_at || r.notified_at, zl = zalo(r);
+    const nowAt = r.sr_now_at ? new Date(r.sr_now_at).getTime() : 0, nowN = r.sr_now_n || 0, calm = nowAt && Date.now() < nowAt + 864e5;
     return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b> <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st requested">금액 미입력 ${n}일째</span>${r.sr_manual ? ` <span class="st cancelled">직접 연락 필요</span>` : ""}
-      <small style="display:block">${b ? esc(b.visit_date || "") + " 방문 · " : ""}업체 재알림 ${c}/2번 · 마지막 알림 ${last ? esc(dt(last)) : "-"}${r.sr_final_at ? " · 업체 재알림 끝 (슬랙으로 알림)" : ""}</small></div>
-      <div class="each-act" style="flex-wrap:wrap"><button class="btn sm main" data-sq-rmd="${r.id}">📋 업체에 직접 알리기</button>${b ? `<button class="btn sm" data-sq-open="${r.booking_id}">예약 보기</button>` : ""}<button class="btn sm" data-sq-hist="${r.id}">🕘 이력</button></div></div>`;
+      <small style="display:block">${b ? esc(b.visit_date || "") + " 방문 · " : ""}업체 재알림 ${c}/2번 · 마지막 알림 ${last ? esc(dt(last)) : "-"}${r.sr_final_at ? " · 업체 재알림 끝 (슬랙으로 알림)" : ""}</small>
+      ${nowN ? `<small style="display:block">📨 직접 보냄 ${esc(dt(r.sr_now_at))} · 총 ${nowN}번${calm ? " · 24시간 동안은 자동 재알림이 쉬어요" : ""}</small>` : ""}
+      ${zl.can ? "" : `<small class="hint" style="display:block">${esc(zl.why)} · 문구를 복사해 직접 보내 주세요</small>`}</div>
+      <div class="each-act" style="flex-wrap:wrap">${zl.can ? `<button class="btn sm main" data-sq-znow="${r.id}">📨 Zalo로 지금 보내기</button><button class="btn sm" data-sq-rmd="${r.id}">📋 문구 복사</button>` : `<button class="btn sm main" data-sq-rmd="${r.id}">📋 업체에 직접 알리기</button>`}${b ? `<button class="btn sm" data-sq-open="${r.booking_id}">예약 보기</button>` : ""}<button class="btn sm" data-sq-hist="${r.id}">🕘 이력</button></div></div>`;
   }
   async function makeRemind(r) {
     const x = await sb.rpc("settle_link", { p_booking: r.booking_id });
@@ -131,7 +150,7 @@
   }
   async function history(r) {
     const h = await sb.from("booking_settle_hist").select("*").eq("req_id", r.id).order("id");
-    const A = { created: "요청 만듦", shop_amount: "업체 금액", no_visit: "업체: 방문 안 함", confirmed: "관리자 확정", void: "접음", link_made: "안내 링크 만듦", reask: "업체에 다시 확인 요청", notified: "Zalo 보냄", notify_failed: "Zalo 실패", expected: "예상 금액 바뀜", remind_sent: "금액 재알림 Zalo 보냄", remind_failed: "금액 재알림 Zalo 실패", remind_manual: "Zalo 없음 · 직접 연락 필요", remind_final: "재알림 끝 · 직접 연락 필요" };
+    const A = { created: "요청 만듦", shop_amount: "업체 금액", no_visit: "업체: 방문 안 함", confirmed: "관리자 확정", void: "접음", link_made: "안내 링크 만듦", reask: "업체에 다시 확인 요청", notified: "Zalo 보냄", notify_failed: "Zalo 실패", expected: "예상 금액 바뀜", remind_sent: "금액 재알림 Zalo 보냄", remind_failed: "금액 재알림 Zalo 실패", remind_manual: "Zalo 없음 · 직접 연락 필요", remind_zalo_now: "관리자가 Zalo 로 직접 보냄", remind_final: "재알림 끝 · 직접 연락 필요" };
     const rows = (h.data || []).map(x => `<tr><td>${esc(dt(x.at))}</td><td>${esc(x.actor)}</td><td>${esc(A[x.action] || x.action)}</td><td class="num">${x.old_amount != null ? vnd(x.old_amount) : ""}${x.old_amount != null && x.new_amount != null ? " → " : ""}${x.new_amount != null ? vnd(x.new_amount) : ""}</td></tr>`).join("");
     const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 75;
     d.innerHTML = `<div class="modal" style="width:min(640px,calc(100% - 32px))"><h2>🕘 금액 이력 · ${esc((bk(r.booking_id) || {}).code || "")}</h2>
@@ -188,6 +207,16 @@
     on("[data-sq-paid]", x => { const r = by(x.dataset.sqPaid); if (r) confirmBox("입금을 확인했나요?", () => payOk(r), "은행 거래 내역에서 수수료가 들어온 것을 확인한 뒤 눌러요. 이 예약이 '정산 완료'로 바뀌어요.", "입금 확인", false); });
     on("[data-sq-plink]", x => { const r = by(x.dataset.sqPlink); if (r) confirmBox("입금 안내 링크를 새로 만들까요?", () => makeLink(r), "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
     on("[data-sq-rmd]", x => { const r = by(x.dataset.sqRmd); if (r) confirmBox("업체에 보낼 안내 문구를 만들까요?", () => makeRemind(r), "새 링크가 들어간 문구가 복사돼요 (자동 발송 아님 · 이전에 보낸 링크는 바로 못 쓰게 돼요). 만들면 재알림 일정이 새로 시작해요.", "만들기", false); });
+    on("[data-sq-znow]", x => { const r = by(x.dataset.sqZnow); if (!r) return; const night = vnHour() >= 21 || vnHour() < 8;
+      confirmBox(night ? "지금은 베트남 밤 시간이에요. 그래도 보낼까요?" : "업체 Zalo 로 지금 보낼까요?", async () => {
+        x.disabled = true;
+        const e = await sb.rpc("settle_remind_now", { p_booking: r.booking_id });
+        const RS = { no_req: "금액 확인 요청이 없어요", closed: "이미 입력됐거나 닫힌 건이에요", test: "테스트 예약이라 보내지 않았어요", disabled: "Zalo 기능이 전체 꺼져 있어요", no_zalo: "이 업체는 Zalo가 연결되지 않았어요", notify_off: "이 업체는 Zalo 알림이 꺼져 있어요", no_fn: "Zalo 발송 설정이 비어 있어요", recent: "방금 보냈어요. 잠시 뒤에 다시 눌러 주세요" };
+        if (e.error) { toast(/settle_remind_now|schema cache|PGRST202|42883/.test((e.error.code || "") + (e.error.message || "")) ? "DB 에 universe157 을 아직 실행하지 않았어요" : "보내지 못했어요 (" + e.error.message + ")", 5000); x.disabled = false; return; }
+        if (!e.data || !e.data.ok) { toast(RS[e.data && e.data.reason] || "보내지 못했어요", 5000); x.disabled = false; return; }
+        toast("Zalo 로 보냈어요 · 결과는 🕘 이력에서 확인해요", 4500);
+        await load(true); mount();
+      }, night ? "업체가 늦게 볼 수 있어요. 새 링크가 들어간 문구가 가고 이전 링크는 못 쓰게 돼요. 자동 재알림은 24시간 쉬어요." : "새 링크가 들어간 문구가 가고 이전 링크는 못 쓰게 돼요. 자동 재알림 횟수는 그대로이고 24시간은 쉬어요.", "보내기", false); });
     on("[data-sq-open]", x => openBooking(x.dataset.sqOpen));
     on("[data-sq-hist]", x => { const r = by(x.dataset.sqHist); if (r) history(r); });
     on("[data-sq-void]", x => { const r = by(x.dataset.sqVoid); if (r) confirmBox("이 요청을 접을까요?", async () => { const e = await sb.rpc("settle_void", { p_req: r.id, p_note: null }); if (e.error) { toast("접지 못했어요 (" + e.error.message + ")", 5000); return; } await load(true); mount(); toast("접었어요 · 예약 상태는 예약관리에서 따로 바꿔 주세요"); }, "방문하지 않은 건 등을 정산 확인에서 빼요. 예약 상태(노쇼 · 취소)는 바뀌지 않아요.", "접기", false); });
