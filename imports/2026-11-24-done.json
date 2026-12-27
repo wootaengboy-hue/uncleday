@@ -2535,6 +2535,12 @@
         "title": "첫 화면 검색창 AI 안내 문구: '엉클AI가 찾고 있어요' (찾는 동안에만)",
         "status": "done",
         "memo": "예전 '입력한 문장은 저장하지 않아요' 안내 삭제. AI 호출 중에만 한 줄, 끝나면 숨김, 실패는 '지금은 찾지 못했어요. 다시 시도해 주세요'. 13개 언어. nl.js · i18n.js ?v=20261228c"
+    },
+    {
+        "date": "2026-12-28",
+        "title": "share-previews 충돌 실패 고침: 최신 main 으로 체크아웃 · 충돌 시 다시 만들어 올리기",
+        "status": "done",
+        "memo": "원인 = 줄 서서 시작한 실행이 푸시 당시(c4c3eb9) 옛 파일로 만들어, 먼저 끝난 다른 실행의 c/danang/** 결과와 겹침. 고침: checkout ref main · 생성 파일만 충돌이면 버리고 최신에서 share-build 재실행(최대 3번) · 사람 파일 충돌은 실패 + 파일 이름 요약 · 시간 제한 45분. tools/bot-push.sh · bot-stage.sh · bot-rebuild.sh · share-pages.yml"
     }
   ]
 }

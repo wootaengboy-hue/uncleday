@@ -19,9 +19,11 @@ concurrency: { group: share-previews, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
+      # 줄 서 있다가 시작해도 푸시 당시가 아니라 지금 main 에서 만들어요 (옛 파일로 만들어 다른 실행의 결과와 겹치던 것을 막아요)
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       # 글꼴은 한 번 받은 것을 GitHub 에 저장해 두고 다시 써요 (매번 받으면 1분 넘게 걸려요) · 글꼴 구성을 바꾸면 key 의 숫자를 올리기
@@ -68,12 +70,10 @@ jobs:
           python3 tools/pin-thumbs.py "$RUNNER_TEMP/share.json" || echo "지도 핀 사진 건너뜀"
       - name: 바뀐 것만 올리기
         run: |
-          git add -A s og c en p blog about sitemap.xml llms.txt index.html data/fx.json; if [ -d images/pins ]; then git add -A images/pins; fi; for L in vi ja zh zh-tw ru fr de es hi th id; do if [ -d "$L" ]; then git add -A "$L"; fi; done; [ -f data/osm.json ] && git add data/osm.json; [ -f data/atm-vn.json ] && git add data/atm-vn.json
-          if git diff --cached --quiet; then echo "바뀐 것 없음"; exit 0; fi
-          git diff --cached --name-only > "$RUNNER_TEMP/changed.txt"
-          git config user.name "uncleday-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "공유 미리보기 자동 갱신"
-          bash tools/bot-push.sh
+          bash tools/bot-stage.sh && rc=0 || rc=$?
+          if [ $rc -eq 3 ]; then exit 0; fi
+          [ $rc -eq 0 ] || exit $rc
+          BOT_REBUILD="bash tools/bot-rebuild.sh" bash tools/bot-push.sh
       - name: 빙 · IndexNow 에 바뀐 페이지 알리기
         run: |
           if [ "${{ inputs.indexnow_all }}" = "true" ]; then sleep 60; python3 tools/indexnow.py --all; exit 0; fi
