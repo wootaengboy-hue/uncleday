@@ -65,7 +65,8 @@ def page(k, b):
 <meta property="og:title" content="{esc(name)} ATM에서 현금 뽑는 방법 (그림으로 보기)">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="https://www.uncleday.com/images/og-voucher.jpg?v=2">
+<meta property="og:image" content="https://www.uncleday.com/images/og-atm.jpg?v=20261230">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="600">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FAF3E0">

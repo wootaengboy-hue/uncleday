@@ -27,7 +27,7 @@ MAPPAGE = False
 def page(title, desc, path, body, ld):
     h = head_pre + f"<title>{e(title)}</title>\n<meta name=\"description\" content=\"{e(desc)}\">\n<link rel=\"canonical\" href=\"{SITE}{path}\">\n"
     h += f"<meta property=\"og:type\" content=\"website\">\n<meta property=\"og:site_name\" content=\"엉클데이 Uncle Day\">\n<meta property=\"og:title\" content=\"{e(title)}\">\n<meta property=\"og:description\" content=\"{e(desc)}\">\n"
-    h += '<meta property="og:image" content="https://www.uncleday.com/images/og-voucher.jpg?v=2">\n<meta property="og:locale" content="ko_KR">\n<meta name="twitter:card" content="summary_large_image">\n'
+    h += '<meta property="og:image" content="https://www.uncleday.com/images/og-image.jpg">\n<meta property="og:locale" content="ko_KR">\n<meta name="twitter:card" content="summary_large_image">\n'
     h += HEAD_REST.replace("\n</head>", "") + CSS_LINK
     h += "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld) + "</head>\n"
     return (h + TOP + body + "\n" + (TAIL.replace("</body>", EXTRA_JS + "</body>") if EXTRA_JS and MAPPAGE else TAIL)).replace("/i18n.js?v=20261223k", "/i18n.js?v=20261225b")

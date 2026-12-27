@@ -2493,6 +2493,12 @@
       "title": "대체 업체 찾기: ✕ 를 입력칸 안쪽으로 · 복사 버튼 점검과 수정",
       "status": "done",
       "memo": "admin-alt.js · 날짜 · 시간 ✕ 를 입력칸 안쪽 오른쪽으로(44px · 13개 언어 aria-label · 달력/시계 아이콘과 안 겹침) · 안내 한 줄로 합침 · 복사 버튼: 위 ✅(조건 확인된) 목록의 맨 위 5곳 이름 + 엉클데이 링크 · 0곳이면 흐리게 + 이유 · 'N곳 복사했어요' · 실패하면 직접 선택 칸 · 줄 버튼은 '이 업체만 복사' · admin.html UD_V admin-alt 20261231d · DB 변경 없음"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "예약확인증 공유 미리보기 이미지 교체 · 다른 페이지 기본 이미지 정리",
+      "status": "done",
+      "memo": "images/og-voucher-confirm.jpg(1200x600 · 121KB · 좌우 안 자름) · booking.html og:image/width/height/alt + twitter:image · 내 시술 기록(history.html) · 여행자 정보 허브 · 시장 페이지(market-build.py)는 중립 images/og-image.jpg · ATM 은행별 사용법(atm-bank-build.py)은 og-atm.jpg · 예전 og-voucher.jpg 는 어디서도 안 씀(파일은 둠) · DB 변경 없음"
     }
   ]
 }
