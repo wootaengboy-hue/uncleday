@@ -6,6 +6,7 @@ Disallow: /booking.html
 Disallow: /contract.html
 Disallow: /settle.html
 Disallow: /partner.html
+Disallow: /zalo-guide.html
 Disallow: /owner.html
 Disallow: /staff.html
 Disallow: /imports/
@@ -29,6 +30,7 @@ Disallow: /booking.html
 Disallow: /contract.html
 Disallow: /settle.html
 Disallow: /partner.html
+Disallow: /zalo-guide.html
 Disallow: /owner.html
 Disallow: /staff.html
 Disallow: /imports/

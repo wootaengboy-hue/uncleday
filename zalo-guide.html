@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Uncle Day · Hướng dẫn nhận thông báo đặt lịch qua Zalo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Hướng dẫn kết nối Zalo để cửa hàng nhận thông báo đặt lịch từ Uncle Day.">
+<meta name="theme-color" content="#116241">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+KR:wght@400;700;800&display=swap">
+<style>
+:root{--g:#116241;--g2:#0B4A31;--navy:#0E2843;--cream:#FAF3E0;--paper:#FFFCF4;--sub:#4A5568;--or:#C45100;--btn:#F06000;--mint:#E3F1E8;--line:#EADFC6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--navy);font-family:"Be Vietnam Pro","Noto Sans KR",-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(250,243,224,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top .in{max-width:720px;margin:0 auto;height:56px;padding:0 16px;display:flex;align-items:center;gap:10px}
+header.top img{height:32px}
+header.top b{font-size:15px;color:var(--sub)}
+h1{font-size:28px;line-height:1.3;margin:26px 0 10px;text-wrap:balance}
+h2{font-size:22px;line-height:1.35;margin:36px 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px}
+.lead{font-size:18px;color:var(--sub)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps>li{counter-increment:s;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 16px 16px 64px;margin:0 0 14px;position:relative}
+.steps>li::before{content:counter(s);position:absolute;left:14px;top:14px;width:38px;height:38px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center}
+.steps h3{font-size:18px}
+.shot{margin:10px 0 0;border:2px dashed #cdbf9b;border-radius:12px;background:#fff;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px;text-align:center;color:var(--sub);font-size:14px}
+.shot b{font-size:22px}
+.msg{background:#fff;border:1px solid #d9dee5;border-radius:6px 16px 16px 16px;padding:12px 14px;margin:8px 0 6px;font-size:15px;white-space:pre-wrap;word-break:break-word;font-family:inherit}
+.tag{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 10px;background:var(--mint);color:var(--g2);margin-bottom:4px}
+.tag.todo{background:#FFE9D2;color:#8A3B00}
+.note{background:#FFF4DE;border:1px solid #f0d9a4;border-radius:12px;padding:12px 14px;font-size:15px;margin:0 0 14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 18px;border-radius:14px;background:var(--btn);color:#fff;font-size:19px;font-weight:800;text-decoration:none;text-align:center;line-height:1.3}
+.btn:active{filter:brightness(.94)}
+details.q{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:0 0 10px}
+details.q>summary{cursor:pointer;padding:14px 16px;font-weight:800;list-style:none;display:flex;gap:10px;align-items:flex-start;min-height:48px}
+details.q>summary::-webkit-details-marker{display:none}
+details.q>summary::after{content:"＋";margin-left:auto;color:var(--g);font-weight:800}
+details.q[open]>summary::after{content:"－"}
+details.q>div{padding:0 16px 14px}
+details.ko{background:#EEF2F7;border-color:#cfd8e3}
+details.ko,details.ko *{font-family:"Noto Sans KR","Be Vietnam Pro",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+details.ko ul{padding-left:20px;margin:4px 0 10px}
+footer{color:var(--sub);font-size:14px;text-align:center;margin-top:30px}
+@media(min-width:720px){h1{font-size:34px}.steps>li{padding-left:72px}}
+@media print{header.top{position:static}.btn{display:none}details.q{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><img src="images/logo-full.webp" alt="Uncle Day"><b>Hướng dẫn cho cửa hàng</b></div></header>
+<main class="wrap">
+
+<h1>Nhận thông báo đặt lịch của Uncle Day qua Zalo</h1>
+<p class="lead">Khi có khách đặt lịch, Uncle Day gửi tin nhắn đến Zalo của anh/chị. Bấm vào đường dẫn trong tin nhắn là xem được lịch và trả lời nhận lịch hoặc không nhận được. Không cần cài thêm ứng dụng.</p>
+
+<h2>1. Thông báo Zalo là gì?</h2>
+<div class="card">
+<p>Uncle Day có một tài khoản bot trên Zalo. Bot này chỉ gửi tin nhắn thông báo đến cửa hàng. Anh/chị không cần trả lời bằng cách nhắn tin cho bot.</p>
+<p>Tin nhắn <b>không có số điện thoại hoặc email của khách</b>. Tin nhắn có tên khách, ngày giờ, dịch vụ, số người và một đường dẫn để trả lời.</p>
+<p style="margin:0">Mỗi cửa hàng chỉ cần kết nối một lần bằng một mã do Uncle Day gửi.</p>
+</div>
+
+<h2>2. Cách kết nối</h2>
+<ol class="steps">
+<li><h3>Nhận tin nhắn hướng dẫn từ Uncle Day</h3>
+<p>Uncle Day gửi cho anh/chị một tin nhắn Zalo có <b>đường dẫn đến bot</b> và <b>mã kết nối</b> dạng <b>UD-XXXXXXXX</b>.</p>
+<div class="shot"><b>📱</b>Màn hình Zalo: tin nhắn hướng dẫn có đường dẫn và mã</div></li>
+<li><h3>Bấm vào đường dẫn để mở bot Uncle Day</h3>
+<p>Zalo sẽ mở cuộc trò chuyện với bot Uncle Day.</p>
+<div class="shot"><b>💬</b>Màn hình Zalo: cuộc trò chuyện với bot Uncle Day</div></li>
+<li><h3>Gửi mã kết nối cho bot</h3>
+<p>Sao chép mã <b>UD-XXXXXXXX</b> rồi dán vào khung nhắn tin và gửi. Chỉ gửi mã, không cần viết thêm gì.</p>
+<div class="shot"><b>⌨️</b>Màn hình Zalo: gửi mã UD-… cho bot</div></li>
+<li><h3>Thấy tin nhắn xác nhận là đã kết nối</h3>
+<p>Bot trả lời:</p>
+<div class="msg">✅ Đã kết nối thông báo đặt lịch Uncle Day thành công! (Tên cửa hàng)</div>
+<p>Nếu bot trả lời <i>“Mã kết nối không đúng hoặc đã hết hạn”</i>, hãy kiểm tra lại mã. Nếu vẫn không được, báo cho Uncle Day để nhận mã mới.</p>
+<div class="shot"><b>✅</b>Màn hình Zalo: tin nhắn “Đã kết nối thành công”</div></li>
+</ol>
+<div class="note">⚠️ Mã chỉ dùng được <b>1 lần</b> và hết hạn sau <b>7 ngày</b>. Đừng chuyển mã cho người khác ngoài những người trong cửa hàng cần nhận thông báo. Sau khi kết nối, Uncle Day sẽ bật thông báo cho cửa hàng. Nếu chưa thấy tin nhắn nào khi có lịch, hãy báo Uncle Day để kiểm tra.</div>
+
+<h2>3. Các tin nhắn anh/chị sẽ nhận</h2>
+<p>Dưới đây là ví dụ với thông tin giả. Tin nhắn thật có cùng hình thức.</p>
+
+<div class="card"><span class="tag todo">Cần trả lời</span><h3>Có lịch đặt mới</h3>
+<div class="msg">[Uncle Day] Đặt lịch mới · UD-0000
+📅 28/12/2026 lúc 14:00
+💆 Massage mẫu (90 phút)
+👤 Khách: Khách ví dụ
+👥 Số người: 2
+👉 Vui lòng bấm link để NHẬN hoặc TỪ CHỐI lịch:
+https://www.uncleday.com/partner.html?v=2#…</div>
+<p style="margin:0"><b>Việc cần làm:</b> bấm link, chọn <b>✅ Nhận lịch</b>, hoặc <b>Không nhận được giờ này</b> nếu không nhận được.</p></div>
+
+<div class="card"><span class="tag todo">Cần trả lời</span><h3>Khách đổi giờ (lịch chưa xác nhận)</h3>
+<div class="msg">[Uncle Day] 🔁 ĐỔI GIỜ – vui lòng xác nhận giờ MỚI · UD-0000
+📅 29/12/2026 lúc 15:00
+💆 Massage mẫu (90 phút)
+👤 Khách: Khách ví dụ
+👥 Số người: 2
+👉 Vui lòng bấm link để NHẬN hoặc TỪ CHỐI lịch:
+https://www.uncleday.com/partner.html?v=2#…</div>
+<p style="margin:0"><b>Việc cần làm:</b> bấm link và xác nhận giờ mới.</p></div>
+
+<div class="card"><span class="tag todo">Cần trả lời</span><h3>Nhắc: lịch chưa được trả lời</h3>
+<div class="msg">[Uncle Day] ⏰ Nhắc: lịch chưa được trả lời · UD-0000
+📅 28/12/2026 lúc 14:00
+…
+👉 Vui lòng bấm link để NHẬN hoặc TỪ CHỐI lịch:
+https://www.uncleday.com/partner.html?v=2#…</div>
+<p style="margin:0"><b>Việc cần làm:</b> trả lời lịch như tin nhắn đặt lịch mới.</p></div>
+
+<div class="card"><span class="tag">Chỉ để biết</span><h3>Lịch đã xác nhận · lịch thay đổi · lịch bị hủy</h3>
+<div class="msg">[Uncle Day] ✅ Lịch đã XÁC NHẬN · UD-0000
+📅 28/12/2026 lúc 14:00
+💆 Massage mẫu (90 phút)
+👤 Khách: Khách ví dụ
+👥 Số người: 2
+Xem lịch và nhập số tiền sau khi khách đến:
+https://www.uncleday.com/partner.html?v=2#…</div>
+<p style="margin:0">Tin “đã THAY ĐỔI” và “đã HỦY” có cùng hình thức. Tin hủy chỉ có ngày giờ, tên khách và số người, không có đường dẫn.</p></div>
+
+<div class="card"><span class="tag todo">Cần trả lời</span><h3>Xác nhận số tiền sau khi khách đến</h3>
+<div class="msg">[Uncle Day] 💰 Xác nhận số tiền · UD-0000
+📅 28/12/2026 lúc 14:00
+💆 Massage mẫu (90 phút)
+👤 Khách: Khách ví dụ
+👥 Số người: 2
+👉 Vui lòng bấm link để xác nhận số tiền khách đã thanh toán (hoặc báo khách không đến):
+https://www.uncleday.com/settle.html#…</div>
+<p style="margin:0"><b>Việc cần làm:</b> bấm link, nhập số tiền khách đã thanh toán, hoặc chọn khách không đến. Mỗi link chỉ dùng cho lịch này. Nếu có tin nhắc lại hoặc tin kiểm tra lại số tiền, hãy dùng link <b>mới nhất</b>, link cũ sẽ không dùng được.</p></div>
+
+<div class="card"><span class="tag todo">Cần trả lời</span><h3>Hoa hồng cần chuyển khoản</h3>
+<div class="msg">[Uncle Day] 💳 Hoa hồng cần chuyển khoản · UD-0000
+📅 28/12/2026
+🧾 Hoa hồng: 150.000 ₫
+👉 Vui lòng bấm link để xem thông tin chuyển khoản, sau khi chuyển hãy bấm "Đã chuyển khoản":
+https://www.uncleday.com/settle.html#…</div>
+<p style="margin:0"><b>Việc cần làm:</b> bấm link để xem thông tin chuyển khoản, chuyển hoa hồng, rồi bấm <b>Đã chuyển khoản</b>.</p></div>
+
+<h2>4. Khi nhận được tin nhắn, anh/chị làm gì?</h2>
+<div class="card">
+<ol style="margin:0;padding-left:22px">
+<li>Đọc ngày giờ, dịch vụ và số người.</li>
+<li>Bấm vào đường dẫn trong tin nhắn (đường dẫn bắt đầu bằng <b>www.uncleday.com</b>).</li>
+<li>Chọn <b>✅ Nhận lịch</b> hoặc <b>Không nhận được giờ này</b>. Sau khi khách đến, bấm <b>Khách đã đến – xác nhận</b> (hoặc <b>Khách không đến</b>) và nhập số tiền khách đã thanh toán.</li>
+</ol>
+</div>
+<div class="shot" style="margin-bottom:14px"><b>📋</b>Màn hình trang trả lời lịch: nút Nhận lịch / Không nhận được giờ này</div>
+<div class="note">Uncle Day không bao giờ xin mật khẩu hoặc mã OTP qua Zalo. Chỉ bấm các đường dẫn bắt đầu bằng <b>www.uncleday.com</b>.</div>
+
+<h2>5. Câu hỏi thường gặp</h2>
+<details class="q"><summary>Mã hết hạn hoặc bị mất thì sao?</summary><div>Báo cho Uncle Day để nhận mã mới. Mã cũ không dùng lại được.</div></details>
+<details class="q"><summary>Tôi đổi điện thoại hoặc đổi tài khoản Zalo thì làm thế nào?</summary><div><p>Báo Uncle Day để nhận mã mới, rồi gửi mã đó từ điện thoại mới (hoặc tài khoản mới).</p><p>Điện thoại cũ <b>không tự ngắt</b>. Trên điện thoại cũ, nhắn <b>HUY</b> cho bot để ngừng nhận thông báo, nếu không điện thoại cũ vẫn nhận tin.</p></div></details>
+<details class="q"><summary>Nhiều người trong cửa hàng cùng nhận được không?</summary><div>Được. Mỗi người cần một mã kết nối riêng, hãy báo Uncle Day tạo thêm mã.</div></details>
+<details class="q"><summary>Muốn ngừng nhận thông báo?</summary><div>Nhắn <b>HUY</b> (hoặc <b>STOP</b>) cho bot. Bot sẽ trả lời đã ngừng thông báo. Muốn nhận lại thì xin mã mới.</div></details>
+<details class="q"><summary>Tôi không thấy tin nhắn dù có khách đặt lịch?</summary><div>Kiểm tra Zalo có bị tắt thông báo hoặc bot bị ẩn không. Nếu vẫn không thấy, báo Uncle Day để kiểm tra kết nối. Nếu tin nhắn gửi không thành công nhiều lần liên tiếp, kết nối có thể bị tắt và cần kết nối lại.</div></details>
+<details class="q"><summary>Tin nhắn có lộ thông tin khách không?</summary><div>Không có số điện thoại, email hay yêu cầu riêng của khách. Chỉ có tên, ngày giờ, dịch vụ và số người.</div></details>
+<details class="q"><summary>Tôi bấm nhầm hoặc gõ nhầm mã thì sao?</summary><div>Gõ lại đúng mã <b>UD-XXXXXXXX</b>. Nếu gõ sai quá nhiều lần liên tiếp, bot sẽ tạm dừng nhận mã trong một thời gian, lúc đó hãy báo Uncle Day.</div></details>
+
+<h2>6. Cần hỗ trợ?</h2>
+<div class="card">
+<p>Mở trang Uncle Day rồi bấm vào <b>khung chat 💬 ở góc dưới bên phải</b> để nhắn cho Uncle Day. Anh/chị có thể viết bằng tiếng Việt.</p>
+<a class="btn" href="https://www.uncleday.com/" target="_blank" rel="noopener">💬 Mở Uncle Day để nhắn tin</a>
+</div>
+
+<details class="q ko"><summary>🇰🇷 직원용 (한국어) · 영업자가 설명할 때 보는 내용</summary><div>
+<p><b>연결 순서</b></p>
+<ul>
+<li>관리자 → 업체 편집 → Zalo 칸 → [🔗 연결 코드 만들기] → 나오는 베트남어 안내 문구를 <b>복사해서 사장님 Zalo로 직접 보내요</b> (자동 발송 없음).</li>
+<li>코드는 한 번만, 7일 안에 써야 해요. 화면에는 만들 때 한 번만 보여요.</li>
+<li>사장님이 링크를 눌러 봇에게 코드를 보내면 "✅ Đã kết nối…" 답이 와요. 관리자 화면에도 "✅ 연결됨"이 떠요.</li>
+<li><b>알림 보내기</b> 체크를 켜야 알림이 가요 (기본 꺼짐). 전체 스위치도 켜져 있어야 해요. 켠 뒤 [테스트 알림 보내기]로 확인해요.</li>
+</ul>
+<p><b>알아 둘 것</b></p>
+<ul>
+<li>폰을 바꿨을 때: 새 코드를 만들어 새 폰에서 보내요. <b>옛 폰은 자동으로 안 풀려요</b> → 옛 폰에서 HUY를 보내거나, 관리자에서 [연결 해제](그 업체 모든 폰이 풀려요) 후 다시 연결해요.</li>
+<li>한 업체에 여러 폰을 연결할 수 있어요 (폰마다 코드 하나).</li>
+<li>보내기 연속 3번 실패하면 연결이 자동으로 꺼져요 → 사장님이 모르니 직원이 확인해요.</li>
+<li>코드를 한 시간에 10번 넘게 틀리면 그 계정은 잠시 막혀요.</li>
+<li>봇 1~3번은 사장님에게 안 보여요. 링크가 가리키는 봇 하나만 보여요.</li>
+<li>손님 연락처 · 요청사항은 메시지에 안 들어가요. 연결 코드를 대화 · 저장소 · 공개 자료에 남기지 마세요.</li>
+</ul>
+</div></details>
+
+<footer>Uncle Day · Hướng dẫn nội bộ cho cửa hàng đối tác</footer>
+</main>
+</body>
+</html>
