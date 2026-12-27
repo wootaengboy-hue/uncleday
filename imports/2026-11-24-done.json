@@ -2421,7 +2421,14 @@
       "title": "ATM 찾기 페이지 공유 미리보기 이미지 교체 + 다른 페이지 점검",
       "status": "done",
       "memo": "images/og-atm.jpg(1200x675 jpg) · travel/atm/index.html 의 og:image · 크기 · twitter:image · og:url · 예약확인증 이미지가 나오던 여행자 정보 허브 · 은행 12곳 · 시장 5곳은 목록과 해결안만 보고(아직 안 고침)"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "조건 필터 2단계: 업체 지원 항목(feat) · 대표 메뉴(rep) 입력 칸",
+      "status": "done",
+      "memo": "admin-shops.js ?v=20261230a · 업체 편집에 지원 항목 6개(픽업 · 카드 · 커플룸 · 샤워 · 어린이 · 임산부 · 모름/있음/없음) · 메뉴마다 ⭐ 대표 메뉴 체크 → shops.data.rep {min, price} · CSV 칸 6개(Y/N) · 목록 가벼운 불러오기에 feat · rep 추가 · 손님 화면에는 아직 안 보임 · DB 변경 없음"
     }
   ]
 }
+
 

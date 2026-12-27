@@ -63,6 +63,14 @@ async function dbSaveShop(s, oldId) {
   const pv = PRIV[s.id] || { commission_rate: 0, contract: {} };
   r = await sb.from("shop_private").upsert({ shop_id: s.id, notes, commission_rate: +pv.commission_rate || 0, contract: pv.contract || {} }); if (r.error) throw r.error;
 }
+// 지원 항목(feat): 예 = true · 아니요 = false · 모름 = 키 없음 (모름을 아니요로 취급하지 않아요)
+const FEATS = [["pickup", "픽업 · 송영"], ["card", "카드 결제"], ["couple", "커플 룸"], ["shower", "샤워"], ["kids", "어린이"], ["pregnant", "임산부"]];
+// 대표 메뉴(메뉴 한 줄의 rep=true) → 업체의 rep {min, price}. 하나만 · 가격이 있어야 해요
+function syncRep(s) {
+  const m = Array.isArray(s.menu) ? s.menu : [], i = m.findIndex(x => x && x.rep);
+  m.forEach((x, k) => { if (x && x.rep && k !== i) delete x.rep; });
+  if (i >= 0 && +m[i].price > 0) s.rep = { min: +m[i].min || 0, price: +m[i].price }; else { if (i >= 0) delete m[i].rep; delete s.rep; }
+}
 // ===== 업체 가벼운 불러오기 (1단계) =====
 // 첫 화면에는 목록용 17칸만 받아요(LITE_KEYS). 무거운 칸(메뉴 · 소개 · 추천 · 태그 · 주소 · 안내 · 사진 모음 · 확인 메모 …)은
 // 그 업체를 열거나 화면이 그 칸을 처음 읽을 때 그 업체 것만 받아 채워요(touchShop → hydrateMany). 한꺼번에 30곳이 넘게 읽으면 전체를 받아요(ensureShopsFull).
@@ -70,7 +78,7 @@ async function dbSaveShop(s, oldId) {
 let SHOPS_LITE = false;   // 아직 채우지 않은 업체가 하나라도 있으면 true
 const LITE_SET = new Set();   // 아직 채우지 않은 업체 id
 const isLiteShop = id => LITE_SET.has(id);
-const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified"];
+const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified", "feat", "rep"];
 const HEAVY = { menu: () => [], tags: () => [], desc: () => ({}), recommend: () => ({}), address: () => ({}), notice: () => ({}), map: () => "", menuImgs: () => [], extras: () => undefined, survey: () => undefined, promos: () => undefined, aliases: () => undefined, review: () => undefined, checks: () => undefined, geoApprox: () => undefined };
 function markLite(o) {
   LITE_SET.add(o.id);
@@ -512,6 +520,7 @@ function openEditor(id, preset, opts = {}) {
         <div class="f"><label class="hw-on"><input type="checkbox" id="hwOn" ${s.hours ? "checked" : ""}> 🕒 요일마다 시간이 다르거나 점심시간(쉬는 시간)이 있어요 <small class="hint">병원처럼 · 켜면 위 여는 · 닫는 시간 · 쉬는 요일 대신 아래 표를 써요</small></label>
           <div id="hwBox" ${s.hours ? "" : "hidden"}></div></div>
         <div class="f"><span>응대 가능 언어</span><div class="checks">${STAFF.map(([k, v]) => `<label><input type="checkbox" data-lang="${k}" ${s.staffLangs.includes(k) ? "checked" : ""}>${v}</label>`).join("")}</div></div>
+        <div class="f"><span>지원 항목 <small class="hint">모름은 그대로 두세요 · 확인된 것만 '있음' · '없음'으로 · 손님 화면에는 아직 안 보여요</small></span><div class="checks feat-row">${FEATS.map(([k, v]) => `<label>${v} <select data-feat="${k}"><option value="">모름</option><option value="1" ${(s.feat || {})[k] === true ? "selected" : ""}>있음</option><option value="0" ${(s.feat || {})[k] === false ? "selected" : ""}>없음</option></select></label>`).join("")}</div></div>
         <div class="two">
           <label class="f"><span>평점 (0~5, 없으면 0)</span><input type="number" step="0.1" min="0" max="5" data-k="rating" value="${s.rating || 0}"></label>
           <label class="f"><span>후기 수</span><input type="number" min="0" data-k="reviews" value="${s.reviews || 0}"></label>
@@ -656,6 +665,9 @@ function openEditor(id, preset, opts = {}) {
     if ($("hwOn").checked) { s.hours = {}; [0, 1, 2, 3, 4, 5, 6].forEach(d => { if (s.open && s.close && !(s.closed || []).includes(d)) s.hours[d] = [[s.open, s.close]]; }); $("hwBox").hidden = false; hwDraw(); }
     else { delete s.hours; $("hwBox").hidden = true; } };
   hwDraw();
+  $("layer").querySelectorAll("[data-feat]").forEach(el => el.onchange = () => {
+    s.feat = s.feat || {}; if (el.value === "") delete s.feat[el.dataset.feat]; else s.feat[el.dataset.feat] = el.value === "1";
+    if (!Object.keys(s.feat).length) delete s.feat; });
   $("layer").querySelectorAll("[data-lang]").forEach(el => el.onchange = () => {
     s.staffLangs = [...$("layer").querySelectorAll("[data-lang]:checked")].map(x => x.dataset.lang);
   });
@@ -749,7 +761,7 @@ function openEditor(id, preset, opts = {}) {
       ${secs.length ? `<span class="m-secs">${secs.map(x => `<button type="button" data-msel="${esc(x)}" style="${shopSecStyle(x)}" title="이 분류 메뉴를 모두 체크">${esc(x)} <i>${s.menu.filter(m => m.sec && m.sec.ko === x).length}</i></button>`).join("")}<button type="button" class="none" data-msel="" title="분류 없는 메뉴를 모두 체크">분류 없음 <i>${s.menu.filter(m => !(m.sec && m.sec.ko)).length}</i></button><small class="hint" style="flex-basis:auto">← 누르면 그 메뉴들이 체크돼요</small></span>` : ""}` : "";
     if (s.menu.length) $("mBulk").insertAdjacentHTML("beforeend", `<details class="m-prev" ${s._mprev ? "open" : ""}><summary>👁 손님 화면에서 이렇게 보여요 <span class="hint">메뉴 ${s.menu.length}줄 → ${Object.keys(gmap).length}칸 · 같은 이름 · 같은 분류는 한 칸에 시간 버튼</span></summary><div class="m-prevb">${prev()}</div></details>`);
     const mpv = $("mBulk").querySelector(".m-prev"); if (mpv) mpv.ontoggle = () => { s._mprev = mpv.open; };
-    $("menuList").innerHTML = s.menu.map((m, i) => `<div class="menu-item" style="${shopSecStyle(m.sec && m.sec.ko)}"><div class="m-head"><label class="m-ck"><input type="checkbox" data-mck="${i}"><span class="m-sectag ${m.sec && m.sec.ko ? "" : "none"}">${m.sec && m.sec.ko ? "📂 " + esc(m.sec.ko) : "📂 분류 없음"}</span></label><span class="m-hr">${gtag(i)}<span class="hint">메뉴 ${i + 1}</span></span></div>
+    $("menuList").innerHTML = s.menu.map((m, i) => `<div class="menu-item" style="${shopSecStyle(m.sec && m.sec.ko)}"><div class="m-head"><label class="m-ck"><input type="checkbox" data-mck="${i}"><span class="m-sectag ${m.sec && m.sec.ko ? "" : "none"}">${m.sec && m.sec.ko ? "📂 " + esc(m.sec.ko) : "📂 분류 없음"}</span></label><span class="m-hr">${gtag(i)}<label class="m-ck m-rep" title="가격 요약 · 조건 찾기에 쓰는 대표 메뉴 (업체에 하나만)"><input type="checkbox" data-mrep="${i}" ${m.rep ? "checked" : ""}> ⭐ 대표 메뉴</label><span class="hint">메뉴 ${i + 1}</span></span></div>
       <div class="three"><input placeholder="메뉴명 (한국어)" data-m="${i}.ko" value="${esc(m.name.ko)}">
         <input placeholder="메뉴명 (영어)" data-m="${i}.en" value="${esc(m.name.en)}">
         <input placeholder="메뉴명 (베트남어)" data-m="${i}.vi" value="${esc(m.name.vi || "")}">
@@ -783,6 +795,7 @@ function openEditor(id, preset, opts = {}) {
     $("menuList").querySelectorAll("[data-mck]").forEach(x => x.onchange = () => x.closest(".menu-item").classList.toggle("ck", x.checked));
     $("mBulk").querySelectorAll("[data-mord]").forEach(b => b.onclick = () => { const k = +b.dataset.mord, t = tops.slice(); [t[k - 1], t[k]] = [t[k], t[k - 1]]; s.secOrder = t; drawMenu(); });
     if ($("mSecX")) $("mSecX").onclick = () => { const ks = picked(); if (!ks.length) return toast("메뉴를 체크해 주세요"); ks.forEach(k => delete s.menu[k].sec); drawMenu(); };
+    $("menuList").querySelectorAll("[data-mrep]").forEach(el => el.onchange = () => { const on = el.checked; s.menu.forEach(x => delete x.rep); if (on) s.menu[+el.dataset.mrep].rep = true; syncRep(s); drawMenu(); });
     $("menuList").querySelectorAll("[data-mdel]").forEach(el => el.onclick = () => { s.menu.splice(+el.dataset.mdel, 1); drawMenu(); });
   }
   drawMenu();
@@ -879,6 +892,7 @@ function openEditor(id, preset, opts = {}) {
     s.id = newId;
     s.tags = s.tags.filter(t => t.ko.trim() || t.en.trim() || (t.vi || "").trim());
     s.menu = s.menu.filter(m => m.name.ko.trim() || m.name.en.trim());
+    syncRep(s);
     delete s._mprev;
     if (!s.menuImgs.length) delete s.menuImgs;
     if (s.extras) {   // ➕ 추가 요금 정리: 이름 · 금액 없는 건 빼요
@@ -1034,6 +1048,7 @@ const COLS = [
   ["address.ko", "주소(한국어)"], ["address.en", "주소(영어)"], ["address.vi", "주소(베트남어)"], ["map", "지도링크"], ["geo", "좌표(위도,경도)"],
   ["open", "여는시간"], ["close", "닫는시간"], ["closed", "휴무요일"], ["staffLangs", "응대언어"],
   ["rating", "평점"], ["reviews", "후기수"], ["menu", "메뉴"], ["review", "확인필요(;로 구분)"],
+  ["feat.pickup", "픽업·송영(Y/N)"], ["feat.card", "카드결제(Y/N)"], ["feat.couple", "커플룸(Y/N)"], ["feat.shower", "샤워(Y/N)"], ["feat.kids", "어린이(Y/N)"], ["feat.pregnant", "임산부(Y/N)"],
   // 🔒 업체 연락처 — 계약 정보(shop_private)에만 저장돼요. 손님 화면 · 업체 공개 정보에는 절대 안 들어가요
   ["ct.person", "담당자(관리자만)"], ["ct.phone", "전화·왓츠앱(관리자만)"], ["ct.zalo", "잘로(관리자만)"], ["ct.kakao", "카톡·기타메신저(관리자만)"], ["ct.instagram", "인스타그램(관리자만)"], ["ct.tiktok", "틱톡(관리자만)"], ["ct.whatsapp", "왓츠앱(관리자만)"], ["ct.line", "라인(관리자만)"], ["ct.wechat", "위챗(관리자만)"], ["ct.facebook", "페이스북(관리자만)"], ["ct.web", "홈페이지(관리자만)"], ["ct.kakao_id", "카톡아이디(관리자만)"], ["ct.email", "이메일(관리자만)"]
 ];
@@ -1064,6 +1079,7 @@ function rowVals(s) {
     case "closed": return (s.closed || []).map(d => DAYS[d]).join(",");
     case "staffLangs": return (s.staffLangs || []).map(l => langName[l] || l).join(",");
     case "review": return (s.review || []).join(" ; ");
+    case "feat.pickup": case "feat.card": case "feat.couple": case "feat.shower": case "feat.kids": case "feat.pregnant": { const v = (s.feat || {})[k.slice(5)]; return v === true ? "Y" : v === false ? "N" : ""; }
     case "menu": return (s.menu || []).map(menuCell).join(" ; ");
     case "ct.person": case "ct.phone": case "ct.zalo": case "ct.kakao": case "ct.instagram": case "ct.tiktok": case "ct.whatsapp": case "ct.line": case "ct.wechat": case "ct.facebook": case "ct.web": case "ct.kakao_id": case "ct.email":
       return ctOK() ? String((((PRIV[s.id] || {}).contract) || {})[k.slice(3)] || "") : "";
@@ -1136,6 +1152,7 @@ function rowToShop(obj, line, errs) {
     return it;
   }).filter(m => m.name.ko);
   { const rv = split(g("review"), /[;；]/); if (rv.length) s.review = rv; }
+  FEATS.forEach(([k]) => { const v = g("feat." + k); if (/^(y|yes|o|true|1|있음|예)$/i.test(v)) (s.feat = s.feat || {})[k] = true; else if (/^(n|no|x|false|0|없음|아니요)$/i.test(v)) (s.feat = s.feat || {})[k] = false; });
   return s;
 }
 // U(고치기)에서 메뉴 칸이 바뀌면: 이름 · 분이 같은 메뉴는 영어 · 베트남어 카테고리 · 설명 · 원문 · 팁 등을 이어받아요
@@ -1194,7 +1211,7 @@ async function importCSV(file) {
     const tmp = rowToShop(merged, line, errs); if (!tmp) return;
     const n = clone(orig), fields = new Set();
     changed.forEach(k => { if (["published", "web", "fb"].includes(k) || isCt(k)) return; const f = COL_FIELD(k); fields.add(f); });
-    fields.forEach(f => { if (f === "menu") n.menu = bulkMenuMerge(orig.menu, tmp.menu); else if (tmp[f] === undefined || tmp[f] === "" && f !== "img" && f !== "map") delete n[f]; else n[f] = clone(tmp[f]); });
+    fields.forEach(f => { if (f === "menu") { n.menu = bulkMenuMerge(orig.menu, tmp.menu); syncRep(n); } else if (tmp[f] === undefined || tmp[f] === "" && f !== "img" && f !== "map") delete n[f]; else n[f] = clone(tmp[f]); });
     if (fields.has("name")) n.name = { ...orig.name, ...tmp.name };
     ctWarn(Object.fromEntries(changed.filter(isCt).map(k => [k.slice(3), String(merged[k]).trim()])), orig.name.ko, line);
     jobs.U.push({ s: n, orig, changed, pub: changed.includes("published") ? !/^(n|no|x|0|false|비공개)?$/i.test(String(merged.published).trim()) : null,
