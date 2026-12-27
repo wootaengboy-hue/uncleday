@@ -17,7 +17,7 @@
       eName: "Vui lòng nhập họ tên.", eTtl: "Vui lòng nhập chức vụ.", eSig: "Vui lòng ký tên.", eAgree: "Vui lòng đánh dấu đồng ý.", eFail: "Chưa ký được. Vui lòng kiểm tra kết nối và thử lại.", eHash: "Nội dung hợp đồng không khớp. Vui lòng liên hệ Uncle Day.",
       okT: "Đã ký xong", okP: "Cảm ơn bạn. Hợp đồng đã được ký lúc {t}.", okH: "Mã xác nhận nội dung: {h}", exp: "Liên kết có hiệu lực đến {d}.", match: "Nội dung khớp", ver: "Phiên bản {v}",
       rvBanner: "Bản nháp để xem xét (chưa qua luật sư kiểm tra)", rvNote: "Đây là bản nháp để xem xét nên chưa thể ký. Khi Uncle Day gửi yêu cầu ký, bạn ký ngay trên cùng liên kết này.", eReview: "Bản nháp này chưa thể ký.",
-      lgChg: "Màu vàng = nội dung mới thay đổi", lgDel: "gạch ngang = nội dung đã xóa", lgSign: "màu cam = chỗ Bên B tự ký / điền", hlOn: "Hiện đánh dấu", hlOff: "Ẩn đánh dấu", goSign: "Ký tên ✍", padLbl: "Ký tên ✍"
+      lgChg: "Màu vàng = nội dung thay đổi", lgDel: "gạch ngang = nội dung đã xóa", lgSign: "màu cam = chỗ Bên B tự ký / điền", hlOn: "Hiện đánh dấu", hlOff: "Ẩn đánh dấu", goSign: "Ký tên ✍", padLbl: "Ký tên ✍"
     },
     ko: {
       title: "파트너 계약서", sub: "계약 내용을 끝까지 읽은 뒤 아래에서 서명해 주세요.", load: "계약서를 불러오는 중…",
@@ -29,7 +29,7 @@
       eName: "이름을 입력해 주세요.", eTtl: "직함을 입력해 주세요.", eSig: "서명을 해 주세요.", eAgree: "동의에 체크해 주세요.", eFail: "서명하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", eHash: "계약 내용이 맞지 않아요. 엉클데이에 알려 주세요.",
       okT: "서명이 완료됐어요", okP: "감사합니다. {t}에 계약서에 서명했어요.", okH: "내용 확인 코드: {h}", exp: "이 링크는 {d}까지 사용할 수 있어요.", match: "내용 일치", ver: "버전 {v}",
       rvBanner: "검토용 초안 (변호사 확인 전)", rvNote: "검토용 초안이라 아직 서명할 수 없어요. 엉클데이가 서명을 요청하면 이 링크에서 그대로 서명하시면 돼요.", eReview: "이 계약서는 아직 서명할 수 없어요.",
-      lgChg: "노란색 = 새로 바뀐 내용", lgDel: "취소선 = 삭제된 내용", lgSign: "주황 = 업체가 직접 서명·입력할 곳", hlOn: "형광펜 보기", hlOff: "형광펜 끄기", goSign: "서명하기 ✍", padLbl: "서명 ✍ Ký tên"
+      lgChg: "노란색 = 바뀐 내용", lgDel: "취소선 = 삭제된 내용", lgSign: "주황 = 업체가 직접 서명·입력할 곳", hlOn: "형광펜 보기", hlOff: "형광펜 끄기", goSign: "서명하기 ✍", padLbl: "서명 ✍ Ký tên"
     },
     en: {
       title: "Partnership Agreement", sub: "Please read the agreement carefully, then sign below.", load: "Loading the agreement…",
@@ -41,7 +41,7 @@
       eName: "Please enter your name.", eTtl: "Please enter your job title.", eSig: "Please add your signature.", eAgree: "Please tick the agreement box.", eFail: "Could not sign. Please check your connection and try again.", eHash: "The agreement text does not match. Please contact Uncle Day.",
       okT: "Signed", okP: "Thank you. The agreement was signed on {t}.", okH: "Content check code: {h}", exp: "This link is valid until {d}.", match: "Content verified", ver: "Version {v}",
       rvBanner: "Draft for review (before a lawyer's check)", rvNote: "This is a draft for review, so it cannot be signed yet. When Uncle Day asks you to sign, you can sign on this same link.", eReview: "This agreement cannot be signed yet.",
-      lgChg: "Yellow = newly changed text", lgDel: "strikethrough = deleted text", lgSign: "orange = where you sign or fill in", hlOn: "Show highlights", hlOff: "Hide highlights", goSign: "Sign ✍", padLbl: "Sign ✍ Ký tên"
+      lgChg: "Yellow = changed text", lgDel: "strikethrough = deleted text", lgSign: "orange = where you sign or fill in", hlOn: "Show highlights", hlOff: "Hide highlights", goSign: "Sign ✍", padLbl: "Sign ✍ Ký tên"
     }
   };
   let L = "vi", VIEW = null, METHOD = "draw", pad = null, PADCV = null, done = false, HL = null, IOB = null;
@@ -99,7 +99,7 @@
     document.title = "Uncle Day · " + t("title");
     if (IOB) { IOB.disconnect(); IOB = null; }
     const rv = !!VIEW.review, intro = isIntro(), sgOn = intro && !rv, hlOn = intro && (HL == null ? VIEW.hl !== false : HL);
-    const bar = intro ? `<div class="rvbar">${rv ? `<div class="rvban">${esc(t("rvBanner"))}</div>` : ""}<div class="lgd">${hlOn ? `<span class="lg-y">${esc(t("lgChg"))}</span> <span class="lg-d">${esc(t("lgDel"))}</span>` : ""}${sgOn ? ` <span class="lg-o">${esc(t("lgSign"))}</span>` : ""}<button type="button" class="hlb" id="hlb" aria-pressed="${hlOn}">${esc(t(hlOn ? "hlOff" : "hlOn"))}</button></div></div>` : "";
+    const bar = intro ? `<div class="rvbar">${rv ? `<div class="rvban">${esc(t("rvBanner"))}</div>` : ""}<div class="lgd">${hlOn ? `<span class="lg-y">${esc(t("lgChg"))}</span>` : ""}${sgOn ? ` <span class="lg-o">${esc(t("lgSign"))}</span>` : ""}<button type="button" class="hlb" id="hlb" aria-pressed="${hlOn}">${esc(t(hlOn ? "hlOff" : "hlOn"))}</button></div></div>` : "";
     root.innerHTML = `<h1>${esc(t("title"))}</h1><p class="sub">${esc(t("sub"))}</p>${bar}
       <div class="ct-paper${hlOn ? " hl" : ""}${sgOn ? " sg" : ""}" id="paper">${VIEW.html}</div>
       <p class="hashline">${VIEW.match ? `<b>✓ ${esc(t("match"))}</b> · ` : ""}${esc(t("ver").replace("{v}", VIEW.version || 1))} · ${esc(VIEW.hash.slice(0, 12))}</p>

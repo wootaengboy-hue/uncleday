@@ -28,7 +28,7 @@ async function loadCt(force) {
 // 소개 용역형: 미리보기 · PDF 맨 위 '검토용 초안' 띠와 범례 (본문 밖이라 계약 내용 · 해시에 안 들어가요)
 function ctIntroBar(review, hl) {
   const U = CT_INTRO_UI;
-  return `<div class="ct-rvbar">${review ? `<div class="ct-rvban">${esc(U.review)}</div>` : ""}<div class="ct-lgd">${hl ? `<span class="lg-y">노란색 = 새로 바뀐 내용</span> <span class="lg-d">취소선 = 삭제된 내용</span>` : ""}<span class="lg-o">주황 = 업체가 직접 서명·입력할 곳</span></div></div>`;
+  return `<div class="ct-rvbar">${review ? `<div class="ct-rvban">${esc(U.review)}</div>` : ""}<div class="ct-lgd">${hl ? `<span class="lg-y">노란색 = 바뀐 내용</span>` : ""}<span class="lg-o">주황 = 업체가 직접 서명·입력할 곳</span></div></div>`;
 }
 const ctToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 const ctDate = (d, lang) => { if (!d) return ""; const [y, m, dd] = d.split("-"); return lang === "ko" ? `${y}년 ${+m}월 ${+dd}일` : lang === "vi" ? `ngày ${dd} tháng ${m} năm ${y}` : `${y}-${m}-${dd}`; };
