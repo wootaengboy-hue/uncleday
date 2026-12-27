@@ -54,6 +54,29 @@
     const exp = r.expected_amount && r.expected_src === "menu" ? `\n💵 Giá theo bảng giá: ${Number(r.expected_amount).toLocaleString("en-US")} ₫` : "";
     return `[Uncle Day] ${again ? "🔁 Vui lòng kiểm tra lại số tiền (bản trước có thể bị nhập nhầm) · " : "💰 Xác nhận số tiền · "}${b ? b.code : ""}\n📅 ${d} lúc ${b && b.visit_time || "-"}\n💆 ${nm}\n👥 Số người: ${b ? b.people : "-"}${exp}\n👉 Vui lòng bấm link để xác nhận số tiền khách đã thanh toán (hoặc báo khách không đến):\n${link}\n—\n[엉클데이] ${again ? "먼저 입력하신 금액을 한 번 더 확인해 주세요. 위 새 링크에서 다시 입력해 주세요." : "방문하신 손님의 결제 금액을 위 링크에서 확인해 주세요."}`;
   }
+  // 금액 미입력 재알림 문구 (업체에 직접 보낼 때 · 베트남어 + 한국어 · 손님 연락처 없음 · 압박 · 시간 약속 없음)
+  function remindMsg(r, b, token) {
+    const d = b && b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-";
+    const exp = r.expected_amount && r.expected_src === "menu" ? `\n💵 Giá theo bảng giá: ${Number(r.expected_amount).toLocaleString("en-US")} ₫` : "";
+    return `[Uncle Day] 🔔 Nhắc nhẹ: xác nhận số tiền khách thanh toán · ${b ? b.code : ""}\n📅 ${d} lúc ${b && b.visit_time || "-"}\n💆 ${b ? (b.menu_name || "-") : "-"}\n👥 Số người: ${b ? b.people : "-"}${exp}\n👉 Khi thuận tiện, vui lòng bấm link để nhập số tiền khách đã thanh toán (hoặc báo khách không đến). Link này thay cho link trước:\n${SITE}/settle.html#${token}\n—\n[엉클데이] 편하실 때 위 링크에서 손님이 낸 금액을 입력해 주세요. 이 링크가 앞의 링크를 대신해요.`;
+  }
+  // 금액 미입력 줄: 방문 완료 뒤 업체가 아직 금액을 안 넣은 요청 (universe155 · 칸이 없으면 횟수는 0 으로 봐요)
+  const unfilled = r => r.state === "requested" && r.shop_amount == null && (!bk(r.booking_id) || bk(r.booking_id).status === "visited");
+  const baseAt = r => r.notified_at || r.requested_at;
+  const unfRows = () => SREQ.filter(r => unfilled(r) && (days(baseAt(r)) >= 1 || (r.sr_count || 0) > 0 || r.sr_manual)).sort((a, b) => (baseAt(a) || "").localeCompare(baseAt(b) || ""));
+  function unfRow(r) {
+    const b = bk(r.booking_id), nm = b ? shopName(b) : (typeof shopById === "function" && shopById(r.shop_id) ? shopById(r.shop_id).name.ko : r.shop_id || "-");
+    const n = days(baseAt(r)), c = r.sr_count || 0, last = r.sr_last_at || r.notified_at;
+    return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b> <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st requested">금액 미입력 ${n}일째</span>${r.sr_manual ? ` <span class="st cancelled">직접 연락 필요</span>` : ""}
+      <small style="display:block">${b ? esc(b.visit_date || "") + " 방문 · " : ""}업체 재알림 ${c}/2번 · 마지막 알림 ${last ? esc(dt(last)) : "-"}${r.sr_final_at ? " · 업체 재알림 끝 (슬랙으로 알림)" : ""}</small></div>
+      <div class="each-act" style="flex-wrap:wrap"><button class="btn sm main" data-sq-rmd="${r.id}">📋 업체에 직접 알리기</button>${b ? `<button class="btn sm" data-sq-open="${r.booking_id}">예약 보기</button>` : ""}<button class="btn sm" data-sq-hist="${r.id}">🕘 이력</button></div></div>`;
+  }
+  async function makeRemind(r) {
+    const x = await sb.rpc("settle_link", { p_booking: r.booking_id });
+    if (x.error) { toast("링크를 만들지 못했어요 (" + x.error.message + ")", 5000); return; }
+    await load(true); showMsg(remindMsg(r, bk(r.booking_id), x.data.token), x.data.token); mount();
+  }
+
   // 수수료 입금 안내 문구 (베트남어 + 한국어 · 계좌는 링크 화면에서 · 손님 연락처 없음 · 시간 약속 없음)
   function payMsg(r, b, token) {
     const d = b && b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-", f = n => Number(n || 0).toLocaleString("en-US") + " ₫";
@@ -108,7 +131,7 @@
   }
   async function history(r) {
     const h = await sb.from("booking_settle_hist").select("*").eq("req_id", r.id).order("id");
-    const A = { created: "요청 만듦", shop_amount: "업체 금액", no_visit: "업체: 방문 안 함", confirmed: "관리자 확정", void: "접음", link_made: "안내 링크 만듦", reask: "업체에 다시 확인 요청", notified: "Zalo 보냄", notify_failed: "Zalo 실패", expected: "예상 금액 바뀜" };
+    const A = { created: "요청 만듦", shop_amount: "업체 금액", no_visit: "업체: 방문 안 함", confirmed: "관리자 확정", void: "접음", link_made: "안내 링크 만듦", reask: "업체에 다시 확인 요청", notified: "Zalo 보냄", notify_failed: "Zalo 실패", expected: "예상 금액 바뀜", remind_sent: "금액 재알림 Zalo 보냄", remind_failed: "금액 재알림 Zalo 실패", remind_manual: "Zalo 없음 · 직접 연락 필요", remind_final: "재알림 끝 · 직접 연락 필요" };
     const rows = (h.data || []).map(x => `<tr><td>${esc(dt(x.at))}</td><td>${esc(x.actor)}</td><td>${esc(A[x.action] || x.action)}</td><td class="num">${x.old_amount != null ? vnd(x.old_amount) : ""}${x.old_amount != null && x.new_amount != null ? " → " : ""}${x.new_amount != null ? vnd(x.new_amount) : ""}</td></tr>`).join("");
     const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 75;
     d.innerHTML = `<div class="modal" style="width:min(640px,calc(100% - 32px))"><h2>🕘 금액 이력 · ${esc((bk(r.booking_id) || {}).code || "")}</h2>
@@ -149,8 +172,9 @@
     if (NOTABLE) { box.innerHTML = `<h2 class="sec">📝 업체 금액 확인</h2><p class="hint">DB 에 universe139 를 아직 실행하지 않았어요. 실행하면 이 자리에 확인할 건이 보여요.</p>`; return; }
     const openR = SREQ.filter(r => open(r) && !(bk(r.booking_id) === null && false)).sort((a, b) => prio(a) - prio(b) || (a.requested_at || "").localeCompare(b.requested_at || ""));
     const payR = SREQ.filter(payOpen).sort((a, b) => (a.pay_asked_at || "").localeCompare(b.pay_asked_at || ""));
-    const doneN = SREQ.filter(r => r.state === "confirmed").length;
-    box.innerHTML = `<h2 class="sec">📝 업체 금액 확인 <small>${openR.length ? `확인할 건 ${openR.length}건` : "확인할 건이 없어요"}${doneN ? ` · 확정 ${doneN}건` : ""}</small></h2>
+    const doneN = SREQ.filter(r => r.state === "confirmed").length, unf = unfRows();
+    box.innerHTML = `${unf.length ? `<h2 class="sec">⏰ 금액 미입력 <small>${unf.length}건 · 업체가 손님이 낸 금액을 아직 입력하지 않았어요 (Zalo 재알림은 1일 · 3일 뒤 · 최대 2번)</small></h2><div class="each-list">${unf.map(unfRow).join("")}</div>` : ""}
+      <h2 class="sec"${unf.length ? ` style="margin-top:18px"` : ""}>📝 업체 금액 확인 <small>${openR.length ? `확인할 건 ${openR.length}건` : "확인할 건이 없어요"}${doneN ? ` · 확정 ${doneN}건` : ""}</small></h2>
       ${openR.length ? `<div class="each-list">${openR.map(rowHtml).join("")}</div>` : `<div class="todo"><div class="empty">방문 완료 뒤 금액을 기다리는 건이 없어요.</div></div>`}
       ${payR.length ? `<h2 class="sec" style="margin-top:18px">💳 수수료 입금 대기 <small>${payR.length}건 · 은행에서 입금을 확인한 뒤 [입금 확인]을 눌러요</small></h2><div class="each-list">${payR.map(payRow).join("")}</div>` : ""}
       <p class="hint" style="margin:8px 0 18px">관리자가 '방문 완료'를 누르거나 손님이 '다녀왔어요'를 누르면 요청이 만들어져요. Zalo 가 연결된 업체에는 자동으로 안내가 가고, 아닌 업체는 [📋 안내 문구]를 복사해 직접 보내 주세요. 확정하지 않은 건은 정산서 · 건별 정산에 들어가지 않아요.</p>`;
@@ -163,6 +187,7 @@
     on("[data-sq-link]", x => { const r = by(x.dataset.sqLink); if (r) confirmBox("안내 링크를 새로 만들까요?", () => makeLink(r), "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
     on("[data-sq-paid]", x => { const r = by(x.dataset.sqPaid); if (r) confirmBox("입금을 확인했나요?", () => payOk(r), "은행 거래 내역에서 수수료가 들어온 것을 확인한 뒤 눌러요. 이 예약이 '정산 완료'로 바뀌어요.", "입금 확인", false); });
     on("[data-sq-plink]", x => { const r = by(x.dataset.sqPlink); if (r) confirmBox("입금 안내 링크를 새로 만들까요?", () => makeLink(r), "이전에 보낸 링크는 바로 못 쓰게 돼요. 새 링크가 들어간 문구가 복사돼요.", "만들기", false); });
+    on("[data-sq-rmd]", x => { const r = by(x.dataset.sqRmd); if (r) confirmBox("업체에 보낼 안내 문구를 만들까요?", () => makeRemind(r), "새 링크가 들어간 문구가 복사돼요 (자동 발송 아님 · 이전에 보낸 링크는 바로 못 쓰게 돼요). 만들면 재알림 일정이 새로 시작해요.", "만들기", false); });
     on("[data-sq-open]", x => openBooking(x.dataset.sqOpen));
     on("[data-sq-hist]", x => { const r = by(x.dataset.sqHist); if (r) history(r); });
     on("[data-sq-void]", x => { const r = by(x.dataset.sqVoid); if (r) confirmBox("이 요청을 접을까요?", async () => { const e = await sb.rpc("settle_void", { p_req: r.id, p_note: null }); if (e.error) { toast("접지 못했어요 (" + e.error.message + ")", 5000); return; } await load(true); mount(); toast("접었어요 · 예약 상태는 예약관리에서 따로 바꿔 주세요"); }, "방문하지 않은 건 등을 정산 확인에서 빼요. 예약 상태(노쇼 · 취소)는 바뀌지 않아요.", "접기", false); });

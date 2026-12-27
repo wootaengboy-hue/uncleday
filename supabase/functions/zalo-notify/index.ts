@@ -5,6 +5,7 @@
 //  · 비밀값(Supabase → Edge Functions → Secrets): ZALO_NOTIFY_SECRET (직접 정한 긴 글자 · DB settings.zalo_fn.secret 과 같은 값)
 //      ZALO_BOT_TOKEN_1~3 (봇 토큰 · 앞뒤 공백 · 줄바꿈은 자동으로 지워요)
 //  · 보낼지 말지(꺼짐 · 테스트 예약 · 중복 · 한도)는 전부 DB 함수 zalo_claim_send 가 정해요. 이 함수는 글을 만들어 보내고 결과만 알려요.
+//  · settle_remind(금액 입력 재알림 · universe155)는 settle 과 같이 새 열쇠를 받아 글에 넣고, 결과를 settle_remind_done 으로 적어요
 //  · settle(방문 뒤 금액 확인 안내)는 일회용 링크 열쇠를 DB(settle_mint_token)에서 받아 글에 넣고, 보낸 결과를 settle_notify_done 으로 적어요
 //  · 글에는 손님 연락처 · 요청사항 · 메모 · 가격이 없고, 예약 답하기 링크(partner.html)만 있어요. 로그에도 글 · 링크 · 토큰을 남기지 않아요.
 //  ⚠ 아래 buildMsg 는 관리자 화면의 shopMsg(admin.js) · shopConfirmMsg(admin-resv.js) 베트남어 글과 같은 모양으로 맞춰 두었어요.
@@ -86,6 +87,17 @@ export function buildSettleMsg(b: B, m: { token: string; expected?: number | nul
   return out.join("\n").slice(0, 2000);
 }
 
+// 금액 입력 재알림 (1단계 = 첫 알림 1일 뒤 · 2단계 = 3일 뒤 · 손님 연락처 · 요청사항 없음 · 압박 · 시간 약속 없는 부드러운 문구 · 새 일회용 링크)
+export function buildSettleRemindMsg(b: B, m: { token: string; expected?: number | null; expected_src?: string | null }, stage: number): string {
+  const nm = String(b.customer_name || "").replace(/\S+@\S+/g, "").replace(/\+?\d[\d\s().-]{5,}\d/g, "").trim() || "-";
+  const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-", t = b.visit_time || "-";
+  const head = stage >= 2 ? `[Uncle Day] 🔔 Nhắc lại: số tiền khách thanh toán chưa được nhập · ${b.code}` : `[Uncle Day] 🔔 Nhắc nhẹ: xác nhận số tiền khách thanh toán · ${b.code}`;
+  const out = [head, `📅 ${d} lúc ${t}`, ...menuLines(b).map((x) => "💆 " + x), `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`];
+  if (m.expected && m.expected_src === "menu") out.push(`💵 Giá theo bảng giá: ${Number(m.expected).toLocaleString("en-US")} ₫`);
+  out.push("👉 Khi thuận tiện, vui lòng bấm link để nhập số tiền khách đã thanh toán (hoặc báo khách không đến). Link này thay cho link trước:", `${SITE}/settle.html#${m.token}`);
+  return out.join("\n").slice(0, 2000);
+}
+
 // 수수료 입금 안내 (금액 · 수수료만 · 계좌는 링크 화면에서 · 계약 조건 · 손님 연락처 없음 · 시간을 약속하는 말 없음)
 export function buildPayMsg(b: B, m: { token: string; paid?: number | null; commission?: number | null }, remind: boolean): string {
   const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-";
@@ -130,6 +142,11 @@ export function buildPreview() {
       "[Uncle Day] 💰 금액 확인 · UD-0000\n📅 28/12/2026 · 14:00\n💆 예시 마사지 (90분)\n👤 손님: 예시 손님\n👥 인원: 2명\n💵 가격표 기준: 1,000,000 ₫ (메뉴 가격표가 있을 때만)\n👉 링크를 눌러 손님이 낸 금액을 확인해 주세요 (손님이 안 왔으면 그렇게 알려 주세요):\n" + SITE + "/settle.html#<열쇠>"),
       v("금액 다시 확인 요청 (관리자가 [다시 확인 요청]을 누를 때)", buildSettleMsg(FAKE, { token: "<열쇠>", expected: 1000000, expected_src: "menu" }, true),
       "[Uncle Day] 🔁 금액을 다시 확인해 주세요 (먼저 입력하신 금액이 잘못됐을 수 있어요) · UD-0000\n📅 28/12/2026 · 14:00\n💆 예시 마사지 (90분)\n👤 손님: 예시 손님\n👥 인원: 2명\n💵 가격표 기준: 1,000,000 ₫ (메뉴 가격표가 있을 때만)\n👉 아래 새 링크에서 손님이 낸 금액을 다시 입력해 주세요 (손님이 안 왔으면 그렇게 알려 주세요). 예전 링크는 더 이상 쓸 수 없어요:\n" + SITE + "/settle.html#<열쇠>")] },
+    { kind: "settle_remind", name: "금액 재알림", variants: [
+      v("금액 입력 재알림 · 1단계 (첫 알림 1일 뒤)", buildSettleRemindMsg(FAKE, { token: "<열쇠>", expected: 1000000, expected_src: "menu" }, 1),
+      "[Uncle Day] 🔔 부드러운 알림: 손님이 낸 금액 확인 · UD-0000\n📅 28/12/2026 · 14:00\n💆 예시 마사지 (90분)\n👤 손님: 예시 손님\n👥 인원: 2명\n💵 가격표 기준: 1,000,000 ₫ (메뉴 가격표가 있을 때만)\n👉 편하실 때 링크를 눌러 손님이 낸 금액을 입력해 주세요 (손님이 안 왔으면 그렇게 알려 주세요). 이 링크가 앞의 링크를 대신해요:\n" + SITE + "/settle.html#<열쇠>"),
+      v("금액 입력 재알림 · 2단계 (3일 뒤 · 마지막)", buildSettleRemindMsg(FAKE, { token: "<열쇠>", expected: 1000000, expected_src: "menu" }, 2),
+      "[Uncle Day] 🔔 다시 알림: 손님이 낸 금액이 아직 입력되지 않았어요 · UD-0000\n📅 28/12/2026 · 14:00\n💆 예시 마사지 (90분)\n👤 손님: 예시 손님\n👥 인원: 2명\n💵 가격표 기준: 1,000,000 ₫ (메뉴 가격표가 있을 때만)\n👉 편하실 때 링크를 눌러 손님이 낸 금액을 입력해 주세요 (손님이 안 왔으면 그렇게 알려 주세요). 이 링크가 앞의 링크를 대신해요:\n" + SITE + "/settle.html#<열쇠>")] },
     { kind: "settle_pay", name: "수수료", variants: [
       v("수수료 입금 안내", pay(false), "[Uncle Day] 💳 수수료 입금이 필요해요 · UD-0000\n📅 28/12/2026\n💵 손님이 낸 금액: 1,000,000 ₫\n🧾 수수료: 150,000 ₫\n👉 링크를 눌러 입금 정보를 보고, 입금한 뒤 \"입금했어요\"를 눌러 주세요:\n" + SITE + "/settle.html#<열쇠>"),
       v("수수료 재알림", pay(true), "[Uncle Day] ⏰ 수수료 확인이 아직이에요 · UD-0000\n📅 28/12/2026\n💵 손님이 낸 금액: 1,000,000 ₫\n🧾 수수료: 150,000 ₫\n👉 링크를 눌러 입금 정보를 보고, 입금한 뒤 \"입금했어요\"를 눌러 주세요:\n" + SITE + "/settle.html#<열쇠>"),
@@ -162,7 +179,7 @@ export async function handle(req: Request, deps: {
   let body: any = {};
   try { body = await req.json(); } catch { return json({ error: "bad json" }, 400); }
   const type = String(body.event_type || "");
-  if (!["new", "time", "confirmed", "cancelled", "remind15", "settle", "settle_pay", "test", "preview"].includes(type)) return json({ skip: "type" });
+  if (!["new", "time", "confirmed", "cancelled", "remind15", "settle", "settle_remind", "settle_pay", "test", "preview"].includes(type)) return json({ skip: "type" });
   if (type === "preview") return json({ preview: buildPreview() });   // 읽기 전용 · 아무에게도 안 보내요 · DB 도 안 읽어요
   const claim = await deps.rpc("zalo_claim_send", {
     p_type: type, p_booking: body.booking_id ?? null, p_event: body.event_id ?? null, p_shop: body.shop_id ?? null,
@@ -178,6 +195,11 @@ export async function handle(req: Request, deps: {
     if (mint.error) return json({ error: "mint" }, 500);
     if (!mint.data || mint.data.skip || !mint.data.token) return json({ skip: "closed" });
     text = buildSettleMsg(c.booking as B, mint.data, body.again === true);
+  } else if (type === "settle_remind") {
+    const mint = await deps.rpc("settle_mint_token", { p_booking: body.booking_id ?? null });
+    if (mint.error) return json({ error: "mint" }, 500);
+    if (!mint.data || mint.data.skip || !mint.data.token) return json({ skip: "closed" });
+    text = buildSettleRemindMsg(c.booking as B, mint.data, Number(body.stage) === 2 ? 2 : 1);
   } else if (type === "settle_pay") {
     const mint = await deps.rpc("settle_mint_token", { p_booking: body.booking_id ?? null, p_pay: true });
     if (mint.error) return json({ error: "mint" }, 500);
@@ -191,6 +213,7 @@ export async function handle(req: Request, deps: {
     if (res.ok) sent++; else failed++;
   }
   if (type === "settle") await deps.rpc("settle_notify_done", { p_booking: body.booking_id ?? null, p_ok: sent > 0 });
+  if (type === "settle_remind") await deps.rpc("settle_remind_done", { p_booking: body.booking_id ?? null, p_ok: sent > 0, p_stage: Number(body.stage) === 2 ? 2 : 1 });
   if (type === "settle_pay") await deps.rpc("settle_pay_notify_done", { p_booking: body.booking_id ?? null, p_ok: sent > 0 });
   return json({ sent, failed });
 }

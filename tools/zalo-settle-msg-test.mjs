@@ -4,7 +4,7 @@ const tmp = process.env.TMP_DIR || "작업물/시험파일";
 let src = fs.readFileSync("supabase/functions/zalo-notify/index.ts", "utf8");
 src = src.replace(/^import \{ createClient \}.*$/m, "const createClient = () => null;").replace(/if \(import\.meta\.main\) \{[\s\S]*$/, "");
 const f = path.resolve(tmp, "zalo-notify-copy.mts"); fs.writeFileSync(f, src);
-const { handle, buildSettleMsg, buildPayMsg } = await import("file:///" + f.replace(/\\/g, "/"));
+const { handle, buildSettleMsg, buildPayMsg, buildSettleRemindMsg } = await import("file:///" + f.replace(/\\/g, "/"));
 let fail = 0; const R = (n, ok, x = "") => { console.log(ok ? "OK  " : "FAIL", n, x); if (!ok) fail++; };
 const B = { code: "UD-TEST-1", status: "visited", shop_token: "x".repeat(30), visit_date: "2026-12-20", visit_time: "15:00", people: 2,
   customer_name: "Kim 010-1234-5678 a@b.com", menu_name: "발 마사지", menu_min: 60, items: null, shop_menu: [{ name: { ko: "발 마사지", vi: "Massage chân" } }] };
@@ -35,4 +35,15 @@ R("다시 알림 글은 제목만 다름 · 시간 약속 없음", pr.includes("
 calls.length = 0; o = {}; const rq = (id) => new Request("https://x", { method: "POST", headers: { "x-zalo-notify-secret": "s" }, body: JSON.stringify({ event_type: "settle_pay", booking_id: "b", event_id: id }) });
 r = await (await handle(rq(2), mk(o))).json();
 R("입금 안내 흐름: 열쇠(p_pay) → 보냄 → 결과 기록", r.sent === 1 && calls.join() === "zalo_claim_send,settle_mint_token,zalo_finish_send,settle_pay_notify_done" && o.sent.includes("⏰"), calls.join());
+// ── 금액 입력 재알림 (universe155)
+const r1 = buildSettleRemindMsg(B, { token: TK, expected: 300000, expected_src: "menu" }, 1), r2 = buildSettleRemindMsg(B, { token: TK, expected: 300000, expected_src: "menu" }, 2);
+R("재알림: 링크 · 예약번호 · 베트남어 메뉴", r1.includes("/settle.html#" + TK) && r1.includes("UD-TEST-1") && r1.includes("Massage chân (60 phút)"));
+R("재알림: 손님 연락처 · 메일 없음", !/010|@|1234/.test(r1 + r2));
+R("재알림: 1단계와 2단계 제목이 달라요", r1.split("\n")[0] !== r2.split("\n")[0] && r2.includes("Nhắc lại"));
+R("재알림: 압박 · 시간 약속 표현 없음", !/(1분|24\/7|선착순|곧|ngay|lập tức|hạn chót|khẩn|gấp|phút nữa|hôm nay|trong vòng)/i.test(r1 + r2));
+calls.length = 0; o = {}; const rr = (st) => new Request("https://x", { method: "POST", headers: { "x-zalo-notify-secret": "s" }, body: JSON.stringify({ event_type: "settle_remind", booking_id: "b", event_id: st, stage: st }) });
+r = await (await handle(rr(2), mk(o))).json();
+R("재알림 흐름: 열쇠 → 보냄 → 결과(settle_remind_done) · 2단계 문구", r.sent === 1 && calls.join() === "zalo_claim_send,settle_mint_token,zalo_finish_send,settle_remind_done" && o.sent.includes("Nhắc lại"), calls.join());
+calls.length = 0; o = { mint: { skip: "closed" } }; r = await (await handle(rr(1), mk(o))).json();
+R("재알림: 이미 닫힌 요청이면 안 보냄", r.skip === "closed" && o.sent === undefined);
 console.log(fail ? "FAILED " + fail : "ALL PASS"); process.exit(fail ? 1 : 0);
