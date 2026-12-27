@@ -159,10 +159,10 @@
         + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">'
         + lab("도시", sel("aCity", [["", "전체"]].concat(cities.map(function (c) { return [c.id, cityN(c)]; })), st.city))
         + lab("분야", sel("aGrp", [["", "전체"]].concat(cats.map(function (c) { return [c.id, (c.name && (c.name.ko || c.name.en)) || c.id]; })), st.grp))
-        + lab("날짜", '<input type="date" id="aDate" value="' + esc(st.date) + '">') + lab("시작 시간", '<input type="time" id="aTime" value="' + esc(st.time) + '">')
+        + lab("날짜", '<span style="display:flex;gap:4px;align-items:center">' + '<input type="date" id="aDate" value="' + esc(st.date) + '">' + (st.date ? '<button type="button" class="btn sm" data-clr="date" aria-label="날짜 비우기" title="비우기" style="padding:2px 8px">✕</button>' : "") + "</span>") + lab("시작 시간", '<span style="display:flex;gap:4px;align-items:center">' + '<input type="time" id="aTime" value="' + esc(st.time) + '">' + (st.time ? '<button type="button" class="btn sm" data-clr="time" aria-label="시간 비우기" title="비우기" style="padding:2px 8px">✕</button>' : "") + "</span>")
         + lab("서비스 시간(분)", '<input type="number" id="aDur" min="15" step="15" value="' + st.dur + '" style="width:90px">')
         + lab("대표 가격 상한(₫ · 비우면 없음)", '<input type="number" id="aMax" min="0" step="50000" value="' + (st.max || "") + '" style="width:130px">')
-        + '<button class="btn sm" id="aClear" type="button">날짜 · 시간 비우기</button></div>'
+        + "</div>"
         + (res.useTime ? "" : '<p class="hint" style="margin:0 0 6px">날짜나 시간이 비어 있어서 <b>영업시간은 보지 않고</b> 아래 조건만 걸러요.</p>')
         + (st.max > 0 ? '<p class="hint" style="margin:0 0 6px;color:#b45309">가격 정보(대표 가격)가 있는 업체 <b>' + res.priced + "곳</b>만 대상이에요. 대표 가격이 없는 업체는 빠져요 (메뉴 가격으로 대신하지 않아요).</p>" : "")
         + '<div class="checks" style="display:flex;gap:10px 14px;flex-wrap:wrap;margin-bottom:6px;font-size:13px">' + chip("ko", st.ko, 'id="aKo"')
@@ -181,7 +181,7 @@
       body.querySelector("#aGrp").onchange = function (e) { st.grp = e.target.value; st.more = 40; re(); };
       body.querySelector("#aDate").onchange = function (e) { st.date = e.target.value || ""; re(); };
       body.querySelector("#aTime").onchange = function (e) { st.time = e.target.value || ""; re(); };
-      body.querySelector("#aClear").onclick = function () { st.date = ""; st.time = ""; re(); };
+      body.querySelectorAll("[data-clr]").forEach(function (x) { x.onclick = function () { st[x.getAttribute("data-clr")] = ""; re(); }; });
       body.querySelector("#aDur").onchange = function (e) { st.dur = Math.max(15, +e.target.value || 60); re(); };
       body.querySelector("#aMax").onchange = function (e) { st.max = Math.max(0, +e.target.value || 0); st.more = 40; re(); };
       body.querySelector("#aInc").onchange = function (e) { st.inc = e.target.checked; st.more = 40; re(); };
