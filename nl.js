@@ -4,6 +4,7 @@
   const inp = document.getElementById("search");
   if (!box || !inp || typeof state === "undefined" || typeof SUPA === "undefined") return;
   const FK = ["pickup", "card", "couple", "shower", "kids", "pregnant"];
+  const bar = document.createElement("div"); bar.id = "nlBar"; bar.className = "nl-bar"; bar.hidden = true; document.body.appendChild(bar);
   let busy = false, prev = null, found = null, msg = "";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dev = () => { try { let v = localStorage.getItem("ud_dev"); if (!v) { v = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem("ud_dev", v); } return v; } catch (e) { return "d" + Math.random().toString(36).slice(2) + "xxxxxxxx"; } };
@@ -25,17 +26,18 @@
   }
   function draw() {
     const q = inp.value.trim();
-    const show = busy || found || msg || long(q);
+    const wantBtn = !found && !msg && (busy || long(q));
+    bar.hidden = !wantBtn;
+    bar.innerHTML = wantBtn ? `<button type="button" class="nl-btn" id="nlGo" ${busy ? "disabled" : ""}>${busy ? ui("nl_busy") : ui("nl_btn")}</button><div class="nl-hint">${ui("nl_hint")}</div>` : "";
+    const show = found || msg;
     box.hidden = !show;
-    if (!show) { box.innerHTML = ""; return; }
+    if (!show) { box.innerHTML = ""; const g = document.getElementById("nlGo"); if (g) g.onclick = run; return; }
     let h = "";
     if (found) {
       h = `<div class="nl-row"><b>${ui("nl_found")}</b>${chips()}<button type="button" class="chip nl-undo" id="nlUndo">${ui("nl_undo")}</button></div>` +
         (found.skip && found.skip.length ? `<div class="nl-note">${ui("nl_skip")}</div>` : "");
     } else if (msg) {
       h = `<div class="nl-note" role="status">${esc(msg)}</div>`;
-    } else {
-      h = `<button type="button" class="nl-btn" id="nlGo" ${busy ? "disabled" : ""}>${busy ? ui("nl_busy") : ui("nl_btn")}</button><div class="nl-hint">${ui("nl_hint")}</div>`;
     }
     box.innerHTML = h;
     const go = document.getElementById("nlGo"); if (go) go.onclick = run;
@@ -56,6 +58,7 @@
       apply(j.f);
     } catch (e) { msg = ui("nl_fail"); }
     busy = false; draw();
+    if (found || msg) { const hd = document.querySelector("header.top"); scrollTo({ top: box.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0) - 10, behavior: "smooth" }); }
   }
   function apply(f) {
     const feat = (f.feat || []).filter(k => FK.includes(k));
