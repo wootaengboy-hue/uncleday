@@ -2625,6 +2625,12 @@
         "title": "미입점 업체 간편 정산",
         "status": "done",
         "memo": "미입점(계약서 서명 없음 · 업체 ID 없음 포함) 업체는 방문 완료돼도 금액 요청 · 재알림을 만들지 않고, 정산 탭 맨 위 '🧾 미입점 정산'에서 실제 결제 금액만 넣어 확정해요 (예상대로 확정 · 여러 건 선택 · 입금도 같이 확인 선택). 수수료율 순서: 예약 → 업체별 → 기본 10%(settings.default_commission_rate). 업체 편집 '정산 방식'으로 고정 가능. 열려 있는 미입점 금액 요청은 버튼으로 옮겨요. universe160 실행 필요."
+    },
+    {
+        "date": "2026-12-28",
+        "title": "검색 결과 화면(?q=) noindex",
+        "status": "done",
+        "memo": "첫 화면(index.html)에 ?q= 가 있으면 JS 가 noindex,follow 메타를 넣어요 (정식 주소는 canonical /). ?city= · ?lang= 은 그대로. 시험: /, ?city, ?lang 은 메타 없음 · ?q= 는 noindex."
     }
   ]
 }
