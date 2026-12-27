@@ -346,7 +346,7 @@ const UD_LAZY = (() => {
     con: ["admin-seo", "admin-console"], crawl: ["admin-crawl", "admin-blog"], blog: ["admin-crawl", "admin-blog"],
     field: ["admin-field"], links: ["vendor/qrcode-generator-1.4.4", "admin-links"], syn: ["admin-syn"],
     uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-cgroup", "admin-esign"], cgroup: ["admin-cgroup"], atm: ["admin-atm"], chmig: ["admin-chmig"], featfill: ["admin-featfill"], alt: ["admin-alt"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
-    shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-cgroup", "admin-contract", "sigpad", "admin-esign", "admin-owner", "admin-zalo", "admin-push", "admin-benefits"]
+    shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-contract-intro", "admin-cgroup", "admin-contract", "sigpad", "admin-esign", "admin-owner", "admin-zalo", "admin-push", "admin-benefits"]
   };
   const F = {}, D = new Set();   // 파일 → Promise (한 번만) · 다 불러온 파일
   const file = f => F[f] || (F[f] = new Promise((ok, no) => {
@@ -1524,10 +1524,12 @@ async function drawAccount() {
       <div class="hint">직원 추가 순서: ① 여기에 이메일 추가 → ② Supabase → <b>Authentication → Users → Add user → Create new user</b>에서 같은 이메일과 임시 비밀번호로 계정 만들기 (Auto Confirm 켜기) → ③ 직원이 로그인한 뒤 '비밀번호 바꾸기'.</div></div>
   </div>
   <div class="box" style="margin:14px 0 0" id="backupBox"><h3>🛟 자동 백업</h3><div class="hint">불러오는 중…</div></div>
+  <div class="box" style="margin:14px 0 0" id="partyABox"><h3>👤 계약서 갑(Bên A) 정보</h3><div class="hint">'소개 용역형' 계약서에 들어가는 갑의 성명 · 국적 · 연락처예요. 이 화면과 데이터베이스에만 저장되고 코드 · 저장소에는 없어요. 여권번호는 받지 않아요.</div><div class="btn-row"><button class="btn sm" id="partyABtn">갑 정보 입력 · 수정</button></div></div>
   <div class="box" style="margin:14px 0 0" id="slackBox"><h3>💬 슬랙 알림</h3><div class="hint">불러오는 중…</div></div>
   <div class="box" style="margin:14px 0 40px"><h3>백업</h3>
     <div class="hint">업체·예약·정산·후기 전체를 파일로 내려받아요. 한 달에 한 번 정도 받아 두면 안전해요.</div>
     <div class="btn-row"><button class="btn" id="bkAll">⬇ 전체 백업 (JSON)</button><button class="btn" id="bkShopsJs">⬇ 사이트 기본 파일 (shops.js)</button></div></div>`;
+  { const pb = $("partyABtn"); if (pb) pb.onclick = () => udEnsure("shopsx").then(() => openPartyA()).catch(() => {}); }
   $("pwForm").onsubmit = async e => {
     e.preventDefault();
     if ($("pw1").value !== $("pw2").value) { $("pwErr").textContent = "두 비밀번호가 달라요."; return; }

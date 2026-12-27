@@ -2559,6 +2559,12 @@
         "title": "정산 금액 입력 재알림 (Zalo 1일 · 3일 뒤 · 슬랙 · 금액 미입력 목록)",
         "status": "done",
         "memo": "universe155 (booking_settle_req 에 sr_* 칸 · settle_remind_tick 1시간마다 · settle_remind_done · 월 한도/연속 실패에 settle_remind) · zalo-notify 새 종류 settle_remind · admin-sreq.js 금액 미입력 목록 + 직접 알리기 · 베트남 21~08시 제외 · SQL 먼저 실행 → zalo-notify Deploy → 사이트"
+    },
+    {
+        "date": "2026-12-30",
+        "title": "소개 용역형 계약서 (킹 로얄 · 프리미엄 · 럭셔리 묶음) · 검토용 형광펜",
+        "status": "done",
+        "memo": "킹 로얄 · 킹 프리미엄 · 킹 럭셔리 묶음 계약서용 '소개 용역형'(갑 = 소개하는 개인 · 을 = 업체 묶음 대표) · 새 파일 admin-contract-intro.js · universe156(ctype · review · hl 칸, contract_set_state, 검토용이면 서명 거부) · 형광펜(노랑 = 새 내용 · 취소선 = 삭제 · 주황 = 업체 서명 칸)은 본문 표시일 뿐이라 해시 · 서명본 PDF에는 없음 · 같은 링크로 검토용 → 서명 요청 전환 · 갑 정보는 계정 탭 settings.contract_party_a(코드 · 저장소에 값 없음) · 취소 · 서명 요청 안내 문구 복사 창 · 시험: 업체 서명 화면 ko · vi · en × 320 · 390 · 1440 · 서명본 칸 채우기 · universe156 실행 필요"
     }
   ]
 }

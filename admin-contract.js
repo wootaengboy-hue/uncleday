@@ -25,6 +25,11 @@ async function loadCt(force) {
   CT = { company: v.company || {}, ko: fix(v.ko, "ko") || CONTRACT_DEFAULT_KO, vi: fix(v.vi, "vi") || (typeof CONTRACT_DEFAULT_VI === "string" ? CONTRACT_DEFAULT_VI : ""), en: fix(v.en, "en") || "", ver: v.ver || "초안 v2", updated_at: v.updated_at || null, by: v.by || "" };
   return CT;
 }
+// 소개 용역형: 미리보기 · PDF 맨 위 '검토용 초안' 띠와 범례 (본문 밖이라 계약 내용 · 해시에 안 들어가요)
+function ctIntroBar(review, hl) {
+  const U = CT_INTRO_UI;
+  return `<div class="ct-rvbar">${review ? `<div class="ct-rvban">${esc(U.review)}</div>` : ""}<div class="ct-lgd">${hl ? `<span class="lg-y">노란색 = 새로 바뀐 내용</span> <span class="lg-d">취소선 = 삭제된 내용</span>` : ""}<span class="lg-o">주황 = 업체가 직접 서명·입력할 곳</span></div></div>`;
+}
 const ctToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
 const ctDate = (d, lang) => { if (!d) return ""; const [y, m, dd] = d.split("-"); return lang === "ko" ? `${y}년 ${+m}월 ${+dd}일` : lang === "vi" ? `ngày ${dd} tháng ${m} năm ${y}` : `${y}-${m}-${dd}`; };
 
@@ -125,10 +130,11 @@ async function loadH2p() {
   if (window.html2pdf) return;
   await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "vendor/html2pdf.bundle.min.js"; s.onload = ok; s.onerror = () => no(new Error("PDF 도구를 불러오지 못했어요")); document.head.appendChild(s); });
 }
-async function ctPdf(html) {
+async function ctPdf(html, o) {
+  o = o || {};
   await loadH2p(); if (document.fonts) await document.fonts.ready;
   const wrap = document.createElement("div"); wrap.style.cssText = "position:fixed;left:-10000px;top:0;width:700px;background:#fff";
-  wrap.innerHTML = `<div class="ct-paper ct-print">${html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1")}</div>`; document.body.appendChild(wrap);
+  wrap.innerHTML = `<div class="ct-paper ct-print${o.hl ? " hl" : ""}${o.sg ? " sg" : ""}">${o.banner || ""}${html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1")}</div>`; document.body.appendChild(wrap);
   try {
     const pdf = await html2pdf().set({
       margin: [16, 16, 18, 16], image: { type: "jpeg", quality: 0.9 },
@@ -166,9 +172,14 @@ async function openContractSend(id, livePv, opts) {
   const gSel = new Set(gShops);
   const gOld = G && typeof ES !== "undefined" ? (ES.rows || []).some(r => !r.is_test && r.shop_id && gShops.includes(r.shop_id)) : false;
   let gSup = gOld;
+  // 계약 유형: 소개 용역형은 그룹 계약에서만 · 갑 정보는 관리자 설정에서 읽어요 (코드 · 저장소에 값 없음)
+  const INTRO_OK = !!(G && typeof CT_INTRO !== "undefined" && !CT_INTRO.err && typeof ctPartyALoad === "function");
+  let partyA = INTRO_OK ? await ctPartyALoad().catch(() => ({})) : {};
+  let ctype = INTRO_OK && c.ctype === "intro" ? "intro" : "platform", hlOn = c.ctHl !== false, rvOn = c.ctReview !== false;
+  const srcOf = () => ctype === "intro" ? CT_INTRO : ct;
   if (!c.date) c.date = ctToday();
   delete c.ctLang;   // 예전 버전에서 저절로 저장된 값은 버려요
-  let lang = c.ctLangs && ctHas(ct, c.ctLangs) ? c.ctLangs : ctHas(ct, "ko+vi") ? "ko+vi" : "ko";
+  let lang = c.ctLangs && ctHas(srcOf(), c.ctLangs) ? c.ctLangs : ctHas(srcOf(), "ko+vi") ? "ko+vi" : "ko";
   const F = [["legalName", "정식 상호 {{업체명}}", s.name.vi || s.name.en || s.name.ko], ["taxId", "세금번호 MST {{업체_세금번호}}", "예: 0312345678"], ["rep", "대표자 {{업체_대표자}}", "사업자등록증의 대표자"],
     ["legalAddr", "사업장 주소 {{업체_주소}}", (s.address && (s.address.vi || s.address.en || s.address.ko)) || ""], ["person", "담당자 {{업체_담당자}}", "예: Ms. Linh"], ["phone", "전화", "+84 …"],
     ["zalo", "잘로 (보낼 곳)", "전화번호 또는 zalo.me 링크"], ["email", "이메일 (보낼 곳)", "name@example.com"], ["date", "계약일 {{계약일}}", ""]];
@@ -181,6 +192,12 @@ async function openContractSend(id, livePv, opts) {
         <label class="f"><span>메시지 언어</span><select id="msgLang">${CT_LANGS.map(([k, n]) => `<option value="${k}" ${k === (c.msgLang || "vi") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
       <details class="box"${CT_BANK.some(([k]) => c[k]) ? " open" : ""}><summary>💳 이 계약만 다른 계좌로 받기 <small class="hint">(비우면 양식 설정의 엉클데이 계좌)</small></summary>
         <div class="ct-grid">${CT_BANK.map(([k, n, ph]) => Array.isArray(ph) ? `<label class="f"><span>${esc(n)}</span><select data-k="${k}"><option value="">양식 설정 따름</option>${ph.map(o => `<option ${c[k] === o ? "selected" : ""}>${o}</option>`).join("")}</select></label>` : `<label class="f"><span>${esc(n)}</span><input data-k="${k}" value="${esc(c[k] || "")}" placeholder="양식 설정 따름" autocomplete="off"></label>`).join("")}</div></details>
+      ${INTRO_OK ? `<div class="box" id="ctTypeBox"><h3>📑 계약 유형 <small>그룹 계약에서만 고를 수 있어요 · 다른 업체의 계약서는 그대로예요</small></h3>
+        <label class="f"><span>계약 유형</span><select id="ctType"><option value="platform" ${ctype === "platform" ? "selected" : ""}>플랫폼형 (기본)</option><option value="intro" ${ctype === "intro" ? "selected" : ""}>소개 용역형 (고객 소개 협력자 용역 계약서)</option></select></label>
+        <div id="ctIntroBox" ${ctype === "intro" ? "" : "hidden"}>
+          <p class="hint" id="ctPaInfo" style="margin:6px 0"></p>
+          <label class="cg-shops"><span style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ctHl" ${hlOn ? "checked" : ""}> <span>🖍 형광펜 보기 <small class="hint">(미리보기 · PDF · 업체 링크 처음 화면에 켜 둬요 · 업체는 화면에서 끌 수 있어요)</small></span></span></label>
+          <label class="cg-shops"><span style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ctRv" ${rvOn ? "checked" : ""}> <span>📝 <b>검토용 초안</b>으로 만들기 <small class="hint">(변호사 확인 전 · 업체는 읽기만 하고 서명은 막혀요 · 나중에 계약 탭에서 같은 링크로 '서명 요청'으로 바꿔요)</small></span></span></label></div></div>` : ""}
       ${G ? `<div class="box" id="ctGrp"><h3>🏢 적용 업체 <small>이 계약서 별지에 자동으로 들어가요</small></h3>
         <div class="cg-shops">${gShops.map(sid => `<label><input type="checkbox" data-gs="${esc(sid)}" checked> <span>${esc(cgShopName(sid))}</span> <span class="hint">${cgRate(G, cgMemOf(sid)) != null ? cgRate(G, cgMemOf(sid)) + "%" : "수수료율 없음"}</span> ${cgStateChip(cgShopState(sid).k)}</label>`).join("")}</div>
         <label class="cg-shops"><span style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="gSup" ${gSup ? "checked" : ""}> <span>이전에 업체별로 각각 보낸 계약서는 무효라는 안내를 <b>계약서 별지와 보내는 메시지</b>에 넣기</span></span></label>
@@ -198,17 +215,26 @@ async function openContractSend(id, livePv, opts) {
         <p class="hint" id="ctEs">지금 미리보기 내용 그대로 얼려서 링크를 만들어요 · 만든 뒤에는 내용을 고칠 수 없어요 · 자동으로 보내지 않아요 (복사 · 잘로 · 왓츠앱)</p></div>
       <div class="box ct-log"><h3>보낸 기록 ${c.signedAt ? `<span class="badge new">✅ 서명 완료 ${esc(c.signedAt)}</span>` : ""}</h3><div id="ctLog"></div>
         <button class="btn sm" data-signed>${c.signedAt ? "서명 완료 표시 지우기" : "✅ 서명 받음으로 표시"}</button></div>
-    </div><div class="ct-sheet"><div class="ct-paper" id="ctPaper"></div></div></div>
+    </div><div class="ct-sheet"><div id="ctBar"></div><div class="ct-paper" id="ctPaper"></div></div></div>
     <div class="btns"><button class="btn" data-no>닫기</button></div></div>`;
   document.body.appendChild(d);
   const val = () => { d.querySelectorAll("[data-k]").forEach(i => { c[i.dataset.k] = i.value.trim(); }); lang = d.querySelector("#ctLang").value; c.msgLang = d.querySelector("#msgLang").value; };
   let cur;
   const draw = () => {
     val();
-    const parts = lang.split("+").map(k => { const r = ctFill(ct[k] || ct.ko, ctVals(s, c, rate, k, ct.company)); if (G) r.html = ctGroupify(r.html, k, { ...G, nameShow: c.legalName || G.name }, cgApxRows(gShops.filter(x => gSel.has(x)), G, k), rate, gSup); return { k, ...r }; });
+    const intro = ctype === "intro";
+    const parts = lang.split("+").map(k => {
+      const vals = ctVals(s, c, rate, k, ct.company); if (intro) Object.assign(vals, ctIntroVals(partyA, k));
+      const r = ctFill(intro ? CT_INTRO[k] : (ct[k] || ct.ko), vals);
+      if (G) { const gg = { ...G, nameShow: c.legalName || G.name }, rows = cgApxRows(gShops.filter(x => gSel.has(x)), G, k); r.html = intro ? ctGroupifyIntro(r.html, k, gg, rows, rate, gSup) : ctGroupify(r.html, k, gg, rows, rate, gSup); }
+      return { k, ...r };
+    });
     cur = { html: parts.map(x => `<section class="ct-part" lang="${x.k}">${x.html}</section>`).join(`<div class="html2pdf__page-break"></div>`),
       miss: parts.reduce((a, x) => a + x.miss, 0), brackets: parts.reduce((a, x) => a + x.brackets, 0), hidden: parts.reduce((a, x) => a + x.hidden, 0) };
     d.querySelector("#ctPaper").innerHTML = cur.html;
+    d.querySelector("#ctPaper").className = "ct-paper" + (intro && hlOn ? " hl" : "") + (intro && !rvOn ? " sg" : "");
+    cur.bar = intro ? ctIntroBar(rvOn, hlOn) : ""; d.querySelector("#ctBar").innerHTML = cur.bar;
+    if (intro) { const pa = d.querySelector("#ctPaInfo"); if (pa) pa.innerHTML = ctPartyAReady(partyA) ? `👤 갑 정보: 입력됨 · <a href="#" data-pa>수정</a>` : `<b class="es-warnb">👤 갑 정보가 비어 있어요</b> · <a href="#" data-pa>입력하기</a> <span class="hint">(성명 · 국적 · 연락처 · 관리자만 읽는 곳에 저장)</span>`; const l = pa && pa.querySelector("[data-pa]"); if (l) l.onclick = e => { e.preventDefault(); openPartyA(async v => { partyA = await ctPartyALoad().catch(() => v); draw(); }); }; }
     d.querySelector("#ctWarn").innerHTML = (cur.miss || cur.brackets ? `⚠️ ${cur.miss ? `<b>입력 필요 ${cur.miss}개</b> (노란색 ⚠)` : ""}${cur.miss && cur.brackets ? " · " : ""}${cur.brackets ? `아직 정하지 않은 [대괄호] <b>${cur.brackets}개</b> — 양식에서 확정해 주세요` : ""}` : "✅ 빈 칸 없이 다 채워졌어요") + (cur.hidden ? ` <span class="hint">· 비어서 숨긴 항목 ${cur.hidden}개</span>` : "");
     d.querySelector("#ctWarn").classList.toggle("ok", !cur.miss && !cur.brackets);
   };
@@ -230,6 +256,14 @@ async function openContractSend(id, livePv, opts) {
     d.querySelector("#gSup").addEventListener("change", e => { gSup = e.target.checked; draw(); });
     d.querySelector("[data-cgm]").onclick = e => { e.preventDefault(); d.remove(); openCgroups(G.id, () => openCgroupSend(G.id)); };
   }
+  const fillLangs = () => { const sel = d.querySelector("#ctLang"), src = srcOf(); if (!ctHas(src, lang)) lang = ctHas(src, "ko+vi") ? "ko+vi" : "ko"; sel.innerHTML = CT_COMBOS.map(([k, n]) => `<option value="${k}" ${k === lang ? "selected" : ""} ${ctHas(src, k) ? "" : "disabled"}>${n}${ctHas(src, k) ? "" : " (양식 없음)"}</option>`).join(""); };
+  if (INTRO_OK) {
+    const tp = d.querySelector("#ctType");
+    tp.addEventListener("change", () => { ctype = tp.value; c.ctype = ctype; d.querySelector("#ctIntroBox").hidden = ctype !== "intro"; fillLangs(); draw(); persist(); });
+    d.querySelector("#ctHl").addEventListener("change", e => { hlOn = e.target.checked; c.ctHl = hlOn; draw(); persist(); });
+    d.querySelector("#ctRv").addEventListener("change", e => { rvOn = e.target.checked; c.ctReview = rvOn; draw(); persist(); });
+    fillLangs();
+  }
   d.querySelectorAll("[data-k], #ctLang, #msgLang").forEach(i => i.addEventListener(i.tagName === "SELECT" ? "change" : "input", draw));
   d.querySelectorAll("[data-k]").forEach(i => i.addEventListener("change", persist));
   d.querySelector("[data-tpl]").onclick = e => { e.preventDefault(); d.remove(); openContractTpl(); };
@@ -250,7 +284,7 @@ async function openContractSend(id, livePv, opts) {
     const w = via === "zalo" ? window.open("", "_blank") : null;   // 팝업 차단을 피하려고 미리 열어요
     busy(true, [via, "PDF 만드는 중…"]);
     try {
-      const blob = await ctPdf(cur.html);
+      const blob = await ctPdf(cur.html, ctype === "intro" ? { hl: hlOn, sg: !rvOn, banner: cur.bar } : null);
       const file = new File([blob], fname, { type: "application/pdf" });
       const msgLang = c.msgLang || "vi", M = CT_MSG[msgLang] || CT_MSG.ko;
       const log = { at: new Date().toISOString(), via, by: (ME.email || "").toLowerCase(), ver: ct.ver, lang };
@@ -283,7 +317,7 @@ async function openContractSend(id, livePv, opts) {
     const nm = c.legalName || s.name.vi || s.name.en || s.name.ko;
     await persist();
     if (G && !gSel.size) { toast("적용할 업체를 하나 이상 골라 주세요"); return; }
-    esCreate({ shopId: G ? null : id, group: G ? { id: G.id, shopIds: gShops.filter(x => gSel.has(x)), sup: gSup } : null, name: nm, lang, html: cur.miss ? cur.html : cur.html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1"), rate, miss: cur.miss, brackets: cur.brackets, c });
+    esCreate({ shopId: G ? null : id, group: G ? { id: G.id, shopIds: gShops.filter(x => gSel.has(x)), sup: gSup } : null, ctype, review: ctype === "intro" && rvOn, hl: hlOn, name: nm, lang, html: cur.miss ? cur.html : cur.html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1"), rate, miss: cur.miss, brackets: cur.brackets, c });
   };
   draw(); drawLog();
   if (typeof esBadge === "function") esBadge(id).then(h => { const e = d.querySelector("#ctEs"); if (h && e) { e.innerHTML = h; const g = e.querySelector("[data-es-go]"); if (g) g.onclick = ev => { ev.preventDefault(); d.remove(); showTab("esign"); }; } });

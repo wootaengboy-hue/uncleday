@@ -15,7 +15,9 @@
       notice: "Chữ ký này được ghi nhận là sự đồng ý giao kết hợp đồng. Thời gian, địa chỉ IP và thiết bị của bạn sẽ được lưu lại làm bằng chứng.",
       agree: "Tôi đã đọc và đồng ý với nội dung hợp đồng ở trên.", go: "Ký hợp đồng", going: "Đang ký…",
       eName: "Vui lòng nhập họ tên.", eTtl: "Vui lòng nhập chức vụ.", eSig: "Vui lòng ký tên.", eAgree: "Vui lòng đánh dấu đồng ý.", eFail: "Chưa ký được. Vui lòng kiểm tra kết nối và thử lại.", eHash: "Nội dung hợp đồng không khớp. Vui lòng liên hệ Uncle Day.",
-      okT: "Đã ký xong", okP: "Cảm ơn bạn. Hợp đồng đã được ký lúc {t}.", okH: "Mã xác nhận nội dung: {h}", exp: "Liên kết có hiệu lực đến {d}.", match: "Nội dung khớp", ver: "Phiên bản {v}"
+      okT: "Đã ký xong", okP: "Cảm ơn bạn. Hợp đồng đã được ký lúc {t}.", okH: "Mã xác nhận nội dung: {h}", exp: "Liên kết có hiệu lực đến {d}.", match: "Nội dung khớp", ver: "Phiên bản {v}",
+      rvBanner: "Bản nháp để xem xét (chưa qua luật sư kiểm tra)", rvNote: "Đây là bản nháp để xem xét nên chưa thể ký. Khi Uncle Day gửi yêu cầu ký, bạn ký ngay trên cùng liên kết này.", eReview: "Bản nháp này chưa thể ký.",
+      lgChg: "Màu vàng = nội dung mới thay đổi", lgDel: "gạch ngang = nội dung đã xóa", lgSign: "màu cam = chỗ Bên B tự ký / điền", hlOn: "Hiện đánh dấu", hlOff: "Ẩn đánh dấu", goSign: "Ký tên ✍", padLbl: "Ký tên ✍"
     },
     ko: {
       title: "파트너 계약서", sub: "계약 내용을 끝까지 읽은 뒤 아래에서 서명해 주세요.", load: "계약서를 불러오는 중…",
@@ -25,7 +27,9 @@
       notice: "이 서명은 계약 체결에 동의한 것으로 기록돼요. 서명한 시각 · IP 주소 · 기기 정보가 증거로 함께 저장돼요.",
       agree: "위 계약 내용을 읽었고 이에 동의합니다.", go: "서명하기", going: "서명하는 중…",
       eName: "이름을 입력해 주세요.", eTtl: "직함을 입력해 주세요.", eSig: "서명을 해 주세요.", eAgree: "동의에 체크해 주세요.", eFail: "서명하지 못했어요. 연결을 확인하고 다시 시도해 주세요.", eHash: "계약 내용이 맞지 않아요. 엉클데이에 알려 주세요.",
-      okT: "서명이 완료됐어요", okP: "감사합니다. {t}에 계약서에 서명했어요.", okH: "내용 확인 코드: {h}", exp: "이 링크는 {d}까지 사용할 수 있어요.", match: "내용 일치", ver: "버전 {v}"
+      okT: "서명이 완료됐어요", okP: "감사합니다. {t}에 계약서에 서명했어요.", okH: "내용 확인 코드: {h}", exp: "이 링크는 {d}까지 사용할 수 있어요.", match: "내용 일치", ver: "버전 {v}",
+      rvBanner: "검토용 초안 (변호사 확인 전)", rvNote: "검토용 초안이라 아직 서명할 수 없어요. 엉클데이가 서명을 요청하면 이 링크에서 그대로 서명하시면 돼요.", eReview: "이 계약서는 아직 서명할 수 없어요.",
+      lgChg: "노란색 = 새로 바뀐 내용", lgDel: "취소선 = 삭제된 내용", lgSign: "주황 = 업체가 직접 서명·입력할 곳", hlOn: "형광펜 보기", hlOff: "형광펜 끄기", goSign: "서명하기 ✍", padLbl: "서명 ✍ Ký tên"
     },
     en: {
       title: "Partnership Agreement", sub: "Please read the agreement carefully, then sign below.", load: "Loading the agreement…",
@@ -35,10 +39,13 @@
       notice: "This signature is recorded as your consent to enter into the agreement. The time, IP address and device you used are stored as evidence.",
       agree: "I have read and agree to the agreement above.", go: "Sign the agreement", going: "Signing…",
       eName: "Please enter your name.", eTtl: "Please enter your job title.", eSig: "Please add your signature.", eAgree: "Please tick the agreement box.", eFail: "Could not sign. Please check your connection and try again.", eHash: "The agreement text does not match. Please contact Uncle Day.",
-      okT: "Signed", okP: "Thank you. The agreement was signed on {t}.", okH: "Content check code: {h}", exp: "This link is valid until {d}.", match: "Content verified", ver: "Version {v}"
+      okT: "Signed", okP: "Thank you. The agreement was signed on {t}.", okH: "Content check code: {h}", exp: "This link is valid until {d}.", match: "Content verified", ver: "Version {v}",
+      rvBanner: "Draft for review (before a lawyer's check)", rvNote: "This is a draft for review, so it cannot be signed yet. When Uncle Day asks you to sign, you can sign on this same link.", eReview: "This agreement cannot be signed yet.",
+      lgChg: "Yellow = newly changed text", lgDel: "strikethrough = deleted text", lgSign: "orange = where you sign or fill in", hlOn: "Show highlights", hlOff: "Hide highlights", goSign: "Sign ✍", padLbl: "Sign ✍ Ký tên"
     }
   };
-  let L = "vi", VIEW = null, METHOD = "draw", pad = null, PADCV = null, done = false;
+  let L = "vi", VIEW = null, METHOD = "draw", pad = null, PADCV = null, done = false, HL = null, IOB = null;
+  const isIntro = () => !!(VIEW && VIEW !== "bad" && VIEW.ctype === "intro");
   const root = document.getElementById("root");
   const $ = s => root.querySelector(s);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -57,7 +64,7 @@
     return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
   // ---- 본문 정리: 허용한 태그 · 속성만 남겨요 (서버도 script 등을 막지만 한 번 더)
-  const OK_TAG = new Set("H1 H2 H3 H4 H5 H6 P OL UL LI B STRONG I EM U BR HR TABLE THEAD TBODY TR TD TH BLOCKQUOTE SECTION DIV SPAN A SMALL SUP SUB".split(" "));
+  const OK_TAG = new Set("H1 H2 H3 H4 H5 H6 P OL UL LI B STRONG I EM U BR HR TABLE THEAD TBODY TR TD TH BLOCKQUOTE SECTION DIV SPAN A SMALL SUP SUB MARK DEL INS".split(" "));
   const DROP = new Set("SCRIPT STYLE IFRAME OBJECT EMBED LINK META FORM INPUT BUTTON TEXTAREA SELECT SVG MATH IMG VIDEO AUDIO CANVAS BASE TEMPLATE NOSCRIPT".split(" "));
   function clean(node) {
     for (const ch of Array.from(node.childNodes)) {
@@ -90,15 +97,19 @@
     const keep = { name: ($("#nm") || {}).value || "", ttl: ($("#tt") || {}).value || "", agree: !!($("#ag") || {}).checked };
     const parts = VIEW.parts, want = [L, "vi", "ko", "en"].find(l => parts[l]) || Object.keys(parts)[0];
     document.title = "Uncle Day · " + t("title");
-    root.innerHTML = `<h1>${esc(t("title"))}</h1><p class="sub">${esc(t("sub"))}</p>
-      <div class="ct-paper" id="paper">${VIEW.html}</div>
+    if (IOB) { IOB.disconnect(); IOB = null; }
+    const rv = !!VIEW.review, intro = isIntro(), sgOn = intro && !rv, hlOn = intro && (HL == null ? VIEW.hl !== false : HL);
+    const bar = intro ? `<div class="rvbar">${rv ? `<div class="rvban">${esc(t("rvBanner"))}</div>` : ""}<div class="lgd">${hlOn ? `<span class="lg-y">${esc(t("lgChg"))}</span> <span class="lg-d">${esc(t("lgDel"))}</span>` : ""}${sgOn ? ` <span class="lg-o">${esc(t("lgSign"))}</span>` : ""}<button type="button" class="hlb" id="hlb" aria-pressed="${hlOn}">${esc(t(hlOn ? "hlOff" : "hlOn"))}</button></div></div>` : "";
+    root.innerHTML = `<h1>${esc(t("title"))}</h1><p class="sub">${esc(t("sub"))}</p>${bar}
+      <div class="ct-paper${hlOn ? " hl" : ""}${sgOn ? " sg" : ""}" id="paper">${VIEW.html}</div>
       <p class="hashline">${VIEW.match ? `<b>✓ ${esc(t("match"))}</b> · ` : ""}${esc(t("ver").replace("{v}", VIEW.version || 1))} · ${esc(VIEW.hash.slice(0, 12))}</p>
-      <div class="card" id="signCard">
+      ${rv ? `<div class="card rvnote" id="rvNote">${esc(t("rvNote"))}</div>` : `<div class="card${intro ? " sgcard" : ""}" id="signCard">
         ${VIEW.ud_image ? `<div class="udsig"><img alt="" src="${esc(VIEW.ud_image)}"><div><b>${esc(t("ud"))}</b><small>${esc(VIEW.ud_signer || "")}${VIEW.ud_title ? " · " + esc(VIEW.ud_title) : ""}</small></div></div>` : ""}
         <h1 style="margin-top:${VIEW.ud_image ? 18 : 0}px">${esc(t("signT"))}</h1>
         <label class="f">${esc(t("name"))}<input type="text" id="nm" autocomplete="name" maxlength="80" placeholder="${esc(t("phName"))}" value="${esc(keep.name)}"></label>
         <label class="f">${esc(t("ttl"))}<input type="text" id="tt" autocomplete="organization-title" maxlength="80" placeholder="${esc(t("phTtl"))}" value="${esc(keep.ttl)}"></label>
         <div class="tabs" role="group"><button type="button" data-m="draw" aria-pressed="${METHOD === "draw"}">✍️ ${esc(t("mDraw"))}</button><button type="button" data-m="type" aria-pressed="${METHOD === "type"}">Aa ${esc(t("mType"))}</button></div>
+        ${intro ? `<div class="padlbl">${esc(t("padLbl"))}</div>` : ""}
         <div id="drawBox" ${METHOD === "draw" ? "" : "hidden"}><div class="padbox" id="pbx"><div class="hint">${esc(t("hDraw"))}</div></div><div class="padbtn"><button type="button" id="clr">${esc(t("clear"))}</button></div></div>
         <div id="typeBox" ${METHOD === "type" ? "" : "hidden"}><div class="typed" id="typed"><span>${esc(t("hType"))}</span></div></div>
         <p class="note">${esc(t("notice"))}</p>
@@ -106,8 +117,21 @@
         <div class="err" id="er" role="alert"></div>
         <button type="button" class="go" id="go" disabled>${esc(t("go"))}</button>
         ${VIEW.expires ? `<p class="exp">${esc(t("exp").replace("{d}", fmtD(VIEW.expires)))}</p>` : ""}
-      </div>`;
+      </div>${sgOn ? `<button type="button" class="gosign" id="goSign">${esc(t("goSign"))}</button>` : ""}`}`;
     root.querySelectorAll(".ct-part").forEach(p => { p.hidden = p.getAttribute("lang") !== want && Object.keys(parts).length > 1; });
+    if (intro) {
+      // 갑(엉클데이 쪽) 서명 · 날짜 칸은 보여 주기만 해요 (계약 내용 · 해시는 그대로)
+      root.querySelectorAll(".ct-a-sig").forEach(e => { if (VIEW.ud_image) e.innerHTML = `<img class="a-sig" alt="" src="${esc(VIEW.ud_image)}">`; });
+      root.querySelectorAll(".ct-a-date").forEach(e => { if (VIEW.ud_signed_at) e.textContent = fmtD(VIEW.ud_signed_at); });
+      const hb = $("#hlb"); if (hb) hb.onclick = () => { HL = !hlOn; render(); };
+      const sc = $("#signCard");
+      root.querySelectorAll(".ct-sign").forEach(e => { e.setAttribute("role", "button"); e.tabIndex = 0; const go = () => { if (sc) sc.scrollIntoView({ block: "center", behavior: "smooth" }); }; e.onclick = go; e.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } }; });
+      const gs = $("#goSign"); if (gs && sc) {
+        gs.onclick = () => sc.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (window.IntersectionObserver) { IOB = new IntersectionObserver(es => { gs.hidden = es.some(x => x.isIntersecting); }, { threshold: 0.35 }); IOB.observe(sc); }
+      }
+    }
+    if (rv) return;
     // 서명 칸(캔버스)은 한 번만 만들어 옮겨 붙여요 → 언어를 바꿔도 그린 서명이 그대로 남아요
     if (!PADCV) { PADCV = document.createElement("canvas"); PADCV.id = "pad"; pad = UDPad.draw(PADCV, { onChange: () => { const x = $("#pbx"); if (x) x.classList.toggle("has", !pad.isEmpty()); upd(); } }); }
     $("#pbx").insertBefore(PADCV, $("#pbx").firstChild); $("#pbx").classList.toggle("has", !pad.isEmpty()); pad.size();
@@ -135,7 +159,7 @@
       const r = await rpc("contract_sign", { p_key: KEY, p_name: nm, p_title: tt, p_image: img, p_method: METHOD, p_agree: true, p_lang: L });
       if (r && r.ok) { done = { at: r.signed_at, hash: r.hash }; renderDone(); window.scrollTo(0, 0); return; }
       if (r && r.err === "unavailable") { VIEW = "bad"; renderBad(); return; }
-      er.textContent = r && r.err === "name" ? t("eName") : r && r.err === "title" ? t("eTtl") : r && r.err === "agree" ? t("eAgree") : r && r.err === "image" ? t("eSig") : t("eFail");
+      er.textContent = r && r.err === "review" ? t("eReview") : r && r.err === "name" ? t("eName") : r && r.err === "title" ? t("eTtl") : r && r.err === "agree" ? t("eAgree") : r && r.err === "image" ? t("eSig") : t("eFail");
     } catch (e) { er.textContent = t("eFail"); }
     b.disabled = !$("#ag").checked; b.textContent = t("go");
   }
@@ -159,7 +183,7 @@
       const html = safeHtml(r.body_html || ""), tmp = document.createElement("div"); tmp.innerHTML = html;
       const parts = {}; tmp.querySelectorAll(".ct-part").forEach(p => { const l = p.getAttribute("lang"); if (l && !parts[l]) parts[l] = true; });
       const calc = await sha256(r.body_html || "");
-      VIEW = { html, parts, hash: r.body_hash || "", match: calc ? calc === r.body_hash : null, expires: r.expires_at, version: r.version, ud_image: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.ud_sign_image || "") ? r.ud_sign_image : "", ud_signer: r.ud_signer, ud_title: r.ud_title };
+      VIEW = { html, parts, hash: r.body_hash || "", match: calc ? calc === r.body_hash : null, expires: r.expires_at, version: r.version, ud_image: /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(r.ud_sign_image || "") ? r.ud_sign_image : "", ud_signer: r.ud_signer, ud_title: r.ud_title, ud_signed_at: r.ud_signed_at || null, ctype: r.ctype === "intro" ? "intro" : "platform", review: r.review === true, hl: r.hl !== false };
       if (VIEW.match === false) VIEW.match = false;
       render();
     } catch (e) { VIEW = "bad"; renderBad(); }

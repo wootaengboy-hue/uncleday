@@ -35,7 +35,8 @@ function esState(r) {
 /* ---------- 계약 탭 ---------- */
 async function esLoad() {
   const COLS = "id,shop_id,version,lang,status,expires_at,sent_at,first_opened_at,open_count,signed_at,signer_name,signer_title,sign_method,sign_lang,is_test,commission_rate,created_at,ud_signed_at";
-  let r = await sb.from("contracts").select(COLS + ",group_id,cancelled_at,cancel_note").order("created_at", { ascending: false }).limit(500);
+  let r = await sb.from("contracts").select(COLS + ",group_id,cancelled_at,cancel_note,ctype,review,hl").order("created_at", { ascending: false }).limit(500);
+  if (r.error) r = await sb.from("contracts").select(COLS + ",group_id,cancelled_at,cancel_note").order("created_at", { ascending: false }).limit(500);   // universe156 전이면 유형 · 검토용 칸 없이
   const grp = !r.error;   // universe148 전이면 예전 칸만 읽어요
   if (!grp) r = await sb.from("contracts").select(COLS).order("created_at", { ascending: false }).limit(500);
   ES.cover = {};
@@ -83,8 +84,9 @@ function esRow(r) {
     : st === "expired" || st === "cancelled" ? `<span class="es-note">${st === "expired" ? "만료 " + esc(dt(r.expires_at)) : "취소됨" + (r.cancelled_at ? " " + esc(dt(r.cancelled_at)) : "")}</span>`
     : `${esc(dt(r.expires_at))} 까지${d != null && d <= 3 ? ` <span class="es-warnb">· ${d <= 0 ? "오늘 만료" : d + "일 남음"}</span>` : ""}`;
   const acts = st === "signed" ? [["pdf", "📄 서명본 PDF"], ["ev", "🔍 증거"], ["view", "👁 내용"]] : st === "sent" || st === "opened" ? [["re", "🔗 링크 다시 만들기"], ["cancel", "취소"], ["view", "👁 내용"]] : st === "expired" ? [["re", "🔗 링크 다시 만들기"], ["view", "👁 내용"]] : [["view", "👁 내용"]];
+  if (r.ctype === "intro" && (st === "sent" || st === "opened")) acts.unshift(r.review ? ["sign", "✍ 서명 요청으로 전환"] : ["review", "📝 검토용으로 되돌리기"], [r.hl === false ? "hlon" : "hloff", r.hl === false ? "🖍 형광펜 켜기" : "🖍 형광펜 끄기"]);
   acts.push([r.is_test ? "untest" : "test", r.is_test ? "🧪 해제" : "🧪 테스트로"]);
-  return `<tr class="${need ? "need" : ""} ${r.is_test ? "test" : ""}"><td><b>${esc(esName(r))}</b>${r.is_test ? ` <span class="es-chip off">🧪 테스트</span>` : ""}${r.group_id ? `<br><span class="es-note">적용 업체 ${esCover(r).length}곳: ${esc(esCover(r).map(esShopName).join(", ") || "-")}</span>` : ""}${r.cancel_note ? `<br><span class="es-note">${esc(r.cancel_note)}</span>` : ""}<br><span class="es-note">${esc(r.lang || "")}${r.commission_rate != null ? " · " + +r.commission_rate + "%" : ""}</span></td>
+  return `<tr class="${need ? "need" : ""} ${r.is_test ? "test" : ""}"><td><b>${esc(esName(r))}</b>${r.is_test ? ` <span class="es-chip off">🧪 테스트</span>` : ""}${r.ctype === "intro" ? ` <span class="es-chip info">📑 소개 용역형</span>${st === "signed" ? "" : r.review ? ` <span class="es-chip warn">📝 검토용 초안 · 서명 막힘</span>` : ` <span class="es-chip ok">✍ 서명 요청 중</span>`}` : ""}${r.group_id ? `<br><span class="es-note">적용 업체 ${esCover(r).length}곳: ${esc(esCover(r).map(esShopName).join(", ") || "-")}</span>` : ""}${r.cancel_note ? `<br><span class="es-note">${esc(r.cancel_note)}</span>` : ""}<br><span class="es-note">${esc(r.lang || "")}${r.commission_rate != null ? " · " + +r.commission_rate + "%" : ""}</span></td>
     <td>v${r.version}</td><td><span class="es-chip ${cls}">${lb}</span>${need ? `<br><span class="es-warnb">재안내 필요</span>` : ""}</td>
     <td>${esc(dt(r.sent_at))}</td><td>${r.first_opened_at ? esc(dt(r.first_opened_at)) + (r.open_count > 1 ? ` <span class="es-note">(${r.open_count}번)</span>` : "") : `<span class="es-note">아직 안 열었어요</span>`}</td>
     <td>${last}</td><td><div class="es-acts">${acts.map(([a, n]) => `<button class="btn sm" data-esa="${a}" data-id="${r.id}">${n}</button>`).join("")}</div></td></tr>`;
@@ -101,17 +103,26 @@ async function esAct(a, id) {
       const x = await sb.rpc("contract_cancel", { p_id: id, p_note: "관리자가 화면에서 취소" }); if (x.error) throw x.error;
       let n = 0; if (typeof cgRevokePdfs === "function") n = await cgRevokePdfs(r.group_id ? "group" : "shop", r.group_id || r.shop_id);
       toast(n > 0 ? `취소했어요 · PDF 링크 ${n}개도 끊었어요` : "취소했어요"); ES.loaded = false; drawEsign();
+      esMsgBox("🚫 취소한 계약 · 업체에 보낼 안내 문구", ES_VOID);
     } else if (a === "test" || a === "untest") {
       const x = await sb.rpc("contract_set_test", { p_id: id, p_on: a === "test" }); if (x.error) throw x.error; ES.loaded = false; drawEsign(); toast(a === "test" ? "🧪 테스트로 표시했어요 (정산 · 대시보드에 안 섞여요)" : "테스트 표시를 풀었어요");
+    } else if (a === "sign" || a === "review") {
+      if (a === "sign" && !confirm("서명 요청 상태로 바꿀까요?\n\n· 업체가 같은 링크에서 바로 서명할 수 있어요\n· 계약 내용은 그대로예요 (해시가 같아요)\n· 변호사 확인이 끝난 뒤에 바꿔 주세요")) return;
+      const x = await sb.rpc("contract_set_state", { p_id: id, p_review: a === "review", p_hl: null }); if (x.error) throw x.error;
+      ES.loaded = false; drawEsign(); toast(a === "sign" ? "서명 요청 상태로 바꿨어요 ✅" : "검토용 초안으로 되돌렸어요");
+      if (a === "sign") esMsgBox("✍ 서명 요청 안내 문구 (같은 링크로 보내세요)", ES_SIGNREQ);
+    } else if (a === "hlon" || a === "hloff") {
+      const x = await sb.rpc("contract_set_state", { p_id: id, p_review: null, p_hl: a === "hlon" }); if (x.error) throw x.error;
+      ES.loaded = false; drawEsign(); toast(a === "hlon" ? "업체 화면에 형광펜을 처음부터 켜 둬요" : "업체 화면에 형광펜을 처음에는 꺼 둬요 (업체가 직접 켤 수 있어요)");
     } else if (a === "view") esView(id);
     else if (a === "ev") esEvidence(id);
     else if (a === "pdf") esPdf(id);
   } catch (e) { dbErr(e, "계약 전자서명"); }
 }
 async function esView(id) {
-  const x = await sb.from("contracts").select("body_html,shop_id,group_id,version,body_hash").eq("id", id).maybeSingle(); if (x.error || !x.data) { dbErr(x.error || { message: "없어요" }, "내용 보기"); return; }
+  const x = await sb.from("contracts").select("body_html,shop_id,group_id,version,body_hash,ctype,review,hl,signed_at").eq("id", id).maybeSingle(); if (x.error || !x.data) { dbErr(x.error || { message: "없어요" }, "내용 보기"); return; }
   const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 90;
-  d.innerHTML = `<div class="modal" style="width:min(880px,calc(100% - 24px))"><h2>${esc(esName(x.data))} · v${x.data.version} <small class="hint">보낸 그대로의 내용이에요 (고칠 수 없어요)</small></h2><div class="ct-sheet"><div class="ct-paper">${esClean(x.data.body_html)}</div></div><p class="es-note">내용 해시(SHA-256): ${esc(x.data.body_hash)}</p><div class="btns"><button class="btn main" data-no>닫기</button></div></div>`;
+  d.innerHTML = `<div class="modal" style="width:min(880px,calc(100% - 24px))"><h2>${esc(esName(x.data))} · v${x.data.version} <small class="hint">보낸 그대로의 내용이에요 (고칠 수 없어요)</small></h2><div class="ct-sheet"><div class="ct-paper${x.data.ctype === "intro" && !x.data.signed_at ? ` hl${x.data.review ? "" : " sg"}` : ""}">${esClean(x.data.body_html)}</div></div><p class="es-note">내용 해시(SHA-256): ${esc(x.data.body_hash)}</p><div class="btns"><button class="btn main" data-no>닫기</button></div></div>`;
   document.body.appendChild(d); d.querySelector("[data-no]").onclick = () => d.remove();
 }
 
@@ -189,6 +200,25 @@ function esSignify(html) {
   return h;
 }
 
+/* ---------- 안내 문구 상자 (복사만 · 자동으로 보내지 않아요) ---------- */
+const ES_VOID = [
+  "Xin chào, đây là Uncle Day.\nHợp đồng riêng cho từng cửa hàng mà chúng tôi đã gửi trước đây đã được hủy. Liên kết cũ không còn dùng để ký được nữa. Xin vui lòng không ký bằng liên kết cũ; chúng tôi sẽ gửi một hợp đồng mới riêng. Xin lỗi vì sự bất tiện.",
+  "안녕하세요, 엉클데이입니다.\n이전에 보내 드린 업체별 개별 계약서는 취소됐어요. 예전 링크로는 더 이상 서명할 수 없어요. 예전 링크에는 서명하지 마시고, 새 계약서를 따로 보내 드릴게요. 불편을 드려 죄송해요.",
+  "Hello, this is Uncle Day.\nThe separate agreements we sent earlier to each shop have been cancelled, and the old links can no longer be used to sign. Please do not sign with the old links; we will send you a new agreement separately. Sorry for the inconvenience."
+].join("\n\n— — —\n\n");
+const ES_SIGNREQ = [
+  "Xin chào, đây là Uncle Day.\nBản hợp đồng bạn đã đọc giờ đã sẵn sàng để ký. Vui lòng mở lại cùng liên kết đã gửi trước đó, kiểm tra nội dung rồi ký ở phía dưới. Nếu có câu hỏi, xin cứ liên hệ với chúng tôi.",
+  "안녕하세요, 엉클데이입니다.\n검토해 주신 계약서를 이제 서명할 수 있어요. 앞서 보내 드린 같은 링크를 다시 열어 내용을 확인하고 아래에서 서명해 주세요. 궁금한 점은 편하게 말씀해 주세요.",
+  "Hello, this is Uncle Day.\nThe agreement you reviewed is now ready to sign. Please open the same link we sent earlier, check the content and sign at the bottom. Feel free to reach out with any questions."
+].join("\n\n— — —\n\n");
+function esMsgBox(title, text) {
+  const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 92;
+  d.innerHTML = `<div class="modal" style="width:min(620px,calc(100% - 24px))"><h2>${esc(title)}</h2><textarea class="es-msg" readonly style="min-height:260px">${esc(text)}</textarea><p class="es-note">복사해서 업체에 직접 보내 주세요 (자동으로 보내지 않아요 · 베트남어 / 한국어 / 영어 중 필요한 것만 쓰면 돼요)</p><div class="btns"><button class="btn" data-no>닫기</button><button class="btn main" data-cp>📋 문구 복사</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelector("[data-no]").onclick = () => d.remove();
+  d.querySelector("[data-cp]").onclick = async () => { try { await navigator.clipboard.writeText(text); toast("복사했어요 📋"); } catch (e) { toast("복사하지 못했어요 · 직접 선택해서 복사해 주세요"); } };
+}
+
 /* ---------- 링크 만들기 (업체 → 📄 계약서 창에서 불러요) ---------- */
 async function esCreate(ctx) {
   // ctx: { shopId, name, lang, html, rate, miss, brackets, c, group: { id, shopIds, sup } | null }  (그룹 계약이면 shopId 는 null)
@@ -203,6 +233,7 @@ async function esCreate(ctx) {
   d.innerHTML = `<div class="modal" style="width:min(560px,calc(100% - 24px))"><h2>✍️ 전자서명 링크 만들기 · ${GR ? "🏢 " : ""}${esc(ctx.name)}</h2>
     <div class="es-box"><div>계약서 언어: <b>${esc(ctx.lang)}</b> · 수수료율 <b>${ctx.rate ? +ctx.rate + "%" : "미입력"}</b></div>
       ${GR ? `<div>적용 업체 <b>${GR.shopIds.length}곳</b>: ${esc(GR.shopIds.map(esShopName).join(", "))}${GR.sup ? ` · 이전 계약서 무효 안내 포함` : ""}</div>` : ""}<div class="es-note">지금 미리보기에 보이는 내용 그대로 얼려서 보내요. 만든 뒤에는 내용을 고칠 수 없어요 (바꾸려면 새 계약을 만들어요).</div></div>
+    ${ctx.ctype === "intro" ? `<div class="es-box"><div>📑 <b>소개 용역형</b> · ${ctx.review ? `<b>📝 검토용 초안</b>으로 만들어요 (업체는 읽기만 하고 서명은 막혀요 · 나중에 계약 탭에서 '서명 요청으로 전환')` : `<b>✍ 서명 요청</b>으로 만들어요 (업체가 바로 서명할 수 있어요)`}</div><div class="es-note">형광펜 기본값: ${ctx.hl === false ? "꺼짐" : "켜짐"} · 이 계약은 '검토용 초안 (변호사 확인 전)' 문구와 함께 보여요</div></div>` : ""}
     ${ctx.brackets ? `<p class="es-warnb">⚠ 아직 정하지 않은 [대괄호]가 ${ctx.brackets}개 있어요. 그대로 서명받게 돼요.</p>` : ""}
     ${sig && sig.image ? `<div class="es-box"><div class="es-note">엉클데이 서명 (${esc(sig.signer)}${sig.title ? " · " + esc(sig.title) : ""})</div><img class="es-sig" alt="" src="${esc(sig.image)}"> <button class="btn sm" id="esSg2">바꾸기</button></div>`
       : `<div class="es-box"><p class="es-warnb">엉클데이 서명이 아직 없어요. 먼저 한 번 서명을 만들어 주세요.</p><button class="btn main sm" id="esSg2">🖊 엉클데이 서명 만들기</button></div>`}
@@ -219,11 +250,12 @@ async function esCreate(ctx) {
     const b = d.querySelector("[data-yes]"); b.disabled = true; b.textContent = "만드는 중…";
     try {
       const x = GR
-        ? await sb.rpc("contract_issue_group", { p_group: GR.id, p_shops: GR.shopIds, p_lang: ctx.lang, p_html: esSignify(ctx.html), p_rate: ctx.rate ? +ctx.rate : null, p_days: +d.querySelector("#esD").value, p_test: d.querySelector("#esTs").checked, p_replace: old ? old.id : null })
+        ? await sb.rpc("contract_issue_group", { p_group: GR.id, p_shops: GR.shopIds, p_lang: ctx.lang, p_html: esSignify(ctx.html), p_rate: ctx.rate ? +ctx.rate : null, p_days: +d.querySelector("#esD").value, p_test: d.querySelector("#esTs").checked, p_replace: old ? old.id : null, ...(ctx.ctype === "intro" ? { p_ctype: "intro", p_review: !!ctx.review, p_hl: ctx.hl !== false } : {}) })
         : await sb.rpc("contract_issue", { p_shop_id: ctx.shopId, p_lang: ctx.lang, p_html: esSignify(ctx.html), p_rate: ctx.rate ? +ctx.rate : null, p_days: +d.querySelector("#esD").value, p_test: d.querySelector("#esTs").checked, p_replace: old ? old.id : null });
+      if (x.error && ctx.ctype === "intro" && /contract_issue_group|schema cache|Could not find/i.test(x.error.message || "")) { alert("소개 용역형 계약서를 만들려면 먼저 Supabase 에서 universe156 을 실행해야 해요."); b.disabled = false; b.textContent = "링크 만들기"; return; }
       if (x.error) { if (/서명 대기 중|이미 서명|속해 있어요/.test(x.error.message || "")) { alert("링크를 만들지 못했어요.\n\n" + x.error.message); b.disabled = false; b.textContent = "링크 만들기"; return; } throw x.error; }
       d.remove(); ES.loaded = false;
-      esLinkShow({ shopId: ctx.shopId, group: GR ? GR.id : null, sup: GR ? GR.sup : false, name: ctx.name, key: x.data.key, expires: x.data.expires_at, version: x.data.version, c: ctx.c });
+      esLinkShow({ shopId: ctx.shopId, group: GR ? GR.id : null, sup: GR ? GR.sup : false, review: !!(ctx.ctype === "intro" && ctx.review), name: ctx.name, key: x.data.key, expires: x.data.expires_at, version: x.data.version, c: ctx.c });
     } catch (e) { dbErr(e, "전자서명 링크 만들기"); b.disabled = false; b.textContent = "링크 만들기"; }
   };
 }
@@ -231,6 +263,11 @@ const ES_MSG = {
   vi: (p, n, link, ex) => `Xin chào${p ? " " + p : ""}, đây là Uncle Day.\nVui lòng đọc và ký hợp đồng hợp tác của ${n} tại liên kết dưới đây (có hiệu lực đến ${ex}). Không cần đăng ký hay đăng nhập.\n${link}\nNếu có câu hỏi, xin cứ liên hệ với chúng tôi. Cảm ơn!`,
   ko: (p, n, link, ex) => `안녕하세요${p ? " " + p + "님" : ""}, 엉클데이입니다.\n${n} 입점 계약서예요. 아래 링크에서 내용을 읽고 서명해 주세요 (${ex}까지 쓸 수 있어요). 가입이나 로그인은 필요 없어요.\n${link}\n궁금한 점은 편하게 말씀해 주세요. 감사합니다.`,
   en: (p, n, link, ex) => `Hello${p ? " " + p : ""}, this is Uncle Day.\nPlease read and sign the partnership agreement for ${n} at the link below (valid until ${ex}). No sign-up or login is needed.\n${link}\nFeel free to reach out with any questions. Thank you!`
+};
+const ES_MSG_RV = {
+  vi: (p, n, link, ex) => `Xin chào${p ? " " + p : ""}, đây là Uncle Day.\nĐây là bản nháp hợp đồng của ${n} để bạn xem xét (có hiệu lực đến ${ex}). Bản này chưa cần ký; khi hai bên đã thống nhất, chúng tôi sẽ báo để bạn ký trên cùng liên kết. Không cần đăng ký hay đăng nhập.\n${link}\nNếu có câu hỏi, xin cứ liên hệ với chúng tôi. Cảm ơn!`,
+  ko: (p, n, link, ex) => `안녕하세요${p ? " " + p + "님" : ""}, 엉클데이입니다.\n${n} 계약서 검토용 초안이에요 (${ex}까지 쓸 수 있어요). 아직 서명하지 않아도 돼요. 내용이 정해지면 같은 링크로 서명 요청을 따로 알려 드릴게요. 가입이나 로그인은 필요 없어요.\n${link}\n궁금한 점은 편하게 말씀해 주세요. 감사합니다.`,
+  en: (p, n, link, ex) => `Hello${p ? " " + p : ""}, this is Uncle Day.\nThis is a draft of the agreement for ${n}, for your review (valid until ${ex}). You do not need to sign yet; once the content is settled we will let you know to sign on the same link. No sign-up or login is needed.\n${link}\nFeel free to reach out with any questions. Thank you!`
 };
 const esZalo = z => { z = String(z || "").trim(); if (/^https?:\/\//i.test(z)) return z; const n = z.replace(/[^\d]/g, ""); return n ? `https://zalo.me/${n}` : ""; };
 async function esLinkShow(o) {
@@ -252,7 +289,7 @@ async function esLinkShow(o) {
   document.body.appendChild(d);
   const lg = d.querySelector("#esLg"), ta = d.querySelector("#esM"); lg.value = c.msgLang && ES_MSG[c.msgLang] ? c.msgLang : "vi";
   const sp = d.querySelector("#esSup");
-  const fill = () => { ta.value = ES_MSG[lg.value](c.person || "", name, link, ex) + (sp ? cgNoteTxt(lg.value, sp.checked) : ""); }; fill(); lg.onchange = fill; if (sp) sp.onchange = fill;
+  const fill = () => { ta.value = (o.review ? ES_MSG_RV : ES_MSG)[lg.value](c.person || "", name, link, ex) + (sp ? cgNoteTxt(lg.value, sp.checked) : ""); }; fill(); lg.onchange = fill; if (sp) sp.onchange = fill;
   const copy = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok || "복사했어요 📋"); } catch (e) { toast("복사하지 못했어요 · 직접 선택해서 복사해 주세요"); } };
   const open = url => { window.open(url, "_blank", "noopener,noreferrer"); };   // 엉클데이 주소가 업체 쪽에 따라가지 않게 (Referer 없음)
   d.querySelector("#esCL").onclick = () => copy(link, "링크를 복사했어요 📋");
@@ -294,6 +331,17 @@ const ES_CERT = { // 서명 확인서 라벨 (한국어 · 베트남어 · 영�
   rows: [["계약서 · Hợp đồng · Agreement", "agr"], ["업체 · Đối tác · Partner", "shop"], ["서명자 · Người ký · Signer", "who"], ["서명 시각 · Thời gian ký · Signed at", "at"], ["서명 방식 · Cách ký · Method", "how"], ["IP · IP · IP", "ip"], ["기기 · Thiết bị · Device", "ua"], ["계약서 해시 (SHA-256) · Mã băm · Contract hash", "hash"], ["서명 당시 해시 · Mã băm lúc ký · Hash at signing", "shash"], ["내용 일치 · Nội dung khớp · Content match", "match"], ["엉클데이 서명 · Chữ ký Uncle Day · Uncle Day signature", "ud"]],
   note: "이 확인서는 서명하는 순간 서버가 직접 기록한 정보예요. · Thông tin trên giấy này do máy chủ ghi lại tại thời điểm ký. · The details above were recorded by the server at the moment of signing."
 };
+// 소개 용역형 서명본: 본문 서명 칸에 서명 그림 · 이름 · 직함 · 서명일을 채워요 (표시용 · 계약 내용 해시와 무관 · 형광펜은 CSS 로 없어요)
+function esFillSigCells(html, r, shopName) {
+  if (r.ctype !== "intro") return html;
+  const d = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html").body.firstChild;
+  const day = ts => ts ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(ts)) : "";
+  const img = s => /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s || "") ? `<img src="${s}" alt="">` : "";
+  const put = (sel, h) => d.querySelectorAll(sel).forEach(e => { e.innerHTML = h; });
+  put(".ct-s-sig", img(r.sign_image)); put(".ct-s-name", esc(r.signer_name || "")); put(".ct-s-title", esc(r.signer_title || "")); put(".ct-s-date", esc(day(r.signed_at))); put(".ct-s-seal", "");
+  put(".ct-a-sig", img(r.ud_sign_image)); put(".ct-a-date", esc(day(r.ud_signed_at)));
+  return d.innerHTML;
+}
 async function esPdf(id) {
   const w = window.open("", "_blank"); if (!w) { toast("팝업이 막혔어요 · 팝업을 허용해 주세요"); return; }
   w.document.write("<p style='font:16px system-ui;padding:24px'>서명본을 만드는 중…</p>");
@@ -315,12 +363,13 @@ async function esPdf(id) {
       h2{text-align:center;font-size:19px;margin:0 0 2px}h2+p{text-align:center;color:#6b7280;margin:0 0 16px;font-size:11.5px;letter-spacing:.04em}
       h3{font-size:13.5px;margin:16px 0 4px;padding-top:4px;border-top:1px solid #eceff3;break-after:avoid}p{margin:4px 0}ol,ul{margin:3px 0;padding-left:20px}li{margin:2px 0}
       blockquote{margin:4px 0 6px;padding:5px 10px;background:#f6f7f9;border-left:3px solid #1f7a4d;color:#4b5563;font-size:12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d9dde2;padding:4px 7px;vertical-align:top;text-align:left}
+      .ct-chg{background:none;text-decoration:none}.ct-del{display:none}.ct-sign{display:inline;color:inherit}.ct-sigtb th{background:#f6f7f9;white-space:nowrap}.ct-sigtb img{height:52px;max-width:100%;object-fit:contain;display:block}
       li,blockquote,tr{break-inside:avoid}.html2pdf__page-break{break-after:page;height:0;border:0;margin:0}
       .sigs{break-before:page;break-inside:avoid}.sigs h2{margin-bottom:14px}.cols{display:flex;gap:18px}.col{flex:1;border:1px solid #d9dde2;border-radius:8px;padding:14px;break-inside:avoid}.col h4{margin:0 0 8px;font-size:13px}
       .col img{height:72px;max-width:100%;object-fit:contain;display:block;border-bottom:1px solid #aaa;margin:6px 0}.blank{display:block;height:72px;border-bottom:1px solid #aaa;margin:6px 0}.col small{color:#6b7280}
       .cert{break-before:page;break-inside:avoid}.cert table td:first-child{width:34%;background:#f6f7f9;font-weight:700;font-size:11.5px}.cert td{font-size:11.5px;word-break:break-all}.cert code{font:10.5px/1.4 Consolas,monospace}.cert .sg img{height:56px}.note{margin-top:12px;color:#6b7280;font-size:11px}
     </style></head><body>
-    <div class="body">${esClean(r.body_html)}</div>
+    <div class="body">${esFillSigCells(esClean(r.body_html), r, name)}</div>
     <section class="sigs"><h2>전자서명 · Chữ ký điện tử · Electronic Signatures</h2><div class="cols">
       <div class="col"><h4>Uncle Day (엉클데이)</h4>${pic(r.ud_sign_image)}<div><b>${esc(r.ud_signer || "")}</b>${r.ud_title ? " · " + esc(r.ud_title) : ""}</div><small>${esc(r.ud_signed_at ? esFull(r.ud_signed_at) : "")}</small></div>
       <div class="col"><h4>${esc(name)}</h4>${pic(r.sign_image)}<div><b>${esc(r.signer_name)}</b> · ${esc(r.signer_title)}</div><small>${esc(esFull(r.signed_at))}</small></div></div></section>
