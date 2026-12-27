@@ -207,7 +207,7 @@ async function openContractSend(id, livePv, opts) {
         <label class="cg-shops"><span style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="gSup" ${gSup ? "checked" : ""}> <span>이전에 업체별로 각각 보낸 계약서는 무효라는 안내를 <b>계약서 별지와 보내는 메시지</b>에 넣기</span></span></label>
         <p class="hint" style="margin:4px 0 0">업체 · 수수료율 예외는 <a href="#" data-cgm>🏢 그룹 관리</a>에서 바꿔요. 서명 끝난 계약이 있는 업체는 그룹에 못 넣어요.</p></div>` : ""}
       <div id="ctWarn" class="ct-warn"></div>
-      <div class="ct-acts">
+      <div class="ct-acts ct-stick">
         <button class="btn" data-a="download">📄 PDF 받기</button>
         ${navigator.canShare ? `<button class="btn" data-a="share" title="휴대폰에서 잘로·메일 앱으로 파일째 보내요">📤 공유 (파일째)</button>` : ""}
         <button class="btn main" data-a="zalo">💬 잘로로 보내기</button>
