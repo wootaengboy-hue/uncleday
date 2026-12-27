@@ -123,7 +123,7 @@
     var isPub = function (s) { return !META_[s.id] || META_[s.id].published !== false; };
     var b = opt.booking || null, origin = b ? all.find(function (s) { return s.id === b.shop_id; }) : null;
     var grpOf = function (s) { return typeof catGroup === "function" ? catGroup(s.cat).id : s.cat; };
-    var st = { city: origin ? origin.city : "", grp: origin ? grpOf(origin) : "", date: (b && b.visit_date) || today(), time: (b && b.visit_time) || "14:00", dur: (b && +b.menu_min) || 60, ko: false, feat: [], max: 0, more: 40, inc: false };
+    var st = { city: origin ? origin.city : "", grp: origin ? grpOf(origin) : "", date: (b && b.visit_date) || today(), time: (b && b.visit_time) || "14:00", dur: (b && +b.menu_min) || 60, ko: false, feat: [], max: 0, more: 40, inc: false, sel: [] };
     var d = document.createElement("div"); d.className = "overlay center";
     d.innerHTML = '<div class="modal bulk-modal" style="max-width:920px;width:96vw"><h2>🔁 대체 업체 찾기' + (origin ? ' <small class="hint">원래 업체: ' + esc(nm(origin)) + "</small>" : "") + '</h2><div id="altBody"></div></div>';
     document.body.appendChild(d);
@@ -147,15 +147,18 @@
           + (r.o.skip ? "" : r.o.st === "late" ? '<br><span style="color:#b45309">⚠ ' + esc(r.o.closeAt) + "에 마감 (서비스 도중)</span>" : r.o.st === "unknown" ? '<br><span style="color:#6b6b6b">영업시간 정보 없음</span>' : "");
       }
       var showTime = r.o && !r.o.skip && r.o.text && kind !== "unknown";
-      return '<div class="alt-row" style="border:1px solid #e5e0d4;border-radius:10px;padding:10px;margin:6px 0;background:#fff;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap">'
-        + '<div style="min-width:200px;flex:1"><b>' + esc(nm(s)) + "</b>" + (s.verified ? ' <span style="background:#e3f4ea;color:#116241;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700">입점 확인</span>' : ' <span style="background:#eee;color:#555;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700">준비 중</span>') + (s.best ? ' <span style="background:#fff6d6;color:#8a6200;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700">✦ 인증</span>' : "")
+      var need = kind === "need", on = st.sel.indexOf(s.id) >= 0;
+      return '<div class="alt-row" style="border:1px solid #e5e0d4;' + (need ? "border-left:4px solid #b45309;" : "") + 'border-radius:10px;padding:10px;margin:6px 0;background:#fff;display:flex;gap:6px 10px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start">'
+        + '<label class="alt-sel" style="flex:none;width:44px;height:44px;margin:-8px 0 -8px -10px;display:flex;align-items:center;justify-content:center;cursor:pointer"><input type="checkbox" data-sel="' + esc(s.id) + '" ' + (on ? "checked" : "") + ' style="width:22px;height:22px;margin:0;accent-color:' + (need ? "#b45309" : "#116241") + '" aria-label="복사할 업체로 선택: ' + esc(nm(s)) + (need ? " (확인 필요)" : "") + '"></label>'
+        + '<div style="min-width:140px;flex:1"><b>' + esc(nm(s)) + "</b>" + (s.verified ? ' <span style="background:#e3f4ea;color:#116241;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700">입점 확인</span>' : ' <span style="background:#eee;color:#555;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700">준비 중</span>') + (s.best ? ' <span style="background:#fff6d6;color:#8a6200;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700">✦ 인증</span>' : "")
         + '<div style="font-size:13px;color:#444;margin-top:3px">' + (r.d != null ? "📍 " + (r.d < 1 ? Math.round(r.d * 1000) + "m" : r.d.toFixed(1) + "km") + " · " : "") + (showTime ? "🕒 " + esc(r.o.text) + " · " : "") + (s.rep && +s.rep.price > 0 ? "대표 " + (s.rep.min ? s.rep.min + "분 " : "") + money(s.rep.price) : "가격 모름") + ((s.staffLangs || []).indexOf("ko") >= 0 ? " · 🇰🇷 한국어" : "") + "</div>"
         + (yes.length ? '<div style="font-size:12px;color:#116241;margin-top:3px">확인된 항목: ' + esc(yes.join(" · ")) + "</div>" : "") + (warn ? '<div style="font-size:12.5px;margin-top:3px">' + warn + "</div>" : "") + "</div>"
-        + '<div style="display:flex;gap:6px;align-items:center"><a class="btn sm" href="' + esc(link(s.id)) + '" target="_blank" rel="noopener noreferrer">업체 페이지</a><button class="btn sm" data-copy="' + esc(s.id) + '" type="button" title="이 업체 하나의 이름 · 링크만 복사해요">📋 이 업체만 복사</button></div></div>';
+        + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto"><a class="btn sm" style="min-height:44px;display:inline-flex;align-items:center" href="' + esc(link(s.id)) + '" target="_blank" rel="noopener noreferrer">업체 페이지</a><button class="btn sm" style="min-height:44px" data-copy="' + esc(s.id) + '" type="button" title="이 업체 하나의 이름 · 링크만 복사해요">📋 이 업체만 복사</button></div></div>';
     };
     var draw = function () {
       var F = { city: st.city, grp: st.grp, grpOf: grpOf, date: st.date, time: st.time, dur: st.dur, ko: st.ko, feat: st.feat, max: st.max, from: from, excludeId: b && b.shop_id, inc: st.inc };
       var res = find(all, F, isPub), cs = chipStats(all, F, isPub);
+      var vis = [].concat(res.ok.slice(0, st.more), res.late.slice(0, 15), res.need.slice(0, 40), res.unknown.slice(0, 30)).map(function (r) { return r.s.id; });   // 화면에 나온 순서 = 복사 순서
       var nAll = all.filter(function (s) { return inScope(s, { city: st.city, grp: st.grp, grpOf: grpOf, excludeId: b && b.shop_id, inc: true }, isPub); }).length;
       var nVer = all.filter(function (s) { return inScope(s, { city: st.city, grp: st.grp, grpOf: grpOf, excludeId: b && b.shop_id, inc: false }, isPub); }).length;
       var sel = function (id, opts, cur) { return '<select id="' + id + '" style="width:auto;max-width:100%">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; };
@@ -184,8 +187,11 @@
         + (res.unknown.length ? '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">❔ 영업시간 정보가 없는 곳 ' + res.unknown.length + "곳 (영업 여부 모름)</summary>" + res.unknown.slice(0, 30).map(function (r) { return rowHtml(r, "unknown"); }).join("") + "</details>" : "")
         + '<p class="hint" style="margin-top:10px">' + (res.useTime ? "그 시간에 문을 닫는 곳 " + res.closedN + "곳은 뺐어요 · " : "") + "조건에 맞는 업체 전체 " + res.total + "곳" + (res.noN ? " · 고른 조건이 '없음'으로 확인된 곳 " + res.noN + "곳은 뺐어요" : "") + "</p></div>"
         + '<div id="aCopyBox"></div>'
-        + '<p class="hint" id="aCopyWhy" style="margin:10px 0 0">' + (res.ok.length ? "아래 큰 버튼은 위 ✅ 목록의 <b>맨 위 " + Math.min(5, res.ok.length) + "곳</b>을 한 번에 복사해요 (이름 + 엉클데이 업체 페이지 링크 · 연락처 없음) · 줄마다 있는 [이 업체만 복사]는 그 업체 하나만 복사해요" : "조건 확인된 업체가 없어요") + "</p>"
-        + '<div class="btns" style="margin-top:6px;flex-wrap:wrap"><button class="btn" id="aCopy" type="button" ' + (res.ok.length ? "" : 'disabled style="opacity:.5"') + ">📋 확인된 업체 " + (res.ok.length ? Math.min(5, res.ok.length) + "곳 " : "") + "이름 · 링크 복사</button><button class=\"btn\" data-no>닫기</button></div>";
+        + '<p id="aSelLine" style="margin:10px 0 4px;font-size:13px"></p>'
+        + '<div class="btns" style="margin-top:2px;flex-wrap:wrap;align-items:center;gap:6px 12px"><button class="btn" id="aCopy" type="button" style="min-height:44px"></button>'
+        + '<button type="button" id="aTop5" style="min-height:44px;border:0;background:none;color:#116241;text-decoration:underline;font-weight:700;cursor:pointer;padding:0 6px">위 5곳 선택</button>'
+        + '<button type="button" id="aClr" style="min-height:44px;border:0;background:none;color:#6b6b6b;text-decoration:underline;cursor:pointer;padding:0 6px">선택 해제</button>'
+        + '<button class="btn" data-no style="min-height:44px;margin-left:auto">닫기</button></div>';
       var re = function () { draw(); };
       body.querySelector("#aCity").onchange = function (e) { st.city = e.target.value; st.more = 40; re(); };
       body.querySelector("#aGrp").onchange = function (e) { st.grp = e.target.value; st.more = 40; re(); };
@@ -206,7 +212,18 @@
         else legacy(t) ? good() : fail();
       };
       body.querySelectorAll("[data-copy]").forEach(function (x) { x.onclick = function () { var s = all.find(function (y) { return y.id === x.getAttribute("data-copy"); }); if (s) copy(nm(s) + "\n" + link(s.id), "이 업체를 복사했어요"); }; });
-      body.querySelector("#aCopy").onclick = function () { if (!res.ok.length) return; var pick = res.ok.slice(0, 5); copy(pick.map(function (r) { return nm(r.s) + "\n" + link(r.s.id); }).join("\n\n"), pick.length + "곳 복사했어요"); };
+      // 복사할 업체 = 화면에 나온 순서대로, 필터 밖으로 밀린 선택은 뒤에 (필터를 바꿔도 선택은 유지)
+      var picked = function () { var a = vis.filter(function (id) { return st.sel.indexOf(id) >= 0; }); st.sel.forEach(function (id) { if (a.indexOf(id) < 0) a.push(id); }); return a.map(function (id) { return all.find(function (y) { return y.id === id; }); }).filter(Boolean); };
+      var upd = function () {
+        var n = st.sel.length, out = st.sel.filter(function (id) { return vis.indexOf(id) < 0; }).length, bt = body.querySelector("#aCopy");
+        bt.textContent = "📋 선택한 " + n + "곳 이름 · 링크 복사"; bt.disabled = !n; bt.style.opacity = n ? "" : ".5";
+        body.querySelector("#aSelLine").innerHTML = n ? "체크한 업체가 복사돼요 · <b>" + n + "곳 선택</b>" + (out ? " <span class=\"hint\" style=\"margin:0\">(지금 목록 밖 " + out + "곳 포함)</span>" : "") : '<span style="color:#b45309;font-weight:700">복사할 업체를 선택해 주세요</span>';
+      };
+      body.querySelectorAll("[data-sel]").forEach(function (x) { x.onchange = function () { var id = x.getAttribute("data-sel"); st.sel = x.checked ? (st.sel.indexOf(id) < 0 ? st.sel.concat([id]) : st.sel) : st.sel.filter(function (y) { return y !== id; }); upd(); }; });
+      body.querySelector("#aTop5").onclick = function () { st.sel = vis.slice(0, 5); body.querySelectorAll("[data-sel]").forEach(function (x) { x.checked = st.sel.indexOf(x.getAttribute("data-sel")) >= 0; }); upd(); };
+      body.querySelector("#aClr").onclick = function () { st.sel = []; body.querySelectorAll("[data-sel]").forEach(function (x) { x.checked = false; }); upd(); };
+      body.querySelector("#aCopy").onclick = function () { var pick = picked(); if (!pick.length) return; copy(pick.map(function (x) { return nm(x) + "\n" + link(x.id); }).join("\n\n"), pick.length + "곳 복사했어요"); };
+      upd();
       body.querySelector("[data-no]").onclick = function () { d.remove(); };
     };
     draw();
