@@ -148,8 +148,7 @@
         var p = document.createElement("div"); p.className = "fn-pop"; p.dataset.k = "ev"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "근거 글자 검색");
         p.innerHTML = '<div class="fn-q"><input type="search" placeholder="예: pickup · 픽업 · 카드" aria-label="근거 글자 검색" value="' + esc(st.ev) + '"></div><button type="button" class="fn-row fn-all"><span>전체 (검색 지우기)</span><em>' + list.length + "</em></button>";
         document.body.appendChild(p);
-        var r = btn.getBoundingClientRect(), w = p.offsetWidth;
-        p.style.left = Math.max(8, Math.min(r.left + scrollX - 12, scrollX + document.documentElement.clientWidth - w - 8)) + "px"; p.style.top = r.bottom + scrollY + 6 + "px";
+        fnPlace(p, btn);
         var q = p.querySelector("input"); q.oninput = function () { st.ev = q.value.trim(); st.page = 1; draw(); };
         p.querySelector(".fn-all").onclick = function () { q.value = ""; st.ev = ""; st.page = 1; draw(); };
         if (matchMedia("(pointer:fine)").matches) q.focus({ preventScroll: true });

@@ -434,6 +434,18 @@ const fnAny = sel => Object.keys(sel).some(k => fnOn(sel, k));
 const fnPass = (defs, sel, row) => Object.keys(sel).every(k => !fnOn(sel, k) || !defs[k] || defs[k].opts.some(o => sel[k].includes(o.v) && o.match(row)));
 const FN_ICON = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M.5 1h11L7.5 6v5l-3-1.6V6z"/></svg>`;
 const fnHead = (k, label, sel) => `<span class="fn-h">${label}<button type="button" class="fn-btn ${fnOn(sel, k) ? "on" : ""}" data-fn="${k}" aria-label="${label} 필터" aria-haspopup="dialog">${FN_ICON}</button></span>`;
+/* 필터 창 자리: 일반 표는 문서 기준(스크롤과 같이 움직임) · 창(모달) 안의 표는 화면 기준으로 띄워 창 위에 보이고 화면 밖으로 안 나가요 */
+function fnPlace(p, btn) {
+  const r = btn.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight, vw = document.documentElement.clientWidth, vh = innerHeight;
+  if (btn.closest(".overlay")) {
+    p.style.position = "fixed";
+    p.style.left = Math.max(8, Math.min(r.left - 12, vw - w - 8)) + "px";
+    p.style.top = Math.max(8, Math.min(r.bottom + 6, vh - h - 8)) + "px";
+  } else {
+    p.style.left = Math.max(8, Math.min(r.left + scrollX - 12, scrollX + vw - w - 8)) + "px";
+    p.style.top = r.bottom + scrollY + 6 + "px";
+  }
+}
 function fnClose() { const p = document.querySelector(".fn-pop"); if (p) p.remove(); }
 function fnOpen(btn, def, rows, cur, onChange) {
   const k = btn.dataset.fn, again = document.querySelector(".fn-pop");
@@ -445,9 +457,7 @@ function fnOpen(btn, def, rows, cur, onChange) {
     <button type="button" class="fn-row fn-all"><span>전체</span><em>${rows.length}</em></button>
     <div class="fn-list">${opts.map((o, i) => `<label class="fn-row"><input type="checkbox" data-i="${i}" ${sel.has(o.v) ? "checked" : ""}><span>${esc(o.label)}</span><em>${o.n}</em></label>`).join("") || `<p class="hint" style="padding:8px 14px">고를 값이 없어요</p>`}</div>`;
   document.body.appendChild(p);
-  const r = btn.getBoundingClientRect(), w = p.offsetWidth;
-  p.style.left = Math.max(8, Math.min(r.left + scrollX - 12, scrollX + document.documentElement.clientWidth - w - 8)) + "px";
-  p.style.top = r.bottom + scrollY + 6 + "px";
+  fnPlace(p, btn);
   const q = p.querySelector("input[type=search]");
   q.oninput = () => { const t = q.value.trim().toLowerCase(); p.querySelectorAll(".fn-list .fn-row").forEach(x => { x.hidden = !!t && !x.querySelector("span").textContent.toLowerCase().includes(t); }); };
   p.querySelector(".fn-all").onclick = () => { sel.clear(); p.querySelectorAll("[data-i]").forEach(x => { x.checked = false; }); onChange([]); };
