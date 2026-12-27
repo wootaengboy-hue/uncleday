@@ -2637,6 +2637,12 @@
         "title": "도시 6곳 추가 (빈증 · 껀터 · 하이퐁 · 무이네 · 닌빈 · 붕따우)",
         "status": "done",
         "memo": "도시 6곳 추가(cities.js · 모두 coming + auto): binhduong 빈증 · cantho 껀터 · haiphong 하이퐁 · muinephantiet 무이네·판티엣 · ninhbinh 닌빈 · vungtau 붕따우 · crawl.py 도시 판별 · 이름 13개 언어 · 공개 업체가 생기면 저절로 열림 · DB 변경 없음."
+    },
+    {
+        "date": "2026-12-28",
+        "title": "인증업체 노출 순서 직접 정하기",
+        "status": "done",
+        "memo": "업체 편집 '노출 순서' 숫자(shops.data.rank · 작은 숫자가 위 · 비우면 뒤)와 업체 목록 '🏅 노출 순서' 화면(도시·분야별 ▲▼ · 맨 위 · 저장 · 모두 지우기). 첫 화면 목록과 /s/ /c/ 정적 페이지에 적용, 지도 · 가까운 순은 거리 기준 그대로. DB 변경 없음."
     }
   ]
 }

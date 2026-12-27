@@ -1103,6 +1103,7 @@ textarea.ed-ta:focus{overflow:auto}
 #nExWrap { display: grid; gap: 4px; }
 .loc-box { border: 1px dashed #C45100; border-radius: 10px; padding: 8px 12px; background: #fffaf4; margin-top: 6px; }
 .loc-box summary { cursor: pointer; font-weight: 700; }
+.rk-sel{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.rk-sel select{padding:7px 8px;border:1px solid var(--line);border-radius:8px}.rk-list{display:grid;gap:6px;max-height:52vh;overflow:auto;margin:8px 0}.rk-row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.rk-row.pick{border-color:#E3C26A;background:#FFFBEE}.rk-n{width:26px;text-align:center;color:var(--muted,#5b6676)}.rk-nm{flex:1;min-width:0}.rk-nm small{display:block;color:var(--muted,#5b6676)}.rk-act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:640px){.rk-row{flex-wrap:wrap}.rk-act{width:100%;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1166,6 +1167,7 @@ textarea.ed-ta:focus{overflow:auto}
       <button class="btn main" id="addBtn">＋ 새 업체 등록</button>
       <button class="btn" id="catImgBtn">🖼 카테고리 사진</button>
       <button class="btn" id="ctTplBtn">📄 계약서 양식</button>
+      <button class="btn" id="rankBtn">🏅 노출 순서</button>
       <button class="btn" id="csvBtn">📤 엑셀(CSV) 일괄 업로드</button>
       <button class="btn" id="tplBtn">📄 업로드 양식 받기</button>
       <button class="btn" id="expBtn">⬇ 전체 목록 내보내기</button>
@@ -1203,7 +1205,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-notes.js?v=20261111b"></script>
 <script src="md-lite.js?v=20261202a"></script>
 <script src="staff-contact.js?v=20261229d"></script>
-<script src="admin-shops.js?v=20261231a"></script>
+<script src="admin-shops.js?v=20261231b"></script>
 <script src="admin-editor.js?v=20261216a"></script>
 <script src="admin-shopsel.js?v=20261225a"></script>
 <script src="admin-work.js?v=20261228a"></script>
@@ -1213,6 +1215,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-resv.js?v=20261231a"></script>
 <script src="admin-sreq.js?v=20261230d"></script>
 <script src="admin-lsettle.js?v=20261230a"></script>
+<script src="admin-rank.js?v=20261231a"></script>
 <script src="admin-ai.js?v=20261126c"></script>
 <script src="admin-chat.js?v=20261227h"></script>
 <script src="admin-portal.js?v=20261227c"></script>

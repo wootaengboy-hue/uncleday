@@ -291,7 +291,14 @@ GROUPS = [("spabody", "마사지 · 스파", "Massage & spa"), ("beauty", "피�
 def grp(shop): c = cats.get(shop.get("cat"), {}); return c.get("id") or "beauty"
 # ⭐ 엉클 강추 등급 (shops.data.pick) — 목록 정렬: 강추 → 인증(best) → 나머지(기존 순서) · 배지 문구는 i18n.js 의 pickBadge 와 같게
 PICK_T = {"ko": "엉클 강추", "en": "Uncle's Pick", "vi": "Uncle chọn", "ja": "おすすめ", "zh": "大叔推荐", "zh-TW": "大叔推薦", "ru": "Выбор Uncle", "fr": "Coup de cœur", "de": "Uncle-Tipp", "es": "Favorito de Uncle", "hi": "अंकल की पसंद", "th": "แนะนำโดย Uncle", "id": "Pilihan Uncle"}
-def tier_key(x): return (not x.get("pick"), not x.get("best"))
+def _rk(x):   # 🏅 노출 순서 (data.rank · 작은 숫자가 위 · 비우면 뒤)
+    try:
+        v = float(x.get("rank")); return v if v == v and abs(v) != float("inf") else 1e9
+    except (TypeError, ValueError): return 1e9
+_CATW = {"skin": 0, "derma": 1, "surgery": 2, "dental": 3, "nail": 4, "hair": 5, "body": 6, "package": 7}   # 첫 화면의 분야 순서와 같아요 (app.js CAT_ORDER)
+def tier_key(x):   # 강추 → 인증 → 노출 순서(분야 순서 → 숫자) → (같으면 DB 순서)
+    r = _rk(x); ranked = 0 if r < 1e9 else 1
+    return (not x.get("pick"), r if x.get("pick") else 0, not x.get("best"), ranked, _CATW.get(x.get("cat"), 0) if not ranked else 0, r)
 def pk_cls(x): return " pick" if x.get("pick") else ""
 def pk_tag(x, L="ko"): return f'<span class="pk">★ {esc(PICK_T.get(L, PICK_T["en"]))}</span>' if x.get("pick") else ""
 HUB_CSS = """:root{--green:#116241;--green-t:#E5F0EA;--orange:#FD6A00;--orange-btn:#F06000;--orange-btn-d:#D95700;--orange-s:#C45100;--orange-s-d:#A84400;--navy:#0E2843;--sand:#F4EAD8;--cream:#FFF8E8;--line:#EEE2CB;--sub:#5b6676}
