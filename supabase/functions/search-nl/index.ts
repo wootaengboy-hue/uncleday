@@ -93,14 +93,15 @@ if (import.meta.main) {
         body: JSON.stringify({ model: MODEL, max_tokens: 200, system: sys, messages: [{ role: "user", content: user }] }),
       });
       clearTimeout(to);
-      if (!r.ok) return new Response(JSON.stringify({ ok: false, reason: "err" }), { headers: h });
+      if (!r.ok) { const et = (await r.text().catch(() => "")).slice(0, 160); console.error("anthropic", r.status, et); return new Response(JSON.stringify({ ok: false, reason: "err", why: "anthropic " + r.status }), { headers: h }); }
       const j = await r.json();
       await logUse(MODEL, j.usage);
       const txt = (j.content || []).map((c: any) => c.text || "").join("");
       const f = sanitize(parseJson(txt), vc.map((x) => x[0]), vk.map((x) => x[0]));
       return new Response(JSON.stringify({ ok: true, f }), { headers: h });
-    } catch {
-      return new Response(JSON.stringify({ ok: false, reason: "err" }), { headers: h });
+    } catch (e) {
+      console.error("search-nl", String(e).slice(0, 200));
+      return new Response(JSON.stringify({ ok: false, reason: "err", why: String(e).slice(0, 80) }), { headers: h });
     }
   });
 }
