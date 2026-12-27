@@ -431,6 +431,7 @@
   async function init() {
     document.title = t("title") + " | " + (L === "ko" ? "엉클데이 Uncle Day" : "Uncle Day");
     $("taTitle").textContent = t("title"); $("taWarn").textContent = "⚠️ " + t("warn"); $("taSub").textContent = t("sub"); $("taPick").textContent = t("pickCard"); $("taPrev").setAttribute("aria-label", t("prev")); $("taNext").setAttribute("aria-label", t("next"));
+    { const A = {"ko": "ATM에서 카드로 현금을 뽑는 여행자", "en": "A traveler withdrawing cash from an ATM with a card", "vi": "Du khách dùng thẻ rút tiền mặt tại cây ATM", "ja": "ATMでカードを使って現金を引き出す旅行者", "zh": "游客在ATM机上刷卡取现金", "zh-tw": "旅客在ATM上用卡片提領現金", "ru": "Путешественница снимает наличные в банкомате по карте", "fr": "Une voyageuse retire de l'argent à un distributeur avec sa carte", "de": "Reisende hebt mit der Karte Bargeld am Geldautomaten ab", "es": "Una viajera saca efectivo de un cajero automático con su tarjeta", "hi": "एटीएम से कार्ड द्वारा नकद निकालती यात्री", "th": "นักท่องเที่ยวใช้บัตรกดเงินสดจากตู้ ATM", "id": "Wisatawan menarik uang tunai dari ATM dengan kartu"}, h = $("taHero"); if (h) h.alt = A[lang] || A[String(lang).toLowerCase()] || A.en; }
     $("taNear").textContent = t("near"); $("taIntroH").textContent = t("introH"); $("taIntroP").textContent = t("introP"); $("taOsm").textContent = t("osm");
     try {
       [M, D] = await Promise.all([fetch("/data/atm-matrix.json").then(r => r.json()), fetch("/data/atm-vn.json").then(r => r.json())]);

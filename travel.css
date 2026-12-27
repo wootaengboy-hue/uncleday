@@ -139,6 +139,8 @@ a.tg-card:hover { border-color: #b9c4d0; }
 .ta-how-pw, .ta-how-none { margin: 0; font-size: 12.5px; line-height: 1.5; color: #5f6b78; }
 
 /* 상단 안내 · 은행 골라 보기 · 걸어서 · 차로 · 차 부르기 */
+.ta-hero { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0 0 14px; border-radius: 16px; background: #EAF3F0; }
+@media (max-width: 480px) { .ta-hero { aspect-ratio: 2 / 1; margin-bottom: 12px; } }
 .ta-warn { margin: 0 0 14px; padding: 12px 14px; border: 1.5px solid #E8B64A; border-radius: 12px; background: #FFF3D1; font-size: 14.5px; font-weight: 700; line-height: 1.55; color: #5a4100; }
 .ta-bankpick h3 { margin: 6px 0 6px; font-size: 15px; }
 .bp-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
