@@ -110,7 +110,7 @@ if (import.meta.main) {
       await logUse(MODEL, j.usage);
       const txt = (j.content || []).map((c: any) => c.text || "").join("");
       const f = sanitize(parseJson(txt), vc.map((x) => x[0]), vk.map((x) => x[0]));
-      return new Response(JSON.stringify({ ok: true, f }), { headers: h });
+      return new Response(JSON.stringify(b?.debug === true ? { ok: true, f, raw: txt.slice(0, 300) } : { ok: true, f }), { headers: h });
     } catch (e) {
       console.error("search-nl", String(e).slice(0, 200));
       return new Response(JSON.stringify({ ok: false, reason: "err", why: String(e).slice(0, 80) }), { headers: h });
