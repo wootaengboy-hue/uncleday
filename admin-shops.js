@@ -211,8 +211,8 @@ function clientPage(f) {
     (!f.city || s.city === f.city) && (!f.cat || s.cat === f.cat) &&
     (!f.st || (f.st === "review" ? needsReview(s) : f.st === "hidden" ? !isPub(s) : f.st === "norate" ? !rateOf(s.id) : (f.st === "ok") === isOk(s))) &&
     (!q || (s.id + JSON.stringify(s.name) + JSON.stringify(s.tags)).toLowerCase().includes(q)));
-  const base = list.slice(), gc = Object.fromEntries(GAP_KEYS.map(([k]) => [k, 0])); base.forEach(s => shopGaps(s).forEach(k => gc[k]++));
   if (f.gaps && f.gaps.length) { const keep = list.filter(s => { const g = shopGaps(s); return f.gaps.every(k => g.includes(k)); }); list.length = 0; list.push(...keep); }
+  const gc = Object.fromEntries(GAP_KEYS.map(([k]) => [k, 0])); list.forEach(s => shopGaps(s).forEach(k => gc[k]++));   // 칩 숫자: 지금 보이는 목록 안에서 센 값
   if (by[f.sort]) list.sort(by[f.sort]);
   const ok = shops.filter(isOk).length;
   const rows = list.slice(f.offset, f.offset + f.limit).map(s => ({

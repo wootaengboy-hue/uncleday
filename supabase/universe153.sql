@@ -57,7 +57,10 @@ begin
              case p_sort when 'city' then data ->> 'city' end, case p_sort when 'cat' then data ->> 'cat' end,
              case p_sort when 'rate' then rate end desc nulls last, sort, id) as rn from f),
   pg as (select * from pg0 where rn > off and rn <= off + lim)
-  select (select n from c), coalesce(jsonb_agg(jsonb_build_object(
+  select (select n from c), (select jsonb_build_object(
+      'hours', count(*) filter (where 'hours' = any(gp)), 'langs', count(*) filter (where 'langs' = any(gp)), 'geo', count(*) filter (where 'geo' = any(gp)),
+      'menu', count(*) filter (where 'menu' = any(gp)), 'price', count(*) filter (where 'price' = any(gp)), 'addr', count(*) filter (where 'addr' = any(gp)),
+      'feat', count(*) filter (where 'feat' = any(gp))) from f), coalesce(jsonb_agg(jsonb_build_object(
       'id', pg.id, 'published', pg.published, 'rate', pg.rate, 'name', pg.data -> 'name', 'cat', pg.data ->> 'cat', 'city', pg.data ->> 'city',
       'img', pg.data ->> 'img', 'imgPos', pg.data ->> 'imgPos', 'best', coalesce((pg.data ->> 'best')::boolean, false),
       'verified', (pg.data -> 'verified') is distinct from 'false'::jsonb,
@@ -68,21 +71,8 @@ begin
       'low', (select coalesce(jsonb_agg(jsonb_build_object('n', coalesce(m -> 'name' ->> 'ko', m -> 'name' ->> 'en', ''), 'p', (m ->> 'price')::numeric)), '[]'::jsonb)
               from jsonb_array_elements(case when jsonb_typeof(pg.data -> 'menu') = 'array' then pg.data -> 'menu' else '[]'::jsonb end) m
               where (m ->> 'price') ~ '^[0-9]+(\.[0-9]+)?$' and (m ->> 'price')::numeric > 0 and (m ->> 'price')::numeric < 10000)
-    ) order by pg.rn), '[]'::jsonb) into total, rows from pg;
-  -- 칩 숫자: 위의 도시 · 분야 · 상태 · 검색어 조건 안에서, 정보가 비어 있는 업체 수
-  select jsonb_build_object(
-      'hours', count(*) filter (where 'hours' = any(gp)), 'langs', count(*) filter (where 'langs' = any(gp)), 'geo', count(*) filter (where 'geo' = any(gp)),
-      'menu', count(*) filter (where 'menu' = any(gp)), 'price', count(*) filter (where 'price' = any(gp)), 'addr', count(*) filter (where 'addr' = any(gp)),
-      'feat', count(*) filter (where 'feat' = any(gp))) into gaps_j
-    from (select public.shop_gaps(s.data) as gp from shops s left join shop_private sp on sp.shop_id = s.id
-          where (coalesce(p_city, '') = '' or s.data ->> 'city' = p_city) and (coalesce(p_cat, '') = '' or s.data ->> 'cat' = p_cat)
-            and (q = '' or lower(s.id || ' ' || (s.data -> 'name')::text || ' ' || coalesce((s.data -> 'tags')::text, '')) like pat)
-            and (coalesce(p_status, '') = ''
-              or (p_status = 'review' and jsonb_typeof(s.data -> 'review') = 'array' and jsonb_array_length(s.data -> 'review') > 0)
-              or (p_status = 'hidden' and s.published = false)
-              or (p_status = 'norate' and coalesce(sp.commission_rate, 0) = 0)
-              or (p_status = 'ok' and (s.data -> 'verified') is distinct from 'false'::jsonb)
-              or (p_status = 'wait' and (s.data -> 'verified') is not distinct from 'false'::jsonb))) z;
+    ) order by pg.rn), '[]'::jsonb) into total, gaps_j, rows from pg;
+  -- 칩 숫자(gaps_j): 지금 보이는 목록(도시 · 분야 · 상태 · 검색어 + 켜 둔 칩) 안에서 그 정보가 비어 있는 업체 수 → 칩을 더 켜면 남는 수
   select jsonb_build_object('all', count(*), 'ok', count(*) filter (where (data -> 'verified') is distinct from 'false'::jsonb),
     'review', count(*) filter (where jsonb_typeof(data -> 'review') = 'array' and jsonb_array_length(data -> 'review') > 0), 'gaps', gaps_j) into st from shops;
   return jsonb_build_object('total', total, 'rows', rows, 'stats', st, 'limit', lim, 'offset', off);
