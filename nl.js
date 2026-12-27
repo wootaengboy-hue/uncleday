@@ -8,7 +8,7 @@
   let busy = false, prev = null, found = null, msg = "";
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dev = () => { try { let v = localStorage.getItem("ud_dev"); if (!v) { v = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem("ud_dev", v); } return v; } catch (e) { return "d" + Math.random().toString(36).slice(2) + "xxxxxxxx"; } };
-  const long = q => q.length >= 10 || q.split(/\s+/).filter(Boolean).length >= 3;
+  const hint = document.createElement("div"); hint.id = "nlHint"; hint.className = "nl-fhint"; hint.hidden = true; document.body.appendChild(hint);
   const vocab = () => ({
     cities: CITIES.filter(c => cityState(c.id) === "active").map(c => [c.id, [c.name.ko, c.name.en].filter(Boolean).join(" / ")]),
     cats: CATEGORIES.map(c => [c.id, ((c.name && c.name.en) || "") + " — " + ((c.desc && c.desc.en) || "")]),
@@ -26,9 +26,10 @@
   }
   function draw() {
     const q = inp.value.trim();
-    const wantBtn = !found && !msg && (busy || long(q));
-    bar.hidden = !wantBtn;
-    bar.innerHTML = wantBtn ? `<button type="button" class="nl-btn" id="nlGo" title="${esc(ui("nl_hint"))}" ${busy ? "disabled" : ""}>${busy ? ui("nl_busy") : ui("nl_btn")}</button>` : "";
+    const wantBtn = !found && !msg && (busy || q.length >= 2);
+    bar.hidden = !wantBtn; hint.hidden = !wantBtn;
+    bar.innerHTML = wantBtn ? `<button type="button" class="nl-go" id="nlGo" aria-label="${esc(ui("nl_aria"))}" title="${esc(ui("nl_aria"))}" ${busy ? 'disabled aria-busy="true"' : ""}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
+    hint.textContent = wantBtn ? ui("nl_hint") : "";
     place();
     const show = found || msg;
     box.hidden = !show;
@@ -48,13 +49,14 @@
   // 버튼은 검색창 안쪽 오른쪽 끝에 붙여요 (검색창이 머리글에 있어 위치를 재서 맞춰요)
   function place() {
     const r = inp.getBoundingClientRect();
-    if (bar.hidden || !r.width || !r.height) { inp.style.paddingRight = ""; if (!r.width) bar.style.visibility = "hidden"; return; }
-    bar.style.visibility = "";
-    const bh = Math.max(26, Math.min(36, r.height - 8)), bw = bar.offsetWidth;
-    bar.style.height = bh + "px";
+    if (bar.hidden || !r.width || !r.height) { inp.style.paddingRight = ""; hint.style.visibility = bar.style.visibility = r.width ? "" : "hidden"; return; }
+    bar.style.visibility = hint.style.visibility = "";
+    const bh = Math.max(30, Math.min(38, r.height - 4)), bw = bh;
+    bar.style.width = bw + "px"; bar.style.height = bh + "px";
     bar.style.top = Math.round(r.top + (r.height - bh) / 2) + "px";
-    bar.style.left = Math.round(r.right - 38 - bw) + "px";
-    inp.style.paddingRight = (bw + 46) + "px";
+    bar.style.left = Math.round(r.right - 6 - bw) + "px";
+    inp.style.paddingRight = (bw + 14) + "px";
+    hint.style.top = Math.round(r.bottom + 2) + "px"; hint.style.left = Math.round(r.left + 6) + "px"; hint.style.width = Math.round(r.width - 12) + "px";
   }
   let pt = 0; const pl = () => { if (!pt) pt = requestAnimationFrame(() => { pt = 0; place(); }); };
   addEventListener("scroll", pl, { passive: true }); addEventListener("resize", pl);
@@ -85,7 +87,7 @@
     if (city) state.city = city;
     if (cat) state.cat = cat;
     if (feat.length) state.feat = feat;
-    state.ko = ko; state.q = q; inp.value = q;
+    state.ko = ko; state.q = q; inp.value = q; window.NL_Q = q;
     found = { city, cat, feat, ko, q, skip: f.skip || [] };
     redraw();
   }
@@ -103,6 +105,7 @@
     if (prev) { state.city = prev.city; state.cat = prev.cat; state.feat = prev.feat; state.ko = prev.ko; state.q = prev.q; inp.value = prev.q; }
     found = null; prev = null; msg = ""; redraw(); draw();
   }
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229 && !busy && !found && inp.value.trim().length >= 2) { e.preventDefault(); run(); } });
   inp.addEventListener("input", () => { if (found) { found = null; prev = null; } msg = ""; draw(); });
   draw();
 })();

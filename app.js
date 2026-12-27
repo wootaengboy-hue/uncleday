@@ -130,6 +130,8 @@ function missLater(q) {
   clearTimeout(missT);
   missT = setTimeout(() => {   // 다 친 다음(1.5초 멈춤)에 한 번만
     const w = String(q || "").trim().toLowerCase(); if (w.length < 2 || w === missLast || state.q.trim().toLowerCase() !== w) return;
+    // 문장처럼 긴 글(10자 이상 · 3단어 이상)이나 AI 문장 검색에서 나온 말은 '못 찾은 검색어'로 남기지 않아요 (AI 검색 안내의 '저장하지 않아요'가 사실이 되게)
+    if (w.length >= 10 || w.split(/\s+/).length >= 3 || w === String(window.NL_Q || "").toLowerCase()) return;
     missLast = w; if (typeof LIVE !== "undefined" && LIVE.on && !LIVE.bot) LIVE.rpc("search_miss", { q: w, lg: typeof lang !== "undefined" ? lang : "" }).catch(() => {});
   }, 1500);
 }
