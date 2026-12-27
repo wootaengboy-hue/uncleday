@@ -2481,6 +2481,12 @@
       "title": "ATM 찾기 페이지 대표 이미지",
       "status": "done",
       "memo": "images/atm-hero.webp(1200x675 · 114KB) · 제목 · 부제 아래 노란 주의 안내 위 · 16:9 · 모서리 16px · 480px 이하는 2:1 로 낮춰 카드 고르기가 화면 안에 보임 · width/height · 지연 로딩 없음(fetchpriority high) · alt 13개 언어(travel-atm.js) · og:image 는 그대로 · 이미지 속 읽히는 은행 로고 없음 · travel.css 20261228b · travel-atm.js 20261228a · DB 변경 없음"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "지원 항목 채우기: 머리글 깔때기 필터 · 전체 선택 · 적용 확인창",
+      "status": "done",
+      "memo": "admin-featfill.js · 업체(입점 확인/미입점 · 도시 · 업체 이름) · 항목 · 후보(있음/없음/대표 메뉴) 깔때기(예약관리 fnHead/fnOpen/fnPass 재사용) + 근거 글자 검색 · 건수 'N건 중 M건' · 필터 N개 적용 중 · 전체 해제 · 맨 위 체크박스는 걸러진 줄만(없음 제외) · 선택은 필터를 바꿔도 유지 · N곳 선택됨 · 확인창에 N건 · 되돌릴 수 있어요 · 없음 줄 따로 표시 · 표 가로 스크롤 · 깔때기 44px · admin.html UD_V admin-featfill 20261231d · DB 변경 없음"
     }
   ]
 }
