@@ -112,7 +112,8 @@
   /* ===== 화면 ===== */
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var nm = function (s) { return (s.name && (s.name.ko || s.name.en)) || s.id; };
-  var link = function (id) { return "https://www.uncleday.com/#/shop/" + encodeURIComponent(id); };
+  /* 카톡 · 메신저가 미리보기(사진 · 이름)를 읽으려면 og 태그가 있는 업체 전용 페이지 /s/<아이디>/ 여야 해요 (# 주소는 첫 화면 미리보기로 나와요) · 입점 확인 · 준비 중 업체 모두 자동 생성 · 관리자는 한국어 화면이라 한국어 주소 (지도 카드 pageUrl 의 ko 규칙과 같음) */
+  var link = function (id) { return "https://www.uncleday.com/s/" + encodeURIComponent(id) + "/"; };
   var money = function (n) { n = +n; return n >= 1e6 ? "₫" + (n / 1e6).toFixed(n % 1e6 ? 1 : 0).replace(/\.0$/, "") + "M" : "₫" + Math.round(n / 1000) + "K"; };
   var today = function () { return typeof vnToday === "function" ? vnToday() : new Date().toISOString().slice(0, 10); };
 
