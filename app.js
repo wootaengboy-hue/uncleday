@@ -273,7 +273,8 @@ $("search").oninput = e => { state.q = e.target.value.trim(); if (!$("detail").h
   // 얇은 머리글에서 검색하면 결과 제목이 바로 아래에 오게
   if (HD.classList.contains("slim")) scrollTo(0, $("shopTitle").getBoundingClientRect().top + scrollY - HD.offsetHeight - 8); };
 
-$("steps").innerHTML = STEPS.map(s => `<div class="card"><div class="big">${s.icon}</div><b>${tx(s.title)}</b><p>${tx(s.desc)}</p></div>`).join("");
+const STEP_SVG = ['<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>','<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/>','<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.9z"/>'];
+$("steps").innerHTML = STEPS.map((s, i) => `<div class="card step"><span class="st-no">0${i + 1}</span><div class="big" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${STEP_SVG[i] || ""}</svg></div><b>${tx(s.title).replace(/^\d+\.\s*/, "")}</b><p>${tx(s.desc)}</p></div>`).join("");
 // 이용 후기: 업체별로 게시된 후기 중 최신 6개 (없으면 칸을 숨겨요)
 function drawReviews() {
   const allRevs = SHOPS.flatMap(s => (s.userReviews || []).map(r => ({ ...r, shop: s })))
