@@ -119,7 +119,9 @@
     document.body.appendChild(d);
     var body = d.querySelector("#ffBody"), close = function () { d.remove(); };
     try {
-      var rows = await fetchAll(function () { return sb.from("shops").select("id,published,data").order("id"); });
+      var fr0 = await fetchAll(function () { return sb.from("shops").select("id,published,data").order("id"); });
+      if (fr0.error) throw fr0.error;
+      var rows = fr0.data || [];
       var list = [], total = rows.length;
       rows.forEach(function (r) { var s = r.data || {}; scanShop(s).forEach(function (c) { c.shop = r.id; c.pub = r.published !== false; c.shopName = (s.name && (s.name.ko || s.name.en)) || r.id; c.on = false; list.push(c); }); });
       var shopsWith = new Set(list.map(function (c) { return c.shop; })).size;
