@@ -836,7 +836,7 @@ refineUI("th", {"nl_noname": "ไม่พบร้านชื่อนี้ �
 refineUI("id", {"nl_noname": "Tidak ada tempat dengan nama itu. Coba cari dengan kalimat?", "nl_ask": "Cari dengan kalimat"});
 
 /* 첫 화면 검색창: AI 가 찾는 동안에만 보이는 한 줄 · 실패 안내 (12/28 · 시간을 약속하는 말 없음) */
-UI_PIN.push("nl_busy", "nl_fail");
+UI_PIN.push("nl_busy", "nl_busy_s", "nl_fail");
 refineUI("ko", {"nl_busy": "엉클AI가 찾고 있어요", "nl_fail": "지금은 찾지 못했어요. 다시 시도해 주세요"});
 refineUI("en", {"nl_busy": "Uncle AI is searching", "nl_fail": "Couldn't find results right now. Please try again"});
 refineUI("vi", {"nl_busy": "Uncle AI đang tìm", "nl_fail": "Hiện chưa tìm được. Vui lòng thử lại"});
@@ -850,3 +850,6 @@ refineUI("es", {"nl_busy": "Uncle AI está buscando", "nl_fail": "Ahora no se pu
 refineUI("hi", {"nl_busy": "Uncle AI खोज रहा है", "nl_fail": "अभी खोज नहीं हो सकी। कृपया फिर से कोशिश करें"});
 refineUI("th", {"nl_busy": "Uncle AI กำลังค้นหา", "nl_fail": "ตอนนี้ค้นหาไม่ได้ กรุณาลองอีกครั้ง"});
 refineUI("id", {"nl_busy": "Uncle AI sedang mencari", "nl_fail": "Saat ini tidak dapat mencari. Silakan coba lagi"});
+// 좁은 화면용 짧은 안내 (검색창 안 · 입력한 글이 우선일 때)
+["en", "vi", "ja", "zh", "zh-TW", "ru", "fr", "de", "es", "hi", "th", "id"].forEach(function (l) { refineUI(l, { "nl_busy_s": "✦ Uncle AI" }); });
+refineUI("ko", { "nl_busy_s": "✦ 엉클AI" });

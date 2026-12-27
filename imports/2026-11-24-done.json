@@ -2541,6 +2541,12 @@
         "title": "share-previews 충돌 실패 고침: 최신 main 으로 체크아웃 · 충돌 시 다시 만들어 올리기",
         "status": "done",
         "memo": "원인 = 줄 서서 시작한 실행이 푸시 당시(c4c3eb9) 옛 파일로 만들어, 먼저 끝난 다른 실행의 c/danang/** 결과와 겹침. 고침: checkout ref main · 생성 파일만 충돌이면 버리고 최신에서 share-build 재실행(최대 3번) · 사람 파일 충돌은 실패 + 파일 이름 요약 · 시간 제한 45분. tools/bot-push.sh · bot-stage.sh · bot-rebuild.sh · share-pages.yml"
+    },
+    {
+        "date": "2026-12-28",
+        "title": "첫 화면 검색창: AI 안내를 검색창 안 오른쪽(✕ 왼쪽)으로",
+        "status": "done",
+        "memo": "AI 대상 입력일 때만 '엉클AI가 찾고 있어요'(주황 12px) · 처리 중 점 3개 · 이름 검색은 안 보임 · 모자라면 '✦ 엉클AI' → 숨김 · 입력 글자 영역 보호(padding-right) · 브라우저 ✕ 는 안내 글 오른쪽으로 이동 · nl_busy_s 13개 언어 · nl.js style.css i18n.js"
     }
   ]
 }

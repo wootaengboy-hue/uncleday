@@ -26,7 +26,10 @@
   };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dev = () => { try { let v = localStorage.getItem("ud_dev"); if (!v) { v = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem("ud_dev", v); } return v; } catch (e) { return "d" + Math.random().toString(36).slice(2) + "xxxxxxxx"; } };
-  const hint = document.createElement("div"); hint.id = "nlHint"; hint.className = "nl-fhint"; hint.hidden = true; document.body.appendChild(hint);
+  // 검색창 안쪽 오른쪽(✕ 왼쪽)에 붙는 작은 글: AI 대상 입력일 때 "엉클AI가 찾고 있어요" · AI 를 부르는 동안은 점 3개가 깜빡여요 (자리는 늘 같아 흔들리지 않아요)
+  const hint = document.createElement("div"); hint.id = "nlHint"; hint.className = "nl-fhint"; hint.hidden = true; hint.setAttribute("role", "status");
+  hint.innerHTML = '<span class="nl-t"></span><i class="nl-d" aria-hidden="true"><b></b><b></b><b></b></i>'; document.body.appendChild(hint);
+  const hintT = hint.firstChild;
   const vocab = () => ({
     cities: CITIES.filter(c => cityState(c.id) === "active").map(c => [c.id, [c.name.ko, c.name.en].filter(Boolean).join(" / ")]),
     cats: CATEGORIES.map(c => [c.id, ((c.name && c.name.en) || "") + " — " + ((c.desc && c.desc.en) || "")]),
@@ -45,10 +48,10 @@
   function draw() {
     const q = inp.value.trim();
     const wantBtn = !found && !msg && (busy || q.length >= 2);
-    const aiHint = busy;   // 안내는 AI 가 찾는 동안에만 (이름 검색 · 입력 중 · 결과가 나온 뒤에는 숨김)
+    const aiHint = wantBtn && (busy || modeOf(q) === "ai");   // AI 대상 입력일 때만 (업체 이름 검색 · 결과가 나온 뒤에는 숨김)
     bar.hidden = !wantBtn; hint.hidden = !aiHint;
+    if (busy) hint.setAttribute("data-busy", ""); else hint.removeAttribute("data-busy");
     bar.innerHTML = wantBtn ? `<button type="button" class="nl-go" id="nlGo" aria-label="${esc(ui("nl_aria"))}" title="${esc(ui("nl_aria"))}" ${busy ? 'disabled aria-busy="true"' : ""}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
-    hint.textContent = aiHint ? ui("nl_busy") : "";
     place();
     const show = found || msg;
     box.hidden = !show;
@@ -69,14 +72,30 @@
   // 버튼은 검색창 안쪽 오른쪽 끝에 붙여요 (검색창이 머리글에 있어 위치를 재서 맞춰요)
   function place() {
     const r = inp.getBoundingClientRect();
-    if (bar.hidden || !r.width || !r.height) { inp.style.paddingRight = ""; hint.style.visibility = bar.style.visibility = r.width ? "" : "hidden"; return; }
+    if (bar.hidden || !r.width || !r.height) { inp.style.paddingRight = ""; inp.style.removeProperty("--nl-shift"); hint.style.visibility = bar.style.visibility = r.width ? "" : "hidden"; return; }
     bar.style.visibility = hint.style.visibility = "";
     const bh = Math.max(30, Math.min(38, r.height - 4)), bw = bh;
     bar.style.width = bw + "px"; bar.style.height = bh + "px";
     bar.style.top = Math.round(r.top + (r.height - bh) / 2) + "px";
     bar.style.left = Math.round(r.right - 6 - bw) + "px";
     inp.style.paddingRight = (bw + 14) + "px";
-    hint.style.top = Math.round(r.bottom + 2) + "px"; hint.style.left = Math.round(r.left + 6) + "px"; hint.style.width = Math.round(r.width - 12) + "px";
+    // 안내 글: 버튼 왼쪽 · 브라우저 ✕(약 24px) 왼쪽 빈 곳 · 입력한 글이 우선 → 자리가 모자라면 짧은 형태("✦ 엉클AI") → 그래도 모자라면 숨김
+    inp.style.removeProperty("--nl-shift");
+    if (hint.hidden) return;
+    const MIN_TEXT = 130, X_W = 24, GAP = 8;
+    const avail = r.width - 14 - (bw + 14) - X_W - GAP - MIN_TEXT;   // 안내 글에 쓸 수 있는 폭
+    let shown = "";
+    for (const k of ["nl_busy", "nl_busy_s"]) { hintT.textContent = ui(k); hint.style.visibility = "hidden"; hint.style.left = "0px"; if (hint.offsetWidth <= avail) { shown = k; break; } }
+    if (!shown) { hint.style.visibility = "hidden"; hintT.textContent = ""; return; }
+    const hw = hint.offsetWidth, hh = Math.min(r.height, 38);
+    hint.style.visibility = ""; hint.style.height = hh + "px";
+    hint.style.top = Math.round(r.top + (r.height - hh) / 2) + "px";
+    hint.style.left = Math.round(r.right - 6 - bw - X_W - hw) + "px";
+    inp.style.paddingRight = Math.round(bw + 14 + X_W + hw + GAP) + "px";
+    // 브라우저 ✕ 는 글자 칸 오른쪽 끝에 있어서, 안내 글 오른쪽(버튼 바로 왼쪽 4px)으로 밀어요
+    const cr = r.right - (parseFloat(getComputedStyle(inp).borderRightWidth) || 0) - (bw + 14 + X_W + hw + GAP);
+    inp.style.setProperty("--nl-shift", Math.max(0, Math.round(r.right - 6 - bw - 4 - cr)) + "px");
+    hint.setAttribute("aria-label", ui("nl_busy"));
   }
   let pt = 0; const pl = () => { if (!pt) pt = requestAnimationFrame(() => { pt = 0; place(); }); };
   addEventListener("scroll", pl, { passive: true }); addEventListener("resize", pl);
