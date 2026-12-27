@@ -30,10 +30,19 @@ export function sanitize(raw: any, cities: string[], cats: string[]) {
   return { city, cat, feat, ko, q, skip };
 }
 
-function parseJson(t: string) {
-  const m = t.match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try { return JSON.parse(m[0]); } catch { return null; }
+export function parseJson(t: string) {
+  // 첫 '{' 에서 짝이 맞는 '}' 까지만 읽어요 (뒤에 설명 글이 붙어도 괜찮게)
+  const a = t.indexOf("{");
+  if (a < 0) return null;
+  let d = 0, inS = false, esc = false;
+  for (let i = a; i < t.length; i++) {
+    const c = t[i];
+    if (inS) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') inS = false; continue; }
+    if (c === '"') inS = true;
+    else if (c === "{") d++;
+    else if (c === "}") { d--; if (d === 0) { try { return JSON.parse(t.slice(a, i + 1)); } catch { return null; } } }
+  }
+  return null;
 }
 
 async function logUse(model: string, usage: any) {
