@@ -1097,10 +1097,28 @@ function newBooking(pre = {}) {
 /* ===== 정산 ===== */
 let setMonth = null;
 // 정산서 옆 '같은 그룹' 표시 (그룹 계약 업체 · 정산은 업체 단위 그대로) · 그룹 정보를 처음 한 번만 불러와요
-function cgTagS(id) { return typeof cgTag === "function" ? cgTag(id) : ""; }
+function cgTagS(id) { return (typeof cgTag === "function" ? cgTag(id) : "") + ctTagS(id); }
+// 계약을 마친 업체 표시 (정산 화면) — 전자서명 완료(🧪 테스트 제외 · 그룹 계약은 적용 업체까지) 또는 '서명 받음으로 표시'한 업체 · 관리자만 읽어요
+let CT_OK = null;
+async function ctLoad() {
+  try {
+    const [c, cs] = await Promise.all([
+      sb.from("contracts").select("id,shop_id,signed_at,is_test").not("signed_at", "is", null).eq("is_test", false).limit(3000),
+      sb.from("contract_shops").select("contract_id,shop_id").limit(8000)]);
+    const set = new Set(), ok = new Set();
+    if (!c.error) (c.data || []).forEach(r => { ok.add(r.id); if (r.shop_id) set.add(r.shop_id); });
+    if (!cs.error) (cs.data || []).forEach(r => { if (ok.has(r.contract_id)) set.add(r.shop_id); });
+    CT_OK = set;
+  } catch (e) { CT_OK = new Set(); }
+}
+function ctTagS(id) {
+  if (!id) return "";
+  const manual = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract && PRIV[id].contract.signedAt;
+  return (CT_OK && CT_OK.has(id)) || manual ? ` <span class="cg-chip ok" title="계약서 서명 완료">✅ 계약됨</span>` : "";
+}
 let CG_SETTLE_ASKED = false;
 function drawSettle() {
-  if (!CG_SETTLE_ASKED && !(typeof IS_FIELD === "function" && IS_FIELD())) { CG_SETTLE_ASKED = true; UD_LAZY.ensure("cgroup").then(() => cgLoad()).then(() => { if (TAB === "settle") drawSettle(); }).catch(() => {}); }
+  if (!CG_SETTLE_ASKED && !(typeof IS_FIELD === "function" && IS_FIELD())) { CG_SETTLE_ASKED = true; UD_LAZY.ensure("cgroup").then(() => cgLoad()).then(() => ctLoad()).then(() => { if (TAB === "settle") drawSettle(); }).catch(() => {}); }
   const months = [...new Set([vnMonth(), addMonth(vnMonth(), -1), ...BOOKINGS.map(b => (b.visit_date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
   setMonth = setMonth || addMonth(vnMonth(), -1);
   const pend = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "").startsWith(setMonth));
