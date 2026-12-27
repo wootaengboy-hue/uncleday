@@ -28,6 +28,7 @@
         <button type="button" class="btn sm" id="zlCode">🔗 연결 코드 만들기</button>
         <button type="button" class="btn sm" id="zlTest" ${linked ? "" : "disabled"}>📨 테스트 알림 보내기</button>
         <button type="button" class="btn sm danger" id="zlUnlink" ${linked ? "" : "disabled"}>연결 해제</button>
+        <a class="btn sm" id="zlGuide" href="zalo-guide.html?lang=ko" target="_blank" rel="noopener">📖 안내 페이지</a>
       </div>
       <div id="zlOut"></div>
       <details id="zlPrev" style="margin:8px 0"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">👁 나가는 문구 미리보기</summary>
