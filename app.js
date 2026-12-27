@@ -1,7 +1,7 @@
 /* 메인 페이지를 그려주는 파일. 내용 수정은 data.js에서 하세요. */
 window.SPA = true;
 const HOME_TITLE = document.title;
-const state = { cat: "", city: "all", q: "", from: null, fromName: "", openNow: false, outcall: false, feat: [] };
+const state = { cat: "", city: "all", q: "", from: null, fromName: "", openNow: false, outcall: false, feat: [], ko: false };
 // 🧩 지원 항목 필터: 업체가 '있음'으로 확인된 곳만 걸러요 (모름 ≠ 없음) · 확인된 업체가 FEAT_MIN 곳 이상인 항목만 칩으로 보여요
 const FEAT_KEYS = ["pickup", "card", "couple", "shower", "kids", "pregnant"], FEAT_MIN = 5;
 const featYes = (s, k) => !!(s.feat && s.feat[k] === true);
@@ -176,7 +176,7 @@ function drawShops() {
   const list = SHOPS.slice().sort((a, b) => rank(a) - rank(b) || pickCmp(a, b) || weight(a) - weight(b) || (b.best ? 1 : 0) - (a.best ? 1 : 0) || (b.img ? 1 : 0) - (a.img ? 1 : 0)).filter(s => {
     return (!state.cat || catGroup(s.cat).id === state.cat) &&
            (state.city === "all" || s.city === state.city) &&
-           (!state.openNow || isOpenNow(s)) && (!state.outcall || s.outcall) && state.feat.every(k => featYes(s, k)) &&
+           (!state.openNow || isOpenNow(s)) && (!state.outcall || s.outcall) && state.feat.every(k => featYes(s, k)) && (!state.ko || (s.staffLangs || []).includes("ko")) &&
            (!full || hit(textOf(s), lvl));
   });
   const cur = CATEGORIES.find(c => c.id === state.cat);
@@ -212,7 +212,7 @@ function drawShops() {
     return;
   }
   if (!state.cat) {
-    const first = state.city === "all" && !full && !state.openNow && !state.outcall && !state.feat.length;   // 검색 · 지역 · 필터를 고르면 결과를 다 보여 줘요
+    const first = state.city === "all" && !full && !state.openNow && !state.outcall && !state.feat.length && !state.ko;   // 검색 · 지역 · 필터를 고르면 결과를 다 보여 줘요
     $("shopGrid").innerHTML = CATEGORIES.map(c => {
       const arr = byFrom(list.filter(s => catGroup(s.cat).id === c.id));
       const cut = first && !moreOpen.has(c.id) && arr.length > MORE_N;
