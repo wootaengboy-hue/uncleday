@@ -200,11 +200,11 @@ async function openContractSend(id, livePv, opts) {
         <label class="f"><span>계약 유형</span><select id="ctType"><option value="platform" ${ctype === "platform" ? "selected" : ""}>플랫폼형 (기본)</option><option value="intro" ${ctype === "intro" ? "selected" : ""}>소개 용역형 (고객 소개 협력자 용역 계약서)</option></select></label>
         <div id="ctIntroBox" ${ctype === "intro" ? "" : "hidden"}>
           <p class="hint" id="ctPaInfo" style="margin:6px 0"></p>
-          <label class="cg-shops"><span style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ctHl" ${hlOn ? "checked" : ""}> <span>🖍 형광펜 보기 <small class="hint">(미리보기 · PDF · 업체 링크 처음 화면에 켜 둬요 · 업체는 화면에서 끌 수 있어요)</small></span></span></label>
-          <label class="cg-shops"><span style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ctRv" ${rvOn ? "checked" : ""}> <span>📝 <b>검토용 초안</b>으로 만들기 <small class="hint">(변호사 확인 전 · 업체는 읽기만 하고 서명은 막혀요 · 나중에 계약 탭에서 같은 링크로 '서명 요청'으로 바꿔요)</small></span></span></label></div></div>` : ""}
+          <label class="ck-row top"><input type="checkbox" id="ctHl" ${hlOn ? "checked" : ""}><span>🖍 형광펜 보기 <small class="hint">(미리보기 · PDF · 업체 링크 처음 화면에 켜 둬요 · 업체는 화면에서 끌 수 있어요)</small></span></label>
+          <label class="ck-row top"><input type="checkbox" id="ctRv" ${rvOn ? "checked" : ""}><span>📝 <b>검토용 초안</b>으로 만들기 <small class="hint">(변호사 확인 전 · 업체는 읽기만 하고 서명은 막혀요 · 나중에 계약 탭에서 같은 링크로 '서명 요청'으로 바꿔요)</small></span></label></div></div>` : ""}
       ${G ? `<div class="box" id="ctGrp"><h3>🏢 적용 업체 <small>이 계약서 별지에 자동으로 들어가요</small></h3>
         <div class="cg-shops">${gShops.map(sid => `<label><input type="checkbox" data-gs="${esc(sid)}" checked> <span>${esc(cgShopName(sid))}</span> <span class="hint">${cgRate(G, cgMemOf(sid)) != null ? cgRate(G, cgMemOf(sid)) + "%" : "수수료율 없음"}</span> ${cgStateChip(cgShopState(sid).k)}</label>`).join("")}</div>
-        <label class="cg-shops"><span style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="gSup" ${gSup ? "checked" : ""}> <span>이전에 업체별로 각각 보낸 계약서는 무효라는 안내를 <b>계약서 별지와 보내는 메시지</b>에 넣기</span></span></label>
+        <label class="ck-row top"><input type="checkbox" id="gSup" ${gSup ? "checked" : ""}><span>이전에 업체별로 각각 보낸 계약서는 무효라는 안내를 <b>계약서 별지와 보내는 메시지</b>에 넣기</span></label>
         <p class="hint" style="margin:4px 0 0">업체 · 수수료율 예외는 <a href="#" data-cgm>🏢 그룹 관리</a>에서 바꿔요. 서명 끝난 계약이 있는 업체는 그룹에 못 넣어요.</p></div>` : ""}
       <div id="ctWarn" class="ct-warn"></div>
       <div class="ct-acts ct-stick">

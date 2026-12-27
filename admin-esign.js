@@ -240,8 +240,8 @@ async function esCreate(ctx) {
       : `<div class="es-box"><p class="es-warnb">엉클데이 서명이 아직 없어요. 먼저 한 번 서명을 만들어 주세요.</p><button class="btn main sm" id="esSg2">🖊 엉클데이 서명 만들기</button></div>`}
     ${old ? `<p class="es-note">⚠ 이 업체에 아직 서명 안 된 계약(v${old.version})이 있어요. 새로 만들면 <b>예전 링크는 취소</b>돼요.</p>` : ""}
     ${signedBefore ? `<p class="es-note">이 업체는 이미 서명한 계약이 있어요. 새 계약은 새 버전으로 따로 쌓여요.</p>` : ""}
-    <div class="ct-grid"><label class="f"><span>링크 사용 기간</span><select id="esD"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select></label>
-      <label class="f"><span>&nbsp;</span><span style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="esTs"> 🧪 테스트 계약 (정산 · 알림에 안 섞여요)</span></label></div>
+    <div class="ct-grid"><label class="f"><span>링크 사용 기간</span><select id="esD"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select></label></div>
+    <label class="ck-row"><input type="checkbox" id="esTs"><span>🧪 테스트 계약 (정산 · 알림에 안 섞여요)</span></label>
     <div class="btns"><button class="btn" data-no>닫기</button><button class="btn main" data-yes ${sig && sig.image ? "" : "disabled"}>링크 만들기</button></div></div>`;
   document.body.appendChild(d);
   d.querySelector("[data-no]").onclick = () => d.remove();
@@ -281,7 +281,7 @@ async function esLinkShow(o) {
   d.innerHTML = `<div class="modal" style="width:min(620px,calc(100% - 24px))"><h2>🔗 서명 링크 · ${esc(name)} <small class="hint">v${o.version}</small></h2>
     <p class="es-warnb">이 링크는 지금 한 번만 보여요. 닫기 전에 복사해 주세요 (잃어버리면 '링크 다시 만들기').</p>
     <input class="es-link" id="esL" readonly value="${esc(link)}"><div class="es-acts" style="margin-top:6px"><button class="btn sm" id="esCL">📋 링크 복사</button><span class="es-note">${esc(ex)} 까지 · 자동으로 보내지 않아요</span></div>
-    ${o.group ? `<label class="f"><span style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="esSup" ${o.sup ? "checked" : ""}> 이전에 업체별로 각각 보낸 계약서는 무효라는 안내를 메시지에 넣기</span></label>` : ""}
+    ${o.group ? `<label class="ck-row top" style="margin:8px 0 10px"><input type="checkbox" id="esSup" ${o.sup ? "checked" : ""}><span>이전에 업체별로 각각 보낸 계약서는 무효라는 안내를 메시지에 넣기</span></label>` : ""}
     <label class="f"><span>안내 문구 언어</span><select id="esLg"><option value="vi">베트남어</option><option value="ko">한국어</option><option value="en">영어</option></select></label>
     <textarea class="es-msg" id="esM"></textarea>
     <div class="es-acts" style="margin-top:8px"><button class="btn main" id="esCM">📋 문구 복사 (링크 포함)</button><button class="btn" id="esZ">💬 잘로 열기</button><button class="btn" id="esW">🟢 왓츠앱 열기</button></div>
