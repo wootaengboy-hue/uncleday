@@ -153,6 +153,15 @@ function restDrain(tok) {   // 조용한 시간에 24장씩 이어서 그려요 
 }
 const MORE_T = { ko: "더 보기 (+{n}곳)", en: "Show more (+{n})", vi: "Xem thêm (+{n})", ja: "もっと見る（+{n}件）", zh: "查看更多（+{n}家）", "zh-TW": "查看更多（+{n}家）",
   ru: "Показать ещё (+{n})", fr: "Voir plus (+{n})", de: "Mehr anzeigen (+{n})", es: "Ver más (+{n})", hi: "और देखें (+{n})", th: "ดูเพิ่ม (+{n})", id: "Lihat lainnya (+{n})" };
+/* 이름 검색 결과 수: 업체 이름(한 · 영 · 베트남어) · 별칭(동의어) · 태그에 입력한 말이 들어간 업체 (띄어쓰기 · 대소문자 · 성조 무시 · 일반 검색과 같은 규칙) — 문장으로 찾기(nl.js)가 AI 를 부를지 정할 때 써요 */
+window.UD_nameHits = q => {
+  const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, "");
+  const full = norm(q); if (!full) return 0;
+  const words = String(q).split(/\s+/).map(norm).filter(Boolean);
+  let n = 0;
+  for (const s of SHOPS) { const t = norm(JSON.stringify([s.name, s.tags, synOf(s, "shop")])); if (t.includes(full) || words.every(w => t.includes(w))) n++; }
+  return n;
+};
 function drawShops() {
   // 검색: 띄어쓰기·대소문자·베트남어 성조 무시, 여러 단어는 모두 들어간 업체만
   const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, "");

@@ -819,3 +819,18 @@ refineUI("es", {"nl_found": "Así se buscó", "nl_undo": "Restablecer", "nl_fail
 refineUI("hi", {"nl_found": "इन शर्तों से खोजा", "nl_undo": "रीसेट", "nl_fail": "अभी वाक्य से खोज उपलब्ध नहीं है · कृपया खोज बॉक्स इस्तेमाल करें", "nl_skip": "समय, कीमत और लोगों की संख्या अभी नहीं पढ़ी जाती · कृपया दुकान से पूछें", "nl_ko": "कोरियाई बोलते हैं", "nl_none": "कोई शर्त नहीं मिली · शहर, प्रकार या सुविधा लिखें", "nl_hint": "AI आपका वाक्य पढ़कर खोजता है। लिखा गया वाक्य सहेजा नहीं जाता।", "nl_aria": "AI से खोजें"});
 refineUI("th", {"nl_found": "ค้นหาตามนี้", "nl_undo": "รีเซ็ต", "nl_fail": "ตอนนี้ยังใช้ค้นหาด้วยประโยคไม่ได้ · กรุณาใช้ช่องค้นหา", "nl_skip": "ยังอ่านเวลา ราคา จำนวนคนไม่ได้ · กรุณาสอบถามร้าน", "nl_ko": "พูดภาษาเกาหลี", "nl_none": "ไม่พบเงื่อนไข · ลองระบุเมือง ประเภท หรือบริการ", "nl_hint": "AI อ่านประโยคของคุณเพื่อค้นหา ประโยคที่พิมพ์จะไม่ถูกบันทึก", "nl_aria": "ค้นหาด้วย AI"});
 refineUI("id", {"nl_found": "Dicari dengan ini", "nl_undo": "Atur ulang", "nl_fail": "Pencarian kalimat sedang tidak tersedia · silakan gunakan kolom pencarian", "nl_skip": "Waktu, harga, dan jumlah orang belum dibaca · mohon tanyakan ke tempatnya", "nl_ko": "Bisa bahasa Korea", "nl_none": "Tidak ada kondisi yang terbaca · sebutkan kota, jenis, atau fasilitas", "nl_hint": "AI membaca kalimat Anda untuk mencari. Kalimat yang diketik tidak disimpan.", "nl_aria": "Cari dengan AI"});
+/* 이름 검색에서 결과가 없을 때 · 문장으로 다시 찾기 (nl.js) */
+UI_PIN.push("nl_noname", "nl_ask");
+refineUI("ko", {"nl_noname": "그 이름의 업체는 찾지 못했어요. 문장으로 다시 찾아볼까요?", "nl_ask": "문장으로 찾기"});
+refineUI("en", {"nl_noname": "No shop with that name. Try searching by sentence?", "nl_ask": "Search by sentence"});
+refineUI("vi", {"nl_noname": "Không tìm thấy cửa hàng tên này. Thử tìm bằng câu nhé?", "nl_ask": "Tìm bằng câu"});
+refineUI("ja", {"nl_noname": "その名前のお店は見つかりませんでした。文章で探してみますか？", "nl_ask": "文章で探す"});
+refineUI("zh", {"nl_noname": "没有找到这个名字的店。要试试用一句话来找吗？", "nl_ask": "用句子搜索"});
+refineUI("zh-TW", {"nl_noname": "找不到這個名稱的店家。要試試用句子搜尋嗎？", "nl_ask": "用句子搜尋"});
+refineUI("ru", {"nl_noname": "Заведение с таким названием не найдено. Попробовать поиск по фразе?", "nl_ask": "Поиск по фразе"});
+refineUI("fr", {"nl_noname": "Aucun établissement de ce nom. Essayer une recherche par phrase ?", "nl_ask": "Chercher par phrase"});
+refineUI("de", {"nl_noname": "Kein Betrieb mit diesem Namen gefunden. Mit einem Satz suchen?", "nl_ask": "Mit Satz suchen"});
+refineUI("es", {"nl_noname": "No encontramos ningún local con ese nombre. ¿Buscar con una frase?", "nl_ask": "Buscar con frase"});
+refineUI("hi", {"nl_noname": "इस नाम की कोई दुकान नहीं मिली। वाक्य लिखकर खोजें?", "nl_ask": "वाक्य से खोजें"});
+refineUI("th", {"nl_noname": "ไม่พบร้านชื่อนี้ ลองค้นหาด้วยประโยคไหม", "nl_ask": "ค้นหาด้วยประโยค"});
+refineUI("id", {"nl_noname": "Tidak ada tempat dengan nama itu. Coba cari dengan kalimat?", "nl_ask": "Cari dengan kalimat"});

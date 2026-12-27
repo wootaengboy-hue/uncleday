@@ -2505,6 +2505,12 @@
       "title": "지원 항목 채우기 깔때기가 안 열리던 것 고침",
       "status": "done",
       "memo": "원인: 필터 창(.fn-pop z-index 45)이 관리자 창(.overlay z-index 50) 뒤에 열려 보이지 않았음 · .fn-pop 을 100 으로 · 창 안의 표는 화면 기준(fixed)으로 띄워 화면 밖으로 안 나가게(fnPlace) · admin-resv.js 20261231a · admin-featfill 20261231e · DB 변경 없음"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "문장으로 찾기: 이름 검색은 AI 를 안 부르게",
+      "status": "done",
+      "memo": "app.js UD_nameHits(이름 · 별칭 · 태그 일치 업체 수) · nl.js ↑/엔터 자동 분기(이름 맞는 업체 1곳 이상=일반 결과 · 없고 문장 같음=AI · 없고 문장 아님='문장으로 다시 찾아볼까요?' 버튼) · AI 안내 문구는 AI 를 쓸 때만 · 같은 글은 5분 결과 재사용 · 처리 중 중복 호출 막음 · i18n nl_noname nl_ask 13개 언어 · index/shop/booking/history ?v=20261228a · DB 변경 없음"
     }
   ]
 }
