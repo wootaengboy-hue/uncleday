@@ -178,14 +178,14 @@ def crawl(job):
             if add: res["menu"] = (res["menu"] + add)[:40]; res["pages"].append(f2)
         except Exception: pass
     blob = (res.get("address") or "") + " " + (res.get("title") or "") + " " + final
-    for cid, pat in (("danang", r"Đà Nẵng|Da Nang|Danang|Ngũ Hành Sơn|Sơn Trà|Hải Châu"), ("nhatrang", r"Nha Trang|Khánh Hòa|Khanh Hoa"), ("hcm", r"Hồ Chí Minh|Ho Chi Minh|HCM|Sài Gòn|Saigon|Quận \d|District \d"), ("hanoi", r"Hà Nội|Ha Noi|Hanoi|Hoàn Kiếm|Ba Đình|Tây Hồ")):
+    for cid, pat in (("binhduong", r"Bình Dương|Binh Duong|Thủ Dầu Một|Thu Dau Mot"), ("cantho", r"Cần Thơ|Can Tho|Ninh Kiều"), ("haiphong", r"Hải Phòng|Hai Phong|Haiphong"), ("muinephantiet", r"Mũi Né|Mui Ne|Phan Thiết|Phan Thiet|Bình Thuận"), ("ninhbinh", r"Ninh Bình|Ninh Binh|Tràng An"), ("vungtau", r"Vũng Tàu|Vung Tau|Bà Rịa|Ba Ria"), ("danang", r"Đà Nẵng|Da Nang|Danang|Ngũ Hành Sơn|Sơn Trà|Hải Châu"), ("nhatrang", r"Nha Trang|Khánh Hòa|Khanh Hoa"), ("hcm", r"Hồ Chí Minh|Ho Chi Minh|HCM|Sài Gòn|Saigon|Quận \d|District \d"), ("hanoi", r"Hà Nội|Ha Noi|Hanoi|Hoàn Kiếm|Ba Đình|Tây Hồ")):
         if re.search(pat, blob, re.I): res["city_guess"] = cid; break
     if not res["name"] and not res["menu"]: return res, "가게 정보를 찾지 못했어요 (글자가 아닌 그림으로 된 페이지일 수 있어요)"
     return res, None
 
 # ---- 🔍 경쟁사 분석 (job = 'site') : 사이트맵 · 글 제목 · 소제목만 읽어요. 글 내용은 저장하지 않아요 ----
 import glob, time, xml.etree.ElementTree as ET
-CITY_W = {"다낭": "danang", "danang": "danang", "나트랑": "nhatrang", "냐짱": "nhatrang", "nhatrang": "nhatrang", "호치민": "hcm", "호찌민": "hcm", "사이공": "hcm", "hcm": "hcm", "하노이": "hanoi", "hanoi": "hanoi", "호이안": "hoian", "hoian": "hoian"}
+CITY_W = {"다낭": "danang", "danang": "danang", "나트랑": "nhatrang", "냐짱": "nhatrang", "nhatrang": "nhatrang", "호치민": "hcm", "호찌민": "hcm", "사이공": "hcm", "hcm": "hcm", "하노이": "hanoi", "hanoi": "hanoi", "호이안": "hoian", "hoian": "hoian", "빈증": "binhduong", "껀터": "cantho", "하이퐁": "haiphong", "무이네": "muinephantiet", "판티엣": "muinephantiet", "닌빈": "ninhbinh", "붕따우": "vungtau"}
 STOP = set("추천 총정리 정리 가이드 후기 베스트 best top 비교 안내 방법 꿀팁 팁 리뷰 소개 완벽 필수 모음 확인 예약 정보 최신 업데이트 버전 완전 꼭 가볼만한 the in of and for with 리스트 순위 장점 단점 실제 이용 솔직 내돈내산 및 및 및".split())
 GENERIC = set("다낭 나트랑 냐짱 호치민 호찌민 하노이 호이안 베트남 발 전신 타이 아로마 핫스톤 커플 로컬 저렴한 고급 추천 한국인 한국어 가성비 호텔 마사지 스파 키즈 임산부 포핸드 건식 오일 스톤 두피 얼굴 바디 24시 시내 공항 근처 신상 최고의 인기 남자 여자 가족 풀빌라 리조트 1인 2인 단체 프리미엄 고급스러운 the best top cheap luxury local thai foot body oil hot stone couple danang hanoi saigon".split())
 def kw_of(title):
