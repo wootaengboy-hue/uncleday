@@ -177,7 +177,7 @@ async function openCgroupSend(gid) {
 }
 
 /* ---------- 그룹 관리 창 ---------- */
-const CG_FIELDS = [["legalName", "회사 정식 상호", ""], ["taxId", "세금번호 (MST)", ""], ["rep", "대표자", ""], ["legalAddr", "사업장 주소", ""], ["person", "담당자", ""], ["phone", "전화", "+84 …"], ["zalo", "잘로", "전화번호 또는 링크"], ["email", "이메일", ""], ["kakao", "카카오톡 / 기타 메신저", ""]];
+const CG_FIELDS = [["legalName", "회사 정식 상호", ""], ["taxId", "세금번호 (MST)", ""], ["rep", "대표자 (선택 · 비우면 서명할 때 직접 적어요)", ""], ["legalAddr", "사업장 주소", ""], ["person", "담당자", ""], ["phone", "전화", "+84 …"], ["zalo", "잘로", "전화번호 또는 링크"], ["email", "이메일", ""], ["kakao", "카카오톡 / 기타 메신저", ""]];
 async function openCgroups(focus, onClose) {
   if (typeof IS_FIELD === "function" && IS_FIELD()) return;
   await cgLoad(true); if (typeof esLoad === "function") { try { await esLoad(); } catch (e) {} }

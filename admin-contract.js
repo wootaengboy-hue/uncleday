@@ -40,6 +40,10 @@ function ctFill(html, vals) {
   let miss = 0, hidden = 0;
   const has = k => String(vals[k] == null ? "" : vals[k]).trim() !== "";
   let h = html;
+  if (!has("업체_대표자")) {   // 소개 용역형 서명 표: '국적 · 대표자' 제목에서 대표자만 빼고 칸은 비움
+    h = h.replace(/(<th>[^<]*?)\s*·\s*(?:대표자|Đại diện|Representative)(<\/th>)/g, "$1$2")
+      .replace(/<td>[^<{]*\{\{\s*업체_대표자\s*\}\}<\/td>/g, () => { hidden++; return "<td></td>"; });
+  }
   for (const k of CT_OPT) {
     if (has(k)) continue;
     const v = `\\{\\{\\s*${k}\\s*\\}\\}`, hit = () => { hidden++; return ""; };
@@ -180,7 +184,7 @@ async function openContractSend(id, livePv, opts) {
   if (!c.date) c.date = ctToday();
   delete c.ctLang;   // 예전 버전에서 저절로 저장된 값은 버려요
   let lang = c.ctLangs && ctHas(srcOf(), c.ctLangs) ? c.ctLangs : ctHas(srcOf(), "ko+vi") ? "ko+vi" : "ko";
-  const F = [["legalName", "정식 상호 {{업체명}}", s.name.vi || s.name.en || s.name.ko], ["taxId", "세금번호 MST {{업체_세금번호}}", "예: 0312345678"], ["rep", "대표자 {{업체_대표자}}", "사업자등록증의 대표자"],
+  const F = [["legalName", "정식 상호 {{업체명}}", s.name.vi || s.name.en || s.name.ko], ["taxId", "세금번호 MST {{업체_세금번호}}", "예: 0312345678"], ["rep", "대표자 {{업체_대표자}} (선택 · 비우면 서명할 때 직접 적어요)", "사업자등록증의 대표자"],
     ["legalAddr", "사업장 주소 {{업체_주소}}", (s.address && (s.address.vi || s.address.en || s.address.ko)) || ""], ["person", "담당자 {{업체_담당자}}", "예: Ms. Linh"], ["phone", "전화", "+84 …"],
     ["zalo", "잘로 (보낼 곳)", "전화번호 또는 zalo.me 링크"], ["email", "이메일 (보낼 곳)", "name@example.com"], ["date", "계약일 {{계약일}}", ""]];
   const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 70;
@@ -235,7 +239,7 @@ async function openContractSend(id, livePv, opts) {
     d.querySelector("#ctPaper").className = "ct-paper" + (intro && hlOn ? " hl" : "") + (intro && !rvOn ? " sg" : "");
     cur.bar = intro ? ctIntroBar(rvOn, hlOn) : ""; d.querySelector("#ctBar").innerHTML = cur.bar;
     if (intro) { const pa = d.querySelector("#ctPaInfo"); if (pa) pa.innerHTML = ctPartyAReady(partyA) ? `👤 갑 정보: 입력됨 · <a href="#" data-pa>수정</a>` : `<b class="es-warnb">👤 갑 정보가 비어 있어요</b> · <a href="#" data-pa>입력하기</a> <span class="hint">(성명 · 국적 · 연락처 · 관리자만 읽는 곳에 저장)</span>`; const l = pa && pa.querySelector("[data-pa]"); if (l) l.onclick = e => { e.preventDefault(); openPartyA(async v => { partyA = await ctPartyALoad().catch(() => v); draw(); }); }; }
-    d.querySelector("#ctWarn").innerHTML = (cur.miss || cur.brackets ? `⚠️ ${cur.miss ? `<b>입력 필요 ${cur.miss}개</b> (노란색 ⚠)` : ""}${cur.miss && cur.brackets ? " · " : ""}${cur.brackets ? `아직 정하지 않은 [대괄호] <b>${cur.brackets}개</b> — 양식에서 확정해 주세요` : ""}` : "✅ 빈 칸 없이 다 채워졌어요") + (cur.hidden ? ` <span class="hint">· 비어서 숨긴 항목 ${cur.hidden}개</span>` : "");
+    d.querySelector("#ctWarn").innerHTML = (cur.miss || cur.brackets ? `⚠️ ${cur.miss ? `<b>입력 필요 ${cur.miss}개</b> (노란색 ⚠)` : ""}${cur.miss && cur.brackets ? " · " : ""}${cur.brackets ? `아직 정하지 않은 [대괄호] <b>${cur.brackets}개</b> — 양식에서 확정해 주세요` : ""}` : "✅ 빈 칸 없이 다 채워졌어요") + (cur.hidden ? ` <span class="hint">· 비어서 숨긴 항목 ${cur.hidden}개</span>` : "") + (String(c.rep || "").trim() ? "" : `<div class="hint" style="margin-top:4px">ℹ️ 대표자 이름이 비어 있어요. 서명하는 분이 서명할 때 직접 적어요.</div>`);
     d.querySelector("#ctWarn").classList.toggle("ok", !cur.miss && !cur.brackets);
   };
   const drawLog = () => {
@@ -317,7 +321,7 @@ async function openContractSend(id, livePv, opts) {
     const nm = c.legalName || s.name.vi || s.name.en || s.name.ko;
     await persist();
     if (G && !gSel.size) { toast("적용할 업체를 하나 이상 골라 주세요"); return; }
-    esCreate({ shopId: G ? null : id, group: G ? { id: G.id, shopIds: gShops.filter(x => gSel.has(x)), sup: gSup } : null, ctype, review: ctype === "intro" && rvOn, hl: hlOn, name: nm, lang, html: cur.miss ? cur.html : cur.html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1"), rate, miss: cur.miss, brackets: cur.brackets, c });
+    esCreate({ shopId: G ? null : id, group: G ? { id: G.id, shopIds: gShops.filter(x => gSel.has(x)), sup: gSup } : null, ctype, review: ctype === "intro" && rvOn, hl: hlOn, repEmpty: !String(c.rep || "").trim(), name: nm, lang, html: cur.miss ? cur.html : cur.html.replace(/<mark class="ct-miss">([\s\S]*?)<\/mark>/g, "$1"), rate, miss: cur.miss, brackets: cur.brackets, c });
   };
   draw(); drawLog();
   if (typeof esBadge === "function") esBadge(id).then(h => { const e = d.querySelector("#ctEs"); if (h && e) { e.innerHTML = h; const g = e.querySelector("[data-es-go]"); if (g) g.onclick = ev => { ev.preventDefault(); d.remove(); showTab("esign"); }; } });

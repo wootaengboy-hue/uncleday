@@ -234,6 +234,7 @@ async function esCreate(ctx) {
     <div class="es-box"><div>계약서 언어: <b>${esc(ctx.lang)}</b> · 수수료율 <b>${ctx.rate ? +ctx.rate + "%" : "미입력"}</b></div>
       ${GR ? `<div>적용 업체 <b>${GR.shopIds.length}곳</b>: ${esc(GR.shopIds.map(esShopName).join(", "))}${GR.sup ? ` · 이전 계약서 무효 안내 포함` : ""}</div>` : ""}<div class="es-note">지금 미리보기에 보이는 내용 그대로 얼려서 보내요. 만든 뒤에는 내용을 고칠 수 없어요 (바꾸려면 새 계약을 만들어요).</div></div>
     ${ctx.ctype === "intro" ? `<div class="es-box"><div>📑 <b>소개 용역형</b> · ${ctx.review ? `<b>📝 검토용 초안</b>으로 만들어요 (업체는 읽기만 하고 서명은 막혀요 · 나중에 계약 탭에서 '서명 요청으로 전환')` : `<b>✍ 서명 요청</b>으로 만들어요 (업체가 바로 서명할 수 있어요)`}</div><div class="es-note">형광펜 기본값: ${ctx.hl === false ? "꺼짐" : "켜짐"} · 이 계약은 '검토용 초안 (변호사 확인 전)' 문구와 함께 보여요</div></div>` : ""}
+    ${ctx.repEmpty ? `<p class="es-note">ℹ️ 대표자 이름이 비어 있어요. 서명하는 분이 서명할 때 직접 적어요.</p>` : ""}
     ${ctx.brackets ? `<p class="es-warnb">⚠ 아직 정하지 않은 [대괄호]가 ${ctx.brackets}개 있어요. 그대로 서명받게 돼요.</p>` : ""}
     ${sig && sig.image ? `<div class="es-box"><div class="es-note">엉클데이 서명 (${esc(sig.signer)}${sig.title ? " · " + esc(sig.title) : ""})</div><img class="es-sig" alt="" src="${esc(sig.image)}"> <button class="btn sm" id="esSg2">바꾸기</button></div>`
       : `<div class="es-box"><p class="es-warnb">엉클데이 서명이 아직 없어요. 먼저 한 번 서명을 만들어 주세요.</p><button class="btn main sm" id="esSg2">🖊 엉클데이 서명 만들기</button></div>`}
