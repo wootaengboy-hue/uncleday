@@ -1,8 +1,9 @@
 /* ✨ 문장으로 찾기 — 손님이 버튼을 눌렀을 때만 AI(Edge Function search-nl)가 문장을 조건으로 바꿔 줘요 (자동 실행 없음 · 글은 저장 안 함)
    ↑ 버튼 · 엔터는 입력에 따라 저절로 갈라져요:
    · 이름(별칭 · 태그 포함)이 맞는 업체가 1곳 이상 → AI 안 부르고 일반 검색 결과를 바로 보여 줘요 ('name')
-   · 맞는 업체가 없고 문장처럼 보이면(단어 3개 이상 또는 긴 글 + 조건 · 질문 표현) → AI ('ai')
-   · 맞는 업체가 없고 문장 같지 않으면 → AI 안 부르고 '문장으로 다시 찾아볼까요?' 버튼만 ('ask') */
+   · 맞는 업체가 없고 문장처럼 보이거나, 조건 낱말(임산부 · 키즈 · 커플 · 픽업 · 카드 · 샤워 · 한국어)이 섞인 키워드 나열(2낱말 이상)이면 → AI ('ai')
+   · 그 밖에 일반 검색 결과가 있으면 → AI 안 부르고 결과로 이동 ('name')
+   · 아무것도 없으면 → AI 안 부르고 '문장으로 다시 찾아볼까요?' 버튼만 ('ask') */
 (function () {
   const box = document.getElementById("nlBox");
   const inp = document.getElementById("search");
@@ -13,7 +14,16 @@
   const cache = new Map();   // 같은 글은 5분 동안 결과를 다시 써요 (AI 를 또 부르지 않아요)
   const COND = /(되는|가능|있는|없는|추천|어디|근처|가까운|하는|할 수|싶|찾|원해|해주|까요|인가요|\?|？|where|can i|can you|near|best|looking|want|find|recommend|ở đâu|gần|có thể|muốn|tìm|cho tôi|可能|可以|哪里|哪裡|附近|推荐|推薦|想|找|有没有|有沒有|おすすめ|できる|近く|探し|たい|где|рядом|хочу|найти|où|près|cherche|veux|in der nähe|suche|möchte|dónde|cerca|busco|quiero|कहाँ|पास|ढूं|ต้องการ|ใกล้|ที่ไหน|หา|di mana|dekat|cari|ingin)/i;
   const sentenceLike = q => (q.split(/\s+/).filter(Boolean).length >= 3 || q.length >= 12) && COND.test(q);
-  const modeOf = q => { if (q.length < 2) return "none"; if (typeof window.UD_nameHits === "function" && window.UD_nameHits(q) >= 1) return "name"; return sentenceLike(q) ? "ai" : "ask"; };
+  // 조건 낱말(13개 언어): 지원 항목(임산부 · 어린이 · 커플 · 픽업 · 카드 · 샤워) · 한국어 응대 — 도시 · 분야 이름과 섞인 나열이면 AI 가 조건으로 바꿔 줘요
+  const FEATW = /(임산부|산모|임신|키즈|어린이|아이|아기|커플|픽업|송영|카드|샤워|한국어|pregnan|prenatal|kids?\b|child|couple|pick-?\s?up|shuttle|card|shower|korean|bà bầu|mang thai|trẻ em|cặp đôi|đưa đón|thẻ|vòi sen|tiếng hàn|妊婦|キッズ|子供|子ども|カップル|送迎|カード|シャワー|韓国語|孕妇|孕婦|儿童|兒童|情侣|情侶|接送|刷卡|淋浴|韩语|韓語|беремен|дет|пара|трансфер|карт|душ|корей|enceinte|enfant|navette|carte|douche|coréen|schwanger|kinder|paar|abholung|karte|dusche|koreanisch|embarazada|niños|pareja|recogida|tarjeta|ducha|coreano|गर्भवती|बच्चों|कपल|पिकअप|कार्ड|शावर|कोरियाई|ตั้งครรภ์|เด็ก|คู่รัก|รับส่ง|บัตร|ฝักบัว|เกาหลี|hamil|anak|pasangan|jemput|kartu|korea)/i;
+  const keywordList = q => q.split(/\s+/).filter(Boolean).length >= 2 && FEATW.test(q);
+  const hasResults = () => !!document.querySelector("#shopGrid .shop") && !document.querySelector("#shopGrid .empty");
+  const modeOf = q => {
+    if (q.length < 2) return "none";
+    if (typeof window.UD_nameHits === "function" && window.UD_nameHits(q) >= 1) return "name";
+    if (sentenceLike(q) || keywordList(q)) return "ai";
+    return hasResults() ? "name" : "ask";
+  };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dev = () => { try { let v = localStorage.getItem("ud_dev"); if (!v) { v = "d" + Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); localStorage.setItem("ud_dev", v); } return v; } catch (e) { return "d" + Math.random().toString(36).slice(2) + "xxxxxxxx"; } };
   const hint = document.createElement("div"); hint.id = "nlHint"; hint.className = "nl-fhint"; hint.hidden = true; document.body.appendChild(hint);
