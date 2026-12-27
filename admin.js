@@ -394,10 +394,10 @@ function drawCounts() {
   $("cntBk").textContent = n + (typeof cancelReqs === "function" ? cancelReqs().length : 0) || "";   // 확정 전 새 예약 + 취소 요청 → 예약관리
   const r = RVS.filter(x => x.status === "pending").length;
   $("cntRv").textContent = r || "";
-  document.title = (n ? `(${n}) ` : "") + "엉클데이 관리자";
+  document.title = (n ? `(${n}) ` : "") + "[관리자] 엉클데이";
   const w = workTodos().reduce((t, x) => t + x[3], 0); $("cntWork").textContent = w || "";
   const c = typeof chatCount === "function" ? chatCount() : 0;
-  if (c && !n) document.title = `(💬${c}) 엉클데이 관리자`;
+  if (c && !n) document.title = `(💬${c}) [관리자] 엉클데이`;
   if (TAB === "home" && typeof drawPortal === "function" && !document.querySelector(".uni-ov")) { const sig = [n, r, w, c, BOOKINGS.length].join(","); if (sig !== drawCounts._sig) { drawCounts._sig = sig; drawPortal(true); } }
 }
 window.onShopsChanged = () => { if (TAB !== "shops") showTab(TAB); };
