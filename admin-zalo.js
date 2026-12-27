@@ -20,7 +20,8 @@
     const logs = rec.error ? [] : rec.data || [];
     const bots = (S.bots || []).map(b => `봇 ${b.slot} · 연결 ${b.users}/${S.bot_user_limit} · 이번 달 ${b.month_sent}/${S.monthly_limit}통${b.has_link ? "" : " · 봇 링크 없음"}`).join("<br>");
     el.innerHTML = `
-      <div class="zl-row">${S.enabled ? `<span class="badge ok">전체 기능 켜짐</span>` : `<span class="badge">전체 기능 꺼짐</span> <small class="hint">(꺼져 있는 동안은 아무것도 보내지 않아요)</small>`}</div>
+      <div class="zl-row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${S.enabled ? `<span class="badge ok">전체 기능 켜짐</span>` : `<span class="badge">전체 기능 꺼짐</span> <small class="hint">(꺼져 있는 동안은 아무것도 보내지 않아요)</small>`}
+        <button type="button" class="btn sm${S.enabled ? " danger" : ""}" id="zlMaster" style="min-height:44px">${S.enabled ? "전체 기능 끄기" : "전체 기능 켜기"}</button></div>
       <div class="zl-row" id="zlState">${linked ? links.map(l => `✅ 연결됨 · 봇 ${l.bot_slot} · ${fdt(l.linked_at)}${l.active ? "" : ` <span class="badge" style="background:#fee;color:#b00">연속 실패로 꺼짐</span>`}`).join("<br>") : `<span class="hint">아직 연결되지 않았어요</span>`}</div>
       <label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0;min-height:44px;font-weight:700;cursor:pointer"><input type="checkbox" id="zlOn" style="width:22px;height:22px;flex:none;margin:2px 0 0" ${on ? "checked" : ""} ${linked ? "" : "disabled"}><span>이 업체에 Zalo 알림 보내기 <small class="hint">(기본 꺼짐 · 새 예약 · 시간 변경 · 확정 · 취소)</small></span></label>
       <div class="btn-row">
@@ -66,6 +67,29 @@
         } catch (x) { loaded = false; msg("불러오지 못했어요 (화면 오류)", true); }
       });
     }
+    // 전체 기능 켜기/끄기 (관리자 전용 · settings.zalo_cfg.enabled 만 바꾸고 나머지 값은 그대로 유지)
+    document.getElementById("zlMaster").onclick = async e => {
+      const btn = e.currentTarget, turnOn = !S.enabled; btn.disabled = true;
+      try {
+        const cur = await sb.from("settings").select("value").eq("key", "zalo_cfg").maybeSingle();
+        if (cur.error) { toast("설정을 읽지 못했어요"); return; }
+        const val = Object.assign({ monthly_limit: 3000, warn_pct: 80, bot_user_limit: 50 }, cur.data && cur.data.value || {});
+        if (turnOn) {
+          const zr = await sb.from("shop_zalo").select("shop_id,notify_on,active");
+          if (zr.error) { toast("연결된 업체를 읽지 못했어요"); return; }
+          const rows = zr.data || [], ids = [...new Set(rows.map(x => x.shop_id))];
+          const nm = id => { const s = typeof shopById === "function" ? shopById(id) : null; return (s && s.name && (s.name.ko || s.name.en)) || id; };
+          const onIds = [...new Set(rows.filter(x => x.notify_on && x.active).map(x => x.shop_id))];
+          const lines = ids.map(id => `· ${nm(id)} — ${onIds.includes(id) ? "알림 켜짐" : "알림 꺼짐(안 감)"}`).join("\n");
+          const msg = `Zalo 전체 기능을 켤까요?\n\n${onIds.length}곳의 업체에 알림이 가요.\n연결된 업체 ${ids.length}곳:\n${lines || "(연결된 업체 없음)"}\n\n켜면 알림이 켜진 업체에 새 예약 · 시간 변경 · 확정 · 취소 · 다시 알림이 실제로 나가요.`;
+          if (!confirm(msg)) return;
+        } else if (!confirm("Zalo 전체 기능을 끌까요? 꺼져 있는 동안은 아무것도 보내지 않아요.")) return;
+        val.enabled = turnOn;
+        const w = await sb.from("settings").upsert({ key: "zalo_cfg", value: val });
+        if (w.error) { toast("저장하지 못했어요"); return; }
+        toast(turnOn ? "Zalo 전체 기능을 켰어요" : "Zalo 전체 기능을 껐어요"); window.drawZaloBox(shopId, false);
+      } finally { btn.disabled = false; }
+    };
     document.getElementById("zlOn").onchange = async e => {
       const r = await sb.rpc("zalo_set_notify", { p_shop: shopId, p_on: e.target.checked });
       if (r.error) { toast("저장하지 못했어요"); e.target.checked = !e.target.checked; return; }
