@@ -1111,6 +1111,17 @@ async function ctLoad() {
     CT_OK = set;
   } catch (e) { CT_OK = new Set(); }
 }
+// 미입점(간편 정산) 판단: 업체 ID 없음 · 계약 서명 없음 · (업체 편집의 '정산 방식'으로 고정 가능). 계약 정보를 아직 못 읽었으면 null (universe160 · settle_is_light 와 같은 규칙)
+function lightOf(id) {
+  if (!id) return true;
+  const c = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract;
+  const mode = c && c.settleMode;
+  if (mode === "light") return true;
+  if (mode === "full") return false;
+  if (CT_OK === null) return null;
+  return !(CT_OK.has(id) || (c && c.signedAt));
+}
+window.lightOf = lightOf;
 function ctTagS(id) {
   if (!id) return "";
   const manual = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract && PRIV[id].contract.signedAt;
@@ -1131,7 +1142,7 @@ function drawSettle() {
   BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id).forEach(b => { const k = b.shop_id || "-"; owe[k] = owe[k] || { unb: 0, bil: 0 }; owe[k].unb += +b.commission || 0; });
   SETTLES.filter(s => s.status === "billed").forEach(s => { const k = s.shop_id || "-"; owe[k] = owe[k] || { unb: 0, bil: 0 }; owe[k].bil += +s.total_commission || 0; });
   // 💰 건별 정산: 방문 완료 1건마다 입금 확인 (계약서 제5조 — 처음에는 건별)
-  const each = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id).sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || ""));
+  const each = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && lightOf(b.shop_id) !== true).sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || ""));
   const eachDone = SETTLES.filter(s => s.kind === "each" && s.status === "paid").slice(0, 8);
   const ago = d => d ? Math.max(0, Math.round((new Date(vnToday()) - new Date(d)) / 864e5)) : 0;
   $("tab-settle").innerHTML = `
@@ -1195,6 +1206,7 @@ function drawSettle() {
   $("tab-settle").querySelectorAll("[data-eundo]").forEach(x => x.onclick = () => confirmBox("건별 입금 확인을 취소할까요?", () => rpcThen("settle_one_undo", { p_id: x.dataset.eundo }, "입금 전으로 되돌렸어요. 예약은 다시 '방문 완료'예요."), "기록은 '취소됨'으로 남아요.", "되돌리기"));
   $("tab-settle").querySelectorAll("[data-void]").forEach(x => x.onclick = () => confirmBox("이 정산서를 취소할까요?", () => rpcThen("settlement_void", { p_id: x.dataset.void }, "정산서를 취소했어요. 예약은 다시 '정산할 내역'으로 돌아가요."), "취소 기록은 남아요.", "정산서 취소"));
   if (window.sreqMount) sreqMount();   // 📝 업체 금액 확인 (admin-sreq.js)
+  if (window.lsMount) lsMount();       // 🧾 미입점 간편 정산 (admin-lsettle.js · universe160)
 }
 // 건별 정산 잘로 알림 (베트남어 + 한국어)
 function eachMsg(b) {

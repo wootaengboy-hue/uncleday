@@ -15,6 +15,9 @@
   const custChip = r => r.cust_state === "ok" ? `<span class="st settled" style="margin-right:4px">손님: 맞아요</span>` : r.cust_state === "diff" ? `<span class="st cancelled" style="margin-right:4px">손님: ${r.cust_amount != null ? vnd(r.cust_amount) : "다른 금액"} 라고 답함</span>` : r.cust_state === "pending" ? `<span class="st requested" style="margin-right:4px">손님 확인 중</span>` : "";
   const open = r => r.state !== "confirmed" && r.state !== "void";
   const bk = id => (typeof BOOKINGS !== "undefined" && BOOKINGS.find(b => b.id === id)) || (typeof TEST_BK !== "undefined" && TEST_BK.find(b => b.id === id)) || null;
+  window.sreqLoad = () => load();
+  window.sreqPayList = () => SREQ.filter(payOpen);
+  window.sreqOpenList = () => SREQ.filter(open);   // admin-lsettle.js: 열려 있는 금액 요청 (universe160)
   window.sreqPend = id => SREQ.find(r => r.booking_id === id && open(r)) || null;
 
   async function load(force) {
