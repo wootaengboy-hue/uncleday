@@ -123,28 +123,30 @@
       if (fr0.error) throw fr0.error;
       var rows = fr0.data || [];
       var list = [], total = rows.length;
-      rows.forEach(function (r) { var s = r.data || {}; scanShop(s).forEach(function (c) { c.shop = r.id; c.pub = r.published !== false; c.shopName = (s.name && (s.name.ko || s.name.en)) || r.id; c.on = false; list.push(c); }); });
+      rows.forEach(function (r) { var s = r.data || {}; scanShop(s).forEach(function (c) { c.shop = r.id; c.pub = r.published !== false; c.shopName = (s.name && (s.name.ko || s.name.en)) || r.id; c.ver = s.verified === true; c.on = false; list.push(c); }); });
+      list.sort(function (a, b) { return (b.ver ? 1 : 0) - (a.ver ? 1 : 0); });   // 입점 확인 업체가 먼저 (나머지 순서는 그대로)
       var shopsWith = new Set(list.map(function (c) { return c.shop; })).size;
-      var st = { key: "", str: "", page: 1 }, PER = 150;
-      var visible = function () { return list.filter(function (c) { return (!st.key || c.key === st.key) && (!st.str || c.strength === st.str); }); };
+      var st = { key: "", str: "", ver: "", page: 1 }, PER = 150;
+      var visible = function () { return list.filter(function (c) { return (!st.key || c.key === st.key) && (!st.str || c.strength === st.str) && (!st.ver || c.ver); }); };
       var draw = function () {
         var v = visible(), page = v.slice(0, st.page * PER), nOn = list.filter(function (c) { return c.on; }).length;
         var cnt = {}; list.forEach(function (c) { cnt[c.key] = (cnt[c.key] || 0) + 1; });
         var sel = function (id, opts, cur) { return '<select id="' + id + '" style="width:auto">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; };
-        body.innerHTML = '<p class="hint" style="margin:0 0 8px">업체 ' + total + '곳 중 <b>' + shopsWith + '곳</b>에서 후보 <b>' + list.length + '개</b>를 찾았어요 · 글에서 낱말로 뽑은 <b>후보</b>예요 → 근거를 보고 맞는 것만 체크해 주세요 · 이미 값이 있는 칸은 건드리지 않아요 · 손님 화면에는 아직 안 보여요</p>'
+        body.innerHTML = '<p class="hint" style="margin:0 0 8px">업체 ' + total + '곳 중 <b>' + shopsWith + '곳</b>에서 후보 <b>' + list.length + '개</b>를 찾았어요 · 글에서 낱말로 뽑은 <b>후보</b>예요 → 근거를 보고 맞는 것만 체크해 주세요 · 이미 값이 있는 칸은 건드리지 않아요 · 손님 화면에는 아직 안 보여요<br><b>글에 안 적혀 있다고 \'없음\'으로 넣지 마세요</b> (모름은 비워 두기) · \'없음\' 후보는 글에 \'불가\' 같은 분명한 표현이 있을 때만 나오고, 아래 일괄 선택에는 들어가지 않아요 · 입점 확인 업체가 맨 위에 나와요</p>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">' + sel("ffKey", [["", "항목 전체 (" + list.length + ")"]].concat(Object.keys(FEAT_LABEL).concat(["rep"]).map(function (k) { return [k, label(k) + " (" + (cnt[k] || 0) + ")"]; })), st.key)
-          + sel("ffStr", [["", "근거 전체"], ["strong", "확실한 표현"], ["weak", "약한 표현"], ["conflict", "충돌"]], st.str)
-          + '<button class="btn sm" id="ffStrong">확실한 것만 선택 (' + v.filter(function (c) { return c.strength === "strong"; }).length + ')</button><button class="btn sm" id="ffNone">선택 해제</button></div>'
+          + sel("ffStr", [["", "근거 전체"], ["strong", "확실한 표현"], ["weak", "약한 표현"], ["conflict", "충돌"]], st.str) + sel("ffVer", [["", "업체 전체"], ["1", "입점 확인 업체만"]], st.ver)
+          + '<button class="btn sm" id="ffStrong">확실한 \'있음\'만 선택 (' + v.filter(function (c) { return c.strength === "strong" && !(c.kind === "feat" && c.val === false); }).length + ')</button><button class="btn sm" id="ffNone">선택 해제</button></div>'
           + '<div style="overflow:auto;max-height:52vh"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="text-align:left;position:sticky;top:0;background:#fff"><th style="width:28px"></th><th>업체</th><th style="white-space:nowrap">항목</th><th>후보</th><th>근거 (글에서 찾은 곳)</th></tr></thead><tbody>'
           + page.map(function (c) { var i = list.indexOf(c), dis = c.val === null && c.kind === "feat";
-            return '<tr style="border-top:1px solid #eee;vertical-align:top"><td><input type="checkbox" data-i="' + i + '" ' + (c.on ? "checked" : "") + (dis ? " disabled" : "") + ' aria-label="이 후보 선택"></td><td><b>' + esc(c.shopName) + '</b>' + (c.pub ? "" : ' <small style="color:#b45309">비공개</small>') + '</td><td style="white-space:nowrap">' + label(c.key) + '</td>'
+            return '<tr style="border-top:1px solid #eee;vertical-align:top"><td><input type="checkbox" data-i="' + i + '" ' + (c.on ? "checked" : "") + (dis ? " disabled" : "") + ' aria-label="이 후보 선택"></td><td><b>' + esc(c.shopName) + '</b>' + (c.ver ? ' <small style="background:#e3f4ea;color:#116241;border-radius:999px;padding:0 6px;font-weight:700">입점 확인</small>' : "") + (c.pub ? "" : ' <small style="color:#b45309">비공개</small>') + '</td><td style="white-space:nowrap">' + label(c.key) + '</td>'
               + '<td><b style="color:' + (c.val === false ? "#b91c1c" : c.strength === "weak" || c.strength === "conflict" ? "#92400e" : "#15803d") + '">' + esc(valText(c)) + '</b>' + (c.strength === "weak" ? ' <small style="color:#92400e">약함</small>' : "") + (c.note ? '<br><small style="color:#92400e">' + esc(c.note) + "</small>" : "") + '</td>'
               + '<td>' + c.ev.map(function (e) { return '<small><b>' + esc(e.src) + '</b> ' + esc(e.snip) + "</small>"; }).join("<br>") + "</td></tr>"; }).join("")
           + "</tbody></table></div>" + (v.length > page.length ? '<p style="text-align:center"><button class="btn sm" id="ffMore">더 보기 (' + (v.length - page.length) + '개 남음)</button></p>' : "")
           + '<div class="btns" style="margin-top:10px"><button class="btn" id="ffUndo" title="가장 최근에 적용한 것에서 우리가 넣은 값만 지워요">↩ 마지막 적용 되돌리기</button><button class="btn" data-no>닫기</button><button class="btn main" id="ffGo" ' + (nOn ? "" : "disabled") + ">" + nOn + "개 적용</button></div>";
         body.querySelector("#ffKey").onchange = function (e) { st.key = e.target.value; st.page = 1; draw(); };
         body.querySelector("#ffStr").onchange = function (e) { st.str = e.target.value; st.page = 1; draw(); };
-        body.querySelector("#ffStrong").onclick = function () { v.forEach(function (c) { if (c.strength === "strong") c.on = true; }); draw(); };
+        body.querySelector("#ffVer").onchange = function (e) { st.ver = e.target.value; st.page = 1; draw(); };
+        body.querySelector("#ffStrong").onclick = function () { v.forEach(function (c) { if (c.strength === "strong" && !(c.kind === "feat" && c.val === false)) c.on = true; }); draw(); };
         body.querySelector("#ffNone").onclick = function () { list.forEach(function (c) { c.on = false; }); draw(); };
         if (body.querySelector("#ffMore")) body.querySelector("#ffMore").onclick = function () { st.page++; draw(); };
         body.querySelectorAll("input[data-i]").forEach(function (b) { b.onchange = function () { list[+b.getAttribute("data-i")].on = b.checked; body.querySelector("#ffGo").disabled = !list.some(function (c) { return c.on; }); body.querySelector("#ffGo").textContent = list.filter(function (c) { return c.on; }).length + "개 적용"; }; });
