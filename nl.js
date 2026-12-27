@@ -45,10 +45,10 @@
   function draw() {
     const q = inp.value.trim();
     const wantBtn = !found && !msg && (busy || q.length >= 2);
-    const aiHint = wantBtn && (busy || modeOf(q) === "ai");   // 안내는 AI 를 쓰는 경우에만
+    const aiHint = busy;   // 안내는 AI 가 찾는 동안에만 (이름 검색 · 입력 중 · 결과가 나온 뒤에는 숨김)
     bar.hidden = !wantBtn; hint.hidden = !aiHint;
     bar.innerHTML = wantBtn ? `<button type="button" class="nl-go" id="nlGo" aria-label="${esc(ui("nl_aria"))}" title="${esc(ui("nl_aria"))}" ${busy ? 'disabled aria-busy="true"' : ""}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : "";
-    hint.textContent = aiHint ? ui("nl_hint") : "";
+    hint.textContent = aiHint ? ui("nl_busy") : "";
     place();
     const show = found || msg;
     box.hidden = !show;
