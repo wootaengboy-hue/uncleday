@@ -102,7 +102,7 @@ if (import.meta.main) {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST", signal: ctl.signal,
         headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: MODEL, max_tokens: 200, system: sys, messages: [{ role: "user", content: user }] }),
+        body: JSON.stringify({ model: MODEL, max_tokens: 500, system: sys, messages: [{ role: "user", content: user }] }),
       });
       clearTimeout(to);
       if (!r.ok) { const et = (await r.text().catch(() => "")).slice(0, 160); console.error("anthropic", r.status, et); return new Response(JSON.stringify({ ok: false, reason: "err", why: "anthropic " + r.status }), { headers: h }); }
