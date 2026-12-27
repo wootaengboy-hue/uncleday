@@ -1306,6 +1306,7 @@ function initShops() {
   $("expBtn").onclick = async () => { try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); } try { const r = await fetchAll(() => sb.from("shop_sources").select("shop_id,web,fb").order("shop_id")); (r.data || []).forEach(x => BULK_SRC[x.shop_id] = x); } catch (e) {}
     saveFile(`엉클데이_업체목록_${new Date().toISOString().slice(0, 10)}.csv`, csvText(shops.map(toRow))); };
   $("bulkLogBtn").onclick = bulkHistory;
+  $("altBtn").onclick = () => udEnsure("alt").then(() => window.openAltShops()).catch(() => {});
   if (ctOK()) { $("ffBtn").hidden = false; $("ffBtn").onclick = () => udEnsure("featfill").then(() => window.openFeatFill()).catch(() => {});
     $("chmigBtn").hidden = false; $("chmigBtn").onclick = () => udEnsure("chmig").then(() => window.openChmig()).catch(() => {}); }
   notice("info", `<details class="grow"><summary style="cursor:pointer"><b>엑셀(CSV) 일괄 등록 쓰는 법 — 캐시바이 상품 업로드와 같은 방식</b></summary><ul style="margin:8px 0 0;padding-left:18px">

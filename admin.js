@@ -345,7 +345,7 @@ const UD_LAZY = (() => {
     guide: ["admin-seo", "admin-guide"], brand: ["admin-brand"], udlib: ["admin-udlib"],
     con: ["admin-seo", "admin-console"], crawl: ["admin-crawl", "admin-blog"], blog: ["admin-crawl", "admin-blog"],
     field: ["admin-field"], links: ["vendor/qrcode-generator-1.4.4", "admin-links"], syn: ["admin-syn"],
-    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-cgroup", "admin-esign"], cgroup: ["admin-cgroup"], atm: ["admin-atm"], chmig: ["admin-chmig"], featfill: ["admin-featfill"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
+    uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-cgroup", "admin-esign"], cgroup: ["admin-cgroup"], atm: ["admin-atm"], chmig: ["admin-chmig"], featfill: ["admin-featfill"], alt: ["admin-alt"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
     shopsx: ["admin-price", "admin-fill", "admin-verify", "admin-imgshrink", "admin-contract-default", "admin-cgroup", "admin-contract", "sigpad", "admin-esign", "admin-owner", "admin-zalo", "admin-push", "admin-benefits"]
   };
   const F = {}, D = new Set();   // 파일 → Promise (한 번만) · 다 불러온 파일
@@ -746,7 +746,8 @@ async function openBooking(id) {
     const locked = b.status === "settled";
     const btns = [["requested", "접수로"], ["shop_ok", "업체 가능"], ["confirmed", "✅ 예약 확정"], ["rejected", "업체 불가"], ["visited", "🙌 방문 완료"], ["noshow", "노쇼"], ["cancelled", "취소"]];
     $("stBtns").innerHTML = locked ? `<span class="hint">정산이 끝난 예약이라 상태와 금액을 바꿀 수 없어요. (정산 탭에서 입금 확인을 취소하면 바꿀 수 있어요)</span>`
-      : btns.map(([k, n]) => `<button class="btn st-btn ${b.status === k ? "cur" : ""}" data-st="${k}">${n}</button>`).join("");
+      : btns.map(([k, n]) => `<button class="btn st-btn ${b.status === k ? "cur" : ""}" data-st="${k}">${n}</button>`).join("") + `<button class="btn" id="altFromBk" type="button" title="이 날짜 · 시간에 영업하는 비슷한 업체 찾기 (빈 자리는 업체에 확인)">🔁 대체 업체 찾기</button>`;
+    if ($("altFromBk")) $("altFromBk").onclick = () => udEnsure("alt").then(() => window.openAltShops({ booking: b })).catch(() => {});
     $("paid").value = b.paid_amount != null ? Number(b.paid_amount).toLocaleString("en-US") : "";
     $("rate").value = b.commission_rate;
     $("paid").disabled = $("rate").disabled = $("saveAmt").disabled = locked;
