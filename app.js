@@ -1,7 +1,10 @@
 /* 메인 페이지를 그려주는 파일. 내용 수정은 data.js에서 하세요. */
 window.SPA = true;
 const HOME_TITLE = document.title;
-const state = { cat: "", city: "all", q: "", from: null, fromName: "", openNow: false, outcall: false };
+const state = { cat: "", city: "all", q: "", from: null, fromName: "", openNow: false, outcall: false, feat: [] };
+// 🧩 지원 항목 필터: 업체가 '있음'으로 확인된 곳만 걸러요 (모름 ≠ 없음) · 확인된 업체가 FEAT_MIN 곳 이상인 항목만 칩으로 보여요
+const FEAT_KEYS = ["pickup", "card", "couple", "shower", "kids", "pregnant"], FEAT_MIN = 5;
+const featYes = (s, k) => !!(s.feat && s.feat[k] === true);
 // 도시 모아보기(c/<도시>/)에서 들어오면 그 도시를 먼저 보여 줘요: /?city=danang
 // 🔎 해시태그(#빈펄 …)를 누르면 /?q=빈펄 로 와요 → 그 말로 검색한 결과
 try { const qq = new URLSearchParams(location.search).get("q"); if (qq) state.q = qq.trim().slice(0, 60); } catch (e) {}
@@ -16,6 +19,11 @@ const distKm = (a, b) => {
 };
 const distText = km => km < 1 ? Math.round(km * 1000 / 50) * 50 + "m" : km < 100 ? km.toFixed(1) + "km" : Math.round(km) + "km";
 
+// 칩으로 보여 줄 지원 항목: 지금 보는 도시에서 확인된 업체가 FEAT_MIN 곳 이상인 것 (이미 켠 것은 끌 수 있게 항상 보여요)
+function featKeysShown() {
+  const pool = SHOPS.filter(s => !s._hidden && (state.city === "all" || s.city === state.city));
+  return FEAT_KEYS.filter(k => state.feat.includes(k) || pool.filter(s => featYes(s, k)).length >= FEAT_MIN);
+}
 // 가까운 순 정렬 칸
 function drawNear() {
   const places = PLACES.filter(p => state.city === "all" || p.city === state.city);
@@ -30,6 +38,8 @@ function drawNear() {
     ${sel ? `<button class="chip" id="nearOff" type="button">${ui("nearOff")}</button>` : ""}
     <button class="chip op-chip ${state.openNow ? "on" : ""}" id="openNow" type="button">${ui("op_filter")}</button>
     ${SHOPS.some(s => s.outcall) ? `<button class="chip ${state.outcall ? "on" : ""}" id="ocOnly" type="button">${ui("oc_filter")}</button>` : ""}
+    ${featKeysShown().map(k => `<button class="chip ft-chip ${state.feat.includes(k) ? "on" : ""}" data-ft="${k}" type="button" aria-pressed="${state.feat.includes(k)}">${ui("ft_" + k)}</button>`).join("")}
+    ${state.feat.length ? `<div class="ft-note" id="ftNote">${ui("ft_note")}</div>` : ""}
     <div class="near-msg" id="nearMsg">${sel ? ui("nearFromPlace", { p: tx(PLACES[+sel].name) }) + ` · <small>${ui("nearApprox")}</small>` : ""}</div>`;
   $("nearPlace").onchange = e => {
     const v = e.target.value;
@@ -39,6 +49,7 @@ function drawNear() {
   };
   $("openNow").onclick = () => { state.openNow = !state.openNow; drawNear(); drawShops(); };
   if ($("ocOnly")) $("ocOnly").onclick = () => { state.outcall = !state.outcall; drawNear(); drawShops(); };
+  $("near").querySelectorAll("[data-ft]").forEach(b => b.onclick = () => { const k = b.dataset.ft; state.feat = state.feat.includes(k) ? state.feat.filter(x => x !== k) : [...state.feat, k]; drawNear(); drawShops(); });
   if ($("nearOff")) $("nearOff").onclick = () => { state.from = null; state.fromName = ""; drawNear(); drawShops(); UDMAP.sync(); };
 }
 document.title = HOME_TITLE;
@@ -165,7 +176,7 @@ function drawShops() {
   const list = SHOPS.slice().sort((a, b) => rank(a) - rank(b) || pickCmp(a, b) || weight(a) - weight(b) || (b.best ? 1 : 0) - (a.best ? 1 : 0) || (b.img ? 1 : 0) - (a.img ? 1 : 0)).filter(s => {
     return (!state.cat || catGroup(s.cat).id === state.cat) &&
            (state.city === "all" || s.city === state.city) &&
-           (!state.openNow || isOpenNow(s)) && (!state.outcall || s.outcall) &&
+           (!state.openNow || isOpenNow(s)) && (!state.outcall || s.outcall) && state.feat.every(k => featYes(s, k)) &&
            (!full || hit(textOf(s), lvl));
   });
   const cur = CATEGORIES.find(c => c.id === state.cat);
@@ -191,7 +202,7 @@ function drawShops() {
   const gb = $("cityGuide"); if (gb) gb.innerHTML = state.city !== "all" ? guideBar(state.city) : "";
   // 🔎 아무 업체에도 없는 말이면 '못 찾은 검색어'로 세요 (관리자 → 검색어 탭에서 동의어로 붙여요)
   if (full && !SHOPS.some(s => any(textOf(s), "all"))) missLater(state.q);
-  if (!list.length) { $("shopGrid").innerHTML = `<p class="empty">${state.openNow ? ui("op_none") : state.q ? ui("empty") : state.city !== "all" && cityState(state.city) === "coming" ? ui("citySoonMsg", { c: cityName(state.city) }) : ui("comingSoon")}</p>`; return; }
+  if (!list.length) { $("shopGrid").innerHTML = `<p class="empty">${state.openNow ? ui("op_none") : state.feat.length ? ui("ft_none") : state.q ? ui("empty") : state.city !== "all" && cityState(state.city) === "coming" ? ui("citySoonMsg", { c: cityName(state.city) }) : ui("comingSoon")}</p>`; return; }
   // 카테고리를 고르지 않았으면 카테고리별로 묶어서 보여줘요
   // 가까운 순: 위치가 있는 업체를 가까운 차례로, 위치가 없는 업체는 그 뒤에
   const byFrom = arr => !state.from ? arr : arr.filter(s => s.geo).sort((a, b) => pickCmp(a, b) || distKm(state.from, a.geo) - distKm(state.from, b.geo)).concat(arr.filter(s => !s.geo));
@@ -201,7 +212,7 @@ function drawShops() {
     return;
   }
   if (!state.cat) {
-    const first = state.city === "all" && !full && !state.openNow && !state.outcall;   // 검색 · 지역 · 필터를 고르면 결과를 다 보여 줘요
+    const first = state.city === "all" && !full && !state.openNow && !state.outcall && !state.feat.length;   // 검색 · 지역 · 필터를 고르면 결과를 다 보여 줘요
     $("shopGrid").innerHTML = CATEGORIES.map(c => {
       const arr = byFrom(list.filter(s => catGroup(s.cat).id === c.id));
       const cut = first && !moreOpen.has(c.id) && arr.length > MORE_N;

@@ -787,3 +787,19 @@ refineUI("es", {"pickBadge": "Favorito de Uncle"});
 refineUI("hi", {"pickBadge": "अंकल की पसंद"});
 refineUI("th", {"pickBadge": "แนะนำโดย Uncle"});
 refineUI("id", {"pickBadge": "Pilihan Uncle"});
+
+// 🧩 지원 항목 필터 칩 (12/28 · 조건 필터 4단계) — 원어민 확인 필요: ja zh zh-TW ru hi th id · 시간 · 수량 약속 문구 금지
+UI_PIN.push("ft_pickup", "ft_card", "ft_couple", "ft_shower", "ft_kids", "ft_pregnant", "ft_note", "ft_none");
+refineUI("ko", {"ft_pickup": "픽업", "ft_card": "카드 결제", "ft_couple": "커플룸", "ft_shower": "샤워", "ft_kids": "어린이", "ft_pregnant": "임산부", "ft_note": "확인된 곳만 보여요 · 정보가 없는 곳은 빠져요", "ft_none": "조건에 맞는 확인된 업체가 아직 없어요"});
+refineUI("en", {"ft_pickup": "Pickup", "ft_card": "Cards", "ft_couple": "Couple room", "ft_shower": "Shower", "ft_kids": "Kids", "ft_pregnant": "Pregnancy", "ft_note": "Showing confirmed places only · places without info are left out", "ft_none": "No confirmed places match yet"});
+refineUI("vi", {"ft_pickup": "Đưa đón", "ft_card": "Thanh toán thẻ", "ft_couple": "Phòng đôi", "ft_shower": "Phòng tắm", "ft_kids": "Trẻ em", "ft_pregnant": "Bà bầu", "ft_note": "Chỉ hiện nơi đã xác nhận · nơi chưa có thông tin bị ẩn", "ft_none": "Chưa có nơi đã xác nhận phù hợp"});
+refineUI("ja", {"ft_pickup": "送迎", "ft_card": "カード払い", "ft_couple": "カップルルーム", "ft_shower": "シャワー", "ft_kids": "お子様", "ft_pregnant": "妊婦さん", "ft_note": "確認できたお店のみ表示 · 情報のないお店は含まれません", "ft_none": "条件に合う確認済みのお店はまだありません"});
+refineUI("zh", {"ft_pickup": "接送", "ft_card": "可刷卡", "ft_couple": "双人房", "ft_shower": "淋浴", "ft_kids": "儿童", "ft_pregnant": "孕妇", "ft_note": "仅显示已确认的店铺 · 暂无信息的店铺不显示", "ft_none": "暂时没有符合条件的已确认店铺"});
+refineUI("zh-TW", {"ft_pickup": "接送", "ft_card": "可刷卡", "ft_couple": "雙人房", "ft_shower": "淋浴", "ft_kids": "兒童", "ft_pregnant": "孕婦", "ft_note": "僅顯示已確認的店家 · 尚無資訊的店家不顯示", "ft_none": "目前沒有符合條件的已確認店家"});
+refineUI("ru", {"ft_pickup": "Трансфер", "ft_card": "Оплата картой", "ft_couple": "Парная комната", "ft_shower": "Душ", "ft_kids": "Для детей", "ft_pregnant": "Для беременных", "ft_note": "Только подтверждённые места · без данных — скрыты", "ft_none": "Подходящих подтверждённых мест пока нет"});
+refineUI("fr", {"ft_pickup": "Navette", "ft_card": "Carte bancaire", "ft_couple": "Salle duo", "ft_shower": "Douche", "ft_kids": "Enfants", "ft_pregnant": "Femmes enceintes", "ft_note": "Seuls les lieux confirmés sont affichés · ceux sans info sont exclus", "ft_none": "Aucun lieu confirmé ne correspond pour le moment"});
+refineUI("de", {"ft_pickup": "Abholservice", "ft_card": "Kartenzahlung", "ft_couple": "Paarraum", "ft_shower": "Dusche", "ft_kids": "Kinder", "ft_pregnant": "Schwangere", "ft_note": "Nur bestätigte Orte · Orte ohne Angabe fehlen", "ft_none": "Noch keine passenden bestätigten Orte"});
+refineUI("es", {"ft_pickup": "Traslado", "ft_card": "Pago con tarjeta", "ft_couple": "Sala de pareja", "ft_shower": "Ducha", "ft_kids": "Niños", "ft_pregnant": "Embarazadas", "ft_note": "Solo lugares confirmados · los que no tienen datos no aparecen", "ft_none": "Aún no hay lugares confirmados que coincidan"});
+refineUI("hi", {"ft_pickup": "पिकअप", "ft_card": "कार्ड भुगतान", "ft_couple": "कपल रूम", "ft_shower": "शॉवर", "ft_kids": "बच्चे", "ft_pregnant": "गर्भवती", "ft_note": "सिर्फ़ पुष्ट जगहें दिख रही हैं · जानकारी न होने वाली छूटी हैं", "ft_none": "अभी कोई पुष्ट जगह मेल नहीं खाती"});
+refineUI("th", {"ft_pickup": "รับส่ง", "ft_card": "จ่ายบัตร", "ft_couple": "ห้องคู่", "ft_shower": "ห้องอาบน้ำ", "ft_kids": "เด็ก", "ft_pregnant": "คนท้อง", "ft_note": "แสดงเฉพาะร้านที่ยืนยันแล้ว · ร้านที่ยังไม่มีข้อมูลจะไม่แสดง", "ft_none": "ยังไม่มีร้านที่ยืนยันแล้วตรงเงื่อนไข"});
+refineUI("id", {"ft_pickup": "Antar-jemput", "ft_card": "Bayar kartu", "ft_couple": "Ruang pasangan", "ft_shower": "Shower", "ft_kids": "Anak", "ft_pregnant": "Ibu hamil", "ft_note": "Hanya tempat terkonfirmasi · tempat tanpa info tidak ditampilkan", "ft_none": "Belum ada tempat terkonfirmasi yang cocok"});
