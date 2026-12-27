@@ -21,7 +21,7 @@
     const bots = (S.bots || []).map(b => `봇 ${b.slot} · 연결 ${b.users}/${S.bot_user_limit} · 이번 달 ${b.month_sent}/${S.monthly_limit}통${b.has_link ? "" : " · 봇 링크 없음"}`).join("<br>");
     el.innerHTML = `
       <div class="zl-row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${S.enabled ? `<span class="badge ok">전체 기능 켜짐</span>` : `<span class="badge">전체 기능 꺼짐</span> <small class="hint">(꺼져 있는 동안은 아무것도 보내지 않아요)</small>`}
-        <button type="button" class="btn sm${S.enabled ? " danger" : ""}" id="zlMaster" style="min-height:44px">${S.enabled ? "전체 기능 끄기" : "전체 기능 켜기"}</button></div>
+        <button type="button" class="btn sm${S.enabled ? " danger" : ""}" id="zlMaster" style="min-height:0;height:36px;padding:0 14px;font-size:14px;line-height:1;width:auto;flex:none">${S.enabled ? "전체 기능 끄기" : "전체 기능 켜기"}</button></div>
       <div class="zl-row" id="zlState">${linked ? links.map(l => `✅ 연결됨 · 봇 ${l.bot_slot} · ${fdt(l.linked_at)}${l.active ? "" : ` <span class="badge" style="background:#fee;color:#b00">연속 실패로 꺼짐</span>`}`).join("<br>") : `<span class="hint">아직 연결되지 않았어요</span>`}</div>
       <label style="display:flex;gap:10px;align-items:flex-start;margin:8px 0;min-height:44px;font-weight:700;cursor:pointer"><input type="checkbox" id="zlOn" style="width:22px;height:22px;flex:none;margin:2px 0 0" ${on ? "checked" : ""} ${linked ? "" : "disabled"}><span>이 업체에 Zalo 알림 보내기 <small class="hint">(기본 꺼짐 · 새 예약 · 시간 변경 · 확정 · 취소)</small></span></label>
       <div class="btn-row">
