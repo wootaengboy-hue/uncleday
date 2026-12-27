@@ -52,6 +52,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .stat small{color:var(--sub);display:block;font-size:12px}
 .stat b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px;align-items:center}
+.gapbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.gapbar .gb-t{font-size:13px;font-weight:700;color:#334155;margin-right:2px}
+.gb-chip,.gb-clear{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#122;font-weight:600;font-size:13px;line-height:1.2;cursor:pointer}
+.gb-chip b{margin-left:4px;color:#C45100}.gb-chip.on{background:#FFF1E0;border-color:#C45100;color:#7A3300}.gb-clear{background:transparent;border-style:dashed}
+.gap-line{display:block;color:#B04700;font-size:12px;margin-top:2px}
 .toolbar input[type=search]{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .pager{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:12px 0}.pg-info{font-size:13px;color:var(--muted,#666)}.pg-nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.pg-n{min-width:36px;height:36px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;cursor:pointer}.pg-n.on{background:#C45100;border-color:#C45100;color:#fff;font-weight:700}.pg-n:disabled{opacity:.4;cursor:default}.pg-gap{padding:0 2px}.pg-per{font-size:13px;display:flex;gap:6px;align-items:center}.pg-per select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
@@ -1145,6 +1149,7 @@ textarea.ed-ta:focus{overflow:auto}
       <select id="fSort" aria-label="정렬"><option value="sort">기본 순서</option><option value="name">이름순</option><option value="city">지역순</option><option value="cat">카테고리순</option><option value="rate">수수료 높은 순</option></select>
       <span class="hint" id="shopListCount"></span>
     </div>
+    <div class="gapbar" id="gapBar"></div>
     <div class="actions">
       <button class="btn main" id="addBtn">＋ 새 업체 등록</button>
       <button class="btn" id="catImgBtn">🖼 카테고리 사진</button>
@@ -1184,7 +1189,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-notes.js?v=20261111b"></script>
 <script src="md-lite.js?v=20261202a"></script>
 <script src="staff-contact.js?v=20261229d"></script>
-<script src="admin-shops.js?v=20261229e"></script>
+<script src="admin-shops.js?v=20261229f"></script>
 <script src="admin-editor.js?v=20261216a"></script>
 <script src="admin-shopsel.js?v=20261225a"></script>
 <script src="admin-work.js?v=20261228a"></script>

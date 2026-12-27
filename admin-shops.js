@@ -168,8 +168,31 @@ function fillFilters() {
   ["fCity", "fCat", "fSt", "fSort"].forEach(k => { if ($(k)) $(k).oninput = () => { SPG.page = 1; if (k === "fSort") SPG.sort = $(k).value; drawList(); }; });
 }
 /* ===== 목록: 페이지 나눠 보기 (universe141 의 shops_page · 없으면 예전 방식) ===== */
-const SPG = { page: 1, per: [20, 50, 100].includes(+localStorage.getItem("ud_shop_per")) ? +localStorage.getItem("ud_shop_per") : 20, sort: "sort", seq: 0, rpcOk: true };
+const SPG = { gaps: [], page: 1, per: [20, 50, 100].includes(+localStorage.getItem("ud_shop_per")) ? +localStorage.getItem("ud_shop_per") : 20, sort: "sort", seq: 0, rpcOk: true };
 let SPG_T = 0;
+/* ===== 정보 없음 모아 보기 (universe153 의 shop_gaps 와 같은 규칙 · SQL 이 없을 때 · 칩 숫자 · 업체 줄 표시에 써요) ===== */
+const GAP_KEYS = [["hours", "영업시간"], ["langs", "응대 언어"], ["geo", "위치"], ["menu", "메뉴"], ["price", "가격"], ["addr", "주소"], ["feat", "지원 항목"]];
+const GAP_NAME = Object.fromEntries(GAP_KEYS);
+function shopGaps(s) {
+  const o = x => x && typeof x === "object" && !Array.isArray(x), out = [], m = Array.isArray(s.menu) ? s.menu : null;
+  if (!((String(s.open ?? "").trim() && String(s.close ?? "").trim()) || (o(s.hours) && Object.keys(s.hours).length))) out.push("hours");
+  if (!(Array.isArray(s.staffLangs) && s.staffLangs.length)) out.push("langs");
+  if (s.geo == null) out.push("geo");
+  if (!(m && m.length)) out.push("menu");
+  if (!(m && m.some(x => x && /^[0-9]+(\.[0-9]+)?$/.test(String(x.price ?? "")) && Number(x.price) > 0))) out.push("price");
+  if (!(o(s.address) && Object.values(s.address).some(v => String(v ?? "").trim()))) out.push("addr");
+  if (!(o(s.feat) && Object.keys(s.feat).length)) out.push("feat");
+  return out;
+}
+function drawGapBar(cnt) {
+  const b = $("gapBar"); if (!b) return;
+  const on = SPG.gaps;
+  b.innerHTML = `<span class="gb-t">📋 정보 없음 모아 보기</span>` + GAP_KEYS.map(([k, n]) =>
+    `<button type="button" class="gb-chip${on.includes(k) ? " on" : ""}" data-gap="${k}" aria-pressed="${on.includes(k)}">${esc(k === "feat" ? "지원 항목 모름" : n + " 없음")}${cnt && cnt[k] != null ? ` <b>${cnt[k]}</b>` : ""}</button>`).join("")
+    + (on.length ? `<button type="button" class="gb-clear" id="gapClear">필터 지우기</button>` : "");
+  b.querySelectorAll("[data-gap]").forEach(x => x.onclick = () => { const k = x.dataset.gap; SPG.gaps = SPG.gaps.includes(k) ? SPG.gaps.filter(y => y !== k) : [...SPG.gaps, k]; SPG.page = 1; drawList(); });
+  if ($("gapClear")) $("gapClear").onclick = () => { SPG.gaps = []; SPG.page = 1; drawList(); };
+}
 function drawStats(st) {
   if (!st) { const ok = shops.filter(isOk).length; st = { all: shops.length, ok, review: shops.filter(needsReview).length }; }
   $("shopCount") && ($("shopCount").textContent = st.all);
@@ -188,20 +211,22 @@ function clientPage(f) {
     (!f.city || s.city === f.city) && (!f.cat || s.cat === f.cat) &&
     (!f.st || (f.st === "review" ? needsReview(s) : f.st === "hidden" ? !isPub(s) : f.st === "norate" ? !rateOf(s.id) : (f.st === "ok") === isOk(s))) &&
     (!q || (s.id + JSON.stringify(s.name) + JSON.stringify(s.tags)).toLowerCase().includes(q)));
+  const base = list.slice(), gc = Object.fromEntries(GAP_KEYS.map(([k]) => [k, 0])); base.forEach(s => shopGaps(s).forEach(k => gc[k]++));
+  if (f.gaps && f.gaps.length) { const keep = list.filter(s => { const g = shopGaps(s); return f.gaps.every(k => g.includes(k)); }); list.length = 0; list.push(...keep); }
   if (by[f.sort]) list.sort(by[f.sort]);
   const ok = shops.filter(isOk).length;
   const rows = list.slice(f.offset, f.offset + f.limit).map(s => ({
     id: s.id, published: isPub(s), rate: rateOf(s.id) || 0, name: s.name, cat: s.cat, city: s.city, img: s.img, imgPos: s.imgPos, best: !!s.best, pick: !!s.pick, verified: s.verified,
-    hasGeo: !!s.geo, geoApprox: !!s.geoApprox, review: s.review || [], checks: s.checks || {},
+    hasGeo: !!s.geo, geoApprox: !!s.geoApprox, review: s.review || [], checks: s.checks || {}, gaps: shopGaps(s),
     low: (s.menu || []).filter(m => m.price > 0 && m.price < 10000).map(m => ({ n: (m.name && (m.name.ko || m.name.en)) || "", p: m.price }))
   }));
-  return { total: list.length, rows, stats: { all: shops.length, ok, review: shops.filter(needsReview).length } };
+  return { total: list.length, rows, stats: { all: shops.length, ok, review: shops.filter(needsReview).length, gaps: gc } };
 }
 function shopRowHtml(r) {
   const c = catOf(r.cat), ok = r.verified !== false, pub = r.published !== false, rv = r.review || [], low = r.low || [], ck = chkCount(r);
   return `<div class="row">
       <div class="thumb">${r.img ? `<img src="${esc(thumbSrc(r))}" data-full="${esc(imgSrc(r.img))}" data-pos="${esc(r.imgPos || "50% 50%")}" alt="" width="52" height="40" loading="lazy" decoding="async">` : (c ? c.icon : "✨")}</div>
-      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(r.name) : r.name.ko || r.name.en) || "(이름 없음)")}${r.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${r.pick ? `<span class="badge best" style="background:#1F2A44;color:#F2D27A">⭐ 엉클 강추</span>` : ""}${rv.length ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${low.length ? `<span class="badge chk" title="${esc(low.map(m => m.n + " " + m.p).join(" · "))}">⚠ 가격 10,000동 미만 ${low.length}개</span>` : ""}${!pub ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc((r.name && r.name.en) || "")} · ${esc(r.id)}</small>${rv.length ? `<ul class="rv-list">${rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(r.name) : r.name.ko || r.name.en) || "(이름 없음)")}${r.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${r.pick ? `<span class="badge best" style="background:#1F2A44;color:#F2D27A">⭐ 엉클 강추</span>` : ""}${rv.length ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${low.length ? `<span class="badge chk" title="${esc(low.map(m => m.n + " " + m.p).join(" · "))}">⚠ 가격 10,000동 미만 ${low.length}개</span>` : ""}${!pub ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc((r.name && r.name.en) || "")} · ${esc(r.id)}</small>${(() => { const g = (r.gaps || []).filter(k => k !== "feat" && GAP_NAME[k]); return g.length ? `<small class="gap-line" title="비어 있는 정보">없음 · ${g.map(k => esc(GAP_NAME[k])).join(" · ")}</small>` : ""; })()}${rv.length ? `<ul class="rv-list">${rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
       <span class="c-cat">${c ? c.icon + " " : ""}${esc(catName(r.cat))}</span>
       <span class="c-city">${esc(cityName(r.city))}</span>
       <span class="c-st">${ok ? `<span class="badge ok">입점 확인됨</span>` : `<span class="badge wait">정보 확인 중</span>`}${r.hasGeo && r.geoApprox ? `<br><small class="geo-apx">📍 대략 위치</small>` : !r.hasGeo ? `<br><small class="geo-apx">📍 좌표 없음</small>` : ""}<br><small class="chk-prog ${ck[0] === ck[1] ? "full" : ""}">확인 ${ck[0]}/${ck[1]}</small><br><small class="rate-tag ${r.rate ? "" : "none"}">수수료 ${r.rate ? r.rate + "%" : "미정"}</small></span>
@@ -221,11 +246,11 @@ function pagerHtml(total) {
 }
 async function drawList() {
   const my = ++SPG.seq;
-  const f = { q: $("q").value.trim(), city: $("fCity").value, cat: $("fCat").value, st: $("fSt").value, sort: SPG.sort, limit: SPG.per, offset: (SPG.page - 1) * SPG.per };
+  const f = { q: $("q").value.trim(), city: $("fCity").value, cat: $("fCat").value, st: $("fSt").value, sort: SPG.sort, limit: SPG.per, offset: (SPG.page - 1) * SPG.per, gaps: SPG.gaps.slice() };
   let res = null;
   if (SPG.rpcOk && typeof sb !== "undefined" && sb) {
     try {
-      const { data, error } = await sb.rpc("shops_page", { p_q: f.q, p_city: f.city, p_cat: f.cat, p_status: f.st, p_sort: f.sort, p_limit: f.limit, p_offset: f.offset });
+      const { data, error } = await sb.rpc("shops_page", { p_q: f.q, p_city: f.city, p_cat: f.cat, p_status: f.st, p_sort: f.sort, p_limit: f.limit, p_offset: f.offset, ...(f.gaps.length ? { p_gaps: f.gaps.join(",") } : {}) });
       if (error) throw error;
       res = data;
     } catch (e) {
@@ -237,7 +262,7 @@ async function drawList() {
   if (!res) { try { await ensureShopsFull(); } catch (e) { dbErr(e, "업체 불러오기"); return; } if (my !== SPG.seq) return; res = clientPage(f); }
   const pages = Math.max(1, Math.ceil(res.total / SPG.per));
   if (SPG.page > pages) { SPG.page = pages; return drawList(); }   // 지운 뒤 · 필터 뒤에 쪽 번호가 넘치면 마지막 쪽으로
-  drawStats(res.stats);
+  drawStats(res.stats); drawGapBar(res.stats && res.stats.gaps);
   $("shopListCount") && ($("shopListCount").textContent = res.total === (res.stats && res.stats.all) ? `${res.total}곳` : `${res.total} / ${res.stats ? res.stats.all : res.total}곳`);
   const head = `<div class="row head"><span></span><span>업체</span><span class="c-cat">카테고리</span><span class="c-city">지역</span><span class="c-st">상태</span><span></span></div>`;
   $("list").innerHTML = head + (res.rows.length ? res.rows.map(shopRowHtml).join("") : `<div class="empty">조건에 맞는 업체가 없어요.</div>`);
