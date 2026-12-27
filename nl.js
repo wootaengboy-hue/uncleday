@@ -28,7 +28,8 @@
     const q = inp.value.trim();
     const wantBtn = !found && !msg && (busy || long(q));
     bar.hidden = !wantBtn;
-    bar.innerHTML = wantBtn ? `<button type="button" class="nl-btn" id="nlGo" ${busy ? "disabled" : ""}>${busy ? ui("nl_busy") : ui("nl_btn")}</button><div class="nl-hint">${ui("nl_hint")}</div>` : "";
+    bar.innerHTML = wantBtn ? `<button type="button" class="nl-btn" id="nlGo" title="${esc(ui("nl_hint"))}" ${busy ? "disabled" : ""}>${busy ? ui("nl_busy") : ui("nl_btn")}</button>` : "";
+    place();
     const show = found || msg;
     box.hidden = !show;
     if (!show) { box.innerHTML = ""; const g = document.getElementById("nlGo"); if (g) g.onclick = run; return; }
@@ -44,6 +45,19 @@
     const un = document.getElementById("nlUndo"); if (un) un.onclick = undo;
     box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => remove(b.dataset.rm));
   }
+  // 버튼은 검색창 안쪽 오른쪽 끝에 붙여요 (검색창이 머리글에 있어 위치를 재서 맞춰요)
+  function place() {
+    const r = inp.getBoundingClientRect();
+    if (bar.hidden || !r.width || !r.height) { inp.style.paddingRight = ""; if (!r.width) bar.style.visibility = "hidden"; return; }
+    bar.style.visibility = "";
+    const bh = Math.max(26, Math.min(36, r.height - 8)), bw = bar.offsetWidth;
+    bar.style.height = bh + "px";
+    bar.style.top = Math.round(r.top + (r.height - bh) / 2) + "px";
+    bar.style.left = Math.round(r.right - 38 - bw) + "px";
+    inp.style.paddingRight = (bw + 46) + "px";
+  }
+  let pt = 0; const pl = () => { if (!pt) pt = requestAnimationFrame(() => { pt = 0; place(); }); };
+  addEventListener("scroll", pl, { passive: true }); addEventListener("resize", pl);
   async function run() {
     const q = inp.value.trim().slice(0, 120); if (busy || q.length < 2) return;
     busy = true; msg = ""; draw();
@@ -58,6 +72,7 @@
       apply(j.f);
     } catch (e) { msg = ui("nl_fail"); }
     busy = false; draw();
+    inp.style.paddingRight = "";
     if (found || msg) { const hd = document.querySelector("header.top"); scrollTo({ top: box.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0) - 10, behavior: "smooth" }); }
   }
   function apply(f) {
