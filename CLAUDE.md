@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **451**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **452**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -392,6 +392,7 @@
 261. **첫 화면 이용 방법 · FAQ 디자인 다듬기** (12/28 대표님 요청 · `app.js` `style.css` `index.html ?v=20261228c/e` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 이용 방법 이모지 → 선 아이콘 SVG(`STEP_SVG`) + 01~04 · 제목 앞 '1.' 은 화면에서만 뺌(`data.js` STEPS 문구는 그대로) · FAQ 는 `#faq details` 로 셰브론 + 구분선 · `#faq` 아래 여백 84px · 헤더 · 칩 · 검색바 개선은 아직 안 함(대표님 답 대기)
 262. **휴대폰 머리글 높이 통일 · 태그 칩 알약** (12/28 대표님 요청 · 시안은 마음에 안 든다고 해서 실제 화면에 바로 적용 · `style.css` 맨 아래 블록 · `index.html ?v=20261228f` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 700px 이하 `#search` · `.lang-btn` 높이 44px · 카드 · 상세 태그 칩 알약 13px · 검색창 ↑ 버튼은 `nl.js` 가 띄우는 것이라 그대로 · `🔗 4 ▾` 줄은 관리자 로그인 때만 보여서 안 건드림
 263. **예약확인증 지도 보기 링크 통일** (12/28 대표님 요청 · `common.js` `mapHref` `booking.js` `shop.js` `tools/share-build.py` `?v=20261228m` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 원인 = 저장된 지도 링크 468곳이 `maps/place/?q=place_id:…` 모양이라 컴퓨터에서는 열리고 모바일 구글 지도에서는 '검색결과 없음' (예: PH 뷰티 스파) · 이제 **장소 ID(`gplace`) → 위치(`geo`) → 저장된 링크** 순서로 구글 공식 형식 `search/?api=1&query=이름&query_place_id=장소ID` 를 만들어요(예약확인증 · 업체 상세 · `/s/` 페이지가 같은 기준 · 예약별 장소 변경 `bookings.loc.map` 은 그대로 우선) · 예약 서버 답에는 장소 ID 가 없어서 업체 목록(`SHOPS`) 또는 공개 업체 정보에서 읽어요 · `GPLACE_SKIP`(28곳: 장소 ID 가 다른 도시 · 다른 가게를 가리킴 → 위치로만 열기 · `common.js` 와 `share-build.py` 두 곳 · 데이터를 고치면 지우기) · 남은 일: `geo` 가 어긋난 업체 · 장소 ID 오류 데이터 고치기(점검표는 작업물/시험파일) · 짧은 링크 · cid 링크 56곳 확인 · 시험: 실제 업체 데이터 3곳 링크 확인 · 실제 모바일은 대표님 확인 필요
+264. **지도 위치 · 장소 ID 정리** `universe161` (12/28 대표님 요청 · 263번 이어서 · DB 변경: 위치 `geo` · 장소 ID `gplace` 값만): 점검(구글 Places 로 위치만 읽음 · 사진 · 후기 저장 안 함)으로 둘이 300m 넘게 어긋난 95곳 중 ① 장소 ID 가 이름 · 주소 검색과 맞고 `geo` 만 어긋난 53곳 → `geo` 를 장소 ID 위치로 ② 저장된 장소 ID 가 다른 도시 · 다른 가게를 가리키던 6곳(`hoang-gia-spa-dalat` `la-belle-vie-spa-da-nang` `nail-mi-spa-nguyen-hue-sapa` `nana-spa-2-phu-quoc` `spa-like-phu-quoc` `sun-spa-phu-quoc`) → 다시 찾은 장소 ID 로 · 지금 값이 점검 때와 같을 때만 바꿈 · 백업 `settings.backup_u161` · **애매한 36곳은 손대지 않음**(둘 다 맞지 않거나 검색이 안 됨 · 대표님 확인 후 따로) · `common.js` `GPLACE_SKIP` 28곳은 이 정리와 별개로 유지(데이터를 고친 뒤 지우기) · 짧은 링크 · cid 링크 56곳은 아직 · universe161 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
