@@ -532,6 +532,9 @@ function drawBookings() {
   return drawResv($("tab-bk"));
 }
 const TOLD = new Set();   // 손님 안내 기록이 있는 예약 (이벤트에서)
+const TOLD_AT = {};       // 예약 id → 가장 나중에 확정 안내를 보낸 시각 (확정 뒤에 바뀐 예약인지 가릴 때)
+// 확정 안내를 보낸 뒤에 날짜 · 시간 · 인원이 바뀌었으면 아직 안 알린 것으로 봐요 (변경 확정 안내를 다시 보내야 해요)
+const toldNow = b => (b._custTold || TOLD.has(b.id)) && !(typeof wasChanged === "function" && wasChanged(b) && typeof FLAGS === "object" && Date.parse(FLAGS[b.id].ch) > (TOLD_AT[b.id] || 0));
 const FOLLOWED = new Set();   // 방문 뒤 안부(별점) 메시지를 보낸 예약
 const KAKAO = new Set();      // 손님이 '카톡으로 확정 받기'를 누른 예약 (채널 채팅방이 있을 가능성)
 const phoneOf = b => { const c = String(b.contact || ""); if (/[a-z]/i.test(c.replace(/^(tel|phone|전화)[:：]?/i, ""))) return ""; const n = c.replace(/[^\d+]/g, ""); return n.replace("+", "").length >= 9 ? n : ""; };
@@ -548,10 +551,10 @@ async function loadTold() {
   // "확정 안내"를 보낸 예약만 (시간 변경 안내는 확정 안내가 아니에요)
   // 필요한 칸만 (안내 문구 본문은 안 받음) · 기간은 지금 화면에 있는 예약 중 가장 오래된 접수일부터 (그 전에는 흔적이 없어요)
   const made = BOOKINGS.concat(TEST_BK).map(b => Date.parse(b.created_at)).filter(Boolean);
-  let q = sb.from("booking_events").select("booking_id,action,detail->>status").in("action", ["sent_to_customer", "sent_followup", "customer_kakao"]);
+  let q = sb.from("booking_events").select("booking_id,at,action,detail->>status").in("action", ["sent_to_customer", "sent_followup", "customer_kakao"]);
   if (made.length) q = q.gte("at", new Date(made.reduce((m, t) => Math.min(m, t)) - 86400e3).toISOString());
   const r = await q;
-  if (!r.error) { TOLD.clear(); FOLLOWED.clear(); KAKAO.clear(); r.data.forEach(x => { if (x.action === "sent_followup") { FOLLOWED.add(x.booking_id); return; } if (x.action === "customer_kakao") { KAKAO.add(x.booking_id); return; } if (!x.status || x.status === "confirmed") TOLD.add(x.booking_id); }); }
+  if (!r.error) { TOLD.clear(); FOLLOWED.clear(); KAKAO.clear(); Object.keys(TOLD_AT).forEach(k => delete TOLD_AT[k]); r.data.forEach(x => { if (x.action === "sent_followup") { FOLLOWED.add(x.booking_id); return; } if (x.action === "customer_kakao") { KAKAO.add(x.booking_id); return; } if (!x.status || x.status === "confirmed") { TOLD.add(x.booking_id); const t = Date.parse(x.at); if (t && t > (TOLD_AT[x.booking_id] || 0)) TOLD_AT[x.booking_id] = t; } }); }
   BOOKINGS.forEach(b => b._custTold = TOLD.has(b.id));
 }
 function exportBookings(list) {
@@ -610,7 +613,7 @@ function bkLink(b, kind, l) {
 function custMsg(b) {
   let link = siteUrl("booking.html?v=2#" + b.customer_token);
   const s = shopById(b.shop_id);
-  const l = ["ko", "en", "vi"].includes(b.lang) ? b.lang : "en";
+  const l = ["ko", "en", "vi"].includes(b.lang) ? b.lang : b.lang ? "en" : "ko";   // 언어가 비어 있으면 한국어 (DB 변경 안내와 같게)
   const LC = b.loc && typeof b.loc === "object" ? b.loc : {};   // 📍 이 예약만 바꾼 방문 장소
   const sn = LC.name || (s ? (s.name[l] || s.name.en || s.name.ko) : b.shop_name);
   const ad = LC.address || (s && s.address ? (s.address[l] || s.address.en || s.address.ko || "") : "");
@@ -797,7 +800,7 @@ async function openBooking(id) {
   }
   async function sendCust(what) {
     await sendTo(custMsg(b), "손님 안내", what === "confirm" || what === "reschedule" || what === "tell");   // 확정은 상태가 바뀔 때 채팅에 이미 자동으로 들어가요
-    await logEvent(b.id, "sent_to_customer", { status: b.status, what, via }); if (b.status === "confirmed") { TOLD.add(b.id); b._custTold = true; } drawTop(); loadEvents();
+    await logEvent(b.id, "sent_to_customer", { status: b.status, what, via }); if (b.status === "confirmed") { TOLD.add(b.id); TOLD_AT[b.id] = Date.now(); b._custTold = true; } drawTop(); loadEvents();
   }
   let editRows = null;   // 손님에게 안내할 시간을 고치는 중
   function drawNext() {
@@ -839,7 +842,7 @@ async function openBooking(id) {
       h = `<h3>⭐ 후기 안내</h3><p class="hint">${RVS.some(r => r.booking_id === b.id) ? "이 예약은 손님 후기가 이미 있어요." : FOLLOWED.has(b.id) ? "후기 안내를 보냈거나 복사한 예약이에요. 필요하면 다시 보낼 수 있어요." : "다녀간 손님에게 별점·후기를 부탁하는 문구예요."}</p>
         ${rvTools()}`;
     } else if (st === "confirmed") {
-      h = b._custTold || TOLD.has(b.id) ? `<h3>✅ 확정 · 손님 안내 완료</h3><p class="hint">손님이 다녀가면 업체가 링크에서 결제 금액을 넣어요. (안 넣으면 아래에서 직접 방문 완료 처리)</p>`
+      h = toldNow(b) ? `<h3>✅ 확정 · 손님 안내 완료</h3><p class="hint">손님이 다녀가면 업체가 링크에서 결제 금액을 넣어요. (안 넣으면 아래에서 직접 방문 완료 처리)</p>`
         : `<h3>👉 지금 할 일 · 손님에게 ${typeof wasChanged === "function" && wasChanged(b) ? "변경 " : ""}확정 안내</h3><div class="btn-row"><button class="btn main" data-nx="tell">📣 손님에게 ${typeof wasChanged === "function" && wasChanged(b) ? "변경 " : ""}확정 메시지 보내기</button></div>`;
     }
     const toCust = /data-nx="(confirm|offer|tell|follow|resend)"/.test(h);
@@ -919,7 +922,7 @@ async function openBooking(id) {
   };
   $("copyCust").onclick = async () => {
     await copy(custMsg(b), "손님 안내 메시지를 복사했어요.");
-    await logEvent(b.id, "sent_to_customer", { status: b.status }); if (b.status === "confirmed") { TOLD.add(b.id); b._custTold = true; } loadEvents(); drawTrace(); drawNext();
+    await logEvent(b.id, "sent_to_customer", { status: b.status }); if (b.status === "confirmed") { TOLD.add(b.id); TOLD_AT[b.id] = Date.now(); b._custTold = true; } loadEvents(); drawTrace(); drawNext();
   };
   { const vb = $("vcBox"); if (vb && typeof vcCopy === "function") {   // 목록의 같은 버튼과 같은 동작 (같은 함수)
     const again = () => openBooking(b.id), on = (sel, fn) => { const x = vb.querySelector(sel); if (x) x.onclick = e => { e.stopPropagation(); fn(); }; };

@@ -2730,6 +2730,12 @@
       "title": "예약관리 긴 배지 가운데 정렬 · 업체 카드 태그 10개까지 +N",
       "status": "done",
       "memo": "admin.html: .bk-tbl .vc-chip · .chip.late 가운데 정렬 · radius 11px · 두 줄 허용 / app.js 목록 카드 태그 앞 10개 + '+N' 칩(카드 전체가 링크라 누르면 상세) · 상세 화면 · 자동 생성 페이지 HTML 변경 없음 · style.css 20261228o · app.js 20261228d"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "확정 뒤 변경된 예약은 '손님 안내 완료'로 가리지 않기 · 언어 빈 예약은 한국어",
+      "status": "done",
+      "memo": "admin.js: 확정 안내를 보낸 뒤 날짜·시간·인원이 바뀌면 지금 할 일에 '변경 확정 메시지 보내기'가 다시 보임(TOLD_AT) · custMsg 언어가 비면 한국어(DB 변경 안내와 같게) · DB 변경 없음 · admin.js 20261231d"
     }
   ]
 }
