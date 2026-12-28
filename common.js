@@ -409,3 +409,24 @@ const UD_TRAIL = (() => {
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
+
+/* 🗺️ 지도 보기 링크 — 예약확인증 · 업체 상세가 같은 기준으로 만들어요 (구글 공식 형식)
+   순서: 장소 ID(gplace) → 위치(geo) → 저장된 링크. 예전에 저장된 `maps/place/?q=place_id:…` 모양은
+   모바일 구글 지도에서 '검색결과 없음'이 떠서 그대로 쓰지 않고 장소 ID 만 뽑아 공식 형식으로 바꿔요.
+   GPLACE_SKIP = 저장된 장소 ID 가 다른 도시 · 다른 가게를 가리켜서 위치(geo)로만 여는 업체 (12/28 점검 · 데이터를 고치면 지우기 · tools/share-build.py 의 GPLACE_SKIP 과 같게) */
+const GPLACE_SKIP = new Set(["eva-beauty-spa-phu-quoc", "glow-day-spa-2-phu-quoc", "healing-massage-bac-ninh", "heart-spa-bac-ninh", "hoang-gia-spa-dalat", "hong-kong-massage-nhatrang", "k-beauty-zen-spa-ha-long", "la-belle-vie-spa-da-nang", "m-healing-phu-quoc", "mai-beauty-center-cho", "maily-head-massage-ha-long", "moc-van-spa-yen-phong", "my-nguyen-beauty", "nail-mi-spa-nguyen-hue-sapa", "nam-cuong-foot-massage-ha-long", "nana-spa-2-phu-quoc", "nu-hoang-beauty-center-phu-quoc", "qlady-spa-beauty-nhatrang", "queenpearl-luxury-spa-phu-my-hung-ho-chi", "smile-spa-phu-quoc", "soryy-head-spa-dalat", "spa-like-phu-quoc", "sun-spa-phu-quoc", "thp-spa-dalat", "thuy-ella-spa-hoi-an", "tropic-spa-nhatrang", "tu-ngan-spa-beauty-nail-phu-quoc", "vedana-wellness-spa-hue"]);
+function mapHref(shop) {
+  if (!shop) return "";
+  const nm = (shop.name && (shop.name.vi || shop.name.en || shop.name.ko)) || "";
+  const G = "https://www.google.com/maps/search/?api=1";
+  const geo = Array.isArray(shop.geo) && shop.geo.length === 2 && isFinite(shop.geo[0]) && isFinite(shop.geo[1]) ? shop.geo : null;
+  const byGeo = () => geo ? `${G}&query=${geo[0]},${geo[1]}` : "";
+  const byPid = pid => `${G}&query=${encodeURIComponent(nm || (geo ? geo[0] + "," + geo[1] : "map"))}&query_place_id=${encodeURIComponent(pid)}`;
+  const skip = shop.id && GPLACE_SKIP.has(shop.id);
+  if (shop.gplace && !skip) return byPid(shop.gplace);
+  if (geo) return byGeo();
+  const m = String(shop.map || "");
+  const old = m.match(/[?&]q=place_id:([^&]+)/);
+  if (old && !skip) return byPid(decodeURIComponent(old[1]));
+  return /^https:\/\//i.test(m) ? m : "";
+}

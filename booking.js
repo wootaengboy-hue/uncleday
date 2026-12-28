@@ -93,6 +93,18 @@ function draw(b) {
   const menuName = m ? tx(m.name) : b.menu_name;
   // 📍 이 예약만 방문 장소를 바꾼 경우 (관리자가 넣은 값 · 지도 링크는 https 만)
   const LOC = b.loc && typeof b.loc === "object" ? { name: String(b.loc.name || ""), address: String(b.loc.address || ""), map: /^https:\/\//i.test(b.loc.map || "") ? String(b.loc.map) : "" } : { name: "", address: "", map: "" };
+  // 🗺️ 지도 보기: 업체 상세와 같은 기준 (장소 ID → 위치 → 저장된 링크 · common.js mapHref). 예약 서버 답에는 장소 ID · 위치가 없어서 업체 목록에서 찾아요
+  const fs = (typeof SHOPS !== "undefined" && Array.isArray(SHOPS) && SHOPS.find(x => x.id === b.shop_id)) || {};
+  const SMAP = LOC.map || mapHref({ id: b.shop_id, name: s.name || fs.name, gplace: fs.gplace, geo: fs.geo, map: s.map || fs.map });
+  // 업체 목록이 아직 안 왔으면(첫 방문 · 느린 망) 장소 ID · 위치만 따로 받아 링크를 바로잡아요 (공개 정보 · 저장 안 함)
+  if (!fs.id && !LOC.map && b.shop_id && typeof SUPA !== "undefined") setTimeout(async () => {
+    try {
+      const r = await fetch(`${SUPA.url}/rest/v1/shops?id=eq.${encodeURIComponent(b.shop_id)}&select=gp:data->>gplace,geo:data->geo`, { headers: { apikey: SUPA.key, ...(String(SUPA.key).startsWith("eyJ") ? { Authorization: "Bearer " + SUPA.key } : {}) } });
+      const j = (await r.json())[0]; if (!j) return;
+      const a = document.querySelector("a[data-vmap]"); if (!a) return;
+      const u = mapHref({ id: b.shop_id, name: s.name, gplace: j.gp, geo: j.geo, map: s.map }); if (u) a.href = u;
+    } catch (e) {}
+  }, 0);
   const open = ["requested", "shop_ok", "confirmed", "reschedule"].includes(b.status);
   const offers = b.status === "reschedule" ? (b.offer_times || []) : [];
   const past = ["visited", "settled"].includes(b.status);
@@ -128,7 +140,7 @@ function draw(b) {
     ${rate ? `<div class="rate-box"><b>${ui("rateTitle")}</b><div class="rate-stars">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-rate="${n}" aria-label="${n}">★</button>`).join("")}</div><small>${ui("rateHint")}</small></div>` : ""}
     ${s.img ? `<img class="v-img" src="${esc(s.img)}" alt="" data-fit="${esc(s.imgFit || "")}" style="object-position:${esc(s.imgPos || "50% 50%")}">` : ""}
     <dl class="v-info">
-      <dt>${ui("vShop")}</dt><dd><b>${esc(LOC.name || (s.name ? tx(s.name) : b.shop_name))}</b>${LOC.address || s.address ? `<br><small>${esc(LOC.address || tx(s.address))}</small>` : ""}${LOC.map || s.map ? ` <a href="${esc(LOC.map || s.map)}" target="_blank" rel="noopener">${ui("vMap")}</a>` : ""}</dd>
+      <dt>${ui("vShop")}</dt><dd><b>${esc(LOC.name || (s.name ? tx(s.name) : b.shop_name))}</b>${LOC.address || s.address ? `<br><small>${esc(LOC.address || tx(s.address))}</small>` : ""}${SMAP ? ` <a data-vmap="1" href="${esc(SMAP)}" target="_blank" rel="noopener">${ui("vMap")}</a>` : ""}</dd>
       <dt>${ui("vDate")}</dt><dd>${esc(fmtDate(b.visit_date, b.visit_time))}</dd>
       <dt>${ui("vMenu")}</dt><dd>${BKI.multi(b) ? BKI.rows(b).map(x => { const mm = x.names ? { name: x.names } : (s.menu || []).find(y => y.name && y.name.ko === x.name); return esc(mm ? tx(mm.name) : x.name) + (x.min ? ` · ${x.min}${ui("min")}` : "") + ` × ${x.qty}`; }).join("<br>") : `${esc(menuName)}${b.menu_min ? ` · ${b.menu_min}${ui("min")}` : ""}`}</dd>
       <dt>${ui("vPeople")}</dt><dd>${ui("vPeopleN", { n: b.people })}</dd>

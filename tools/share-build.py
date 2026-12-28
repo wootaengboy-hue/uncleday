@@ -9,6 +9,26 @@ SITE = "https://www.uncleday.com"
 W, H = 1200, 630
 d = json.load(open(sys.argv[1]))
 FONT_DIRS = ["/usr/share/fonts/opentype/noto", "/usr/share/fonts/opentype/noto-cjk", "/usr/share/fonts/noto-cjk"]
+
+# 🗺️ 지도 보기 링크 — common.js mapHref 와 같은 기준 (장소 ID → 위치 → 저장된 링크 · 구글 공식 형식)
+# GPLACE_SKIP = 저장된 장소 ID 가 다른 가게를 가리켜 위치로만 여는 업체 (common.js 의 GPLACE_SKIP 과 같게 · 데이터를 고치면 지우기)
+GPLACE_SKIP = set(["eva-beauty-spa-phu-quoc", "glow-day-spa-2-phu-quoc", "healing-massage-bac-ninh", "heart-spa-bac-ninh", "hoang-gia-spa-dalat", "hong-kong-massage-nhatrang", "k-beauty-zen-spa-ha-long", "la-belle-vie-spa-da-nang", "m-healing-phu-quoc", "mai-beauty-center-cho", "maily-head-massage-ha-long", "moc-van-spa-yen-phong", "my-nguyen-beauty", "nail-mi-spa-nguyen-hue-sapa", "nam-cuong-foot-massage-ha-long", "nana-spa-2-phu-quoc", "nu-hoang-beauty-center-phu-quoc", "qlady-spa-beauty-nhatrang", "queenpearl-luxury-spa-phu-my-hung-ho-chi", "smile-spa-phu-quoc", "soryy-head-spa-dalat", "spa-like-phu-quoc", "sun-spa-phu-quoc", "thp-spa-dalat", "thuy-ella-spa-hoi-an", "tropic-spa-nhatrang", "tu-ngan-spa-beauty-nail-phu-quoc", "vedana-wellness-spa-hue"])
+def shop_map_href(x):
+    import urllib.parse as _u
+    G = "https://www.google.com/maps/search/?api=1"
+    n = x.get("name") or {}
+    nm = n.get("vi") or n.get("en") or n.get("ko") or "" if isinstance(n, dict) else ""
+    geo = x.get("geo") if isinstance(x.get("geo"), (list, tuple)) and len(x.get("geo")) == 2 else None
+    skip = x.get("id") in GPLACE_SKIP
+    def by_pid(pid):
+        return f"{G}&query={_u.quote(nm or (f'{geo[0]},{geo[1]}' if geo else 'map'), safe='')}&query_place_id={_u.quote(pid, safe='')}"
+    if x.get("gplace") and not skip: return by_pid(x["gplace"])
+    if geo: return f"{G}&query={geo[0]},{geo[1]}"
+    m = x.get("map") or ""
+    mm = re.search(r"[?&]q=place_id:([^&]+)", m)
+    if mm and not skip: return by_pid(_u.unquote(mm.group(1)))
+    return m if m.startswith("https://") else ""
+
 def font(weight, size):
     for w in (weight, "Bold", "Regular"):   # 기본 설치에는 Bold·Regular 만 있을 수 있어요
         for dr in FONT_DIRS:
@@ -536,7 +556,7 @@ def en_shop_page(x):
         {"@type": "ListItem", "position": 1, "name": "Uncle Day", "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": f"{cen} massage, spa & beauty", "item": f"{SITE}/en/c/{cid}/"},
         {"@type": "ListItem", "position": 3, "name": nm, "item": url}]}
-    gmap = f"https://www.google.com/maps/search/?api=1&query={x['geo'][0]},{x['geo'][1]}" if x.get("geo") else (x.get("map") or "")
+    gmap = shop_map_href(x)
     near = [y for y in live if y.get("city") == cid and y["id"] != sid and grp(y) == grp(x)][:3]
     body = f"""<p class="date"><a href="/en/c/{cid}/">← {esc(cen)} massage, spa &amp; beauty</a></p>
 <h1>{esc(nm)}{pk_tag(x, "en")} <small class="en">{esc(cen)} · {esc(kind2)}</small></h1>
@@ -1536,7 +1556,7 @@ def ml_shop_page(L, x0):
         {"@type": "ListItem", "position": 1, "name": "Uncle Day", "item": SITE + "/"},
         {"@type": "ListItem", "position": 2, "name": mf(S_["h_h1"], city=cn), "item": f"{SITE}/{mdir(L)}/c/{cid}/"},
         {"@type": "ListItem", "position": 3, "name": nm, "item": url}]}
-    gmap = f"https://www.google.com/maps/search/?api=1&query={x['geo'][0]},{x['geo'][1]}" if x.get("geo") else (x.get("map") or "")
+    gmap = shop_map_href(x)
     near = [y for y in live if y.get("city") == cid and y["id"] != sid and grp(y) == grp(x) and y["id"] in ML_S[L]][:3]
     book = f"/s/{sid}/?lang={L}"
     body = f"""<p class="date"><a href="/{mdir(L)}/c/{cid}/">{esc(mf(S_["back"], city=cn))}</a></p>
