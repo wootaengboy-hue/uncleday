@@ -137,6 +137,7 @@ function missLater(q) {
 }
 // 📱 휴대폰 첫 화면: 분야마다 6곳만 먼저 보여 주고 '더 보기'로 펼쳐요 (숨긴 업체도 링크는 그대로 있어요 · PC는 전부)
 const MORE_N = 6, moreOpen = new Set();
+const CARD_TAGS = 10;   // 목록 카드에는 태그를 앞에서 10개까지만 · 나머지는 +N (카드 전체가 링크라 누르면 업체 상세 · 상세 화면은 전부)
 const RESTQ = []; let restTok = 0, restTimer = 0;   // 아직 안 그린 카드 (⚡ 속도)
 const isMobileList = () => window.matchMedia("(max-width: 700px)").matches;
 function restPut(it, n) {   // 보관해 둔 카드를 n장 더 그려요
@@ -200,7 +201,7 @@ function drawShops() {
       <div class="meta">${hasAddr(s) ? `${state.from && s.geo ? `<b class="dist">📍 ${distText(distKm(state.from, s.geo))}</b> · ` : ""}${cityName(s.city)}` : `${cityName(s.city)} · ${tx((catDetail(s.cat) || catGroup(s.cat)).name)}`}</div>
       ${cardPrice(s)}
       <div class="card-badges">${openBadge(s)}${pmBadge(s)}${ocBadge(s)}${ptsBadge(s)}</div>
-      <div class="tags card-tags">${s.tags.map(t => `<span class="tag">${tx(t)}</span>`).join("")}</div>
+      <div class="tags card-tags">${s.tags.slice(0, CARD_TAGS).map(t => `<span class="tag">${tx(t)}</span>`).join("")}${s.tags.length > CARD_TAGS ? `<span class="tag tag-more" aria-hidden="true">+${s.tags.length - CARD_TAGS}</span>` : ""}</div>
     </div></a>`;
   };
   // ⚡ 속도: 업체가 수백 곳이라 한꺼번에 그리면 휴대폰이 2~3초 멈춰요 → 처음에는 앞쪽만 그리고 나머지는 '더 보기' · 조용한 시간에 이어서 그려요

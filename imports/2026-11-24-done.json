@@ -2724,6 +2724,12 @@
       "title": "사진 검수 출처 일괄 적용 timeout 고침 (universe166)",
       "status": "done",
       "memo": "원인 statement timeout: shop_media 주소 색인 없음 + 110곳 한 번에 처리. 색인 2개 + 일괄 함수 3개 실행 시간 60초 · 함수 내용 변경 없음 · 대표님 실행 필요"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "예약관리 긴 배지 가운데 정렬 · 업체 카드 태그 10개까지 +N",
+      "status": "done",
+      "memo": "admin.html: .bk-tbl .vc-chip · .chip.late 가운데 정렬 · radius 11px · 두 줄 허용 / app.js 목록 카드 태그 앞 10개 + '+N' 칩(카드 전체가 링크라 누르면 상세) · 상세 화면 · 자동 생성 페이지 HTML 변경 없음 · style.css 20261228o · app.js 20261228d"
     }
   ]
 }
