@@ -101,7 +101,7 @@ function akaPlaces() {
 }
 function akaAliases(shop) {
   const x = (window.SEARCH_SYN || []).find(y => y.kind === "shop" && y.target === shop.id), out = [];
-  for (const w0 of ((x && x.shown) || [])) {
+  for (const w0 of ((x && x.shown) || []).filter(t => (x.words || []).includes(t))) {   // 페이지 만들기와 같게: 검색어(words)에도 있는 보이기 말만
     const w = String(w0 || "").trim(); if (!w) continue;
     const lw = w.toLowerCase(), toks = lw.split(/[^a-z0-9]+/), words = lw.split(/\s+/);
     if (w.length > 30 || akaPlaces().some(p => (AKA_HAN.test(p) || p.includes(" ")) ? lw.includes(p) : toks.includes(p)) || words.some(t => AKA_WORDS.has(t))) break;
