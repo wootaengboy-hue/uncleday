@@ -100,10 +100,10 @@ const vcStart = b => b.visit_date && /^\d{1,2}:\d{2}$/.test(b.visit_time || "") 
 function vcInfo(b) {
   if (b.status !== "confirmed") return null;
   const stale = typeof staleVisit === "function" && staleVisit(b);
-  if (stale) { const s0 = vcStart(b); if (!s0 || Date.now() < s0 + 30 * 60000) return [`옛 일정에서의 방문 확인 · ${remAt(b.customer_visit_at)} (새 일정은 아직 확인 전)`, "old"]; }
+  if (stale) { const s0 = vcStart(b); if (!s0 || Date.now() < s0 + 30 * 60000) return [`옛 일정에서의 방문 확인 · ${remAt(b.customer_visit_at)}\n(새 일정은 아직 확인 전)`, "old"]; }
   if (b.customer_visit_at && !stale) {
     const e = typeof visitEnd === "function" ? visitEnd(b) : vcStart(b);
-    return e && Date.now() > e ? ["방문 완료 처리 필요 · 손님이 방문 확인", "ok"] : ["손님이 방문 확인", "ok"];
+    return e && Date.now() > e ? ["방문 완료 처리 필요\n손님이 방문 확인", "ok"] : ["손님이 방문 확인", "ok"];
   }
   const s = vcStart(b); if (!s || Date.now() < s + 30 * 60000) return null;
   const v = VC[b.id];
