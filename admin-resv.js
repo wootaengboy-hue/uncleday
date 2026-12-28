@@ -706,7 +706,7 @@ async function drawResv(el) {
   const sel = { ...bkF.col, status: statusSel };
   // ↕ 기록일 · 방문 정렬 (직접 고르면 묶음 순서 대신 그 값으로 전체를 정렬 · '기본 정렬로'로 되돌려요)
   const sortBtn = k => { const on = bkF.sort && bkF.sort.k === k; return `<button type="button" class="rv-sortb${on ? " on" : ""}" data-rvsort="${k}" title="${k === "rec" ? "기록일" : "방문일"} 정렬 (누를 때마다 방향이 바뀌어요)" aria-label="${k === "rec" ? "기록일" : "방문일"} 정렬${on ? (bkF.sort.dir === "asc" ? " · 오래된순" : " · 최신순") : ""}">${on ? (bkF.sort.dir === "asc" ? "▲" : "▼") : "↕"}</button>`; };
-  const heads = ["", `<span class="rv-h2">${fnHead("rec", "기록일", sel)}${sortBtn("rec")}${fnHead("route", "경로", sel)}</span>`, fnHead("cust", "손님", sel), fnHead("shop", "업체", sel), "메뉴", fnHead("visit", "희망 날짜", sel) + sortBtn("visit"), td0 ? "상태" : fnHead("status", "상태", sel), ""];
+  const heads = ["", fnHead("rec", "기록일", sel) + sortBtn("rec"), fnHead("route", "경로", sel), fnHead("cust", "손님", sel), fnHead("shop", "업체", sel), "메뉴", fnHead("visit", "희망 날짜", sel) + sortBtn("visit"), td0 ? "상태" : fnHead("status", "상태", sel), ""];
   const td = (label, html) => `<td data-l="${label}"><div>${html}</div></td>`;
   const cardBtn = attr => `<button class="btn sm" ${attr}>👤 고객 기록 열기</button>`;
   // 상태별 버튼 · cust/book 은 누가 어떤 줄인지 (book 이 비면 예약이 아직 없는 손님 · ok 는 그 줄의 확정 버튼)
@@ -734,7 +734,7 @@ async function drawResv(el) {
   const money = b => b.paid_amount != null ? `<br><small>결제 ${vnd(b.paid_amount)} · <b style="color:var(--main)">수수료 ${vnd(b.commission)}</b></small>` : b.list_price ? `<br><small class="hint">예상 ${vnd(b.list_price)}</small>` : "";
   // 연락처 칸이 길어 표 밖으로 밀리지 않게: 비어 있는 조각(None · null)은 빼고 / 뒤에서 줄바꿈
   const ctShow = t => String(t || "").split("/").map(x => x.trim()).filter(x => x && !/^(none|null|undefined)$/i.test(x)).join(" / ");
-  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>${ROUTE_OK ? ` <small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : ""}`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
+  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? `<small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : `<span class="hint">-</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
     ${td("메뉴", p.l.wish_menu ? `<span${wishItems(p.l).length ? ` title="${esc("👥 " + wishItemsTxt(p.l))}"` : ""}>${esc(p.l.wish_menu)}${wishItems(p.l).length > 1 ? " 👥" : ""}</span>` : `<span class="hint">-</span>`)}
     ${td("희망 날짜", `${wishLine(p.l) || `<span class="chip today">날짜 입력 전</span><br><small class="hint">희망 날짜 미입력</small>`}${["ask", "wait", "hold"].includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
@@ -747,7 +747,7 @@ async function drawResv(el) {
     let h = inTest ? `<div class="btn-row"><button type="button" class="btn sm" data-unt="${b.id}">↩ 되돌리기</button></div>`
       : btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", own, b.customer_id || "", b.id);
     if (!inTest && tell) h = h ? h.replace(/<\/div>$/, tell + "</div>") : `<div class="btn-row">${tell}</div>`;
-    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> ${routeTag(b) || `<small class="src">${esc(SRC[b.source] || b.source || "")}</small>`}`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
+    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> `)}${td("경로", routeTag(b) || `<small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold", "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
@@ -793,7 +793,7 @@ async function drawResv(el) {
     <div class="bk-selbar ${RV_SELOPEN || RESV_SEL.size ? "open" : ""}"><button type="button" class="btn rv-seltg" id="rvSelTg" aria-expanded="${RV_SELOPEN || RESV_SEL.size ? "true" : "false"}">선택 · 테스트 도구 <i>▾</i></button><div class="rv-selbody"><span class="hint">${inTest ? "테스트를 풀 줄은 왼쪽 네모를 골라요" : "테스트한 손님 · 예약은 왼쪽 네모를 골라 옮겨요"}</span><button type="button" class="btn sm" id="rvSelAll">이 쪽 전부 고르기</button><button type="button" class="btn sm main" id="rvToTest" ${RESV_SEL.size ? "" : "disabled"}><span>${goText()}</span></button></div></div>
     ${rvPager(PG)}
     <div class="tscroll"><table class="t rv-tbl fn-tbl rv-flt bk-tbl"><thead><tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr></thead>
-    <tbody>${PG.rows.map(it => it.p ? rowP(it.p, it.i) : rowB(it.b)).join("") || `<tr><td colspan="8" data-l="" class="hint" style="padding:24px;text-align:center">${filtered || kpiOn ? "조건에 맞는 손님이 없어요" : bkF.chip ? label[bkF.chip] + " 손님이 없어요" : "예약이 없어요"}</td></tr>`}</tbody></table></div>
+    <tbody>${PG.rows.map(it => it.p ? rowP(it.p, it.i) : rowB(it.b)).join("") || `<tr><td colspan="9" data-l="" class="hint" style="padding:24px;text-align:center">${filtered || kpiOn ? "조건에 맞는 손님이 없어요" : bkF.chip ? label[bkF.chip] + " 손님이 없어요" : "예약이 없어요"}</td></tr>`}</tbody></table></div>
     ${rvPager(PG)}
     <p class="hint" style="margin:12px 0 40px">상담에서 반영한 손님과 모든 예약이에요. <b>✅ 예약 확정</b>을 누르면 손님 사이트 채팅에 확정 안내가 가요. 업체에 직접 예약한 손님은 <b>직접 예약으로 종료</b>를 눌러 주세요. 흔적: 📨 업체에 알림 · 🏪 업체가 링크로 답함 · 📣 손님에게 안내 · 🙋 손님이 방문 확인 · ⭐ 후기.</p>`;
   resvBkBind(el);
