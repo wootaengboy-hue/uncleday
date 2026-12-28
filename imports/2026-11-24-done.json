@@ -2670,6 +2670,12 @@
       "title": "검색 동의어: 서치콘솔과 맞춰 보기",
       "status": "done",
       "memo": "관리자 검색어 탭에 '서치콘솔과 맞춰 보기'(추가 후보 · 유지 · 정리 후보 · 노출 최소 선택). gsc 함수에 qp 동작 추가(다시 올려야 함). 자동 변경 없음 · admin-syn ?v=20261228p"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "예약 안내 링크 미리보기 이미지를 상황별로",
+      "status": "done",
+      "memo": "입구 페이지 booking-near/visit/changed.html (og 직접 포함 · noindex · location.replace 로 booking.html 이동 · 열쇠는 # 뒤) · images/og/ 웹용 jpg 3장 · 한국어 안내만 적용(admin.js custMsg · universe162: reminder_text_i · visit_check_text_i · bookings_changed) · universe162 실행 필요"
     }
   ]
 }

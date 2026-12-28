@@ -603,8 +603,12 @@ function followMsg(b) {
   if (l === "vi") return `[Uncle Day] Chào ${nm}, buổi hôm nay ở ${sn} thế nào? 😊\nBạn bấm giúp một ngôi sao trong phiếu đặt lịch nhé. Chỉ một lần bấm cũng giúp ích cho khách sau.\n⭐ ${link}\nNếu có gì chưa hài lòng, cứ nhắn cho chúng tôi tại đây.`;
   return `[엉클데이] ${nm}님, ${sn} 잘 다녀오셨나요? 😊\n오늘 어떠셨는지 예약확인증에서 별 한 번만 눌러 주세요. 다음 손님들께 큰 도움이 돼요.\n⭐ ${link}\n불편했던 점이 있으면 이 채팅으로 편하게 말씀해 주세요.`;
 }
+// 링크 미리보기 이미지가 상황마다 다르게 보이는 입구 주소 (한국어 안내만 · 열쇠는 # 뒤라 서버로 안 가요 · 영어 · 베트남어는 기본 이미지)
+function bkLink(b, kind, l) {
+  return kind && (l || "ko") === "ko" ? siteUrl("booking-" + kind + ".html#" + b.customer_token) : siteUrl("booking.html?v=2#" + b.customer_token);
+}
 function custMsg(b) {
-  const link = siteUrl("booking.html?v=2#" + b.customer_token);
+  let link = siteUrl("booking.html?v=2#" + b.customer_token);
   const s = shopById(b.shop_id);
   const l = ["ko", "en", "vi"].includes(b.lang) ? b.lang : "en";
   const LC = b.loc && typeof b.loc === "object" ? b.loc : {};   // 📍 이 예약만 바꾼 방문 장소
@@ -626,6 +630,7 @@ function custMsg(b) {
       say: "Khi đến, vui lòng nói với nhân viên tên đặt lịch là “엉클데이”.", chg: "Lịch hẹn mới đã được xác nhận ✅", chgLine: "Lịch của bạn đã được xác nhận theo thông tin mới dưới đây.", chgAt: "Thời gian mới" }
   }[l];
   const changed = b.status === "confirmed" && typeof wasChanged === "function" && wasChanged(b);   // 확정한 뒤에 날짜 · 시간 · 인원을 바꾼 예약
+  if (changed) link = bkLink(b, "changed", l);   // 변경 확정 안내는 전용 미리보기 이미지
   const head = changed ? `${T.chg}\n${T.chgLine}` : b.status === "confirmed" ? T.ok : b.status === "rejected" ? T.no : T.req;
   const fd = x => x ? (l === "ko" ? dayKo(x) : x.split("-").reverse().join("/")) : "-";
   if (b.status === "reschedule") return `[Uncle Day] ${T.res}
@@ -1946,9 +1951,9 @@ async function bkSurvey0(b, shop) {
         <button class="btn sm" type="button" id="svCopy">📋 작성 부탁 문구 복사 (카톡 · 잘로 등)</button>`;
       $("svCopy").onclick = () => {
         const l = ["ko", "vi"].includes(b.lang) ? b.lang : b.lang ? "en" : "ko", link = `https://www.uncleday.com/booking.html?v=2#${b.customer_token}`;
-        copy({ ko: `[엉클데이] ${b.code} 예약 전에 가게가 미리 알고 싶어 하는 질문(알레르기 등)이 있어요. 1분이면 돼요 🙏\n${link}`,
-               en: `[Uncle Day] Before your booking ${b.code}, the shop would like you to answer a few short questions (allergies, etc.). It takes about a minute 🙏\n${link}`,
-               vi: `[Uncle Day] Trước lịch hẹn ${b.code}, cơ sở muốn bạn trả lời vài câu hỏi ngắn (dị ứng…). Chỉ mất khoảng 1 phút 🙏\n${link}` }[l]);
+        copy({ ko: `[엉클데이] ${b.code} 예약 전에 가게가 미리 알고 싶어 하는 질문(알레르기 등)이 있어요. 짧게 답해 주시면 돼요 🙏\n${link}`,
+               en: `[Uncle Day] Before your booking ${b.code}, the shop would like you to answer a few short questions (allergies, etc.). It only takes a few short answers 🙏\n${link}`,
+               vi: `[Uncle Day] Trước lịch hẹn ${b.code}, cơ sở muốn bạn trả lời vài câu hỏi ngắn (dị ứng…). Chỉ cần trả lời vài câu ngắn 🙏\n${link}` }[l]);
       };
     }
     return;
