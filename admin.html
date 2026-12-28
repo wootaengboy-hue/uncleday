@@ -917,6 +917,16 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 .syn-miss-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.syn-miss-h small{color:#92400e}
 .syn-miss-list{display:flex;flex-wrap:wrap;gap:6px}.syn-mchip{border:1px solid #fcd34d;background:#fffbeb;border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}.syn-mchip:hover{background:#fef3c7}.syn-mchip i{font-style:normal;color:#b45309;font-size:11.5px;margin-left:2px}
 .syn-pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px dashed #fde68a}.syn-pick select{min-width:240px;max-width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.syn-gsc{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.syn-gsc-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}.syn-gsc-h small{color:#64748b}
+.syn-gsc-bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:6px 0 8px}.syn-gsc-bar label{font-size:13px;margin-left:6px}.syn-gsc-bar small{color:#64748b}
+.syn-gsc-t{border-top:1px solid #eef0f3}
+.syn-gsc-r{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(120px,1.6fr) 46px 46px 46px auto;gap:6px 10px;align-items:center;padding:7px 2px;border-bottom:1px solid #f1f3f6;font-size:13px}
+.syn-gsc-r.k{grid-template-columns:minmax(90px,1.1fr) minmax(100px,1fr) 46px 46px minmax(120px,1.4fr)}
+.syn-gsc-r.d{grid-template-columns:minmax(90px,1.1fr) minmax(120px,2fr)}
+.syn-gsc-r.th{font-size:12px;color:#64748b;font-weight:700}
+.syn-gsc-b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.syn-zero{font-style:normal;font-size:11px;background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;border-radius:8px;padding:0 5px}
+@media (max-width:700px){.syn-gsc-r,.syn-gsc-r.k,.syn-gsc-r.d{grid-template-columns:1fr auto auto auto;grid-auto-flow:row}.syn-gsc-r>span:nth-child(1){grid-column:1/-1;color:#64748b;font-size:12px}.syn-gsc-r>span:nth-child(2){grid-column:1/-1}.syn-gsc-r.th{display:none}.syn-gsc-b{grid-column:1/-1;justify-content:flex-start}.syn-gsc-r.k>span:last-child{grid-column:1/-1}}
 .syn-try{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.syn-try label{font-weight:700}
 .syn-try input{flex:1;min-width:200px;padding:8px 11px;border:1px solid #86efac;border-radius:10px;font:inherit}
 .syn-try-r{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:13px}.syn-try-r .bad{color:#b91c1c}.syn-hit{background:#fff;border:1px solid #bbf7d0;border-radius:999px;padding:2px 9px}
@@ -1237,7 +1247,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-vi.js?v=20261203a"></script>
 <script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
-window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261125b", "admin-imgshrink": "20261227c", "admin-verify": "20261228a", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261230c", "admin-atm": "20261224a", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
+window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261228a", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261230c", "admin-atm": "20261224a", "admin-proposal": "20261223d", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
 </script>
 <script src="admin.js?v=20261230c"></script>
 <script src="admin-quick.js?v=20261128s"></script>

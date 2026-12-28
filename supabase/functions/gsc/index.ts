@@ -2,6 +2,7 @@
 // 관리자 포털 '🔎 검색 유입' · '🔎 엉클데이 서치 콘솔'에서 불러요. 부른 사람이 관리자인지 먼저 확인해요.
 //   action 없음 : 노출 · 클릭 · 순위 · 검색어 · 페이지
 //   "sitemaps"  : 제출한 사이트맵 상태
+//   "qp"        : 검색어 × 업체 페이지(/s/) — 관리자 '🔎 검색어' 탭의 '서치콘솔과 맞춰 보기'용 (days 기본 90 · 최대 90)
 //   "inspect"   : 주소 하나의 색인 상태 (URL 검사) → seo_index 표에 저장 (universe24.sql)
 //   "sweep"     : 사이트맵의 페이지를 오래된 순으로 n개(기본 70) 확인 → seo_index 저장
 //                 깃허브 자동 작업이 매시간 '수집 열쇠'(x-crawl-token)로 불러요. 구글 한도: 하루 2,000건
@@ -102,6 +103,14 @@ Deno.serve(async (req) => {
       if (!site) return out({ error: "setup", step: "share", email: key.client_email, message: "서치 콘솔에서 이 서비스 계정을 사용자로 추가해야 해요." }, 200);
     }
 
+    if (b.action === "qp") {   // 검색어 × 업체 페이지 (구글 한 번에 25,000줄까지)
+      const d = Math.min(90, Math.max(7, +b.days || 90)), ymd2 = (x: Date) => x.toISOString().slice(0, 10);
+      const e2 = new Date(Date.now() - 2 * 864e5), s2 = new Date(e2.getTime() - (d - 1) * 864e5);
+      const j = await g(`sites/${encodeURIComponent(site)}/searchAnalytics/query`, { startDate: ymd2(s2), endDate: ymd2(e2), dimensions: ["query", "page"], rowLimit: 25000, dataState: "all",
+        dimensionFilterGroups: [{ filters: [{ dimension: "page", operator: "contains", expression: "/s/" }] }] });
+      const rows = (j.rows || []).map((r: { keys: string[]; clicks: number; impressions: number; position: number }) => [r.keys[0], r.keys[1], r.clicks, r.impressions, Math.round(r.position * 10) / 10]);
+      return out({ site, start: ymd2(s2), end: ymd2(e2), qp: rows });
+    }
     if (b.action === "sitemaps") { const j = await g(`sites/${encodeURIComponent(site)}/sitemaps`); return out({ site, sitemaps: j.sitemap || [] }); }
     if (b.action === "inspect" || b.action === "sweep") {
       const inspect = async (u: string) => {

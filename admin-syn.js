@@ -41,6 +41,97 @@ function synTargets() {
   return cats.concat(sh);
 }
 
+/* 📈 서치콘솔과 맞춰 보기 (12/28) — 구글에서 실제로 검색된 말(최근 90일 · 업체 페이지 /s/)과 이 업체의 동의어를 비교해요
+   · 유지 = 동의어에도 있고 실제로 검색된 말 · 추가 후보 = 검색됐는데 이 업체 검색에 안 걸리는 말 (노출 많은 순 · 클릭 0이면 표시)
+   · 정리 후보 = 동의어인데 90일 동안 한 번도 검색 안 된 말 (참고만 · 지우는 건 직접)
+   · 자동으로 바꾸지 않아요 · [＋ 동의어] 를 눌러야 붙어요 · 검색어 글자와 숫자만 보여요 (개인정보 없음)
+   · 데이터는 Edge Function gsc 의 action "qp" (다시 올려야 해요) */
+const SYN_GSC = { st: "idle", err: "", rows: [], start: "", end: "", min: 3, tab: "add", open: false };
+const SYN_PLACES = () => ((typeof CITIES !== "undefined" ? CITIES : []).flatMap(c => Object.values(c.name || {})).filter(Boolean).map(v => String(v).toLowerCase()))
+  .concat(["사이공", "호찌민", "미케", "한시장", "롯데마트", "타오디엔", "올드쿼터", "공항", "서호"]);
+const SYN_GENERIC = new Set("마사지 근처 주변 공항 픽업 샌딩 추천 가격 후기 예약 패키지 무료 맛집 호텔 리조트 한국어 한국인 임산부 산전 커플 스웨디시 핫스톤 발마사지 사우나 쿠폰 할인 프로모션 투어 massage near nearby airport pickup price review booking best couple package korean".split(" "));
+// 사람이 실제로 부르는 이름 · 철자 변형처럼 보이는지 (shop.js akaAliases 와 같은 규칙) → '다른 이름으로 보이기' 단추를 보여 줘요
+function synNameLike(w) {
+  const lw = String(w).toLowerCase().trim(); if (!lw || lw.length > 30) return false;
+  const toks = lw.split(/[^a-z0-9]+/), words = lw.split(/\s+/);
+  return !SYN_PLACES().some(p => (/[가-힣]/.test(p) || p.includes(" ")) ? lw.includes(p) : toks.includes(p)) && !words.some(t => SYN_GENERIC.has(t));
+}
+async function synGscLoad() {
+  SYN_GSC.st = "load"; SYN_GSC.err = ""; drawSyn();
+  try {
+    const r = await sb.functions.invoke("gsc", { body: { action: "qp", days: 90 } });
+    const d = r.data;
+    if (r.error || !d) throw new Error((r.error && r.error.message) || "응답이 없어요");
+    if (d.error) throw new Error(d.message || d.error);
+    if (!Array.isArray(d.qp)) throw new Error("gsc 기능을 최신 코드로 다시 올려야 해요 (Supabase → Edge Functions → gsc → Deploy)");
+    SYN_GSC.rows = d.qp; SYN_GSC.start = d.start; SYN_GSC.end = d.end; SYN_GSC.st = "ok";
+  } catch (e) { SYN_GSC.st = "err"; SYN_GSC.err = String(e.message || e); }
+  drawSyn();
+}
+// 업체별 검색어 모으기 (언어 페이지가 여럿이어도 한 업체로 합쳐요)
+function synGscAgg() {
+  const per = new Map();
+  for (const [q, page, c, i, pos] of SYN_GSC.rows) {
+    const m = String(page).match(/\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?s\/([^\/?#]+)/i); if (!m) continue;
+    const id = decodeURIComponent(m[1]), n = synNorm(q); if (!n) continue;
+    let mp = per.get(id); if (!mp) per.set(id, mp = new Map());
+    let a = mp.get(n); if (!a) mp.set(n, a = { q, c: 0, i: 0, ps: 0, best: 0 });
+    a.c += c; a.i += i; a.ps += pos * i; if (i > a.best) { a.best = i; a.q = q; }
+  }
+  return per;
+}
+function synGscCompute() {
+  const per = synGscAgg(), min = SYN_GSC.min, out = { add: [], keep: [], drop: [], shops: per.size };
+  for (const [id, mp] of per) {
+    const s = shops.find(x => x.id === id); if (!s) continue;
+    const words = synWords("shop", id), wn = words.map(w => [w, synNorm(w)]).filter(x => x[1]);
+    const hitWord = new Map();   // 동의어 → 맞은 검색 합계
+    for (const [n, a] of mp) {
+      const pos = a.i ? Math.round(a.ps / a.i * 10) / 10 : 0, row = { id, shop: s.name.ko || s.name.en, q: a.q, c: a.c, i: a.i, pos };
+      const mw = wn.filter(([, m]) => n === m || n.includes(m) || (n.length >= 3 && m.includes(n)));
+      if (mw.length) { mw.forEach(([w]) => { const h = hitWord.get(w) || { c: 0, i: 0, q: [] }; h.c += a.c; h.i += a.i; h.q.push(a.q); hitWord.set(w, h); }); continue; }
+      const t = synTextOf(s), ws = String(a.q).split(/\s+/).map(synNorm).filter(Boolean);
+      if (t.includes(n) || (ws.length && ws.every(w => t.includes(w)))) continue;   // 이름 · 소개로 이미 검색됨
+      if (a.i >= min) out.add.push(row);
+    }
+    wn.forEach(([w]) => { const h = hitWord.get(w); if (h) out.keep.push({ id, shop: s.name.ko || s.name.en, word: w, c: h.c, i: h.i, q: h.q.slice(0, 3).join(" · ") }); else out.drop.push({ id, shop: s.name.ko || s.name.en, word: w }); });
+  }
+  out.add.sort((a, b) => b.i - a.i || b.c - a.c); out.keep.sort((a, b) => b.i - a.i);
+  // 정리 후보는 검색 데이터가 하나라도 있는 업체만 (데이터가 없는 업체는 판단할 수 없어요)
+  return out;
+}
+function synGscHtml() {
+  const G = SYN_GSC, head = `<div class="syn-gsc-h"><b>📈 서치콘솔과 맞춰 보기</b><small>구글에서 실제로 검색된 말 ↔ 동의어 · 최근 90일 · 업체 페이지</small></div>`;
+  if (G.st === "idle") return `<div class="syn-gsc">${head}<p class="hint">검색된 말 중 동의어에 없는 말을 찾아 [＋ 동의어] 로 붙일 수 있어요. 자동으로 바꾸지는 않아요.</p><button class="btn main" id="synGscGo">서치콘솔에서 불러오기</button></div>`;
+  if (G.st === "load") return `<div class="syn-gsc">${head}<p class="hint">불러오는 중…</p></div>`;
+  if (G.st === "err") return `<div class="syn-gsc">${head}<div class="syn-warn">${esc(G.err)}</div><button class="btn" id="synGscGo">다시 불러오기</button></div>`;
+  const R = synGscCompute(), list = R[G.tab];
+  const tabs = [["add", `추가 후보 ${R.add.length}`], ["keep", `유지 ${R.keep.length}`], ["drop", `정리 후보 ${R.drop.length}`]];
+  const body = G.tab === "add"
+    ? `<div class="syn-gsc-t"><div class="syn-gsc-r th"><span>업체</span><span>검색된 말</span><span>노출</span><span>클릭</span><span>순위</span><span></span></div>${list.slice(0, 80).map((r, k) =>
+        `<div class="syn-gsc-r"><span>${esc(r.shop)}</span><span><b>${esc(r.q)}</b>${r.c === 0 ? ` <em class="syn-zero">클릭 0</em>` : ""}</span><span>${r.i}</span><span>${r.c}</span><span>${r.pos}</span>
+        <span class="syn-gsc-b"><button class="btn sm" data-gadd="${k}">＋ 동의어</button>${synNameLike(r.q) ? ` <button class="btn sm" data-gadd="${k}" data-show="1" title="업체 페이지에 '다른 이름'으로도 보여요">＋ 다른 이름으로</button>` : ""}</span></div>`).join("") || `<p class="hint" style="padding:12px">노출 ${G.min}회 이상인 후보가 없어요</p>`}${list.length > 80 ? `<p class="hint">외 ${list.length - 80}개 · 노출이 많은 순으로 80개만 보여요</p>` : ""}</div>`
+    : G.tab === "keep"
+    ? `<div class="syn-gsc-t"><div class="syn-gsc-r th k"><span>업체</span><span>동의어</span><span>노출</span><span>클릭</span><span>실제 검색어</span></div>${list.slice(0, 120).map(r => `<div class="syn-gsc-r k"><span>${esc(r.shop)}</span><span><b>${esc(r.word)}</b></span><span>${r.i}</span><span>${r.c}</span><span>${esc(r.q)}</span></div>`).join("") || `<p class="hint" style="padding:12px">아직 없어요</p>`}</div>`
+    : `<p class="hint">검색 데이터가 있는 업체 ${R.shops}곳의 동의어 중 90일 동안 한 번도 안 나온 말이에요. 노출이 적은 사이트라 참고만 하세요 · 지우려면 아래 업체 칸의 ×</p><div class="syn-gsc-t"><div class="syn-gsc-r th d"><span>업체</span><span>동의어</span></div>${list.slice(0, 120).map(r => `<div class="syn-gsc-r d"><span>${esc(r.shop)}</span><span>${esc(r.word)}</span></div>`).join("") || `<p class="hint" style="padding:12px">없어요</p>`}</div>`;
+  return `<div class="syn-gsc">${head}<div class="syn-gsc-bar">${tabs.map(([k, l]) => `<button type="button" class="chip ${G.tab === k ? "on" : ""}" data-gtab="${k}">${l}</button>`).join("")}
+    <label>노출 <select id="synGscMin">${[1, 3, 10, 30].map(n => `<option value="${n}" ${G.min === n ? "selected" : ""}>${n}회 이상</option>`).join("")}</select></label><small>${esc(G.start)} ~ ${esc(G.end)}</small> <button class="btn sm" id="synGscGo">새로 불러오기</button></div>${body}</div>`;
+}
+function synGscBind(box) {
+  const go = box.querySelector("#synGscGo"); if (go) go.onclick = synGscLoad;
+  box.querySelectorAll("[data-gtab]").forEach(x => x.onclick = () => { SYN_GSC.tab = x.dataset.gtab; drawSyn(); });
+  const mn = box.querySelector("#synGscMin"); if (mn) mn.onchange = () => { SYN_GSC.min = +mn.value; drawSyn(); };
+  const R = SYN_GSC.st === "ok" ? synGscCompute() : null;
+  box.querySelectorAll("[data-gadd]").forEach(x => x.onclick = () => {
+    const r = R.add[+x.dataset.gadd]; if (!r) return;
+    const cur = synWords("shop", r.id); if (cur.some(w => synNorm(w) === synNorm(r.q))) return toast("이미 붙어 있어요");
+    if (cur.length >= 30) return toast("한 곳에 30개까지 붙일 수 있어요");
+    let sh = synShown("shop", r.id);
+    if (x.dataset.show) { if (sh.length >= SYN_SHOW_MAX) toast(`해시태그는 업체마다 ${SYN_SHOW_MAX}개까지예요 · 동의어만 붙여요`, 4200); else sh = sh.concat(r.q); }
+    synSave("shop", r.id, cur.concat(r.q), `‘${r.q}’ 를 ${r.shop} 에 붙였어요`, sh);
+  });
+}
+
 async function drawSyn() {
   const box = $("tab-syn");
   if (!SYN_READY) { box.innerHTML = `<p class="hint" style="padding:20px">불러오는 중…</p>`; await synLoad(); }
@@ -60,6 +151,7 @@ async function drawSyn() {
     ${miss.length ? `<div class="syn-miss"><div class="syn-miss-h"><b>🙈 손님이 검색했는데 못 찾은 말</b><small>최근 30일 · 많은 순 · 눌러서 동의어로 붙이기</small></div>
       <div class="syn-miss-list">${miss.slice(0, 40).map((m, i) => `<button type="button" class="syn-mchip" data-mi="${i}">${esc(m.q)} <i>${m.n}회</i></button>`).join("")}</div>
       <div class="syn-pick" id="synPick" hidden><span>‘<b id="synPickW"></b>’ 를 어디에 붙일까요?</span><select id="synPickT"><option value="">고르기…</option>${missOpts}</select><button class="btn main" id="synPickGo">붙이기</button><button class="btn" id="synPickX">닫기</button></div></div>` : ""}
+    ${synGscHtml()}
     <div class="syn-try"><label for="synTry">🧪 검색해 보기</label><input id="synTry" placeholder="손님처럼 검색해 보세요 (예: 빈펄, 하버드, 안마)" value="${esc(SYN_TRY)}">
       ${hits ? `<div class="syn-try-r">${hits.length ? `<b>${hits.length}곳 나와요</b> ${hits.slice(0, 12).map(s => `<span class="syn-hit">${esc(s.name.ko || s.name.en)}</span>`).join("")}${hits.length > 12 ? ` <small>외 ${hits.length - 12}곳</small>` : ""}` : `<b class="bad">0곳 · 아무것도 안 나와요</b> <small>아래에서 맞는 업체에 이 말을 동의어로 붙여 주세요</small>`}</div>` : ""}</div>
     <div class="syn-bar"><input id="synQ" placeholder="🔍 업체 또는 카테고리 이름 검색" value="${esc(SYN_Q)}">
@@ -68,7 +160,7 @@ async function drawSyn() {
       <span class="syn-legend"><i class="ok">✓</i> 적용 완료 <i class="wait">◌</i> 저장 중 <i class="fail">!</i> 실패</span></div>
     <div class="syn-tbl"><div class="syn-tr syn-th"><span>업체 · 카테고리</span><span>동의어</span><span>적용 위치</span><span></span></div>
       ${rows.map(t => synRow(t)).join("") || `<p class="hint" style="padding:16px">맞는 항목이 없어요</p>`}</div></div>`;
-  synBind(box);
+  synBind(box); synGscBind(box);
 }
 
 function synRow(t) {
