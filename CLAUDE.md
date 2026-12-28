@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **465**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **466**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -406,6 +406,7 @@
 275. **출처 일괄 적용 timeout 고침** `universe166` (12/28 대표님 화면: 'canceling statement due to statement timeout'): 원인 = `media_orphan_why` 가 업체마다 `shop_media` 를 색인 없이 훑음 · 고침 = `shop_media(orig_url)` · `(work_url)` 색인 + `media_batch_*` 3개 함수 실행 시간 60초 (함수 내용은 그대로) · 마지막 SQL 번호 universe166 · universe166 실행은 대표님 확인 필요
 276. **예약관리 긴 배지 정렬 · 목록 카드 태그 10개** (12/28 대표님 요청 · `admin.html` `app.js ?v=20261228d` `style.css ?v=20261228o` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 예약관리 표의 긴 배지(`.vc-chip` '방문 완료 처리 필요…' · `.chip.late`)는 두 줄로 꺾여도 가운데 정렬 · radius 11px · 목록 카드(`app.js` 카드 한 곳 = 첫 화면 · 분야별 · 도시 목록)는 태그를 저장된 순서대로 앞 10개(`CARD_TAGS`)만 + '+N' 점선 칩(카드 전체가 링크라 누르면 상세) · 상세(`shop.js`)는 전부 · 지도 카드(`map.js`)는 원래 태그가 없음 · `tools/share-build.py` 자동 생성 페이지는 카드 형태의 태그가 없고 업체 상세 HTML 의 태그 전체는 그대로라 검색 노출 영향 없음 · 태그 데이터는 안 바꿈
 277. **확정 뒤 변경 예약의 손님 안내 버튼** (12/28 대표님 요청 · `admin.js ?v=20261231d` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 확정 안내를 이미 보낸 예약은 '지금 할 일'이 '확정 · 손님 안내 완료'로 바뀌어 변경 뒤에도 보낼 버튼이 없었음 → 확정 안내 시각(`TOLD_AT`)보다 변경 시각(`FLAGS[id].ch`)이 나중이면 다시 '변경 확정 메시지 보내기' 버튼(`toldNow`) · `custMsg` 언어가 비어 있으면 한국어(DB `bookings_changed` 와 같게 → 변경 확정 문구 · `booking-changed.html` 주소) · 사이트 채팅 자동 안내 '예약이 변경됐어요'는 DB 트리거가 이미 새 주소로 보냄(UD-1227-1644 에서 확인) · 시간 변경 안내 · 확정 · 후기 문구의 입구 주소는 아직 옛 주소(결정 대기)
+278. **예약 안내 링크 미리보기 이미지 4종 추가** `universe167` (12/28 대표님 요청 · 기존 near · visit · changed 와 같은 모양 · 시안 `작업물/시안/og-*.jpg` · `admin.js ?v=20261231e` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 입구 `booking-offer.html`(시간 변경 안내) · `booking-confirmed.html`(처음 확정) · `booking-review.html`(후기 부탁) · `booking-requested.html`(접수) + `images/og/booking-<종류>.jpg` · `admin.js` `custMsg`(변경 확정 · 시간 변경 안내 · 확정 · 접수 · 업체 불가는 기본 링크) · `followMsg`(후기) · DB `chat_booking_msg`(universe167 · 접수 · 확정 · 시간 변경 안내만 · 지금 정의에 링크 한 줄을 끼워 넣음 · 백업 `settings.backup_u167`) · **한국어 예약만** (영어 · 베트남어 · 취소 · 새 시간 받음은 기본 링크) · 상황별 이미지는 모두 7종: near · visit · changed · offer · confirmed · review · requested · 새 이미지는 캐릭터를 새로 그리지 못해 기존 그림 재사용 · 이미 보낸 메시지의 옛 링크는 안 바뀜 · universe167 실행은 대표님 확인 필요
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

@@ -2736,6 +2736,12 @@
       "title": "확정 뒤 변경된 예약은 '손님 안내 완료'로 가리지 않기 · 언어 빈 예약은 한국어",
       "status": "done",
       "memo": "admin.js: 확정 안내를 보낸 뒤 날짜·시간·인원이 바뀌면 지금 할 일에 '변경 확정 메시지 보내기'가 다시 보임(TOLD_AT) · custMsg 언어가 비면 한국어(DB 변경 안내와 같게) · DB 변경 없음 · admin.js 20261231d"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "예약 안내 링크 미리보기 이미지 4종 추가 (시간 변경 안내 · 예약 확정 · 후기 · 접수) (universe167)",
+      "status": "done",
+      "memo": "입구 페이지 booking-offer · confirmed · review · requested.html + images/og 이미지 4장(기존 3장과 같은 모양) · admin.js custMsg · followMsg 링크 · DB chat_booking_msg(ko만) · 영어 · 베트남어 · 취소는 기본 이미지 · admin.js 20261231e · universe167 실행 필요"
     }
   ]
 }

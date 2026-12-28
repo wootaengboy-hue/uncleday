@@ -601,7 +601,7 @@ ${link}
 손님이 다녀간 뒤 같은 링크에서 결제 금액을 넣어 주세요. 감사합니다!`;
 }
 function followMsg(b) {
-  const l = ["ko", "en", "vi"].includes(b.lang) ? b.lang : "ko", link = siteUrl("booking.html?v=2#" + b.customer_token), nm = b.customer_name || "", sn = shopName(b);
+  const l = ["ko", "en", "vi"].includes(b.lang) ? b.lang : "ko", link = bkLink(b, "review", l), nm = b.customer_name || "", sn = shopName(b);
   if (l === "en") return `[Uncle Day] Hi ${nm}, how was ${sn}? 😊\nCould you tap a star on your voucher? Even one tap really helps the next guests.\n⭐ ${link}\nIf anything was uncomfortable, just tell us here.`;
   if (l === "vi") return `[Uncle Day] Chào ${nm}, buổi hôm nay ở ${sn} thế nào? 😊\nBạn bấm giúp một ngôi sao trong phiếu đặt lịch nhé. Chỉ một lần bấm cũng giúp ích cho khách sau.\n⭐ ${link}\nNếu có gì chưa hài lòng, cứ nhắn cho chúng tôi tại đây.`;
   return `[엉클데이] ${nm}님, ${sn} 잘 다녀오셨나요? 😊\n오늘 어떠셨는지 예약확인증에서 별 한 번만 눌러 주세요. 다음 손님들께 큰 도움이 돼요.\n⭐ ${link}\n불편했던 점이 있으면 이 채팅으로 편하게 말씀해 주세요.`;
@@ -633,7 +633,9 @@ function custMsg(b) {
       say: "Khi đến, vui lòng nói với nhân viên tên đặt lịch là “엉클데이”.", chg: "Lịch hẹn mới đã được xác nhận ✅", chgLine: "Lịch của bạn đã được xác nhận theo thông tin mới dưới đây.", chgAt: "Thời gian mới" }
   }[l];
   const changed = b.status === "confirmed" && typeof wasChanged === "function" && wasChanged(b);   // 확정한 뒤에 날짜 · 시간 · 인원을 바꾼 예약
-  if (changed) link = bkLink(b, "changed", l);   // 변경 확정 안내는 전용 미리보기 이미지
+  // 상황별 미리보기 이미지 (한국어 안내만 · 영어 · 베트남어는 기본 이미지): 변경 확정 · 시간 변경 안내 · 예약 확정 · 예약 접수
+  const kindOf = changed ? "changed" : b.status === "reschedule" ? "offer" : b.status === "confirmed" ? "confirmed" : ["requested", "shop_ok"].includes(b.status) ? "requested" : "";
+  if (kindOf) link = bkLink(b, kindOf, l);
   const head = changed ? `${T.chg}\n${T.chgLine}` : b.status === "confirmed" ? T.ok : b.status === "rejected" ? T.no : T.req;
   const fd = x => x ? (l === "ko" ? dayKo(x) : x.split("-").reverse().join("/")) : "-";
   if (b.status === "reschedule") return `[Uncle Day] ${T.res}
