@@ -601,7 +601,7 @@ const RV_PER = () => { let v = 0; try { v = +localStorage.getItem("ud_resv_per")
 function rvPager(g) {
   const pg = bkF.page, n = g.pages, from = g.total ? (pg - 1) * g.per + 1 : 0, to = Math.min(g.total, pg * g.per);
   const nb = (l, p, label, dis) => `<button type="button" class="pg-n" data-rvpg="${p}" aria-label="${label}" ${dis ? "disabled" : ""}>${l}</button>`;
-  return `<div class="pager"><span class="pg-info">조건에 맞는 ${g.total}건 중 ${from}-${to}</span><span class="pg-nav">${nb("«", 1, "첫 쪽", pg <= 1)}${nb("‹", pg - 1, "이전 쪽", pg <= 1)}<span class="pg-info">${pg} / ${n}쪽</span>${nb("›", pg + 1, "다음 쪽", pg >= n)}${nb("»", n, "마지막 쪽", pg >= n)}</span><label class="pg-per">한 쪽에 <select class="rv-per" aria-label="한 쪽에 보이는 개수">${[20, 50, 100].map(v => `<option value="${v}" ${v === g.per ? "selected" : ""}>${v}개</option>`).join("")}</select></label></div>`;
+  return `<div class="pager"><span class="pg-info${g.on ? " on" : ""}">조건에 맞는 ${g.total}건 중 ${from}-${to}</span><span class="pg-nav">${nb("«", 1, "첫 쪽", pg <= 1)}${nb("‹", pg - 1, "이전 쪽", pg <= 1)}<span class="pg-info">${pg} / ${n}쪽</span>${nb("›", pg + 1, "다음 쪽", pg >= n)}${nb("»", n, "마지막 쪽", pg >= n)}</span><label class="pg-per">한 쪽에 <select class="rv-per" aria-label="한 쪽에 보이는 개수">${[20, 50, 100].map(v => `<option value="${v}" ${v === g.per ? "selected" : ""}>${v}개</option>`).join("")}</select></label></div>`;
 }
 const RESV_SEL = new Set();   // 예약관리에서 고른 줄 (p:손님id = 예약 전 손님 · b:예약id)
 const OK_SUB = ["ok", "okY", "okN"];   // 예약 확정 칩의 하위 필터
@@ -706,7 +706,7 @@ async function drawResv(el) {
   const sel = { ...bkF.col, status: statusSel };
   // ↕ 기록일 · 방문 정렬 (직접 고르면 묶음 순서 대신 그 값으로 전체를 정렬 · '기본 정렬로'로 되돌려요)
   const sortBtn = k => { const on = bkF.sort && bkF.sort.k === k; return `<button type="button" class="rv-sortb${on ? " on" : ""}" data-rvsort="${k}" title="${k === "rec" ? "기록일" : "방문일"} 정렬 (누를 때마다 방향이 바뀌어요)" aria-label="${k === "rec" ? "기록일" : "방문일"} 정렬${on ? (bkF.sort.dir === "asc" ? " · 오래된순" : " · 최신순") : ""}">${on ? (bkF.sort.dir === "asc" ? "▲" : "▼") : "↕"}</button>`; };
-  const heads = ["", fnHead("rec", "기록일", sel) + sortBtn("rec") + `<br>` + fnHead("route", "경로", sel), fnHead("cust", "손님", sel), fnHead("shop", "업체", sel), "메뉴", fnHead("visit", "희망 날짜", sel) + sortBtn("visit"), td0 ? "상태" : fnHead("status", "상태", sel), ""];
+  const heads = ["", `<span class="rv-h2">${fnHead("rec", "기록일", sel)}${sortBtn("rec")}${fnHead("route", "경로", sel)}</span>`, fnHead("cust", "손님", sel), fnHead("shop", "업체", sel), "메뉴", fnHead("visit", "희망 날짜", sel) + sortBtn("visit"), td0 ? "상태" : fnHead("status", "상태", sel), ""];
   const td = (label, html) => `<td data-l="${label}"><div>${html}</div></td>`;
   const cardBtn = attr => `<button class="btn sm" ${attr}>👤 고객 기록 열기</button>`;
   // 상태별 버튼 · cust/book 은 누가 어떤 줄인지 (book 이 비면 예약이 아직 없는 손님 · ok 는 그 줄의 확정 버튼)
@@ -759,7 +759,7 @@ async function drawResv(el) {
   if (bkF.sigP !== sigP) { bkF.sigP = sigP; bkF.page = 1; }
   const ordered = resvOrder(P, B, bkF.sort), pages = Math.max(1, Math.ceil(ordered.length / per));
   bkF.page = Math.min(Math.max(1, bkF.page || 1), pages);
-  const PG = { rows: ordered.slice((bkF.page - 1) * per, bkF.page * per), pages, total: ordered.length, per };
+  const PG = { rows: ordered.slice((bkF.page - 1) * per, bkF.page * per), pages, total: ordered.length, per, on: !!(filtered || kpiOn || statusSel.length || stG) };
   const pageKeys = PG.rows.map(it => it.p ? "p:" + it.p.l.customer_id : "b:" + it.b.b.id);
   const oldN = recOn ? every.filter(x => !rcOk(x) && fnPass(defs, { ...bkF.col, status: [] }, x)).length : 0;
   if (stale()) return;
