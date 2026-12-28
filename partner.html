@@ -41,6 +41,7 @@ dt{color:var(--sub);font-size:13px;padding-top:2px}dd{margin:0;overflow-wrap:any
 .btns{display:grid;gap:10px}
 .btn{border:0;border-radius:12px;padding:14px;font-weight:800;font-size:16px;cursor:pointer;background:#f1f3f5}
 .btn.ok{background:var(--g);color:#fff}.btn.no{background:#fff;border:1px solid #f1c4c4;color:#c0392b}
+.btn.flag{background:#fff;border:1.5px solid #c9ced6;color:#33404d;font-weight:700;font-size:15px}.done.flagged{background:#f3f5f7;color:#33404d}
 .btn:disabled{opacity:.5}
 .amt{display:grid;gap:6px;background:#f7f9fb;border-radius:12px;padding:12px}
 .amt input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:20px;font-weight:700}
@@ -73,7 +74,7 @@ const T = {
     requested: "Chờ cơ sở xác nhận", confirmed: "Đã xác nhận", rejected: "Đã từ chối", visited: "Khách đã đến", settled: "Đã quyết toán", cancelled: "Khách đã hủy", noshow: "Khách không đến",
     accept: "✅ Nhận lịch", reject: "Không nhận được giờ này", visited_btn: "Khách đã đến – xác nhận", noshow_btn: "Khách không đến",
     amount: "Số tiền khách đã thanh toán (₫)", amountHint: "Nhập tổng số tiền khách trả tại cơ sở. Hoa hồng được tính theo hợp đồng.",
-    memo: "Ghi chú cho Uncle Day (không bắt buộc)", saved: "Đã lưu. Cảm ơn bạn!", sure: "Số tiền {a} có đúng không?\nVui lòng kiểm tra xem có thừa hoặc thiếu số 0 không.", needAmt: "Vui lòng nhập số tiền", notFound: "Không tìm thấy lịch hẹn. Vui lòng liên hệ Uncle Day.",
+    memo: "Ghi chú cho Uncle Day (không bắt buộc)", saved: "Đã lưu. Cảm ơn bạn!", sure: "Số tiền {a} có đúng không?\nVui lòng kiểm tra xem có thừa hoặc thiếu số 0 không.", needAmt: "Vui lòng nhập số tiền", flag: "Số tiền hoặc dịch vụ đã thay đổi", flagHint: "Nếu có thay đổi trước khi khách đến, hãy bấm. Uncle Day sẽ kiểm tra lại.", flagged: "Đã báo cho Uncle Day", noAmtNote: "Đã báo khách đã đến. Số tiền sẽ được xác nhận qua liên kết riêng do Uncle Day gửi.", notFound: "Không tìm thấy lịch hẹn. Vui lòng liên hệ Uncle Day.",
     acceptedMsg: "Lịch đã được xác nhận. Sau khi khách đến, hãy mở lại liên kết này để xác nhận khách đã đến.", closed: "Lịch hẹn này đã kết thúc.", ppln: n => n + " người",
     help: "Có thắc mắc? Nhắn cho Uncle Day qua Zalo/KakaoTalk.", change: "Đổi lại",
     shop_ok: "Đã báo nhận được – chờ Uncle Day xác nhận", reschedule: "Uncle Day đang hỏi khách giờ khác",
@@ -86,7 +87,7 @@ const T = {
     requested: "Waiting for your reply", confirmed: "Confirmed", rejected: "Declined", visited: "Guest visited", settled: "Settled", cancelled: "Cancelled by guest", noshow: "No-show",
     accept: "✅ Accept booking", reject: "Can't take this time", visited_btn: "Guest visited – confirm", noshow_btn: "Guest did not come",
     amount: "Amount the guest paid (₫)", amountHint: "Enter the total the guest paid at your shop. Commission follows our agreement.",
-    memo: "Note to Uncle Day (optional)", saved: "Saved. Thank you!", sure: "Is {a} correct?\nPlease check that no zero is missing or added by mistake.", needAmt: "Please enter the amount", notFound: "Booking not found. Please contact Uncle Day.",
+    memo: "Note to Uncle Day (optional)", saved: "Saved. Thank you!", sure: "Is {a} correct?\nPlease check that no zero is missing or added by mistake.", needAmt: "Please enter the amount", flag: "Amount or service changed", flagHint: "Tap if anything changed before the visit. Uncle Day will check.", flagged: "Uncle Day has been notified", noAmtNote: "Visit reported. The amount is confirmed through a separate link from Uncle Day.", notFound: "Booking not found. Please contact Uncle Day.",
     acceptedMsg: "This booking is confirmed. After the guest visits, open this link again to mark the visit as done.", closed: "This booking is closed.", ppln: n => n,
     help: "Questions? Message Uncle Day on Zalo/KakaoTalk.", change: "Change",
     shop_ok: "You said OK – Uncle Day is confirming", reschedule: "Uncle Day is asking the guest for another time",
@@ -99,7 +100,7 @@ const T = {
     requested: "업체 확인 대기", confirmed: "예약 확정", rejected: "예약 불가", visited: "방문 완료", settled: "정산 완료", cancelled: "손님 취소", noshow: "노쇼",
     accept: "✅ 예약 수락", reject: "이 시간은 불가", visited_btn: "손님 방문 완료", noshow_btn: "손님이 안 왔어요",
     amount: "손님이 결제한 금액 (₫)", amountHint: "손님이 업체에서 낸 총금액을 적어 주세요. 수수료는 계약대로 계산돼요.",
-    memo: "엉클데이에 남길 메모 (선택)", saved: "저장했어요. 감사합니다!", sure: "{a} 이 맞나요?\n0이 많거나 적게 들어가지 않았는지 확인해 주세요.", needAmt: "금액을 적어 주세요", notFound: "예약을 찾을 수 없어요. 엉클데이에 문의해 주세요.",
+    memo: "엉클데이에 남길 메모 (선택)", saved: "저장했어요. 감사합니다!", sure: "{a} 이 맞나요?\n0이 많거나 적게 들어가지 않았는지 확인해 주세요.", needAmt: "금액을 적어 주세요", flag: "금액이나 메뉴가 달라졌어요", flagHint: "방문 전에 달라진 게 있으면 눌러 주세요. 엉클데이가 확인해요.", flagged: "엉클데이에 알렸어요", noAmtNote: "방문 완료로 알렸어요. 금액은 엉클데이가 따로 보내 드리는 링크에서 확인해 주세요.", notFound: "예약을 찾을 수 없어요. 엉클데이에 문의해 주세요.",
     acceptedMsg: "예약이 확정됐어요. 손님이 다녀가면 이 링크를 다시 열어 방문 완료를 눌러 주세요.", closed: "끝난 예약이에요.", ppln: n => n + "명",
     help: "문의는 엉클데이 잘로/카카오톡으로 주세요.", change: "바꾸기",
     shop_ok: "가능으로 답함 · 엉클데이 확정 대기", reschedule: "엉클데이가 손님에게 다른 시간 안내 중",
@@ -180,6 +181,7 @@ function draw() {
   const svc = b.menu ? nm(b.menu.name) : b.menu_name;
   const closed = ["settled", "cancelled"].includes(b.status);
   const showVisit = ["confirmed", "shop_ok", "visited", "noshow"].includes(b.status) || changing;
+  const noAmt = b.amt_req === false;   // 금액은 방문 완료 뒤 엉클데이 링크에서 (구 DB 는 값이 없어 예전 화면 그대로)
   const S = slots();
   const propBox = proposing ? `<div class="amt"><b>✅ ${t("propTitle")}</b><p class="hint">${t("propHint")}</p>
       ${props.map((p, i) => `<div style="display:flex;gap:8px;align-items:center"><span class="pn">${i + 1}</span><input type="date" data-pd="${i}" value="${esc(p.date)}" style="flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px"><select data-pt="${i}" style="padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px"><option value="">--:--</option>${S.map(x => `<option ${x === p.time ? "selected" : ""}>${x}</option>`).join("")}</select></div>`).join("")}
@@ -209,15 +211,16 @@ function draw() {
     ${b.status === "reschedule" ? `<p class="done" style="background:#fff4e5;color:#9a5208">${t("resMsg")}</p>` : ""}
     ${b.status === "confirmed" ? `<p class="done">${t("acceptedMsg")}</p>` : ""}
     ${!proposing && showVisit && (b.status !== "visited" || changing) ? `<div class="amt">
-      <label for="amt"><b>${t("amount")}</b></label>
+      ${noAmt ? "" : `<label for="amt"><b>${t("amount")}</b></label>
       <input id="amt" inputmode="numeric" placeholder="${b.list_price ? Number(b.list_price).toLocaleString("en-US") : "0"}" value="${b.paid_amount ? Number(b.paid_amount).toLocaleString("en-US") : ""}">
-      <p class="hint">${t("amountHint")}</p>
+      <p class="hint">${t("amountHint")}</p>`}
       <textarea id="memo" placeholder="${t("memo")}"></textarea>
       <button class="btn ok" data-a="visited">${t("visited_btn")}</button>
       ${b.status === "confirmed" || b.status === "shop_ok" ? `<button class="btn no" data-a="noshow">${t("noshow_btn")}</button>` : ""}
     </div>` : ""}
-    ${b.status === "visited" && !changing ? `<p class="done">✅ ${t("visited")} · ₫${Number(b.paid_amount || 0).toLocaleString("en-US")}</p>
-      <button class="btn" data-a="change">${t("change")}</button>` : ""}`}
+    ${noAmt && ["shop_ok", "confirmed"].includes(b.status) && !proposing ? (b.flagged ? `<p class="done flagged">✔ ${t("flagged")}</p>` : `<button class="btn flag" data-a="flag_change">${t("flag")}</button><p class="hint">${t("flagHint")}</p>`) : ""}
+    ${b.status === "visited" && !changing ? `<p class="done">✅ ${t("visited")}${noAmt && !b.paid_amount ? "" : ` · ₫${Number(b.paid_amount || 0).toLocaleString("en-US")}`}</p>
+      ${noAmt && !b.paid_amount ? `<p class="hint">${t("noAmtNote")}</p>` : (noAmt ? "" : `<button class="btn" data-a="change">${t("change")}</button>`)}` : ""}`}
     <p class="hint">${t("help")}</p>`;
   const amt = $("amt");
   if (amt) amt.oninput = () => { const v = amt.value.replace(/[^\d]/g, ""); amt.value = v ? Number(v).toLocaleString("en-US") : ""; };
@@ -230,7 +233,7 @@ function draw() {
     if (a === "back") { proposing = false; draw(); return; }
     if (a === "reject") keep();
     let amount = null;
-    if (a === "visited") { amount = +String($("amt").value).replace(/[^\d]/g, ""); if (!$("amt").value) { toast(t("needAmt")); return; }
+    if (a === "visited" && !noAmt) { amount = +String($("amt").value).replace(/[^\d]/g, ""); if (!$("amt").value) { toast(t("needAmt")); return; }
       const ex = Number(b.list_price) || 0;   // 예상(가격표) 금액의 3배 이상 · 1/3 이하면 0 을 잘못 넣었는지 한 번 더 물어요
       if (ex > 0 && (amount >= ex * 3 || amount * 3 <= ex) && !confirm(t("sure").replace("{a}", "₫" + amount.toLocaleString("en-US")))) return; }
     btn.disabled = true;

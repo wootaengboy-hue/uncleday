@@ -8,6 +8,7 @@
 let V97 = null;                       // universe97 실행 여부
 let SHOPTOLD = {};                    // 예약 id → '업체 알림 완료' 시각
 let bkView = "list", calMonth = null, calDay = null;
+let SHF = {};                      // 업체가 '금액이나 메뉴가 달라졌어요'를 누른 예약 {예약 id: 시각} (shop_change_flag)
 let CHN = {};                      // 확정 뒤 변경 횟수 {예약 id: N}
 let V98 = false, FLAGS = {};          // universe98 · 확정된 적 있는 예약 {id: {ch: 변경 시각, cx: 취소 시각}}
 const inqNo = id => String(id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -32,10 +33,15 @@ async function loadChN() {
   });
   CHN = n;
 }
+async function loadShf() {
+  const r = await sb.from("booking_events").select("booking_id,at").eq("action", "shop_change_flag");
+  SHF = {}; (r.data || []).forEach(e => { SHF[e.booking_id] = e.at; });
+}
 async function loadFlags() {
   const r = await sb.rpc("booking_flags");
   V98 = !r.error; FLAGS = (!r.error && r.data) || {};
   await loadChN();
+  await loadShf();
   await loadRem();
   await loadVc();
 }
@@ -144,10 +150,11 @@ const needTell = b => b.status === "confirmed" || cxAfter(b);
 const toldStale = b => needTell(b) && toldOld(b);
 const toldOld = b => { const f = FLAGS[b.id]; if (!f) return false; const c = b.status === "cancelled" ? f.cx : f.ch; return !!c && (!SHOPTOLD[b.id] || Date.parse(SHOPTOLD[b.id]) < Date.parse(c)); };
 // '확정 후 변경'은 상태가 아니라 표시예요
+const shfBadge = b => SHF[b.id] && ["shop_ok", "confirmed"].includes(b.status) ? ` <span class="chip late" title="업체 링크에서 알림 · 금액이나 메뉴를 확인해 주세요">⚠ 업체: 금액/메뉴 달라짐</span>` : "";
 const chgBadge = b => wasChanged(b) ? ` <span class="chip chg">${CHN[b.id] ? `변경 ${CHN[b.id]}회` : "변경 있음"}</span>` : "";
 const resvBadge = b => {
   return (cxAfter(b) ? `<span class="st cancelled">확정 후 취소</span>` : stBadge(b.status))
-  + chgBadge(b)
+  + chgBadge(b) + shfBadge(b)
   + (b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : "");
 }
 function goTodo(k) {
@@ -699,7 +706,7 @@ async function drawResv(el) {
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold", "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
-    ${td("상태", `${rsBadge(s.k)}${s.k === "ok" ? chgBadge(b) : ""}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, noOf[b.id] ? "문의 #" + noOf[b.id] : "")}${m && toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}${m ? `<br>${marks(b)}` : ""}`)}
+    ${td("상태", `${rsBadge(s.k)}${s.k === "ok" ? chgBadge(b) : ""}${shfBadge(b)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, noOf[b.id] ? "문의 #" + noOf[b.id] : "")}${m && toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}${m ? `<br>${marks(b)}` : ""}`)}
     ${td("", h)}</tr>`;
   };
   // 📄 쪽 나누기 (20 · 50 · 100개 · 이 브라우저에 기억) · 조건이 바뀌면 1쪽으로
