@@ -40,6 +40,7 @@ async function loadShf() {
 async function loadFlags() {
   const r = await sb.rpc("booking_flags");
   V98 = !r.error; FLAGS = (!r.error && r.data) || {};
+  if (!window.ALT_ENGINE && typeof UD_LAZY !== "undefined") { try { await UD_LAZY.ensure("alt"); } catch (e) {} }   // 영업시간 확인용 (실패해도 표시만 빠져요)
   await loadChN();
   await loadShf();
   await loadRem();
@@ -98,7 +99,9 @@ const vcStart = b => b.visit_date && /^\d{1,2}:\d{2}$/.test(b.visit_time || "") 
 // [글자, 종류(need 노랑 · ok 초록 · no 빨강)]
 function vcInfo(b) {
   if (b.status !== "confirmed") return null;
-  if (b.customer_visit_at) {
+  const stale = typeof staleVisit === "function" && staleVisit(b);
+  if (stale) { const s0 = vcStart(b); if (!s0 || Date.now() < s0 + 30 * 60000) return [`옛 일정에서의 방문 확인 · ${remAt(b.customer_visit_at)} (새 일정은 아직 확인 전)`, "old"]; }
+  if (b.customer_visit_at && !stale) {
     const e = typeof visitEnd === "function" ? visitEnd(b) : vcStart(b);
     return e && Date.now() > e ? ["방문 완료 처리 필요 · 손님이 방문 확인", "ok"] : ["손님이 방문 확인", "ok"];
   }
@@ -111,7 +114,7 @@ const vcLine = b => {
   const i = vcInfo(b); if (!i) return "";
   const v = VC[b.id] || {};
   const btns = i[1] === "need" && VC_OK ? `<span class="btn-row rem-btns vc-btns"><button type="button" class="btn sm" data-vccp="${b.id}">📋 방문 확인 문구 복사</button>${v.sent_at ? "" : `<button type="button" class="btn sm" data-vcmk="${b.id}">📨 보냄 표시</button>`}${v.has_chat ? `<button type="button" class="btn sm" data-vcch="${b.id}">💬 채팅으로 보내기</button>` : ""}</span>` : "";
-  return `<div class="bk-sec"><span class="vc-chip vc-${i[1]}">${i[1] === "ok" ? "🙋" : "❓"} ${esc(i[0])}</span>${btns}</div>`;
+  return `<div class="bk-sec"><span class="vc-chip vc-${i[1]}">${i[1] === "ok" ? "🙋" : i[1] === "old" ? "🕘" : "❓"} ${esc(i[0])}</span>${btns}</div>`;
 };
 async function vcCopy(b) {
   // 누른 순간을 유지한 채 문구를 받아 와요 (copy 가 약속을 받으면 ClipboardItem 으로 · 안 되는 브라우저는 창에 띄워 직접 복사)
@@ -148,16 +151,30 @@ function vcChat(b, redraw) {
 const managed = b => DONE_BK.includes(b.status) || (b.status === "cancelled" && (!V98 || !!FLAGS[b.id]));
 const cxAfter = b => b.status === "cancelled" && !!FLAGS[b.id];
 const wasChanged = b => !!(FLAGS[b.id] && FLAGS[b.id].ch);
+// 확정 뒤 일정이 바뀌었는데 손님 방문 확인이 그 변경보다 앞서 있으면 옛 일정의 것이에요
+const staleVisit = b => !!(b.customer_visit_at && FLAGS[b.id] && FLAGS[b.id].ch && Date.parse(b.customer_visit_at) < Date.parse(FLAGS[b.id].ch));
 const needTell = b => b.status === "confirmed" || cxAfter(b);
 // 방문 완료 · 정산 · 노쇼는 업체에 다시 알릴 일이 없어요 (버튼도 없음) · toldOld = 알린 뒤에 바뀜
 const toldStale = b => needTell(b) && toldOld(b);
 const toldOld = b => { const f = FLAGS[b.id]; if (!f) return false; const c = b.status === "cancelled" ? f.cx : f.ch; return !!c && (!SHOPTOLD[b.id] || Date.parse(SHOPTOLD[b.id]) < Date.parse(c)); };
 // '확정 후 변경'은 상태가 아니라 표시예요
+// ⚠ 방문 날짜 · 시간이 그 업체의 쉬는 날 · 영업시간 밖이면 표시만 해요 (막지 않아요 · 영업시간 정보가 없는 업체는 표시 없음 · 휴무 · 자리 정보는 여기서 못 봐요)
+const twBadge = b => {
+  try {
+    if (!["requested", "shop_ok", "confirmed", "reschedule"].includes(b.status) || !b.visit_date || !b.visit_time || !b.shop_id) return "";
+    const E = window.ALT_ENGINE, sh = typeof shopById === "function" ? shopById(b.shop_id) : null;
+    if (!E || !sh) return "";
+    const o = E.openAt(sh, b.visit_date, b.visit_time, b.menu_min || 60);
+    if (o.st === "closed") return ` <span class="chip late" title="영업시간 ${esc(o.text)}">시간 확인 필요 · ${o.text === "쉬는 날" ? "쉬는 날" : "영업시간 밖"}</span>`;
+    if (o.st === "late") return ` <span class="chip late" title="영업시간 ${esc(o.text)}">시간 확인 필요 · ${esc(o.closeAt)} 마감</span>`;
+  } catch (e) {}
+  return "";
+};
 const shfBadge = b => SHF[b.id] && ["shop_ok", "confirmed"].includes(b.status) ? ` <span class="chip late" title="업체 링크에서 알림 · 금액이나 메뉴를 확인해 주세요">⚠ 업체: 금액/메뉴 달라짐</span>` : "";
 const chgBadge = b => wasChanged(b) ? ` <span class="chip chg">${CHN[b.id] ? `변경 ${CHN[b.id]}회` : "변경 있음"}</span>` : "";
 const resvBadge = b => {
   return (cxAfter(b) ? `<span class="st cancelled">확정 후 취소</span>` : stBadge(b.status))
-  + chgBadge(b) + shfBadge(b)
+  + chgBadge(b) + shfBadge(b) + twBadge(b)
   + (b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : "");
 }
 function goTodo(k) {
@@ -709,7 +726,7 @@ async function drawResv(el) {
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold", "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
-    ${td("상태", `${rsBadge(s.k)}${s.k === "ok" ? chgBadge(b) : ""}${shfBadge(b)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, noOf[b.id] ? "문의 #" + noOf[b.id] : "")}${m && toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}${m ? `<br>${marks(b)}` : ""}`)}
+    ${td("상태", `${rsBadge(s.k)}${s.k === "ok" ? chgBadge(b) : ""}${shfBadge(b)}${twBadge(b)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, noOf[b.id] ? "문의 #" + noOf[b.id] : "")}${m && toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}${m ? `<br>${marks(b)}` : ""}`)}
     ${td("", h)}</tr>`;
   };
   // 📄 쪽 나누기 (20 · 50 · 100개 · 이 브라우저에 기억) · 조건이 바뀌면 1쪽으로

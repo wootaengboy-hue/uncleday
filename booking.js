@@ -132,6 +132,7 @@ function draw(b) {
   box.innerHTML = `<div class="done voucher">
     <div class="v-head"><small>${ui("vTitle")}</small><b class="v-code">${esc(b.code)}</b>
       <span class="v-st st-${esc(b.status)}">${ui("st_" + b.status)}</span></div>
+    ${["requested", "shop_ok", "reschedule"].includes(b.status) ? `<p class="v-ok" style="background:#fff4e5;color:#9a5208">${ui("vNotYet")}</p>` : ""}
     <div class="vh-box" id="vhBox" hidden></div>
     <div class="sc-box" id="scBox" hidden></div>
     ${ask ? `<div class="vq-box"><b>${ui("vqTitle")}</b><div class="vq-btns"><button class="btn big-btn" type="button" id="vqYes">${ui("vqYes")}</button><button class="btn big-btn vq-no" type="button" id="vqNo">${ui("vqNo")}</button></div></div>` : asked ? `<p class="v-ok vq-thanks">${ui("vqThanks")}</p>` : ""}

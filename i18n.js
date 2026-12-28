@@ -457,19 +457,19 @@ Object.entries({
 }).forEach(([l, d]) => { Object.assign(UI[l] = UI[l] || {}, d); UI_FIXED[l] = Object.assign(UI_FIXED[l] || {}, d); });
 // 🙋 방문 확인 질문 문구 — 13개 언어 (UI_FIXED 에도 넣어 저장해 둔 AI 번역이 덮지 않아요 · universe108)
 Object.entries({
-  "ko": { vqTitle: "방문하셨나요?", vqYes: "✅ 다녀왔어요", vqNo: "❌ 가지 못했어요", vqThanks: "응답 감사합니다" },
-  "en": { vqTitle: "Did you visit?", vqYes: "✅ I visited", vqNo: "❌ I couldn't go", vqThanks: "Thank you for your reply" },
-  "vi": { vqTitle: "Bạn đã ghé chưa?", vqYes: "✅ Tôi đã ghé", vqNo: "❌ Tôi không đến được", vqThanks: "Cảm ơn bạn đã phản hồi" },
-  "ja": { vqTitle: "ご利用されましたか？", vqYes: "✅ 行きました", vqNo: "❌ 行けませんでした", vqThanks: "ご回答ありがとうございます" },
-  "zh": { vqTitle: "您已经到店了吗？", vqYes: "✅ 已到店", vqNo: "❌ 没能去", vqThanks: "感谢您的回复" },
-  "zh-TW": { vqTitle: "您已經到店了嗎？", vqYes: "✅ 已到店", vqNo: "❌ 沒能去", vqThanks: "感謝您的回覆" },
-  "ru": { vqTitle: "Вы уже были?", vqYes: "✅ Был(а)", vqNo: "❌ Не смог(ла)", vqThanks: "Спасибо за ответ" },
-  "fr": { vqTitle: "Y êtes-vous allé ?", vqYes: "✅ J’y suis allé", vqNo: "❌ Je n’ai pas pu", vqThanks: "Merci de votre réponse" },
-  "de": { vqTitle: "Waren Sie dort?", vqYes: "✅ War dort", vqNo: "❌ Konnte nicht", vqThanks: "Danke für Ihre Antwort" },
-  "es": { vqTitle: "¿Fue a su cita?", vqYes: "✅ Sí, fui", vqNo: "❌ No pude ir", vqThanks: "Gracias por su respuesta" },
-  "hi": { vqTitle: "क्या आप गए थे?", vqYes: "✅ मैं गया/गई", vqNo: "❌ नहीं जा सका", vqThanks: "जवाब के लिए धन्यवाद" },
-  "th": { vqTitle: "คุณไปใช้บริการแล้วหรือยัง", vqYes: "✅ ไปแล้ว", vqNo: "❌ ไปไม่ได้", vqThanks: "ขอบคุณสำหรับคำตอบ" },
-  "id": { vqTitle: "Apakah Anda sudah datang?", vqYes: "✅ Sudah datang", vqNo: "❌ Tidak bisa datang", vqThanks: "Terima kasih atas jawaban Anda" },
+  "ko": { vqTitle: "방문하셨나요?", vqYes: "✅ 다녀왔어요", vqNo: "❌ 가지 못했어요", vqThanks: "응답 감사합니다", vNotYet: "아직 확정 전이에요. 확정 안내를 받은 뒤 방문해 주세요." },
+  "en": { vqTitle: "Did you visit?", vqYes: "✅ I visited", vqNo: "❌ I couldn't go", vqThanks: "Thank you for your reply", vNotYet: "Not confirmed yet. Please visit after you receive the confirmation." },
+  "vi": { vqTitle: "Bạn đã ghé chưa?", vqYes: "✅ Tôi đã ghé", vqNo: "❌ Tôi không đến được", vqThanks: "Cảm ơn bạn đã phản hồi", vNotYet: "Chưa được xác nhận. Vui lòng đến sau khi nhận thông báo xác nhận." },
+  "ja": { vqTitle: "ご利用されましたか？", vqYes: "✅ 行きました", vqNo: "❌ 行けませんでした", vqThanks: "ご回答ありがとうございます", vNotYet: "まだ確定前です。確定のご案内を受け取ってからご来店ください。" },
+  "zh": { vqTitle: "您已经到店了吗？", vqYes: "✅ 已到店", vqNo: "❌ 没能去", vqThanks: "感谢您的回复", vNotYet: "尚未确认。请在收到确认通知后再前往。" },
+  "zh-TW": { vqTitle: "您已經到店了嗎？", vqYes: "✅ 已到店", vqNo: "❌ 沒能去", vqThanks: "感謝您的回覆", vNotYet: "尚未確認。請在收到確認通知後再前往。" },
+  "ru": { vqTitle: "Вы уже были?", vqYes: "✅ Был(а)", vqNo: "❌ Не смог(ла)", vqThanks: "Спасибо за ответ", vNotYet: "Бронь ещё не подтверждена. Приходите после получения подтверждения." },
+  "fr": { vqTitle: "Y êtes-vous allé ?", vqYes: "✅ J’y suis allé", vqNo: "❌ Je n’ai pas pu", vqThanks: "Merci de votre réponse", vNotYet: "Pas encore confirmée. Merci de vous présenter après avoir reçu la confirmation." },
+  "de": { vqTitle: "Waren Sie dort?", vqYes: "✅ War dort", vqNo: "❌ Konnte nicht", vqThanks: "Danke für Ihre Antwort", vNotYet: "Noch nicht bestätigt. Bitte kommen Sie erst nach der Bestätigung." },
+  "es": { vqTitle: "¿Fue a su cita?", vqYes: "✅ Sí, fui", vqNo: "❌ No pude ir", vqThanks: "Gracias por su respuesta", vNotYet: "Aún no está confirmada. Acuda después de recibir la confirmación." },
+  "hi": { vqTitle: "क्या आप गए थे?", vqYes: "✅ मैं गया/गई", vqNo: "❌ नहीं जा सका", vqThanks: "जवाब के लिए धन्यवाद", vNotYet: "अभी पुष्टि नहीं हुई है। पुष्टि का संदेश मिलने के बाद ही जाएँ।" },
+  "th": { vqTitle: "คุณไปใช้บริการแล้วหรือยัง", vqYes: "✅ ไปแล้ว", vqNo: "❌ ไปไม่ได้", vqThanks: "ขอบคุณสำหรับคำตอบ", vNotYet: "ยังไม่ได้ยืนยัน กรุณามาหลังได้รับการยืนยัน" },
+  "id": { vqTitle: "Apakah Anda sudah datang?", vqYes: "✅ Sudah datang", vqNo: "❌ Tidak bisa datang", vqThanks: "Terima kasih atas jawaban Anda", vNotYet: "Belum dikonfirmasi. Silakan datang setelah menerima konfirmasi." },
 }).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
 // 🏷️ 확정 예약확인증 · 방문 안내: 예약자명 '엉클데이' (13개 언어 · 회사명은 번역하지 않아요 · UI_FIXED 에도 넣어요)
 Object.entries({

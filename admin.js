@@ -539,12 +539,14 @@ const FOLLOWED = new Set();   // 방문 뒤 안부(별점) 메시지를 보낸 �
 const KAKAO = new Set();      // 손님이 '카톡으로 확정 받기'를 누른 예약 (채널 채팅방이 있을 가능성)
 const phoneOf = b => { const c = String(b.contact || ""); if (/[a-z]/i.test(c.replace(/^(tel|phone|전화)[:：]?/i, ""))) return ""; const n = c.replace(/[^\d+]/g, ""); return n.replace("+", "").length >= 9 ? n : ""; };
 // 방문 시간이 지났는데(3일 안) 손님 방문 확인이나 후기가 없고, 안부 메시지도 아직 안 보낸 예약
+// 일정이 바뀐 뒤 손님 방문 확인(옛 일정의 것)은 쓰지 않아요 (staleVisit · admin-resv.js)
+const cva = b => b.customer_visit_at && !(typeof staleVisit === "function" && staleVisit(b)) ? b.customer_visit_at : null;
 const visitEnd = b => b.visit_date && b.visit_time ? Date.parse(`${b.visit_date}T${b.visit_time}:00+07:00`) + (b.menu_min || 60) * 60000 : null;
 const needFollow = b => { const e = visitEnd(b); return !!e && ["confirmed", "visited"].includes(b.status) && Date.now() > e && Date.now() - e < 3 * 86400e3
   && !FOLLOWED.has(b.id) && !(b.customer_visit_at && RVS.some(r => r.booking_id === b.id)); };
 function marks(b) {
   const rv = RVS.some(r => r.booking_id === b.id);
-  const m = [["📨", b.sent_to_shop_at, "업체에 알림"], ["🏪", b.shop_replied_at, "업체가 링크로 답함"], ["📣", TOLD.has(b.id), "손님에게 안내"], ["🙋", b.customer_visit_at, "손님 방문 확인"], ["⭐", rv, "후기"], ["💬", KAKAO.has(b.id), "손님이 '카톡으로 확정 받기' 누름"]];
+  const m = [["📨", b.sent_to_shop_at, "업체에 알림"], ["🏪", b.shop_replied_at, "업체가 링크로 답함"], ["📣", TOLD.has(b.id), "손님에게 안내"], ["🙋", cva(b), "손님 방문 확인"], ["⭐", rv, "후기"], ["💬", KAKAO.has(b.id), "손님이 '카톡으로 확정 받기' 누름"]];
   return `<span class="marks">${m.map(([i, on, t]) => `<i class="${on ? "on" : ""}" title="${t}${on && typeof on === "string" ? " " + dt(on) : ""}">${i}</i>`).join("")}</span>`;
 }
 async function loadTold() {
@@ -830,7 +832,7 @@ async function openBooking(id) {
     // ⭐ 후기 안내: 방문한 뒤에는 언제든 채팅에 보내거나 문구만 복사할 수 있어요
     const after = st === "visited" || st === "settled" || (st === "confirmed" && visitEnd(b) && Date.now() > visitEnd(b));
     const rvTools = () => `<pre class="msg-prev">${esc(followMsg(b))}</pre><div class="btn-row"><button class="btn main" data-nx="follow">💌 채팅에 보내고 복사</button><button class="btn" data-nx="followCopy">📋 문구만 복사</button></div>`;
-    const vdone = st === "confirmed" && b.customer_visit_at && visitEnd(b) && Date.now() > visitEnd(b);   // 손님이 방문을 확인했고 방문 시간이 지난 확정 예약
+    const vdone = st === "confirmed" && cva(b) && visitEnd(b) && Date.now() > visitEnd(b);   // 손님이 방문을 확인했고 방문 시간이 지난 확정 예약
     const lightBk = !!b.shop_id && typeof lightOf === "function" && lightOf(b.shop_id) === true;
     if (vdone) {
       h = `<h3>👉 지금 할 일 · 방문 완료 처리</h3><p>🙋 손님이 방문을 확인했어요. 업체에 다녀간 것을 확인했다면 방문 완료로 바꿔 주세요.</p>
@@ -838,7 +840,7 @@ async function openBooking(id) {
         <p class="hint">${!b.shop_id ? "누르기 전에 아래 '결제 금액' 칸에 손님이 낸 금액을 넣어 주세요. " : ""}${lightBk ? "누르면 정산 탭 '미입점 정산'으로 넘어가요. " : b.shop_id ? "누르면 정산 요청이 시작돼요. " : ""}자동으로 바뀌지 않아요. 누를 때만 바뀌어요.</p>
         ${RVS.some(r => r.booking_id === b.id) ? "" : `<details><summary>⭐ 후기 안내 문구 보내기</summary>${rvTools()}</details>`}`;
     } else if (needFollow(b)) {
-      h = `<h3>👉 지금 할 일 · 안부(별점) 메시지</h3><p>방문 시간이 지났어요. ${b.customer_visit_at ? "손님이 체크인했지만 아직 별점·후기가 없어요." : "손님이 아직 체크인·방문 확인을 안 했어요. <b>업체에 방문 여부를 먼저 확인해 주세요.</b>"} 별 한 번만 눌러 달라고 부탁해요. 별을 누르면 방문 확인도 같이 기록돼요.</p>
+      h = `<h3>👉 지금 할 일 · 안부(별점) 메시지</h3><p>방문 시간이 지났어요. ${cva(b) ? "손님이 체크인했지만 아직 별점·후기가 없어요." : "손님이 아직 체크인·방문 확인을 안 했어요. <b>업체에 방문 여부를 먼저 확인해 주세요.</b>"} 별 한 번만 눌러 달라고 부탁해요. 별을 누르면 방문 확인도 같이 기록돼요.</p>
         ${rvTools()}`;
     } else if (after) {
       h = `<h3>⭐ 후기 안내</h3><p class="hint">${RVS.some(r => r.booking_id === b.id) ? "이 예약은 손님 후기가 이미 있어요." : FOLLOWED.has(b.id) ? "후기 안내를 보냈거나 복사한 예약이에요. 필요하면 다시 보낼 수 있어요." : "다녀간 손님에게 별점·후기를 부탁하는 문구예요."}</p>
@@ -982,7 +984,7 @@ async function openBooking(id) {
       [!!b.sent_to_shop_at, b.sent_to_shop_at ? `업체에 예약 알림 · ${dt(b.sent_to_shop_at)}` : "업체에 예약 알림 (아직)"],
       [!!b.shop_replied_at, b.shop_replied_at ? `업체가 링크로 직접 답함 · ${dt(b.shop_replied_at)}` : "업체가 링크로 직접 답함 (아직 — 관리자가 대신 처리해도 돼요)"],
       [!!told, told ? `손님에게 안내 · ${dt(told.at)}` : "손님에게 안내 (아직)"],
-      [!!b.customer_visit_at, b.customer_visit_at ? `손님이 직접 '다녀왔어요' · ${dt(b.customer_visit_at)}` : "손님이 직접 방문 확인 (선택)"],
+      [!!cva(b), cva(b) ? `손님이 직접 '다녀왔어요' · ${dt(cva(b))}` : (b.customer_visit_at ? `옛 일정에서의 방문 확인 · ${dt(b.customer_visit_at)}` : "손님이 직접 방문 확인 (선택)")],
       [!!rv, rv ? `손님 후기 ${"★".repeat(rv.stars)}` : "손님 후기 (선택)"],
       ...(typeof remInfo === "function" && remInfo(b) ? [[remInfo(b)[2], `⏰ 2시간 전 알림 — ${remInfo(b)[0]}`]] : []),
       [!!st, st ? `정산서 ${monthKo(st.month)} · ${st.status === "paid" ? "입금 완료" : "청구됨"}` : "정산 (방문 완료 후)"]
