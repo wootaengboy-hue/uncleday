@@ -137,7 +137,7 @@ function missLater(q) {
 }
 // 📱 휴대폰 첫 화면: 분야마다 6곳만 먼저 보여 주고 '더 보기'로 펼쳐요 (숨긴 업체도 링크는 그대로 있어요 · PC는 전부)
 const MORE_N = 6, moreOpen = new Set();
-const CARD_TAGS = 10;   // 목록 카드에는 태그를 앞에서 10개까지만 · 나머지는 +N (카드 전체가 링크라 누르면 업체 상세 · 상세 화면은 전부)
+const CARD_TAGS = 6;   // 목록 카드에는 태그를 앞에서 6개까지만 (이 숫자 한 곳) · 나머지는 +N (카드 전체가 링크라 누르면 업체 상세 · 상세 화면은 전부)
 const RESTQ = []; let restTok = 0, restTimer = 0;   // 아직 안 그린 카드 (⚡ 속도)
 const isMobileList = () => window.matchMedia("(max-width: 700px)").matches;
 function restPut(it, n) {   // 보관해 둔 카드를 n장 더 그려요
