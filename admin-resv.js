@@ -98,7 +98,10 @@ const vcStart = b => b.visit_date && /^\d{1,2}:\d{2}$/.test(b.visit_time || "") 
 // [글자, 종류(need 노랑 · ok 초록 · no 빨강)]
 function vcInfo(b) {
   if (b.status !== "confirmed") return null;
-  if (b.customer_visit_at) return ["손님이 방문 확인", "ok"];
+  if (b.customer_visit_at) {
+    const e = typeof visitEnd === "function" ? visitEnd(b) : vcStart(b);
+    return e && Date.now() > e ? ["방문 완료 처리 필요 · 손님이 방문 확인", "ok"] : ["손님이 방문 확인", "ok"];
+  }
   const s = vcStart(b); if (!s || Date.now() < s + 30 * 60000) return null;
   const v = VC[b.id];
   if (v && v.state === "not_visited") return [`손님: 못 갔어요${v.at ? " · " + remAt(v.at) : ""} (확인하고 처리해 주세요)`, "no"];

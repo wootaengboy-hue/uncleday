@@ -825,8 +825,15 @@ async function openBooking(id) {
     // ⭐ 후기 안내: 방문한 뒤에는 언제든 채팅에 보내거나 문구만 복사할 수 있어요
     const after = st === "visited" || st === "settled" || (st === "confirmed" && visitEnd(b) && Date.now() > visitEnd(b));
     const rvTools = () => `<pre class="msg-prev">${esc(followMsg(b))}</pre><div class="btn-row"><button class="btn main" data-nx="follow">💌 채팅에 보내고 복사</button><button class="btn" data-nx="followCopy">📋 문구만 복사</button></div>`;
-    if (needFollow(b)) {
-      h = `<h3>👉 지금 할 일 · 안부(별점) 메시지</h3><p>방문 시간이 지났어요. ${b.customer_visit_at ? "손님이 체크인했지만 아직 별점·후기가 없어요." : "손님이 아직 체크인·방문 확인을 안 했어요."} 별 한 번만 눌러 달라고 부탁해요. 별을 누르면 방문 확인도 같이 기록돼요.</p>
+    const vdone = st === "confirmed" && b.customer_visit_at && visitEnd(b) && Date.now() > visitEnd(b);   // 손님이 방문을 확인했고 방문 시간이 지난 확정 예약
+    const lightBk = !!b.shop_id && typeof lightOf === "function" && lightOf(b.shop_id) === true;
+    if (vdone) {
+      h = `<h3>👉 지금 할 일 · 방문 완료 처리</h3><p>🙋 손님이 방문을 확인했어요. 업체에 다녀간 것을 확인했다면 방문 완료로 바꿔 주세요.</p>
+        <div class="btn-row"><button class="btn main" data-nx="done">✅ 방문 완료로 바꾸기</button></div>
+        <p class="hint">${!b.shop_id ? "누르기 전에 아래 '결제 금액' 칸에 손님이 낸 금액을 넣어 주세요. " : ""}${lightBk ? "누르면 정산 탭 '미입점 정산'으로 넘어가요. " : b.shop_id ? "누르면 정산 요청이 시작돼요. " : ""}자동으로 바뀌지 않아요. 누를 때만 바뀌어요.</p>
+        ${RVS.some(r => r.booking_id === b.id) ? "" : `<details><summary>⭐ 후기 안내 문구 보내기</summary>${rvTools()}</details>`}`;
+    } else if (needFollow(b)) {
+      h = `<h3>👉 지금 할 일 · 안부(별점) 메시지</h3><p>방문 시간이 지났어요. ${b.customer_visit_at ? "손님이 체크인했지만 아직 별점·후기가 없어요." : "손님이 아직 체크인·방문 확인을 안 했어요. <b>업체에 방문 여부를 먼저 확인해 주세요.</b>"} 별 한 번만 눌러 달라고 부탁해요. 별을 누르면 방문 확인도 같이 기록돼요.</p>
         ${rvTools()}`;
     } else if (after) {
       h = `<h3>⭐ 후기 안내</h3><p class="hint">${RVS.some(r => r.booking_id === b.id) ? "이 예약은 손님 후기가 이미 있어요." : FOLLOWED.has(b.id) ? "후기 안내를 보냈거나 복사한 예약이에요. 필요하면 다시 보낼 수 있어요." : "다녀간 손님에게 별점·후기를 부탁하는 문구예요."}</p>
@@ -855,6 +862,7 @@ async function openBooking(id) {
         if (only) toast("💬 사이트 채팅에 남기고 문구도 복사했어요", 3500);
         await logEvent(b.id, "sent_followup", { lang: b.lang, via: chat ? via : "copy" }); FOLLOWED.add(b.id); drawTop(); loadEvents(); return;
       }
+      if (a === "done") return setStatus("visited");
       if (a === "confirm") { try { b = await updBooking(b.id, { status: "confirmed" }, "예약 확정"); } catch (e) { return; } return sendCust("confirm"); }
       if (a === "addOff") { const r = rows(); if (r.length >= 3) { toast("최대 3개까지예요"); return; } r.push({ date: (r[r.length - 1] || {}).date || b.visit_date || "", time: "" }); editRows = r; drawNext(); return; }
       if (a === "reoffer") { editRows = (b.offer_times || []).map(o => ({ ...o })); drawNext(); return; }
