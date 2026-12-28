@@ -1609,3 +1609,5 @@ a.mc.is-pick { border-color: #C99A2E; box-shadow: 0 0 0 1.5px rgba(201, 154, 46,
 /* 태그 칩 줄 맞춤: 줄마다 오른쪽 끝까지 꽉 채움 (12/28) */
 .info > div:last-child:has(> .tag), .tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .info > div:last-child:has(> .tag) .tag, .tags .tag { flex: 1 1 auto; margin: 0; text-align: center; }
+/* 늘어나는 폭에 한도: 마지막 줄에 칩 하나만 남아도 줄 전체로 안 늘어남 (12/28) */
+.info > div:last-child:has(> .tag) .tag, .tags .tag { max-width: 62%; }
