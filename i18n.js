@@ -869,3 +869,19 @@ refineUI("es", {"akaLbl": "También conocido como"});
 refineUI("hi", {"akaLbl": "अन्य नाम"});
 refineUI("th", {"akaLbl": "ชื่ออื่น"});
 refineUI("id", {"akaLbl": "Nama lain"});
+
+// ⏳ 마지막 예약 시간 안내 (12/29) — {t} = 시간 · 요일 예외는 shop.js 가 이어 붙임
+UI_PIN.push("lastBookNote");
+refineUI("ko", {"lastBookNote": "마지막 예약 {t}"});
+refineUI("en", {"lastBookNote": "Last booking {t}"});
+refineUI("vi", {"lastBookNote": "Đặt lịch muộn nhất {t}"});
+refineUI("ja", {"lastBookNote": "最終受付 {t}"});
+refineUI("zh", {"lastBookNote": "最晚预约 {t}"});
+refineUI("zh-TW", {"lastBookNote": "最晚預約 {t}"});
+refineUI("ru", {"lastBookNote": "Последняя запись {t}"});
+refineUI("fr", {"lastBookNote": "Dernière réservation {t}"});
+refineUI("de", {"lastBookNote": "Letzte Buchung {t}"});
+refineUI("es", {"lastBookNote": "Última reserva {t}"});
+refineUI("hi", {"lastBookNote": "अंतिम बुकिंग {t}"});
+refineUI("th", {"lastBookNote": "จองล่าสุด {t}"});
+refineUI("id", {"lastBookNote": "Pemesanan terakhir {t}"});

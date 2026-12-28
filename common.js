@@ -117,6 +117,13 @@ function dayRanges(shop, d) {
   if (!shop || !shop.open || !shop.close || (shop.closed || []).includes(d)) return [];
   return [[shop.open, shop.close]];
 }
+// ⏳ 마지막 예약 시간 (shop.lastBook = 기본 "18:30" · shop.lastBookWd = {"5":"17:00"} 요일별 예외 · 0=일 … 6=토) · 없으면 null
+//   null 이면 예전처럼 "닫는 시간 − 시술 시간"이 마지막 시작 시간
+function lastBookFor(shop, wd) {
+  if (!shop) return null;
+  const ok = v => typeof v === "string" && /^\d{1,2}:\d{2}$/.test(v) ? v.padStart(5, "0") : null;
+  return ok((shop.lastBookWd || {})[wd]) || ok(shop.lastBook);
+}
 // "월~금 07:00~12:00, 13:00~16:30" 처럼 같은 시간끼리 묶은 줄들 (월요일부터)
 function hoursLines(shop) {
   const days = ui("days"), order = [1, 2, 3, 4, 5, 6, 0], txt = d => dayRanges(shop, d).map(r => r[0] + "~" + r[1]).join(", ");

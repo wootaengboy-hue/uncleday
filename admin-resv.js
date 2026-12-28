@@ -189,6 +189,11 @@ const twBadge = b => {
     const E = window.ALT_ENGINE, sh = typeof shopById === "function" ? shopById(b.shop_id) : null;
     if (!E || !sh) return "";
     const o = E.openAt(sh, b.visit_date, b.visit_time, b.menu_min || 60);
+    { // ⏳ 업체의 '마지막 예약 시간' 이후면 경고만 (막지 않아요)
+      const wd = new Date(b.visit_date + "T00:00:00").getDay(), pick = v => typeof v === "string" && /^\d{1,2}:\d{2}$/.test(v) ? v.padStart(5, "0") : "";
+      const lb = pick((sh.lastBookWd || {})[wd]) || pick(sh.lastBook), vt = String(b.visit_time).slice(0, 5).padStart(5, "0");
+      if (lb && /^\d{2}:\d{2}$/.test(vt) && vt > lb) return ` <span class="chip late" title="업체 마지막 예약 시간 ${esc(lb)}">시간 확인 필요 · 마지막 예약 ${esc(lb)} 이후</span>`;
+    }
     if (o.st === "closed") return ` <span class="chip late" title="영업시간 ${esc(o.text)}">시간 확인 필요 · ${o.text === "쉬는 날" ? "쉬는 날" : "영업시간 밖"}</span>`;
     if (o.st === "late") return ` <span class="chip late" title="영업시간 ${esc(o.text)}">시간 확인 필요 · ${esc(o.closeAt)} 마감</span>`;
   } catch (e) {}

@@ -78,7 +78,7 @@ function syncRep(s) {
 let SHOPS_LITE = false;   // 아직 채우지 않은 업체가 하나라도 있으면 true
 const LITE_SET = new Set();   // 아직 채우지 않은 업체 id
 const isLiteShop = id => LITE_SET.has(id);
-const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified", "feat", "rep", "pick", "rank", "contracted"];
+const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified", "feat", "rep", "pick", "rank", "contracted", "lastBook", "lastBookWd"];
 const HEAVY = { menu: () => [], tags: () => [], desc: () => ({}), recommend: () => ({}), address: () => ({}), notice: () => ({}), map: () => "", menuImgs: () => [], extras: () => undefined, survey: () => undefined, promos: () => undefined, aliases: () => undefined, review: () => undefined, checks: () => undefined, geoApprox: () => undefined };
 function markLite(o) {
   LITE_SET.add(o.id);
@@ -520,6 +520,10 @@ function openEditor(id, preset, opts = {}) {
           <label class="f"><span>닫는 시간</span><input type="time" data-k="close" value="${esc(s.close)}"></label>
         </div>
         <div class="f"><span>쉬는 요일</span><div class="checks">${DAYS.map((d, i) => `<label><input type="checkbox" data-day="${i}" ${s.closed.includes(i) ? "checked" : ""}>${d}</label>`).join("")}</div></div>
+        <div class="f"><span>⏳ 마지막 예약 시간 <small class="hint">영업 종료와 따로 · 이 시간 이후 시작은 사이트에서 못 골라요 · 비우면 닫는 시간 − 시술 시간 · 직원 입력은 경고만</small></span>
+          <input type="time" data-k="lastBook" value="${esc(s.lastBook || "")}" style="max-width:130px">
+          <details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px">요일별 예외</summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-top:6px">${["일","월","화","수","목","금","토"].map((d, i) => `<label style="font-size:12px">${d}<input type="time" data-k="lastBookWd.${i}" value="${esc((s.lastBookWd || {})[i] || "")}"></label>`).join("")}</div></details></div>
         <label class="f"><span>예약 가능 기간(일) <small class="hint">업체가 방문 며칠 전부터 예약을 받는지 · 비우면 7일 · 오픈일에 관리자 슬랙으로 알려요</small></span><input type="number" min="1" max="365" inputmode="numeric" data-k="booking_window_days" value="${esc(s.booking_window_days || "")}" placeholder="7"></label>
         <div class="f"><label class="hw-on"><input type="checkbox" id="hwOn" ${s.hours ? "checked" : ""}> 🕒 요일마다 시간이 다르거나 점심시간(쉬는 시간)이 있어요 <small class="hint">병원처럼 · 켜면 위 여는 · 닫는 시간 · 쉬는 요일 대신 아래 표를 써요</small></label>
           <div id="hwBox" ${s.hours ? "" : "hidden"}></div></div>
@@ -567,7 +571,7 @@ function openEditor(id, preset, opts = {}) {
     let v = el.value;
     if (a === "rating" || a === "reviews") v = +v || 0;
     if (a === "booking_window_days") { const n = parseInt(v, 10); if (n >= 1) s[a] = Math.min(365, n); else delete s[a]; return; }
-    if (b) s[a][b] = v; else s[a] = v;
+    if (b) { if (!s[a]) s[a] = {}; if (v) s[a][b] = v; else delete s[a][b]; } else s[a] = v;
     if (a === "name") {
       title();
       if (!idTouched && (s.name.en || s.name.ko)) { $("idIn").value = slug(s.name.en) || ""; }
@@ -1052,7 +1056,7 @@ const COLS = [
   ["desc.ko", "소개(한국어)"], ["desc.en", "소개(영어)"], ["desc.vi", "소개(베트남어)"], ["recommend.ko", "추천대상(한국어)"], ["recommend.en", "추천대상(영어)"], ["recommend.vi", "추천대상(베트남어)"],
   ["notice.ko", "방문전참고(한국어)"], ["notice.en", "방문전참고(영어)"], ["notice.vi", "방문전참고(베트남어)"],
   ["address.ko", "주소(한국어)"], ["address.en", "주소(영어)"], ["address.vi", "주소(베트남어)"], ["map", "지도링크"], ["geo", "좌표(위도,경도)"],
-  ["open", "여는시간"], ["close", "닫는시간"], ["closed", "휴무요일"], ["staffLangs", "응대언어"],
+  ["open", "여는시간"], ["close", "닫는시간"], ["lastBook", "마지막예약시간"], ["closed", "휴무요일"], ["staffLangs", "응대언어"],
   ["rating", "평점"], ["reviews", "후기수"], ["menu", "메뉴"], ["review", "확인필요(;로 구분)"],
   ["feat.pickup", "픽업·송영(Y/N)"], ["feat.card", "카드결제(Y/N)"], ["feat.couple", "커플룸(Y/N)"], ["feat.shower", "샤워(Y/N)"], ["feat.kids", "어린이(Y/N)"], ["feat.pregnant", "임산부(Y/N)"],
   // 🔒 업체 연락처 — 계약 정보(shop_private)에만 저장돼요. 손님 화면 · 업체 공개 정보에는 절대 안 들어가요
@@ -1142,7 +1146,7 @@ function rowToShop(obj, line, errs) {
   if (s.img && isGoogleImg(s.img)) { errs.push(`${line}번째 줄 (${s.name.ko}): 구글 사진은 썸네일로 쓸 수 없어서 비웠어요 (구글 약관).`); s.img = ""; }
   { const m = g("geo").match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/); if (m) s.geo = [+m[1], +m[2]]; }
   const tm = v => { const m = v.match(/^(\d{1,2}):?(\d{2})$/); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
-  s.open = tm(g("open")); s.close = tm(g("close"));
+  s.open = tm(g("open")); s.close = tm(g("close")); { const lb = tm(g("lastBook")); if (lb) s.lastBook = lb; else delete s.lastBook; }
   s.closed = split(g("closed")).map(d => /^\d$/.test(d) ? +d : DAYS.indexOf(d.slice(0, 1))).filter(d => d >= 0 && d <= 6);
   const lmap = { 한국어: "ko", 영어: "en", 베트남어: "vi", 일본어: "ja", 중국어: "zh" };
   s.staffLangs = split(g("staffLangs")).map(l => lmap[l] || l.toLowerCase()).filter(l => STAFF.some(x => x[0] === l));

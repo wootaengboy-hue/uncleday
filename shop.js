@@ -280,6 +280,13 @@ if (!shop) {
   const mMore = g => g.x ? `<details class="m-more"><summary>${ui("mMore")}</summary><div>${esc(g.x).replace(/\n/g, "<br>")}</div></details>` : "";
   const hoursText = shop.hours ? hoursLines(shop).map(esc).join("<br>") : shop.open ? `${shop.open} ~ ${shop.close}` : ui("tbd");
   const closedText = shop.open ? closed : ui("tbd");
+  const lastBookTxt = (() => {                                    // ⏳ 마지막 예약 안내 (없으면 빈 글자)
+    const base = lastBookFor(shop, -1), ex = Object.entries(shop.lastBookWd || {}).filter(([d]) => lastBookFor(shop, +d));
+    if (!base && !ex.length) return "";
+    const wn = d => { try { return new Date(2024, 0, 7 + +d).toLocaleDateString(lang === "zh-TW" ? "zh-TW" : lang, { weekday: "short" }); } catch (e) { return d; } };
+    const diff = ex.filter(([d]) => lastBookFor(shop, +d) !== base).map(([d]) => `${wn(d)} ${lastBookFor(shop, +d)}`);
+    return `<br><small>⏳ ${esc(ui("lastBookNote").replace("{t}", base || diff.join(", ")))}${base && diff.length ? " (" + esc(diff.join(", ")) + ")" : ""}</small>`;
+  })();
 
   const hasPrice = shop.menu.some(m => m.price > 0);
   const pms = promosOn(shop);
@@ -291,7 +298,7 @@ if (!shop) {
   const facts = [
     ["📍", ui("address"), addrOk ? tx(shop.address) : ui("tbd"), addrOk],
     ["💰", ui("price"), hasPrice ? priceRange(shop) : ui("consultPrice"), hasPrice],
-    ["🕒", ui("hours"), shop.open ? `${hoursText}<br><small>${ui("closedDays")}: ${closedText}</small>` : ui("tbd"), !!shop.open],
+    ["🕒", ui("hours"), shop.open ? `${hoursText}<br><small>${ui("closedDays")}: ${closedText}</small>${lastBookTxt}` : ui("tbd"), !!shop.open],
     ["🗣️", ui("staffLangs"), staff, shop.staffLangs.length > 0]
   ];
   // 비슷한 업체: 같은 도시 업체만 (다낭 업체면 다낭만) · 같은 업종 → 같은 큰 분류 → 나머지 순 · 최대 3곳
@@ -540,7 +547,8 @@ ${f.text}
     if (!ranges.length || ranges.some(r => !r[0] || !r[1]) || (ds && dayOff(ds))) return out;
     const ppl = +($("fPeople") ? $("fPeople").value : 1) || 1, cap = AV ? +AV.capacity || 4 : 99;
     const nowVN = Date.now() + 7 * 3600e3, cut = AV ? (+AV.cutoff_min || 0) * 60e3 : 0;
-    for (const [open, close] of ranges) for (let t = toMin(open); t + dur <= toMin(close); t += 30) {
+    const lb = ds ? lastBookFor(shop, wdOf(ds)) : null, lbm = lb ? toMin(lb) : 1e9;                 // 마지막 예약 시간(없으면 제한 없음)
+    for (const [open, close] of ranges) for (let t = toMin(open); t + dur <= toMin(close) && t <= lbm; t += 30) {
       if (ds && AV) {
         if (Date.parse(ds + "T" + toStr(t) + ":00Z") < nowVN + cut) continue;                 // 예약 마감 시간 전
         let ok = true;
