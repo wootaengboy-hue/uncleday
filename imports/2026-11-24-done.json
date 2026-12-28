@@ -2676,6 +2676,12 @@
       "title": "예약 안내 링크 미리보기 이미지를 상황별로",
       "status": "done",
       "memo": "입구 페이지 booking-near/visit/changed.html (og 직접 포함 · noindex · location.replace 로 booking.html 이동 · 열쇠는 # 뒤) · images/og/ 웹용 jpg 3장 · 한국어 안내만 적용(admin.js custMsg · universe162: reminder_text_i · visit_check_text_i · bookings_changed) · universe162 실행 필요"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "업체 예약 화면 1차: 단계 표시 · 확정 문구 · 이력",
+      "status": "done",
+      "memo": "partner.html: 업체 수락 → 엉클데이 확정 대기 → 예약 확정 단계 막대 · 확정 상태 문구 '예약 수락'을 '예약 확정'으로 · 이력(베트남 시간)은 shop_replied_at 과 (있으면) history 로 · DB 변경 없음 · 이력 전체는 booking_for_shop 에 history 추가 필요(universe163 대기)"
     }
   ]
 }

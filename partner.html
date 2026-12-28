@@ -47,6 +47,16 @@ dt{color:var(--sub);font-size:13px;padding-top:2px}dd{margin:0;overflow-wrap:any
 .hint{font-size:13px;color:var(--sub);margin:0}
 .done{background:#e6f6f3;color:#1f5f55;border-radius:12px;padding:12px;font-weight:700;margin:0}
 textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;min-height:60px}
+.stp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.stp>div{min-width:0;text-align:center}
+.stp i{display:block;height:6px;border-radius:3px;background:#E6DCC6}
+.stp .on i{background:var(--g)}.stp .cur i{background:var(--or)}.stp .alt i{background:#d99a2b}
+.stp b{display:block;margin-top:5px;font-size:12px;line-height:1.3;font-weight:600;color:#8a93a0;word-break:keep-all;overflow-wrap:break-word}
+.stp .on b{color:var(--navy);font-weight:700}.stp .cur b,.stp .alt b{color:var(--navy);font-weight:800}
+.hist{margin:0;padding:10px 12px;list-style:none;display:grid;gap:4px;background:#f7f9fb;border-radius:12px;font-size:13px}
+.hist li{display:flex;gap:8px;align-items:baseline;min-width:0}.hist li>span:first-child{flex:0 0 14px;color:var(--g);font-weight:800}
+.hist li>span:nth-child(2){flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.hist li time{flex:0 1 auto;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
+.hist li.pend{color:var(--sub)}.hist li.pend>span:first-child{color:var(--or)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;max-width:calc(100% - 32px)}
 </style>
 </head>
@@ -60,38 +70,41 @@ textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px
 <script>
 const T = {
   vi: { title: "Lịch hẹn từ Uncle Day", code: "Mã đặt lịch", status: "Trạng thái", date: "Ngày giờ", svc: "Dịch vụ", ppl: "Số khách", guest: "Tên khách", note: "Ghi chú", price: "Giá dự kiến", promo: "Ưu đãi",
-    requested: "Chờ cơ sở xác nhận", confirmed: "Đã nhận lịch", rejected: "Đã từ chối", visited: "Khách đã đến", settled: "Đã quyết toán", cancelled: "Khách đã hủy", noshow: "Khách không đến",
+    requested: "Chờ cơ sở xác nhận", confirmed: "Đã xác nhận", rejected: "Đã từ chối", visited: "Khách đã đến", settled: "Đã quyết toán", cancelled: "Khách đã hủy", noshow: "Khách không đến",
     accept: "✅ Nhận lịch", reject: "Không nhận được giờ này", visited_btn: "Khách đã đến – xác nhận", noshow_btn: "Khách không đến",
     amount: "Số tiền khách đã thanh toán (₫)", amountHint: "Nhập tổng số tiền khách trả tại cơ sở. Hoa hồng được tính theo hợp đồng.",
     memo: "Ghi chú cho Uncle Day (không bắt buộc)", saved: "Đã lưu. Cảm ơn bạn!", sure: "Số tiền {a} có đúng không?\nVui lòng kiểm tra xem có thừa hoặc thiếu số 0 không.", needAmt: "Vui lòng nhập số tiền", notFound: "Không tìm thấy lịch hẹn. Vui lòng liên hệ Uncle Day.",
-    acceptedMsg: "Bạn đã nhận lịch này. Sau khi khách đến, hãy mở lại liên kết này để xác nhận.", closed: "Lịch hẹn này đã kết thúc.", ppln: n => n + " người",
+    acceptedMsg: "Lịch đã được xác nhận. Sau khi khách đến, hãy mở lại liên kết này để xác nhận khách đã đến.", closed: "Lịch hẹn này đã kết thúc.", ppln: n => n + " người",
     help: "Có thắc mắc? Nhắn cho Uncle Day qua Zalo/KakaoTalk.", change: "Đổi lại",
     shop_ok: "Đã báo nhận được – chờ Uncle Day xác nhận", reschedule: "Uncle Day đang hỏi khách giờ khác",
-    okMsg: "Bạn đã báo NHẬN ĐƯỢC giờ này. Uncle Day sẽ xác nhận với khách và báo lại.", toReject: "Đổi thành không nhận được", toAccept: "✅ Đổi thành nhận được",
+    okMsg: "Uncle Day đang xác nhận lần cuối với khách. Khi lịch được xác nhận, chúng tôi sẽ báo lại cho bạn.",
+    stp1: "Cơ sở nhận lịch", stp1w: "Chờ bạn nhận lịch", stp2: "Chờ Uncle Day xác nhận", stp2r: "Đang báo khách đổi giờ", stp3: "Lịch đã xác nhận", tz: "(giờ Việt Nam)", hReq: "Đã tiếp nhận yêu cầu", hChg: "Đổi giờ", hChgN: n => `Đã đổi giờ ${n} lần`, hCancel: "Khách đã hủy", toReject: "Đổi thành không nhận được", toAccept: "✅ Đổi thành nhận được",
     notThis: "Không nhận được giờ này", propTitle: "Giờ khác có thể nhận", propHint: "Chọn giờ khác mà cơ sở có thể nhận (tối đa 3, không bắt buộc). Uncle Day sẽ hỏi lại khách.", addTime: "+ Thêm giờ khác", sendReject: "Gửi: không nhận được", cancel: "Quay lại",
     rejectedMsg: "Bạn đã báo không nhận được giờ này.", proposed: "Giờ bạn đề xuất", resMsg: "Uncle Day đang hỏi khách chọn giờ khác. Khi khách chọn, bạn sẽ nhận yêu cầu mới.",
     changed: n => `🔁 Lịch đã được ĐỔI GIỜ (lần ${n}). Vui lòng kiểm tra giờ mới bên dưới.` },
   en: { title: "Booking from Uncle Day", code: "Booking no.", status: "Status", date: "Date & time", svc: "Service", ppl: "Guests", guest: "Guest name", note: "Notes", price: "Estimated price", promo: "Deal",
-    requested: "Waiting for your reply", confirmed: "Accepted", rejected: "Declined", visited: "Guest visited", settled: "Settled", cancelled: "Cancelled by guest", noshow: "No-show",
+    requested: "Waiting for your reply", confirmed: "Confirmed", rejected: "Declined", visited: "Guest visited", settled: "Settled", cancelled: "Cancelled by guest", noshow: "No-show",
     accept: "✅ Accept booking", reject: "Can't take this time", visited_btn: "Guest visited – confirm", noshow_btn: "Guest did not come",
     amount: "Amount the guest paid (₫)", amountHint: "Enter the total the guest paid at your shop. Commission follows our agreement.",
     memo: "Note to Uncle Day (optional)", saved: "Saved. Thank you!", sure: "Is {a} correct?\nPlease check that no zero is missing or added by mistake.", needAmt: "Please enter the amount", notFound: "Booking not found. Please contact Uncle Day.",
-    acceptedMsg: "You accepted this booking. After the guest visits, open this link again to confirm.", closed: "This booking is closed.", ppln: n => n,
+    acceptedMsg: "This booking is confirmed. After the guest visits, open this link again to mark the visit as done.", closed: "This booking is closed.", ppln: n => n,
     help: "Questions? Message Uncle Day on Zalo/KakaoTalk.", change: "Change",
     shop_ok: "You said OK – Uncle Day is confirming", reschedule: "Uncle Day is asking the guest for another time",
-    okMsg: "You said this time WORKS. Uncle Day will confirm with the guest and let you know.", toReject: "Change to: can't take it", toAccept: "✅ Change to: OK",
+    okMsg: "Uncle Day is doing a final check with the guest. We'll let you know once it's confirmed.",
+    stp1: "Shop accepted", stp1w: "Waiting for your reply", stp2: "Waiting for Uncle Day", stp2r: "Asking guest for new time", stp3: "Booking confirmed", tz: "(Vietnam time)", hReq: "Request received", hChg: "Time changed", hChgN: n => `Time changed ${n} time${n > 1 ? "s" : ""}`, hCancel: "Cancelled by guest", toReject: "Change to: can't take it", toAccept: "✅ Change to: OK",
     notThis: "Can't take this time", propTitle: "Other times you CAN take", propHint: "Pick other times that work for you (up to 3, optional). Uncle Day will ask the guest.", addTime: "+ Add another time", sendReject: "Send: can't take it", cancel: "Back",
     rejectedMsg: "You said you can't take this time.", proposed: "Times you suggested", resMsg: "Uncle Day is asking the guest to pick another time. You'll get a new request when they do.",
     changed: n => `🔁 This booking was MOVED to a new time (change #${n}). Please check the new time below.` },
   ko: { title: "엉클데이 예약", code: "예약번호", status: "상태", date: "방문 일시", svc: "메뉴", ppl: "인원", guest: "손님 이름", note: "요청사항", price: "예상 금액", promo: "할인 이벤트",
-    requested: "업체 확인 대기", confirmed: "예약 수락", rejected: "예약 불가", visited: "방문 완료", settled: "정산 완료", cancelled: "손님 취소", noshow: "노쇼",
+    requested: "업체 확인 대기", confirmed: "예약 확정", rejected: "예약 불가", visited: "방문 완료", settled: "정산 완료", cancelled: "손님 취소", noshow: "노쇼",
     accept: "✅ 예약 수락", reject: "이 시간은 불가", visited_btn: "손님 방문 완료", noshow_btn: "손님이 안 왔어요",
     amount: "손님이 결제한 금액 (₫)", amountHint: "손님이 업체에서 낸 총금액을 적어 주세요. 수수료는 계약대로 계산돼요.",
     memo: "엉클데이에 남길 메모 (선택)", saved: "저장했어요. 감사합니다!", sure: "{a} 이 맞나요?\n0이 많거나 적게 들어가지 않았는지 확인해 주세요.", needAmt: "금액을 적어 주세요", notFound: "예약을 찾을 수 없어요. 엉클데이에 문의해 주세요.",
-    acceptedMsg: "예약을 수락했어요. 손님이 다녀가면 이 링크를 다시 열어 방문 완료를 눌러 주세요.", closed: "끝난 예약이에요.", ppln: n => n + "명",
+    acceptedMsg: "예약이 확정됐어요. 손님이 다녀가면 이 링크를 다시 열어 방문 완료를 눌러 주세요.", closed: "끝난 예약이에요.", ppln: n => n + "명",
     help: "문의는 엉클데이 잘로/카카오톡으로 주세요.", change: "바꾸기",
     shop_ok: "가능으로 답함 · 엉클데이 확정 대기", reschedule: "엉클데이가 손님에게 다른 시간 안내 중",
-    okMsg: "이 시간 가능으로 답했어요. 엉클데이가 손님에게 확정 안내하고 알려 드릴게요.", toReject: "불가로 바꾸기", toAccept: "✅ 가능으로 바꾸기",
+    okMsg: "엉클데이가 손님과 마지막으로 확인하고 있어요. 확정되면 다시 알려 드려요.",
+    stp1: "업체 수락", stp1w: "수락 대기", stp2: "엉클데이 확정 대기", stp2r: "시간 변경 안내 중", stp3: "예약 확정", tz: "(베트남 시간)", hReq: "예약 접수", hChg: "시간 변경 안내", hChgN: n => `시간 변경 ${n}회`, hCancel: "손님 취소", toReject: "불가로 바꾸기", toAccept: "✅ 가능으로 바꾸기",
     notThis: "이 시간은 불가", propTitle: "가능한 다른 시간", propHint: "가능한 다른 시간을 골라 주세요 (최대 3개, 선택). 엉클데이가 손님에게 다시 물어봐요.", addTime: "+ 다른 시간 추가", sendReject: "불가로 보내기", cancel: "돌아가기",
     rejectedMsg: "이 시간은 불가로 답했어요.", proposed: "제안한 시간", resMsg: "엉클데이가 손님에게 다른 시간을 고르도록 안내하고 있어요. 손님이 고르면 새 요청이 와요.",
     changed: n => `🔁 시간이 변경된 예약이에요 (${n}번째 변경). 아래 새 시간을 확인해 주세요.` }
@@ -121,6 +134,39 @@ function langs() {
   $("lg").innerHTML = ["vi", "en", "ko"].map(l => `<button class="${l === L ? "on" : ""}" data-l="${l}">${l.toUpperCase()}</button>`).join(" ");
   $("lg").querySelectorAll("button").forEach(b => b.onclick = () => { L = b.dataset.l; try { localStorage.setItem("partner-lang", L); } catch (e) {} document.documentElement.lang = L; langs(); draw(); });
 }
+// 단계 표시 · 이력 (booking_for_shop 이 주는 값만 써요: status · shop_replied_at · change_count · (있으면) history [{k, at}])
+const TZ = "Asia/Ho_Chi_Minh";
+function fmtT(iso, base) {
+  const d = new Date(iso); if (!iso || isNaN(d)) return "";
+  const p = o => Object.fromEntries(new Intl.DateTimeFormat("en-GB", Object.assign({ timeZone: TZ, hour12: false }, o)).formatToParts(d).map(x => [x.type, x.value]));
+  const a = p({ day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }), hm = a.hour.replace("24", "00") + ":" + a.minute;
+  if (base === "hm") return hm;
+  return a.day + "/" + a.month + " " + hm;
+}
+const dayKey = iso => { const d = new Date(iso); return isNaN(d) ? "" : new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(d); };
+function histAt(b, k) { const h = (Array.isArray(b.history) ? b.history : []).filter(x => x && x.k === k && x.at); return h.length ? h[h.length - 1].at : ""; }
+function stepsOf(b) {   // 단계 막대 · 이력 줄 · 닫힌 예약(취소 · 불가 · 노쇼)은 막대를 안 그려요
+  const st = b.status;
+  if (["cancelled", "rejected", "noshow"].includes(st)) return { bar: "", list: "" };
+  const done = ["confirmed", "visited", "settled"].includes(st), wait = st === "shop_ok" || st === "reschedule";
+  const cls = [st === "requested" ? "cur" : "on", done ? "on" : wait ? (st === "reschedule" ? "alt" : "cur") : "", done ? "on" : ""];
+  const lb = [t(st === "requested" ? "stp1w" : "stp1"), t(st === "reschedule" ? "stp2r" : "stp2"), t("stp3")];
+  const bar = `<div class="stp" role="list" aria-label="${esc(t("status"))}">${cls.map((c, i) => `<div class="${c}" role="listitem"><i></i><b>${c === "on" ? "✓ " : ""}${esc(lb[i])}</b></div>`).join("")}</div>`;
+  // 시각: 업체 수락 = history.accept 아니면 shop_replied_at (수락 · 확정 대기 · 확정 상태일 때만 · 방문 뒤에는 방문 시각으로 덮여서 안 써요)
+  const acc = histAt(b, "accept") || (["shop_ok", "confirmed"].includes(st) ? b.shop_replied_at || "" : ""), cf = histAt(b, "confirm");
+  const wRange = !acc ? "" : cf ? fmtT(acc) + " ~ " + (dayKey(acc) === dayKey(cf) ? fmtT(cf, "hm") : fmtT(cf)) : done ? "" : fmtT(acc) + " ~";   // 확정 시각을 모르면 끝을 지어내지 않아요
+  const rows = [];
+  const req = histAt(b, "request"); if (req) rows.push({ m: "✓", l: t("hReq"), at: fmtT(req) });
+  if (acc || done || wait) rows.push({ m: "✓", l: t("stp1"), at: acc ? fmtT(acc) : "" });
+  if (done || wait) rows.push({ m: done ? "✓" : "●", l: t(st === "reschedule" ? "stp2r" : "stp2"), at: wRange, pend: !done });
+  if (done) rows.push({ m: "✓", l: t("stp3"), at: cf ? fmtT(cf) : "" });
+  const ev = (Array.isArray(b.history) ? b.history : []).filter(x => x && x.at && (x.k === "change" || x.k === "cancel")).sort((x, y) => String(x.at).localeCompare(String(y.at)));
+  ev.forEach(x => rows.push({ m: x.k === "cancel" ? "✕" : "🔁", l: t(x.k === "cancel" ? "hCancel" : "hChg"), at: fmtT(x.at) }));
+  if (!ev.some(x => x.k === "change") && +b.change_count > 0) rows.push({ m: "🔁", l: t("hChgN")(+b.change_count), at: "" });
+  const timed = rows.some(r => r.at);
+  const list = timed ? `<ul class="hist" aria-label="${esc(t("status"))}">${rows.map(r => `<li class="${r.pend ? "pend" : ""}"><span aria-hidden="true">${r.m}</span><span>${esc(r.l)}</span>${r.at ? `<time>${esc(r.at)}</time>` : ""}</li>`).join("")}</ul><p class="hint" style="margin:-6px 2px 0;font-size:12px">${esc(t("tz"))}</p>` : "";
+  return { bar, list };
+}
 function draw() {
   const b = B;
   if (!b) { $("box").innerHTML = `<p>${t("notFound")}</p>`; return; }
@@ -137,6 +183,7 @@ function draw() {
   $("box").innerHTML = `<h1>${t("title")}</h1>
     <div><div class="hint">${t("code")}</div><div class="code">${esc(b.code)}</div></div>
     <div><span class="st ${esc(b.status)}">${t(b.status)}</span></div>
+    ${(() => { const z = stepsOf(b); return z.bar + z.list; })()}
     <dl>
       <dt>${t("date")}</dt><dd class="big">${esc(d)} ${esc(b.visit_time || "")}${proposing || b.status === "rejected" ? ` <span class="nope">❌ ${t("notThis")}</span>` : ""}</dd>
       <dt>${t("svc")}</dt><dd>${BKI.multi(b) ? BKI.rows(b).map(x => `<b>${esc((x.names && (x.names[L] || x.names.vi || x.names.en)) || x.name)}</b>${x.min ? ` · ${x.min}′` : ""} × ${x.qty}`).join("<br>") : `<b>${esc(svc)}</b>${b.menu_min ? ` · ${b.menu_min}′` : ""}`}</dd>
