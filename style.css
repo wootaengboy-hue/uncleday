@@ -1605,3 +1605,7 @@ a.mc.is-pick { border-color: #C99A2E; box-shadow: 0 0 0 1.5px rgba(201, 154, 46,
   .top-in .lang-btn { padding: 0 12px; font-size: 14px; border: 1.5px solid #E8D6B4; }
   .top-in > .btn.find-bk, .top-in > .btn.kakao-link { padding-top: 0; padding-bottom: 0; border-radius: 22px; }
 }
+
+/* 🏷️ 다른 이름 한 줄 (업체 소개 아래 · 12/28) */
+.aka-line { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--sub-text, #5b6676); }
+.aka-line b { font-weight: 700; color: var(--text, #1f2937); }

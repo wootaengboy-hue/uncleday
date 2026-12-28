@@ -139,6 +139,37 @@ DAYS_KO = ["일", "월", "화", "수", "목", "금", "토"]
 def lang(v, k): return (v.get(k) or "") if isinstance(v, dict) else (v or "")
 # 🏙️ 도시 이름 · 위치 · 상태는 cities.js 한 곳 (share-dump 가 d["cities"] 로 넘겨줘요) — 도시를 더해도 여기는 안 고쳐요
 CITY_EN = {c["id"]: (c.get("seoEn") or lang(c.get("name"), "en")) for c in d["cities"]}
+
+# 🏷️ 다른 이름 (12/28): 관리자 검색 동의어 중 '보이기'를 켠 말에서 '사람이 실제로 부르는 이름 · 철자 변형'만 골라
+#   업체 소개 아래 한 줄(다른 이름 / Also known as)과 JSON-LD alternateName 에 같은 값으로 내요.
+#   고르는 법: 보이기 말을 앞에서부터 읽다가 '도시 · 동네 이름이 들어간 말'이나 '마사지 · 근처 · 공항' 같은 검색용 낱말이 나오면 거기서 멈춰요
+#   (관리자는 이름 변형 → 도시 + 이름 → 검색 구절 순으로 적어 두었어요) · 최대 3개 · 업체 이름과 같은 글자(공백 · 대소문자 · 악센트 무시)는 뺌
+#   검색용 구절은 사이트 안 검색에만 써요 (숨김 글자 · meta keywords 로 내지 않음) · 같은 규칙이 shop.js akaNames() 에 있어요 (바꾸면 둘 다)
+import unicodedata
+AKA_PLACE = [t.lower() for c in d["cities"] for t in (c.get("name") or {}).values() if t] + ["사이공", "호찌민", "미케", "한시장", "롯데마트", "타오디엔", "올드쿼터", "공항", "서호"]
+AKA_WORDS = set("마사지 근처 주변 공항 픽업 샌딩 추천 가격 후기 예약 패키지 무료 맛집 호텔 리조트 한국어 한국인 임산부 산전 커플 스웨디시 핫스톤 발마사지 사우나 쿠폰 할인 프로모션 투어 massage near nearby airport pickup price review booking best couple package korean".split())
+HANGUL_RE = re.compile(r"[가-힣]")
+def akn(t):
+    t = unicodedata.normalize("NFKD", (t or "").lower().replace("đ", "d"))
+    return re.sub(r"[^a-z0-9가-힣]", "", unicodedata.normalize("NFC", "".join(c for c in t if not unicodedata.combining(c))))   # 한글은 NFKD 로 풀렸다가 다시 합쳐요
+def alias_names(x):
+    out = []
+    for w in (x.get("_hash") or []):
+        w = (w or "").strip()
+        if not w: continue
+        lw = w.lower()
+        if len(w) > 30 or any(p in lw for p in AKA_PLACE if HANGUL_RE.search(p) or " " in p) or any(p in re.split(r"[^a-z0-9]+", lw) for p in AKA_PLACE if not HANGUL_RE.search(p) and " " not in p) or any(t in AKA_WORDS for t in re.split(r"\s+", lw)): break
+        out.append(w)
+    return out[:3]
+def aka_names(x, shown, extras, L):
+    al = alias_names(x)
+    if L != "ko": al = [a for a in al if not HANGUL_RE.search(a)]   # 다른 언어 페이지는 한글 표기 변형은 빼고 로마자 표기만
+    seen = {akn(shown)}; out = []
+    for c in al + [e for e in extras if e]:
+        k = akn(c)
+        if k and k not in seen: seen.add(k); out.append(c.strip())
+    return out
+
 # ---- GEO 기초: AI · 검색엔진이 그대로 인용하기 좋은 '사실 문장'을 만들어요 (우리가 확인한 정보만) ----
 SUB_KO = {"massage": "마사지", "spa": "스파 · 바디케어", "skin": "피부관리", "derma": "피부과 시술", "surgery": "성형 · 윤곽", "nail": "네일 · 속눈썹",
           "hair": "헤어", "body": "제모 · 체형", "dental": "치과", "package": "패키지"}
@@ -211,9 +242,8 @@ def build_page(shop, sid, title, desc, url, img):
     # 구조화 데이터 (schema.org) — 구글 정보는 넣지 않고 우리가 확인한 정보만
     ld = {"@context": "https://schema.org", "@type": SCHEMA_TYPE.get(shop.get("cat"), "HealthAndBeautyBusiness"),
           "name": name, "url": url, "image": img, "description": re.sub(r"\s+", " ", tx(shop.get("desc"))).strip() or desc}
-    hashes = [h for h in (shop.get("_hash") or []) if h and h.strip()][:12]   # 🔎 검색 동의어 중 '보이기'를 켠 말
-    alts = [en] if en and en != name else []   # 검색 동의어는 구조화 데이터에 넣지 않아요
-    if alts: ld["alternateName"] = alts[0] if len(alts) == 1 else alts
+    aka = aka_names(shop, name, [en, lang(shop.get("name"), "vi")], "ko")   # 🏷️ 다른 이름 (보이는 한 줄과 alternateName 이 같은 값)
+    if aka: ld["alternateName"] = aka[0] if len(aka) == 1 else aka
     if addr_ok: ld["address"] = {"@type": "PostalAddress", "streetAddress": addr_vi or addr_ko, "addressLocality": CITY_EN.get(shop.get("city"), ""), "addressCountry": "VN"}
     if shop.get("geo"): ld["geo"] = {"@type": "GeoCoordinates", "latitude": shop["geo"][0], "longitude": shop["geo"][1]}
     if shop.get("open") and shop.get("close"):
@@ -242,8 +272,8 @@ def build_page(shop, sid, title, desc, url, img):
 <p class="seo-date">정보 업데이트: {checked(shop)} · <a href="/c/{esc(shop.get('city') or '')}/">{esc(tx(city.get('name')))} 업체 모두 보기</a> · <a href="/en/s/{esc(sid)}/" lang="en" hreflang="en">English</a></p>
 <p class="seo-date"><a href="/travel/atm/">이 근처 ATM 찾기 →</a></p>
 <p>{esc(tx(city.get('name')))} · {esc(tx(cat.get('name')))}{' · ' + ' · '.join('#' + esc(tx(t)) for t in (shop.get('tags') or [])) if shop.get('tags') else ''}</p>
-{('<p class="seo-hash"><b>이렇게도 찾아요:</b> ' + ' '.join(f'<a href="/?q={quote(h)}">#{esc(h)}</a>' for h in hashes) + '</p>') if hashes else ''}
 {f'<p>{esc(tx(shop.get("desc")))}</p>' if tx(shop.get("desc")) else ''}
+{('<p class="seo-aka"><b>다른 이름:</b> ' + ' · '.join(esc(a) for a in aka) + '</p>') if aka else ''}
 {f'<p><b>이런 분께 추천해요:</b> {esc(tx(shop.get("recommend")))}</p>' if tx(shop.get("recommend")) else ''}
 <ul>{f'<li>📍 주소: {esc(addr_ko)}</li>' if addr_ok else ''}{f'<li>🕒 영업시간: {esc(hours)}</li>' if hours else ''}{f'<li>🗣️ 응대 언어: {esc(", ".join(langs.get(l, l) for l in shop["staffLangs"]))}</li>' if shop.get("staffLangs") else ''}<li>💬 한국어 카카오톡 상담 · 추가 요금 없이 업체 가격 그대로</li></ul>
 {('<h2>메뉴</h2><ul>' + ''.join(f'<li>{esc(tx(m["name"]))}' + (f' — {m["price"]:,}₫' if m.get("price") else '') + '</li>' for m in menu) + '</ul>') if menu else ''}
@@ -535,7 +565,8 @@ def en_shop_page(x):
     meta = (meta0 + " " + smart_cut(tail, 155 - len(meta0) - 1)).strip() if tail and 155 - len(meta0) > 30 else smart_cut(meta0, 155)
     ld = {"@context": "https://schema.org", "@type": SCHEMA_TYPE.get(x.get("cat"), "HealthAndBeautyBusiness"), "@id": url + "#shop", "name": nm, "url": url, "description": desc_en or summary}
     if img: ld["image"] = img
-    if tx(x.get("name")) != nm: ld["alternateName"] = tx(x.get("name"))
+    aka = aka_names(x, nm, [tx(x.get("name"))], "en")   # 🏷️ Also known as (보이는 한 줄과 alternateName 이 같은 값)
+    if aka: ld["alternateName"] = aka[0] if len(aka) == 1 else aka
     if addr_ok: ld["address"] = {"@type": "PostalAddress", "streetAddress": addr, "addressLocality": cen, "addressCountry": "VN"}
     if x.get("geo"): ld["geo"] = {"@type": "GeoCoordinates", "latitude": x["geo"][0], "longitude": x["geo"][1]}
     if x.get("open") and x.get("close"): ld["openingHoursSpecification"] = [{"@type": "OpeningHoursSpecification", "dayOfWeek": [DAYS_EN[d] for d in range(7) if d not in closed], "opens": x["open"], "closes": x["close"]}]
@@ -564,6 +595,7 @@ def en_shop_page(x):
 <p class="lead"><b>{esc(summary)}</b></p>
 {f'<p>{" ".join(f"<span class=chip>#{esc(t)}</span>" for t in tags)}</p>' if tags else ''}
 {f'<p>{esc(desc_en)}</p>' if desc_en else ''}
+{('<p class="muted seo-aka"><b>Also known as:</b> ' + ' · '.join(esc(a) for a in aka) + '</p>') if aka else ''}
 {f'<p><b>Great for:</b> {esc(rec)}</p>' if rec else ''}
 {f'<p class="muted"><a href="/en/c/{cid}/facial/">{esc(cen)} skincare &amp; facials — compare shops</a></p>' if facial_member(x) else ''}
 <div class="box"><ul>{f'<li>📍 <b>Address:</b> {esc(addr)}</li>' if addr_ok else ''}{f'<li>🕒 <b>Hours:</b> {esc(hours)}</li>' if hours else ''}{f'<li>🗣️ <b>Staff languages:</b> {esc(", ".join(langs))}</li>' if langs else ''}<li>💳 <b>Payment:</b> pay the shop directly after your treatment — no booking fee</li>{f'<li>🗺️ <a data-cta="map" href="{esc(gmap)}" target="_blank" rel="noopener">Open in Google Maps</a></li>' if gmap else ''}</ul></div>
@@ -1534,8 +1566,8 @@ def ml_shop_page(L, x0):
     meta = (meta0 + " " + smart_cut(tail, 155 - len(meta0) - 1)).strip() if tail and 155 - len(meta0) > 30 else smart_cut(meta0, 155)
     ld = {"@context": "https://schema.org", "@type": SCHEMA_TYPE.get(x.get("cat"), "HealthAndBeautyBusiness"), "@id": url + "#shop", "name": nm, "url": url, "description": desc_l or summary, "inLanguage": mhl(L)}
     if img: ld["image"] = img
-    alts_n = [v for v in {tx(x0.get("name")), lang(x0.get("name"), "en")} if v and v != nm]
-    if alts_n: ld["alternateName"] = sorted(alts_n)
+    aka = aka_names(x0, nm, [tx(x0.get("name")), lang(x0.get("name"), "en")], L)   # 🏷️ 다른 이름 (보이는 한 줄과 alternateName 이 같은 값)
+    if aka: ld["alternateName"] = aka[0] if len(aka) == 1 else aka
     if addr_ok: ld["address"] = {"@type": "PostalAddress", "streetAddress": addr, "addressLocality": ecity(cid), "addressCountry": "VN"}
     if x.get("geo"): ld["geo"] = {"@type": "GeoCoordinates", "latitude": x["geo"][0], "longitude": x["geo"][1]}
     if x.get("open") and x.get("close"): ld["openingHoursSpecification"] = [{"@type": "OpeningHoursSpecification", "dayOfWeek": [DAYS_EN[d_] for d_ in range(7) if d_ not in closed], "opens": x["open"], "closes": x["close"]}]
@@ -1565,6 +1597,7 @@ def ml_shop_page(L, x0):
 <p class="lead"><b>{esc(summary)}</b></p>
 {f'<p>{" ".join(f"<span class=chip>#{esc(t)}</span>" for t in tags)}</p>' if tags else ''}
 {f'<p>{esc(desc_l)}</p>' if desc_l else ''}
+{(f'<p class="muted seo-aka"><b>{esc(S_["aka"])}:</b> ' + ' · '.join(esc(a) for a in aka) + '</p>') if aka else ''}
 {f'<p><b>{esc(S_["great"])}</b> {esc(rec)}</p>' if rec else ''}
 <div class="box"><ul>{f'<li>📍 <b>{esc(S_["addr"])}:</b> {esc(addr)}</li>' if addr_ok else ''}{f'<li>🕒 <b>{esc(S_["hours"])}:</b> {esc(hours)}</li>' if hours else ''}{f'<li>🗣️ <b>{esc(S_["staff"])}:</b> {esc(S_["sep"].join(langs))}</li>' if langs else ''}<li>💳 {esc(S_["pay"])}</li>{f'<li>🗺️ <a data-cta="map" href="{esc(gmap)}" target="_blank" rel="noopener">{esc(S_["map"])}</a></li>' if gmap else ''}</ul></div>
 <p><a class="cta" data-cta="book" href="{book}">{esc(S_["book"])}</a> <a class="cta" style="background:var(--green)" data-cta="chat" href="{book}">{esc(S_["ask"])}</a></p>

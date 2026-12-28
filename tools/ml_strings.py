@@ -14,6 +14,7 @@ T = {}
 
 T["ja"] = dict(
     name="日本語",
+    aka="別名",
     city={"danang": "ダナン", "nhatrang": "ニャチャン", "hcm": "ホーチミン", "hanoi": "ハノイ"},
     kind={"massage": "マッサージ店", "spa": "スパ", "skin": "エステ・フェイシャルサロン", "derma": "皮膚科クリニック", "surgery": "美容外科クリニック",
           "nail": "ネイル・まつげサロン", "hair": "ヘアサロン", "body": "ボディケアサロン", "dental": "歯科クリニック", "package": "美容パッケージ"},
@@ -51,6 +52,7 @@ T["ja"] = dict(
 
 T["zh"] = dict(
     name="简体中文",
+    aka="又名",
     city={"danang": "岘港", "nhatrang": "芽庄", "hcm": "胡志明市", "hanoi": "河内"},
     kind={"massage": "按摩店", "spa": "水疗馆", "skin": "美容护肤店", "derma": "皮肤科诊所", "surgery": "整形外科诊所",
           "nail": "美甲・美睫店", "hair": "美发店", "body": "身体护理店", "dental": "牙科诊所", "package": "美容套餐"},
@@ -88,6 +90,7 @@ T["zh"] = dict(
 
 T["zh-TW"] = dict(
     name="繁體中文",
+    aka="又稱",
     city={"danang": "峴港", "nhatrang": "芽莊", "hcm": "胡志明市", "hanoi": "河內"},
     kind={"massage": "按摩店", "spa": "SPA 館", "skin": "美容護膚店", "derma": "皮膚科診所", "surgery": "整形外科診所",
           "nail": "美甲・美睫店", "hair": "美髮店", "body": "身體護理店", "dental": "牙科診所", "package": "美容套裝"},
@@ -125,6 +128,7 @@ T["zh-TW"] = dict(
 
 T["ru"] = dict(
     name="Русский",
+    aka="Также известно как",
     city={"danang": "Дананг", "nhatrang": "Нячанг", "hcm": "Хошимин", "hanoi": "Ханой"},
     kind={"massage": "массажный салон", "spa": "спа-салон", "skin": "косметологический салон", "derma": "дерматологическая клиника", "surgery": "клиника пластической хирургии",
           "nail": "салон маникюра и ресниц", "hair": "парикмахерская", "body": "салон ухода за телом", "dental": "стоматология", "package": "бьюти-пакет"},
@@ -162,6 +166,7 @@ T["ru"] = dict(
 
 T["fr"] = dict(
     name="Français",
+    aka="Aussi appelé",
     city={"danang": "Da Nang", "nhatrang": "Nha Trang", "hcm": "Hô Chi Minh-Ville", "hanoi": "Hanoï"},
     kind={"massage": "salon de massage", "spa": "spa", "skin": "institut de soins du visage", "derma": "clinique de dermatologie", "surgery": "clinique de chirurgie esthétique",
           "nail": "onglerie et extensions de cils", "hair": "salon de coiffure", "body": "institut de soins du corps", "dental": "cabinet dentaire", "package": "forfait beauté"},
@@ -199,6 +204,7 @@ T["fr"] = dict(
 
 T["de"] = dict(
     name="Deutsch",
+    aka="Auch bekannt als",
     city={"danang": "Da Nang", "nhatrang": "Nha Trang", "hcm": "Ho-Chi-Minh-Stadt", "hanoi": "Hanoi"},
     kind={"massage": "Massagestudio", "spa": "Spa", "skin": "Kosmetikstudio", "derma": "Hautarztpraxis", "surgery": "Klinik für Schönheitschirurgie",
           "nail": "Nagel- und Wimpernstudio", "hair": "Friseursalon", "body": "Studio für Körperpflege", "dental": "Zahnarztpraxis", "package": "Beauty-Paket"},
@@ -236,6 +242,7 @@ T["de"] = dict(
 
 T["es"] = dict(
     name="Español",
+    aka="También conocido como",
     city={"danang": "Da Nang", "nhatrang": "Nha Trang", "hcm": "Ciudad Ho Chi Minh", "hanoi": "Hanói"},
     kind={"massage": "centro de masajes", "spa": "spa", "skin": "centro de estética facial", "derma": "clínica dermatológica", "surgery": "clínica de cirugía estética",
           "nail": "salón de uñas y pestañas", "hair": "peluquería", "body": "centro de cuidado corporal", "dental": "clínica dental", "package": "paquete de belleza"},
@@ -273,6 +280,7 @@ T["es"] = dict(
 
 T["hi"] = dict(
     name="हिन्दी",
+    aka="अन्य नाम",
     city={"danang": "दा नांग", "nhatrang": "न्हा ट्रांग", "hcm": "हो ची मिन्ह सिटी", "hanoi": "हनोई"},
     kind={"massage": "मसाज सेंटर", "spa": "स्पा", "skin": "स्किन केयर सैलून", "derma": "त्वचा रोग क्लिनिक", "surgery": "कॉस्मेटिक सर्जरी क्लिनिक",
           "nail": "नेल और आईलैश सैलून", "hair": "हेयर सैलून", "body": "बॉडी केयर सैलून", "dental": "डेंटल क्लिनिक", "package": "ब्यूटी पैकेज"},
@@ -310,6 +318,7 @@ T["hi"] = dict(
 
 T["th"] = dict(
     name="ภาษาไทย",
+    aka="ชื่ออื่น",
     city={"danang": "ดานัง", "nhatrang": "ญาจาง", "hcm": "โฮจิมินห์", "hanoi": "ฮานอย"},
     kind={"massage": "ร้านนวด", "spa": "สปา", "skin": "ร้านทรีตเมนต์ผิวหน้า", "derma": "คลินิกผิวหนัง", "surgery": "คลินิกศัลยกรรมความงาม",
           "nail": "ร้านทำเล็บและต่อขนตา", "hair": "ร้านทำผม", "body": "ร้านดูแลผิวกาย", "dental": "คลินิกทันตกรรม", "package": "แพ็กเกจความงาม"},
@@ -347,6 +356,7 @@ T["th"] = dict(
 
 T["id"] = dict(
     name="Bahasa Indonesia",
+    aka="Nama lain",
     city={"danang": "Da Nang", "nhatrang": "Nha Trang", "hcm": "Kota Ho Chi Minh", "hanoi": "Hanoi"},
     kind={"massage": "tempat pijat", "spa": "spa", "skin": "salon perawatan wajah", "derma": "klinik kulit", "surgery": "klinik bedah estetika",
           "nail": "salon kuku dan bulu mata", "hair": "salon rambut", "body": "salon perawatan tubuh", "dental": "klinik gigi", "package": "paket kecantikan"},

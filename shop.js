@@ -88,6 +88,36 @@ function hashOf(shop) {
   const w = ((x && x.shown) || []).filter(Boolean).slice(0, 12); if (!w.length) return "";
   return `<div class="hash-tags" aria-label="이렇게도 찾아요">${w.map(t => `<a class="hash" href="/?q=${encodeURIComponent(t)}">#${esc(t)}</a>`).join("")}</div>`;
 }
+// 🏷️ 다른 이름 (12/28): 검색 동의어 중 '보이기'를 켠 말에서 사람이 실제로 부르는 이름 · 철자 변형만 소개 아래 한 줄로
+//   앞에서부터 읽다가 도시 · 동네 이름이나 '마사지 · 근처 · 공항' 같은 검색용 낱말이 나오면 멈춰요 (최대 3개) · tools/share-build.py alias_names() 와 같은 규칙 (바꾸면 둘 다)
+const AKA_WORDS = new Set("마사지 근처 주변 공항 픽업 샌딩 추천 가격 후기 예약 패키지 무료 맛집 호텔 리조트 한국어 한국인 임산부 산전 커플 스웨디시 핫스톤 발마사지 사우나 쿠폰 할인 프로모션 투어 massage near nearby airport pickup price review booking best couple package korean".split(" "));
+const AKA_HAN = /[가-힣]/;
+function akn(t) { return String(t || "").toLowerCase().replace(/đ/g, "d").normalize("NFKD").replace(/\p{M}/gu, "").normalize("NFC").replace(/[^a-z0-9가-힣]/g, ""); }
+function akaPlaces() {
+  if (akaPlaces._c) return akaPlaces._c;
+  const L = []; (typeof CITIES !== "undefined" ? CITIES : []).forEach(c => Object.values(c.name || {}).forEach(v => { if (v) L.push(String(v).toLowerCase()); }));
+  ["사이공", "호찌민", "미케", "한시장", "롯데마트", "타오디엔", "올드쿼터", "공항", "서호"].forEach(v => L.push(v));
+  return (akaPlaces._c = L);
+}
+function akaAliases(shop) {
+  const x = (window.SEARCH_SYN || []).find(y => y.kind === "shop" && y.target === shop.id), out = [];
+  for (const w0 of ((x && x.shown) || [])) {
+    const w = String(w0 || "").trim(); if (!w) continue;
+    const lw = w.toLowerCase(), toks = lw.split(/[^a-z0-9]+/), words = lw.split(/\s+/);
+    if (w.length > 30 || akaPlaces().some(p => (AKA_HAN.test(p) || p.includes(" ")) ? lw.includes(p) : toks.includes(p)) || words.some(t => AKA_WORDS.has(t))) break;
+    out.push(w);
+  }
+  return out.slice(0, 3);
+}
+function akaLine(shop) {
+  if (typeof lang === "undefined") return "";
+  const nm = shop.name || {}, ko = lang === "ko";
+  let al = akaAliases(shop); if (!ko) al = al.filter(a => !AKA_HAN.test(a));
+  const extras = ko ? [nm.en, nm.vi] : [nm.ko, nm.en];
+  const seen = new Set([akn(tx(shop.name))]), out = [];
+  for (const c of al.concat(extras)) { const k = akn(c); if (c && k && !seen.has(k)) { seen.add(k); out.push(String(c).trim()); } }
+  return out.length ? `<p class="aka-line"><b>${esc(ui("akaLbl"))}:</b> ${out.map(esc).join(" · ")}</p>` : "";
+}
 function copyText(text) {
   let ok = false;
   try {
@@ -290,6 +320,7 @@ if (!shop) {
       <div class="fact"${f[3] ? "" : " hidden"}><span class="fi">${f[0]}</span><div><small>${f[1]}</small><b>${f[3] ? f[2] : ""}</b></div></div>`).join("")}
     </div></div>
     ${tx(shop.desc) && String(tx(shop.desc)).trim() ? `<h2>${ui("about")}</h2><p>${tx(shop.desc)}</p>` : ""}
+    ${akaLine(shop)}
     <div id="shopBenefits" class="bn-wrap" hidden></div>
     ${shop.recommend && tx(shop.recommend) ? `<p class="reco">👍 <b>${ui("recoFor")}</b> ${tx(shop.recommend)}</p>` : ""}
     <p class="go-row">${mapHref(shop) ? `<a class="map-link" href="${mapHref(shop)}" target="_blank" rel="noopener">🗺️ ${ui("map")}</a>` : ""}</p>

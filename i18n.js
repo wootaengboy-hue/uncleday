@@ -853,3 +853,19 @@ refineUI("id", {"nl_busy": "Uncle AI sedang mencari", "nl_fail": "Saat ini tidak
 // 좁은 화면용 짧은 안내 (검색창 안 · 입력한 글이 우선일 때)
 ["en", "vi", "ja", "zh", "zh-TW", "ru", "fr", "de", "es", "hi", "th", "id"].forEach(function (l) { refineUI(l, { "nl_busy_s": "✦ Uncle AI" }); });
 refineUI("ko", { "nl_busy_s": "✦ 엉클AI" });
+
+// 🏷️ 다른 이름 줄 (12/28)
+UI_PIN.push("akaLbl");
+refineUI("ko", {"akaLbl": "다른 이름"});
+refineUI("en", {"akaLbl": "Also known as"});
+refineUI("vi", {"akaLbl": "Còn gọi là"});
+refineUI("ja", {"akaLbl": "別名"});
+refineUI("zh", {"akaLbl": "又名"});
+refineUI("zh-TW", {"akaLbl": "又稱"});
+refineUI("ru", {"akaLbl": "Также известно как"});
+refineUI("fr", {"akaLbl": "Aussi appelé"});
+refineUI("de", {"akaLbl": "Auch bekannt als"});
+refineUI("es", {"akaLbl": "También conocido como"});
+refineUI("hi", {"akaLbl": "अन्य नाम"});
+refineUI("th", {"akaLbl": "ชื่ออื่น"});
+refineUI("id", {"akaLbl": "Nama lain"});
