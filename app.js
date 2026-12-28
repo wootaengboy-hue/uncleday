@@ -392,7 +392,7 @@ function drawWithUs() {
   // 엉클 인증업체(best)와 엉클강추(pick)만 · 인증 먼저, 강추(인증이기도 해요)가 뒤 · 같은 그룹 안은 예전 정렬(강추는 하루 단위 섞기, 그 외 별점)
   const list = SHOPS.filter(s => s.img && s.verified && !s.hidden && (s.best || isPick(s))).sort((a, b) => (isPick(a) ? 1 : 0) - (isPick(b) ? 1 : 0) || pickCmp(a, b) || (b.rating || 0) - (a.rating || 0)).slice(0, 18);
   if (list.length < 4) { box.hidden = true; return; }
-  const item = (s, dup) => `<a class="wu-i${isPick(s) ? " is-pick" : ""}" href="${shopLink(s.id)}"${dup ? ' tabindex="-1" aria-hidden="true"' : ""}><span class="wu-img"><img src="${s.img}" alt="" loading="lazy" decoding="async" onerror="this.closest('.wu-i').remove()" style="object-position:${s.imgPos || "50% 50%"}"></span><b>${esc(tx(s.name).replace(/\s*\(.*\)\s*$/, ""))}</b></a>`;
+  const item = (s, dup) => `<a class="wu-i${isPick(s) ? " is-pick" : ""}" href="${shopLink(s.id)}"${dup ? ' tabindex="-1" aria-hidden="true"' : ""}><span class="wu-img">${s.contracted ? `<i class="wu-crown" role="img" aria-label="${ui("withUsCrown")}" title="${ui("withUsCrown")}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="#fff" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></i>` : ""}<img src="${s.img}" alt="" loading="lazy" decoding="async" onerror="this.closest('.wu-i').remove()" style="object-position:${s.imgPos || "50% 50%"}"></span><b>${esc(tx(s.name).replace(/\s*\(.*\)\s*$/, ""))}</b></a>`;
   // 곳 수가 적어 한 줄에 다 들어가면 흐르지 않고 가운데에 가만히 보여요 (반복 · 흐르기 없음)
   const tileW = innerWidth <= 600 ? 100 : 130, room = (box.clientWidth || innerWidth - 32);
   if (wuStop) { wuStop(); wuStop = null; }

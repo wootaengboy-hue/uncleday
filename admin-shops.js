@@ -78,7 +78,7 @@ function syncRep(s) {
 let SHOPS_LITE = false;   // 아직 채우지 않은 업체가 하나라도 있으면 true
 const LITE_SET = new Set();   // 아직 채우지 않은 업체 id
 const isLiteShop = id => LITE_SET.has(id);
-const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified", "feat", "rep", "pick", "rank"];
+const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified", "feat", "rep", "pick", "rank", "contracted"];
 const HEAVY = { menu: () => [], tags: () => [], desc: () => ({}), recommend: () => ({}), address: () => ({}), notice: () => ({}), map: () => "", menuImgs: () => [], extras: () => undefined, survey: () => undefined, promos: () => undefined, aliases: () => undefined, review: () => undefined, checks: () => undefined, geoApprox: () => undefined };
 function markLite(o) {
   LITE_SET.add(o.id);
@@ -224,7 +224,7 @@ function clientPage(f) {
   if (by[f.sort]) list.sort(by[f.sort]);
   const ok = shops.filter(isOk).length;
   const rows = list.slice(f.offset, f.offset + f.limit).map(s => ({
-    id: s.id, published: isPub(s), rate: rateOf(s.id) || 0, name: s.name, cat: s.cat, city: s.city, img: s.img, imgPos: s.imgPos, best: !!s.best, pick: !!s.pick, verified: s.verified,
+    id: s.id, published: isPub(s), rate: rateOf(s.id) || 0, name: s.name, cat: s.cat, city: s.city, img: s.img, imgPos: s.imgPos, best: !!s.best, pick: !!s.pick, contracted: !!s.contracted, verified: s.verified,
     hasGeo: !!s.geo, geoApprox: !!s.geoApprox, review: s.review || [], checks: s.checks || {}, gaps: shopGaps(s),
     low: (s.menu || []).filter(m => m.price > 0 && m.price < 10000).map(m => ({ n: (m.name && (m.name.ko || m.name.en)) || "", p: m.price }))
   }));
@@ -383,6 +383,8 @@ function openEditor(id, preset, opts = {}) {
           <div><b>✦ 엉클 인증업체 배지 달기</b><div class="hint">켜면 손님 화면의 업체 사진과 이름 옆에 반짝이는 '엉클 인증업체' 배지가 붙고, 목록에서 맨 앞에 보여요.</div></div></label>
         <label class="switch best-sw ${s.pick ? "on" : ""}" id="pkSw"><input type="checkbox" id="pkChk" ${s.pick ? "checked" : ""}>
           <div><b>⭐ 엉클 강추 업체로 올리기</b><div class="hint">켜면 손님 화면의 목록 · 지도 카드가 금빛 테두리와 '엉클 강추' 배지로 보이고, 각 분야 맨 앞(강추 → 인증업체 → 나머지)에 나와요. 강추 업체끼리는 하루마다 순서가 바뀌어요. 켜고 끄기만 저장하고 계약 내용은 저장하지 않아요.</div></div></label>
+        <label class="switch best-sw ${s.contracted ? "on" : ""}" id="ctrSw"><input type="checkbox" id="ctrChk" ${s.contracted ? "checked" : ""}>
+          <div><b>👑 계약 완료 표시</b><div class="hint">계약서를 주고받은 업체에 켜요. 첫 화면 '엉클데이와 함께하는 곳' 띠에서 사진 왼쪽 위에 금색 왕관이 붙어요. 계약 내용은 공개되지 않고 '계약했다'는 표시만 저장해요.</div></div></label>
         <label class="f" style="max-width:260px"><span>🏅 노출 순서 <small class="hint">작은 숫자가 위 · 비우면 뒤 · 같은 도시 · 같은 분야 안에서만</small></span><input type="number" id="rankIn" min="1" max="999" step="1" value="${s.rank != null && s.rank !== "" ? esc(String(s.rank)) : ""}" placeholder="비움"></label>
         <div class="sv-edit" id="pmEdit"></div>
         <div class="sv-edit" id="exEdit"></div>
@@ -636,6 +638,7 @@ function openEditor(id, preset, opts = {}) {
   revDraw();
   const drawChk = () => { const [n, t] = chkCount(s); $("chkSum").textContent = `확인 ${n} / ${t}` + (n === t ? " · 모두 확인됐어요" : ""); };
   $("rankIn").oninput = () => { const v = Math.round(Number($("rankIn").value)); if ($("rankIn").value !== "" && v >= 1 && v <= 999) s.rank = v; else delete s.rank; };
+  $("ctrChk").onchange = () => { if ($("ctrChk").checked) s.contracted = true; else delete s.contracted; $("ctrSw").classList.toggle("on", !!s.contracted); };
   $("pkChk").onchange = () => { if ($("pkChk").checked) s.pick = true; else delete s.pick; $("pkSw").classList.toggle("on", !!s.pick); };
   $("bChk").onchange = () => { if ($("bChk").checked) s.best = true; else delete s.best; $("bSw").classList.toggle("on", !!s.best); };
   shopSvDraw(s); shopPmDraw(s); shopExDraw(s);

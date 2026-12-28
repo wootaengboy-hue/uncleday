@@ -316,9 +316,9 @@ Object.assign(UI["id"] || (UI["id"] = {}), { visitNote: "Sebelum berkunjung" });
 Object.assign(UI.ko, { vMineH: "📱 이 기기에서 한 예약", vUp: "다가오는 예약", vPast: "지난 예약" });
 Object.assign(UI.en, { vMineH: "📱 Bookings on this device", vUp: "Upcoming", vPast: "Past" });
 Object.assign(UI.vi, { vMineH: "📱 Lịch đã đặt trên máy này", vUp: "Sắp tới", vPast: "Đã qua" });
-Object.assign(UI.ko, { withUs: "엉클데이와 함께하는 곳", withUsSub: "엉클데이에서 바로 예약할 수 있는 곳이에요" });
-Object.assign(UI.en, { withUs: "Shops on Uncle Day", withUsSub: "Places you can book right here on Uncle Day" });
-Object.assign(UI.vi, { withUs: "Đối tác của Uncle Day", withUsSub: "Những nơi bạn có thể đặt lịch ngay trên Uncle Day" });
+Object.assign(UI.ko, { withUs: "엉클데이와 함께하는 곳", withUsSub: "엉클데이에서 바로 예약할 수 있는 곳이에요", withUsCrown: "엉클데이와 계약한 업체" });
+Object.assign(UI.en, { withUs: "Shops on Uncle Day", withUsSub: "Places you can book right here on Uncle Day", withUsCrown: "Partner shop with a signed agreement" });
+Object.assign(UI.vi, { withUs: "Đối tác của Uncle Day", withUsSub: "Những nơi bạn có thể đặt lịch ngay trên Uncle Day", withUsCrown: "Đối tác đã ký hợp đồng" });
 // 상담 안내 · 사진 준비 중 — 13개 언어를 여기에 직접 적어요 (AI 번역을 기다리지 않게)
 Object.entries({
   "ko": { askNote2: "가격 · 예약 가능 시간은 상담으로 확인해 드려요.", phSoon: "사진 준비 중" },
