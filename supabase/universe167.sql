@@ -15,12 +15,12 @@ declare def text := pg_get_functiondef('public.chat_booking_msg(public.bookings,
         ins text;
 begin
   if position($m$kind in ('new', 'confirmed', 'reschedule')$m$ in def) > 0 then return; end if;   -- 이미 바뀜
-  if position('booking.html?v=2#' in def) = 0 or def !~* E'\\nbegin\\n' or position('kind' in def) = 0 then
+  if position('booking.html?v=2#' in def) = 0 or def !~* E'\\nbegin[ \\t]*\\r?\\n' or position('kind' in def) = 0 then
     raise exception 'chat_booking_msg 정의가 예상과 달라요 (바꾸지 않았어요)';
   end if;
   -- kind 가 new · confirmed · reschedule 이 아닐 때(취소 · 새 시간 받음)는 case 가 null 이 되어 링크가 null → 옛 링크를 그대로 쓰게 보호
   ins := E'begin\n  if l = ''ko'' and kind in (''new'', ''confirmed'', ''reschedule'') then link := ''https://www.uncleday.com/booking-'' || case kind when ''new'' then ''requested'' when ''confirmed'' then ''confirmed'' else ''offer'' end || ''.html#'' || b.customer_token; end if;\n';
-  execute regexp_replace(def, E'\\nbegin\\n', E'\n' || ins, 'i');   -- 처음 나오는 begin(본문 시작) 한 곳만
+  execute regexp_replace(def, E'\\nbegin[ \\t]*\\r?\\n', E'\n' || ins, 'i');   -- 처음 나오는 begin(본문 시작) 한 곳만
 end $$;
 
 -- ===== 되돌리기 (필요할 때만 · 아래 주석을 풀어서 실행) =====
