@@ -906,6 +906,21 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 .pt-gh{margin:12px 0 6px;font-size:14px;color:#586474}
 @media (max-width:900px){.notes{grid-template-columns:1fr}.notes-side{position:static;max-height:none}.notes.has .notes-side{display:none}.notes:not(.has) .notes-main{display:none}.note-back{display:inline-flex}.note-title{font-size:20px}}
 .ls-row{grid-template-columns:auto 1fr auto auto}.ls-row[data-exp]{align-items:start}.ls-ck{padding-top:2px}.ls-in{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.ls-in label{display:grid;gap:3px;font-size:12px;color:var(--muted,#5b6676)}.ls-in input{width:130px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:15px}.ls-in .ls-rt{width:70px}.ls-calc{flex-basis:100%}.ls-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.ls-bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:10px}.ls-bar .btn{margin-left:auto}@media(max-width:640px){.ls-row{grid-template-columns:auto 1fr}.ls-row .ls-in,.ls-row .each-amt{grid-column:1/-1}.ls-in input{width:120px}}.each-list{display:grid;gap:8px}.each-row{display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.each-row.late{border-color:#f3b4a8;background:#fffaf8}.each-main small{display:block;color:var(--muted,#5b6676);margin-top:3px}.each-amt{text-align:right;display:grid}.each-amt small{color:var(--muted,#5b6676)}.each-amt b{font-size:16px}.each-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:640px){.each-row{grid-template-columns:1fr auto}.each-act{grid-column:1/-1}.each-act .btn{flex:1}}
+/* 미입점 정산 줄 배열: 왼쪽 = 체크박스 · 업체명 · 예약번호 + 방문 정보 / 오른쪽 = 금액 · 수수료율 · 확정 한 줄 */
+.ls-row[data-exp]{grid-template-columns:auto minmax(190px,420px) auto auto;grid-template-areas:"ck main in act" ". calc calc calc";justify-content:start;column-gap:20px;row-gap:4px;align-items:end}
+.ls-row[data-exp] .ls-ck{grid-area:ck;align-self:start;display:inline-flex;padding-top:1px}
+.ls-row[data-exp] .each-main{grid-area:main;align-self:start;min-width:0;overflow-wrap:anywhere}
+.ls-row[data-exp] .ls-in{grid-area:in;flex-wrap:nowrap}
+.ls-row[data-exp] .each-act{grid-area:act}.ls-row[data-exp] .each-act .btn{height:38px;white-space:nowrap}
+.ls-row[data-exp] .ls-calc{grid-area:calc;margin:0}.ls-calc:empty{display:none}
+.btn.ls-off{opacity:.45}
+.ls-row.ls-pay{grid-template-columns:minmax(0,1fr) auto auto}
+.each-row.sq{grid-template-columns:1fr}
+@media(min-width:901px){.each-row.sq{grid-template-columns:minmax(0,1fr) auto;align-items:start}.each-row.sq .each-act{max-width:480px}}
+@media(max-width:900px){.ls-row[data-exp]{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ck main" "in in" "act act" "calc calc";align-items:start;column-gap:10px}
+.ls-row[data-exp] .ls-in label.ls-al{flex:1 1 0;min-width:0}.ls-row[data-exp] .ls-in label.ls-rl{flex:0 0 96px}.ls-row[data-exp] .ls-in input{width:100%;min-width:0;box-sizing:border-box}
+.ls-row[data-exp] .each-act{justify-content:stretch}.ls-row[data-exp] .each-act .btn{width:100%}
+.ls-row.ls-pay{grid-template-columns:1fr}.each-row.sq .each-act{justify-content:flex-start}}
 .each-done{margin:6px 0 0}.each-done summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted,#5b6676);padding:6px 0}
 .chat-greet-btn{margin:0 10px 8px;width:calc(100% - 20px)}.gr-on{display:flex;gap:8px;align-items:center;font-weight:700;margin:10px 0}.gr-langs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .sv-edit{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#F8FBFF}.sv-edit summary{cursor:pointer}.sv-r{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:3px 0}.sv-c{display:grid;grid-template-columns:repeat(3,1fr) auto auto;gap:6px;margin:6px 0}.sv-c input,.sv-c select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;min-width:0}@media(max-width:640px){.sv-c{grid-template-columns:1fr 1fr}}.sv-adm{margin:0;display:grid;grid-template-columns:1fr;gap:2px;font-size:14px}.sv-adm dt{color:var(--muted,#5b6676);margin-top:6px}.sv-adm dd{margin:0;font-weight:700}
@@ -1238,8 +1253,8 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-inq.js?v=20261228c"></script>
 <script src="bk-items.js?v=20261223a"></script>
 <script src="admin-resv.js?v=20261231b"></script>
-<script src="admin-sreq.js?v=20261230d"></script>
-<script src="admin-lsettle.js?v=20261230a"></script>
+<script src="admin-sreq.js?v=20261231a"></script>
+<script src="admin-lsettle.js?v=20261231a"></script>
 <script src="admin-rank.js?v=20261231a"></script>
 <script src="admin-ai.js?v=20261126c"></script>
 <script src="admin-chat.js?v=20261227h"></script>

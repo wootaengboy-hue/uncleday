@@ -30,14 +30,14 @@
     const exp = +b.list_price > 0 ? +b.list_price : null, rt = rateFor(b);
     return `<div class="each-row ls-row" data-b="${b.id}" data-exp="${exp == null ? "" : exp}" data-rt0="${rt}">
       <label class="ls-ck"><input type="checkbox" data-lsck="${b.id}" ${LS.sel.has(b.id) ? "checked" : ""} aria-label="고르기"></label>${head(b)}
-      <div class="ls-in"><label>실제 결제 금액 ₫<input class="ls-amt" inputmode="numeric" value="${exp == null ? "" : fmt(exp)}" placeholder="${exp == null ? "금액 입력" : ""}"></label>
-        <label>수수료율 %<input class="ls-rt" inputmode="decimal" value="${rt || ""}" placeholder="%"></label>
-        <small class="hint ls-calc"></small></div>
-      <div class="each-act"><button class="btn sm main" data-lsone="${b.id}"></button></div></div>`;
+      <div class="ls-in"><label class="ls-al">실제 결제 금액 ₫<input class="ls-amt" inputmode="numeric" value="${exp == null ? "" : fmt(exp)}" placeholder="${exp == null ? "금액 입력" : ""}"></label>
+        <label class="ls-rl">수수료율 %<input class="ls-rt" inputmode="decimal" value="${rt || ""}" placeholder="%"></label></div>
+      <div class="each-act"><button class="btn sm main" data-lsone="${b.id}"></button></div>
+      <small class="hint ls-calc"></small></div>`;
   }
   function payRow(b) {
     const rt = +b.commission_rate || 0, com = +b.commission || 0;
-    return `<div class="each-row ls-row" data-b="${b.id}">${head(b)}
+    return `<div class="each-row ls-row ls-pay" data-b="${b.id}">${head(b)}
       <div class="each-amt"><small>${vnd(b.paid_amount)} × ${rt ? rt + "%" : `<span class="err-text">수수료율 미정</span>`}</small><b>${vnd(com)}</b></div>
       <div class="each-act">${rt ? `<button class="btn sm main" data-lspay="${b.id}">✅ 입금 확인</button>` : `<input class="ls-rt2" inputmode="decimal" placeholder="%" value="${LS.rate || ""}" style="width:64px"><button class="btn sm main" data-lsrate="${b.id}">수수료율 저장</button>`}
         <button class="btn sm" data-lsopen="${b.id}">예약</button></div></div>`;
@@ -48,7 +48,7 @@
     const same = exp != null && amt === exp && rt === +row.dataset.rt0;
     const ok = isFinite(amt) && amt > 0 && rt >= 0 && rt <= 100;
     row.querySelector(".ls-calc").textContent = ok ? `수수료 ${vnd(Math.round(amt * rt / 100))}${exp != null && amt !== exp ? ` · 예상 ${vnd(exp)}과 달라요` : ""}` : "";
-    const bt = row.querySelector("[data-lsone]"); bt.textContent = same ? "예상대로 확정" : "확정"; bt.disabled = !ok;
+    const bt = row.querySelector("[data-lsone]"); bt.textContent = same ? "예상대로 확정" : "확정"; bt.classList.toggle("ls-off", !ok); bt.setAttribute("aria-disabled", ok ? "false" : "true");
     return { b: row.dataset.b, amount: ok ? amt : null, rate: rt, ok };
   }
 
@@ -103,7 +103,8 @@
       if (t.id === "lsRateSave") { const v = num(box.querySelector("#lsRate").value); if (!(v >= 0 && v <= 100)) { toast("0~100 사이로 넣어 주세요"); return; }
         const r = await sb.from("settings").upsert({ key: "default_commission_rate", value: v }); if (r.error) { dbErr(r.error, "기본 수수료율 저장"); return; } LS.rate = v; toast("기본 수수료율을 저장했어요"); mount(); return; }
       if (t.id === "lsAdopt") { confirmBox(`업체 금액 요청 ${openL.length}건을 닫고 간편 목록으로 옮길까요?`, async () => { const r = await sb.rpc("settle_light_adopt_open"); if (r.error) { dbErr(r.error, "옮기기"); return; } if (window.sreqMount) { /* 요청 표 새로 */ await window.sreqLoad(); } await after(`${r.data}건을 간편 목록으로 옮겼어요`); }, "업체가 이미 금액을 보낸 요청은 건드리지 않아요. 예약 상태는 그대로예요.", "옮기기", false); return; }
-      if (t.dataset.lsone) { const row = t.closest(".ls-row"), c = calc(row), b = BOOKINGS.find(x => x.id === c.b); if (!c.ok || !b) return;
+      if (t.dataset.lsone) { const row = t.closest(".ls-row"), c = calc(row), b = BOOKINGS.find(x => x.id === c.b); if (!b) return;
+        if (!c.ok) { toast(!(c.amount > 0) ? "실제 결제 금액을 입력해 주세요" : "수수료율은 0~100 사이로 넣어 주세요"); return; }
         const paid = LS.paid; confirmBox(`${shopName(b)} · ${b.code} 결제 ${vnd(c.amount)} · 수수료 ${c.rate}% = ${vnd(Math.round(c.amount * c.rate / 100))}${paid ? " (입금 확인까지)" : ""} 확정할까요?`, () => confirmMany([c], paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요." : "확정 뒤 수수료가 들어오면 '입금 대기'에서 ✅ 입금 확인을 눌러요.", "확정", false); return; }
       if (t.id === "lsBulk") { const items = [...LS.sel].map(id => calc(box.querySelector(`.ls-row[data-b="${id}"]`))).filter(c => c.ok), skip = LS.sel.size - items.length;
         if (!items.length) { toast("금액을 확인해 주세요"); return; }

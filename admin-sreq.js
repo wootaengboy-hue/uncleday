@@ -90,7 +90,7 @@
     const b = bk(r.booking_id), nm = b ? shopName(b) : (typeof shopById === "function" && shopById(r.shop_id) ? shopById(r.shop_id).name.ko : r.shop_id || "-");
     const n = days(baseAt(r)), c = r.sr_count || 0, last = r.sr_last_at || r.notified_at, zl = zalo(r);
     const nowAt = Math.max(r.sr_now_at ? new Date(r.sr_now_at).getTime() : 0, r.sr_link_at ? new Date(r.sr_link_at).getTime() : 0), nowN = r.sr_now_n || 0, calm = nowAt && Date.now() < nowAt + 864e5;
-    return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b>${typeof cgTagS === "function" ? cgTagS(r.shop_id) : ""} <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st requested">금액 미입력 ${n}일째</span>${r.sr_manual ? ` <span class="st cancelled">직접 연락 필요</span>` : ""}
+    return `<div class="each-row sq"><div class="each-main"><b>${esc(nm)}</b>${typeof cgTagS === "function" ? cgTagS(r.shop_id) : ""} <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st requested">금액 미입력 ${n}일째</span>${r.sr_manual ? ` <span class="st cancelled">직접 연락 필요</span>` : ""}
       <small style="display:block">${b ? esc(b.visit_date || "") + " 방문 · " : ""}업체 재알림 ${c}/2번 · 마지막 알림 ${last ? esc(dt(last)) : "-"}${r.sr_final_at ? " · 업체 재알림 끝 (슬랙으로 알림)" : ""}</small>
       ${nowN || r.sr_link_at ? `<small style="display:block">${nowN ? `📨 Zalo 직접 보냄 ${esc(dt(r.sr_now_at))} · 총 ${nowN}번` : ""}${nowN && r.sr_link_at ? " · " : ""}${r.sr_link_at ? `📋 직접 안내 문구 ${esc(dt(r.sr_link_at))}${r.sr_link_by ? " · " + esc(r.sr_link_by) : ""}` : ""}${calm ? " · 24시간 동안은 자동 재알림이 쉬어요" : ""}</small>` : ""}
       ${zl.can ? "" : `<small class="hint" style="display:block">${esc(zl.why)} · 문구를 복사해 직접 보내 주세요</small>`}</div>
@@ -143,7 +143,7 @@
   function payRow(r) {
     const b = bk(r.booking_id), nm = b ? shopName(b) : (typeof shopById === "function" && shopById(r.shop_id) ? shopById(r.shop_id).name.ko : r.shop_id || "-");
     const com = b && b.commission != null ? vnd(b.commission) : "-", n = days(r.pay_asked_at), late = r.pay_state === "asked" && n >= 7;
-    return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b>${typeof cgTagS === "function" ? cgTagS(r.shop_id) : ""} <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st ${r.pay_state === "shop_paid" ? "shop_ok" : "requested"}">${PAYST[r.pay_state]}</span>
+    return `<div class="each-row sq"><div class="each-main"><b>${esc(nm)}</b>${typeof cgTagS === "function" ? cgTagS(r.shop_id) : ""} <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st ${r.pay_state === "shop_paid" ? "shop_ok" : "requested"}">${PAYST[r.pay_state]}</span>
       <small style="display:block">수수료 <b>${com}</b> · 손님 결제 ${r.final_amount != null ? vnd(r.final_amount) : "-"} · ${r.pay_state === "shop_paid" ? "업체가 알린 날 " + esc(dt(r.shop_paid_at)) : "안내한 지 " + n + "일"}${late ? ` · <span class="err-text">아직 입금 확인이 없어요</span>` : ""}</small></div>
       <div class="each-act" style="flex-wrap:wrap"><button class="btn sm main" data-sq-paid="${r.id}">💳 입금 확인</button><button class="btn sm" data-sq-plink="${r.id}">📋 입금 안내 문구</button>${b ? `<button class="btn sm" data-sq-open="${r.booking_id}">예약 보기</button>` : ""}</div></div>`;
   }
@@ -182,7 +182,7 @@
       `<button class="btn sm" data-sq-hist="${r.id}">🕘 이력</button>`,
       (r.state === "no_visit" || r.state === "disputed" || r.state === "requested") ? `<button class="btn sm danger" data-sq-void="${r.id}">접기</button>` : "",
     ].join(" ");
-    return `<div class="each-row" style="grid-template-columns:1fr"><div class="each-main"><b>${esc(nm)}</b>${typeof cgTagS === "function" ? cgTagS(r.shop_id) : ""} <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st ${s[1]}">${s[0]}</span>
+    return `<div class="each-row sq"><div class="each-main"><b>${esc(nm)}</b>${typeof cgTagS === "function" ? cgTagS(r.shop_id) : ""} <span class="hint">${esc(b ? b.code || "" : "")}</span> <span class="st ${s[1]}">${s[0]}</span>
       <small style="display:block">${b ? esc(b.visit_date || "") + " 방문 · " + esc(b.menu_name || "") + " · " + (+b.people || 1) + "명 · " : ""}예상 ${exp} · 업체 입력 ${got} · <span class="${r.notify_state === "no_zalo" || r.notify_state === "failed" ? "err-text" : "hint"}">${NT[r.notify_state] || ""}</span></small>
       ${flags || custChip(r) ? `<div style="margin-top:4px">${custChip(r)}${flags}</div>` : ""}</div><div class="each-act" style="flex-wrap:wrap">${btns}</div></div>`;
   }
