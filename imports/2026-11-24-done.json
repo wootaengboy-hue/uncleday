@@ -2682,6 +2682,12 @@
       "title": "업체 예약 화면 1차: 단계 표시 · 확정 문구 · 이력",
       "status": "done",
       "memo": "partner.html: 업체 수락 → 엉클데이 확정 대기 → 예약 확정 단계 막대 · 확정 상태 문구 '예약 수락'을 '예약 확정'으로 · 이력(베트남 시간)은 shop_replied_at 과 (있으면) history 로 · DB 변경 없음 · 이력 전체는 booking_for_shop 에 history 추가 필요(universe163 대기)"
+    },
+    {
+      "date": "2026-12-28",
+      "title": "업체 예약 화면 이력 전체: universe163 (booking_for_shop history)",
+      "status": "done",
+      "memo": "booking_for_shop 에 history [{k,at}] 한 칸(접수 · 수락 · 확정 · 변경 · 취소 · 종류와 시각만) · shop_history 헬퍼(직접 호출 막음) · 방문 완료 뒤에도 수락 시각 유지 · partner.html 은 취소 · 노쇼 · 불가에도 기록 목록 · 라벨 '예약 변경' · '예약 취소' · universe163 실행은 대표님 확인 필요"
     }
   ]
 }
