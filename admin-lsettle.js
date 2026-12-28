@@ -4,7 +4,8 @@
   "use strict";
   const LS = { sel: new Set(), paid: false, rate: null, busy: false };
   const REASON = { closed: "이미 처리됐거나 방문 완료가 아니에요", has_req: "업체 금액 요청이 열려 있어요", test: "테스트 예약이에요", bad_amount: "금액을 확인해 주세요", bad_rate: "수수료율을 확인해 주세요", no_commission: "수수료가 0원이라 입금 확인을 못 해요 (수수료율을 넣어 주세요)", no_booking: "예약을 찾을 수 없어요", error: "저장하지 못했어요" };
-  const num = v => { const n = Number(String(v == null ? "" : v).replace(/[^\d.]/g, "")); return isFinite(n) ? n : NaN; };
+  const num = v => { const t = String(v == null ? "" : v).replace(/[,\s]/g, ""); return /^(\d+\.?\d*|\.\d+)$/.test(t) ? Number(t) : NaN; };   // 숫자만 (글자 · 음수는 NaN)
+  const rateNum = v => String(v == null ? "" : v).trim() === "" ? 0 : num(v);
   const fmt = n => Math.round(n).toLocaleString("en-US");
   const dayAgo = d => d ? Math.max(0, Math.round((new Date(vnToday()) - new Date(d)) / 864e5)) : 0;
   const pendIds = () => new Set((window.sreqPayList ? window.sreqPayList() : []).map(r => r.booking_id));
@@ -33,7 +34,7 @@
       <div class="ls-in"><label class="ls-al">실제 결제 금액 ₫<input class="ls-amt" inputmode="numeric" value="${exp == null ? "" : fmt(exp)}" placeholder="${exp == null ? "금액 입력" : ""}"></label>
         <label class="ls-rl">수수료율 %<input class="ls-rt" inputmode="decimal" value="${rt || ""}" placeholder="%"></label></div>
       <div class="each-act"><button class="btn sm main" data-lsone="${b.id}"></button></div>
-      <small class="hint ls-calc"></small></div>`;
+      <small class="hint ls-calc"></small><small class="ls-err" role="alert"></small></div>`;
   }
   function payRow(b) {
     const rt = +b.commission_rate || 0, com = +b.commission || 0;
@@ -44,11 +45,11 @@
   }
 
   function calc(row) {
-    const amt = num(row.querySelector(".ls-amt").value), rt = num(row.querySelector(".ls-rt").value) || 0, exp = row.dataset.exp === "" ? null : +row.dataset.exp;
+    const amt = num(row.querySelector(".ls-amt").value), rt = rateNum(row.querySelector(".ls-rt").value), exp = row.dataset.exp === "" ? null : +row.dataset.exp;
     const same = exp != null && amt === exp && rt === +row.dataset.rt0;
-    const ok = isFinite(amt) && amt > 0 && rt >= 0 && rt <= 100;
+    const ok = isFinite(amt) && amt > 0 && isFinite(rt) && rt >= 0 && rt <= 100;
     row.querySelector(".ls-calc").textContent = ok ? `수수료 ${vnd(Math.round(amt * rt / 100))}${exp != null && amt !== exp ? ` · 예상 ${vnd(exp)}과 달라요` : ""}` : "";
-    const bt = row.querySelector("[data-lsone]"); bt.textContent = same ? "예상대로 확정" : "확정"; bt.classList.toggle("ls-off", !ok); bt.setAttribute("aria-disabled", ok ? "false" : "true");
+    const bt = row.querySelector("[data-lsone]"); bt.textContent = same ? "예상대로 확정" : "확정"; 
     return { b: row.dataset.b, amount: ok ? amt : null, rate: rt, ok };
   }
 
@@ -91,7 +92,7 @@
       <p class="hint" style="margin:6px 0 20px">미입점 업체에는 금액 요청 · 재알림이 가지 않아요. 확정하면 건별 정산과 같은 기록(수수료 = 결제 금액 × 수수료율)으로 남아요. 계약서에 서명하면 그때부터 일반 방식(업체 금액 확인)이 돼요.</p>`;
     box.querySelectorAll(".ls-row[data-exp]").forEach(r => { calc(r); });
     refreshBar(box);
-    box.oninput = e => { const r = e.target.closest(".ls-row[data-exp]"); if (r && /ls-amt|ls-rt/.test(e.target.className)) calc(r); };
+    box.oninput = e => { const r = e.target.closest(".ls-row[data-exp]"); if (r && /ls-amt|ls-rt/.test(e.target.className)) { calc(r); const er = r.querySelector(".ls-err"); if (er) er.textContent = ""; r.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid")); } };
     box.onchange = e => {
       const t = e.target;
       if (t.dataset.lsck) { t.checked ? LS.sel.add(t.dataset.lsck) : LS.sel.delete(t.dataset.lsck); refreshBar(box); }
@@ -104,7 +105,10 @@
         const r = await sb.from("settings").upsert({ key: "default_commission_rate", value: v }); if (r.error) { dbErr(r.error, "기본 수수료율 저장"); return; } LS.rate = v; toast("기본 수수료율을 저장했어요"); mount(); return; }
       if (t.id === "lsAdopt") { confirmBox(`업체 금액 요청 ${openL.length}건을 닫고 간편 목록으로 옮길까요?`, async () => { const r = await sb.rpc("settle_light_adopt_open"); if (r.error) { dbErr(r.error, "옮기기"); return; } if (window.sreqMount) { /* 요청 표 새로 */ await window.sreqLoad(); } await after(`${r.data}건을 간편 목록으로 옮겼어요`); }, "업체가 이미 금액을 보낸 요청은 건드리지 않아요. 예약 상태는 그대로예요.", "옮기기", false); return; }
       if (t.dataset.lsone) { const row = t.closest(".ls-row"), c = calc(row), b = BOOKINGS.find(x => x.id === c.b); if (!b) return;
-        if (!c.ok) { toast(!(c.amount > 0) ? "실제 결제 금액을 입력해 주세요" : "수수료율은 0~100 사이로 넣어 주세요"); return; }
+        if (!c.ok) {   // 저장하지 않고 입력 칸 아래에 이유를 보여 줘요
+          const ai = row.querySelector(".ls-amt"), ri = row.querySelector(".ls-rt"), a = num(ai.value), r = rateNum(ri.value), badAmt = !(isFinite(a) && a > 0), bad = badAmt ? ai : ri;
+          row.querySelector(".ls-err").textContent = badAmt ? "실제 결제 금액을 입력해 주세요" : "수수료율은 0~100 사이로 넣어 주세요";
+          ai.setAttribute("aria-invalid", badAmt ? "true" : "false"); ri.setAttribute("aria-invalid", badAmt || (isFinite(r) && r >= 0 && r <= 100) ? "false" : "true"); bad.focus(); return; }
         const paid = LS.paid; confirmBox(`${shopName(b)} · ${b.code} 결제 ${vnd(c.amount)} · 수수료 ${c.rate}% = ${vnd(Math.round(c.amount * c.rate / 100))}${paid ? " (입금 확인까지)" : ""} 확정할까요?`, () => confirmMany([c], paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요." : "확정 뒤 수수료가 들어오면 '입금 대기'에서 ✅ 입금 확인을 눌러요.", "확정", false); return; }
       if (t.id === "lsBulk") { const items = [...LS.sel].map(id => calc(box.querySelector(`.ls-row[data-b="${id}"]`))).filter(c => c.ok), skip = LS.sel.size - items.length;
         if (!items.length) { toast("금액을 확인해 주세요"); return; }
