@@ -33,6 +33,29 @@ async function loadChN() {
   });
   CHN = n;
 }
+/* 🌐 예약 경로 (사이트 직접 예약 / 상담으로 만든 예약 / 직원 직접 입력) — DB 변경 없이 기존 기록으로 계산해요
+   · 접수 기록(booking_events created)의 행위자가 '관리자 …' 인가 · 상담 기록(customer_logs crm)에 예약이 묶였는가 · bookings.source
+   · source 만으로는 못 믿어요 (예전 '상담 → 예약 확정'이 web 으로 넣은 예약이 있었어요) */
+let ROUTE = {}, ROUTE_OK = false;
+async function loadRoute() {
+  const a = await fetchAll(() => sb.from("booking_events").select("booking_id,actor").eq("action", "created").order("id", { ascending: true }));
+  const l = await fetchAll(() => sb.from("customer_logs").select("booking_id").eq("kind", "crm").not("booking_id", "is", null).order("id", { ascending: true }));
+  if (a.error || l.error) { ROUTE_OK = false; return; }
+  ROUTE = {};
+  a.data.forEach(e => { const r = ROUTE[e.booking_id] || (ROUTE[e.booking_id] = {}); if (r.adm === undefined) r.adm = /^관리자/.test(e.actor || ""); });
+  l.data.forEach(e => { (ROUTE[e.booking_id] || (ROUTE[e.booking_id] = {})).crm = true; });
+  ROUTE_OK = true;
+}
+// site 사이트 직접 · chat 상담으로 만듦 · staff 직원 직접 입력 · "" 모름(기록을 못 받았을 때)
+const routeOf = b => {
+  if (!ROUTE_OK || !b) return "";
+  const r = ROUTE[b.id] || {}, web = b.source === "web";
+  if (web && !r.adm) return "site";
+  return r.crm ? "chat" : "staff";
+};
+const ROUTE_LABEL = { site: "🌐 사이트 직접 예약", chat: "💬 상담으로 만든 예약", staff: "✍️ 직원 직접 입력" };
+const ROUTE_SHORT = { site: "🌐 사이트", chat: "💬 상담", staff: "✍️ 직접 입력" };
+const routeTag = b => { const r = routeOf(b); if (!r) return ""; const crm = r === "site" && (ROUTE[b.id] || {}).crm; return `<small class="src rt-${r}">${ROUTE_SHORT[r]}${crm ? " · 상담 반영" : ""}</small>`; };
 async function loadShf() {
   const r = await sb.from("booking_events").select("booking_id,at").eq("action", "shop_change_flag");
   SHF = {}; (r.data || []).forEach(e => { SHF[e.booking_id] = e.at; });
@@ -45,6 +68,7 @@ async function loadFlags() {
   await loadShf();
   await loadRem();
   await loadVc();
+  await loadRoute();
 }
 /* ⏰ 방문 2시간 전 알림 (universe103 · 106 · booking_reminders) — 예약마다 예정 · 지연 · 보냄 · 건너뜀 · 실패를 한 줄로 */
 let REM = {}, REM_OK = false, REM106 = false;
@@ -384,7 +408,7 @@ function drawMonth(el) {
     const shown = [...ok, ...no].slice(0, 3);
     cells.push(`<button type="button" class="cal-cell${iso === calDay ? " sel" : ""}${iso === vnToday() ? " today" : ""}" data-day="${iso}" aria-label="${m}월 ${d}일 · 확정 ${ok.length}건 · 취소 ${no.length}건">
       <span class="cal-n">${d}</span>
-      <span class="cal-ev">${shown.map(b => `<span class="ev${b.status === "cancelled" ? " cx" : wasChanged(b) ? " chg" : ""}">${b.status === "cancelled" ? "<b>취소</b> " : wasChanged(b) ? "<b>변경</b> " : ""}${esc(b.visit_time || "")} ${esc(b.customer_name || "")} · ${esc(shopName(b))}</span>`).join("")}${l.length > 3 ? `<span class="more">+${l.length - 3}건</span>` : ""}</span>
+      <span class="cal-ev">${shown.map(b => `<span class="ev${b.status === "cancelled" ? " cx" : wasChanged(b) ? " chg" : ""}">${b.status === "cancelled" ? "<b>취소</b> " : wasChanged(b) ? "<b>변경</b> " : ""}${routeOf(b) === "site" ? "🌐 " : ""}${esc(b.visit_time || "")} ${esc(b.customer_name || "")} · ${esc(shopName(b))}</span>`).join("")}${l.length > 3 ? `<span class="more">+${l.length - 3}건</span>` : ""}</span>
       <span class="cal-ct">${ok.length ? `<i class="ok">${ok.length}</i>` : ""}${no.length ? `<i class="cx">취${no.length}</i>` : ""}</span></button>`);
   }
   const day = on(calDay), ok = day.filter(b => b.status !== "cancelled"), no = day.filter(b => b.status === "cancelled");
@@ -633,10 +657,10 @@ async function drawResv(el) {
   const inTest = !td0 && bkF.chip === "test";
   // 숫자 요약 카드를 눌러 둔 상태 (월별 보기 · 테스트 보관함 · 할 일 보기에서는 적용 안 함)
   const kpiOn = !!bkF.kpi && !td0 && !inTest && bkView === "list";
-  const kBk = kpiOn ? kpiSet(bkF.kpi, bkF.kpiShop).map(b => ({ b, s: bkState(b), visit: b.visit_date || "", rec: ymdLocal(b.created_at), shopKey: b.shop_id || b.shop_name || "none" })) : null;
+  const kBk = kpiOn ? kpiSet(bkF.kpi, bkF.kpiShop).map(b => ({ b, s: bkState(b), visit: b.visit_date || "", rec: ymdLocal(b.created_at), shopKey: b.shop_id || b.shop_name || "none", route: routeOf(b) })) : null;
   // 줄마다 필터에 쓸 값 (방문 날짜 · 기록 날짜 · 업체)
-  [...allP, ...testP].forEach(x => { x.visit = x.l.wish_date || ""; x.rec = ymdLocal(x.l.at); x.shopKey = x.shop || "none"; });
-  [...allB, ...testB].forEach(x => { x.visit = x.b.visit_date || ""; x.rec = ymdLocal(x.b.created_at); x.shopKey = x.b.shop_id || x.b.shop_name || "none"; });
+  [...allP, ...testP].forEach(x => { x.visit = x.l.wish_date || ""; x.rec = ymdLocal(x.l.at); x.shopKey = x.shop || "none"; x.route = "chat"; });
+  [...allB, ...testB].forEach(x => { x.visit = x.b.visit_date || ""; x.rec = ymdLocal(x.b.created_at); x.shopKey = x.b.shop_id || x.b.shop_name || "none"; x.route = routeOf(x.b); });
   const viewP = inTest ? testP : kpiOn ? [] : allP, viewB = inTest ? testB : kpiOn ? kBk : allB, every = [...viewP, ...viewB];
   const custName = x => x.b ? (x.b.customer_name || "") : (x.name || "");
   const shopNames = {}; every.forEach(x => shopNames[x.shopKey] = x.shopKey === "none" ? "아직 안 정함" : x.b ? shopName(x.b) : (shopById(x.shop) ? shopById(x.shop).name.ko : x.shop));
@@ -645,6 +669,7 @@ async function drawResv(el) {
     rec: fnDateDef("기록일", every, x => x.rec, ["today", "d7", "d30"]),
     cust: fnValueDef("손님", every, custName, x => custName(x) || "(이름 없음)"),
     shop: fnValueDef("업체", every, x => x.shopKey, x => shopNames[x.shopKey]),
+    route: { label: "경로", opts: Object.entries(ROUTE_LABEL).map(([v, label]) => ({ v, label, match: x => x.route === v })) },
     status: { label: "상태", opts: Object.entries(RS).map(([v, label]) => ({ v, label, match: x => x.s.k === v })) },
   };
   // 검색 · 방문일 · 정산에서 넘어온 조건 (테스트 보관함에는 걸지 않아요)
@@ -681,7 +706,7 @@ async function drawResv(el) {
   const sel = { ...bkF.col, status: statusSel };
   // ↕ 기록일 · 방문 정렬 (직접 고르면 묶음 순서 대신 그 값으로 전체를 정렬 · '기본 정렬로'로 되돌려요)
   const sortBtn = k => { const on = bkF.sort && bkF.sort.k === k; return `<button type="button" class="rv-sortb${on ? " on" : ""}" data-rvsort="${k}" title="${k === "rec" ? "기록일" : "방문일"} 정렬 (누를 때마다 방향이 바뀌어요)" aria-label="${k === "rec" ? "기록일" : "방문일"} 정렬${on ? (bkF.sort.dir === "asc" ? " · 오래된순" : " · 최신순") : ""}">${on ? (bkF.sort.dir === "asc" ? "▲" : "▼") : "↕"}</button>`; };
-  const heads = ["", fnHead("rec", "기록일", sel) + sortBtn("rec"), fnHead("cust", "손님", sel), fnHead("shop", "업체", sel), "메뉴", fnHead("visit", "희망 날짜", sel) + sortBtn("visit"), td0 ? "상태" : fnHead("status", "상태", sel), ""];
+  const heads = ["", fnHead("rec", "기록일", sel) + sortBtn("rec") + `<br>` + fnHead("route", "경로", sel), fnHead("cust", "손님", sel), fnHead("shop", "업체", sel), "메뉴", fnHead("visit", "희망 날짜", sel) + sortBtn("visit"), td0 ? "상태" : fnHead("status", "상태", sel), ""];
   const td = (label, html) => `<td data-l="${label}"><div>${html}</div></td>`;
   const cardBtn = attr => `<button class="btn sm" ${attr}>👤 고객 기록 열기</button>`;
   // 상태별 버튼 · cust/book 은 누가 어떤 줄인지 (book 이 비면 예약이 아직 없는 손님 · ok 는 그 줄의 확정 버튼)
@@ -709,7 +734,7 @@ async function drawResv(el) {
   const money = b => b.paid_amount != null ? `<br><small>결제 ${vnd(b.paid_amount)} · <b style="color:var(--main)">수수료 ${vnd(b.commission)}</b></small>` : b.list_price ? `<br><small class="hint">예상 ${vnd(b.list_price)}</small>` : "";
   // 연락처 칸이 길어 표 밖으로 밀리지 않게: 비어 있는 조각(None · null)은 빼고 / 뒤에서 줄바꿈
   const ctShow = t => String(t || "").split("/").map(x => x.trim()).filter(x => x && !/^(none|null|undefined)$/i.test(x)).join(" / ");
-  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
+  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>${ROUTE_OK ? ` <small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : ""}`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
     ${td("메뉴", p.l.wish_menu ? `<span${wishItems(p.l).length ? ` title="${esc("👥 " + wishItemsTxt(p.l))}"` : ""}>${esc(p.l.wish_menu)}${wishItems(p.l).length > 1 ? " 👥" : ""}</span>` : `<span class="hint">-</span>`)}
     ${td("희망 날짜", `${wishLine(p.l) || `<span class="chip today">날짜 입력 전</span><br><small class="hint">희망 날짜 미입력</small>`}${["ask", "wait", "hold"].includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
@@ -722,7 +747,7 @@ async function drawResv(el) {
     let h = inTest ? `<div class="btn-row"><button type="button" class="btn sm" data-unt="${b.id}">↩ 되돌리기</button></div>`
       : btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", own, b.customer_id || "", b.id);
     if (!inTest && tell) h = h ? h.replace(/<\/div>$/, tell + "</div>") : `<div class="btn-row">${tell}</div>`;
-    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> <small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
+    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> ${routeTag(b) || `<small class="src">${esc(SRC[b.source] || b.source || "")}</small>`}`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${["ask", "wait", "hold", "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
@@ -747,7 +772,7 @@ async function drawResv(el) {
   const act = document.activeElement, keep = act && act.id === "bkQ" ? [act.selectionStart, act.selectionEnd] : null;
   const oldBar = el.querySelector(".rv-filter"), barX = oldBar ? oldBar.scrollLeft : 0;
   const chips = td0 ? `<div class="notice warn" style="margin:12px 0 8px"><span class="grow">${td0[1]} <b>${td0[2]}</b> 만 보는 중</span><button class="btn sm" id="rvTodoOff">전체 보기</button></div>`
-    : `<div class="crm-segs rv-filter">${chip("", "전체", allP.length + allB.length)}${Object.entries(RS).map(([k, v]) => k === "cx" ? "" : k === "cxb" ? chip("cancel", "취소", nCx, CX.includes(bkF.chip)) : k === "ok" ? chip("ok", v, count.ok || 0, OK_SUB.includes(bkF.chip)) : chip(k, v, count[k] || 0)).join("")}${chip("test", "🧪 테스트 보관함", nTest)}</div>${CX.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("cancel", "전체 취소", nCx)}${chip("cxb", RS.cxb, count.cxb || 0)}${chip("cx", RS.cx, count.cx || 0)}</div>` : ""}${OK_SUB.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("ok", "전체", count.ok || 0)}${chip("okY", "변경 있음", nChg)}${chip("okN", "변경 없음", (count.ok || 0) - nChg)}</div>` : ""}`;
+    : `<div class="crm-segs rv-filter">${chip("", "전체", allP.length + allB.length)}${Object.entries(RS).map(([k, v]) => k === "cx" ? "" : k === "cxb" ? chip("cancel", "취소", nCx, CX.includes(bkF.chip)) : k === "ok" ? chip("ok", v, count.ok || 0, OK_SUB.includes(bkF.chip)) : chip(k, v, count[k] || 0)).join("")}${chip("test", "🧪 테스트 보관함", nTest)}${ROUTE_OK ? `<button class="chip ${fnOn(bkF.col, "route") && bkF.col.route.length === 1 && bkF.col.route[0] === "site" ? "on" : ""}" data-rvroute="site" title="사이트에서 손님이 직접 시간을 골라 접수한 예약만 보기">🌐 사이트 예약 <small>${allB.filter(x => x.route === "site").length}</small></button>` : ""}</div>${CX.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("cancel", "전체 취소", nCx)}${chip("cxb", RS.cxb, count.cxb || 0)}${chip("cx", RS.cx, count.cx || 0)}</div>` : ""}${OK_SUB.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("ok", "전체", count.ok || 0)}${chip("okY", "변경 있음", nChg)}${chip("okN", "변경 없음", (count.ok || 0) - nChg)}</div>` : ""}`;
   RV_CNT = {}; [...allP, ...allB].forEach(x => RV_CNT[x.s.k] = (RV_CNT[x.s.k] || 0) + 1);
   el.innerHTML = chips + resvBkHead() + `
     ${stG ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow"><b>${stG[1]}</b> 만 보는 중</span><button class="btn sm" id="stOff">전체 보기</button></div>` : ""}
@@ -784,6 +809,7 @@ async function drawResv(el) {
   const by = id => BOOKINGS.find(b => b.id === id) || (typeof TEST_BK !== "undefined" ? TEST_BK : []).find(b => b.id === id), again = () => drawBookings();   // 🧪 테스트 보관함의 예약도 같은 버튼이 눌려요
   const off = $("rvTodoOff"); if (off) off.onclick = () => { bkF.todo = ""; drawBookings(); };
   if ($("stOff")) $("stOff").onclick = () => { bkF.st = "all"; drawBookings(); };
+  el.querySelectorAll("[data-rvroute]").forEach(x => x.onclick = () => { const on = fnOn(bkF.col, "route") && bkF.col.route.length === 1 && bkF.col.route[0] === x.dataset.rvroute; bkF.col = { ...bkF.col, route: on ? [] : [x.dataset.rvroute] }; drawBookings(); });
   el.querySelectorAll("[data-rvf]").forEach(x => x.onclick = () => { bkF.chip = x.dataset.rvf; bkF.col = { ...bkF.col, status: [] }; if (bkF.chip === "test") { bkF.kpi = ""; bkF.kpiShop = ""; } else if (bkF.chip) bkF.kpiChk = true; drawBookings(); });
   if ($("kpiOff")) $("kpiOff").onclick = () => { bkF.kpi = ""; bkF.kpiShop = ""; drawBookings(); };
   if (KPI_FOCUS) { const t = [...el.querySelectorAll("[data-kpic]")].find(x => x.dataset.kpic === KPI_FOCUS.key && (x.dataset.kshop || "") === KPI_FOCUS.sh); KPI_FOCUS = null; if (t) t.focus({ preventScroll: true }); }
