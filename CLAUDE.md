@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **452**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **453**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -393,6 +393,7 @@
 262. **휴대폰 머리글 높이 통일 · 태그 칩 알약** (12/28 대표님 요청 · 시안은 마음에 안 든다고 해서 실제 화면에 바로 적용 · `style.css` 맨 아래 블록 · `index.html ?v=20261228f` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 700px 이하 `#search` · `.lang-btn` 높이 44px · 카드 · 상세 태그 칩 알약 13px · 검색창 ↑ 버튼은 `nl.js` 가 띄우는 것이라 그대로 · `🔗 4 ▾` 줄은 관리자 로그인 때만 보여서 안 건드림
 263. **예약확인증 지도 보기 링크 통일** (12/28 대표님 요청 · `common.js` `mapHref` `booking.js` `shop.js` `tools/share-build.py` `?v=20261228m` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 원인 = 저장된 지도 링크 468곳이 `maps/place/?q=place_id:…` 모양이라 컴퓨터에서는 열리고 모바일 구글 지도에서는 '검색결과 없음' (예: PH 뷰티 스파) · 이제 **장소 ID(`gplace`) → 위치(`geo`) → 저장된 링크** 순서로 구글 공식 형식 `search/?api=1&query=이름&query_place_id=장소ID` 를 만들어요(예약확인증 · 업체 상세 · `/s/` 페이지가 같은 기준 · 예약별 장소 변경 `bookings.loc.map` 은 그대로 우선) · 예약 서버 답에는 장소 ID 가 없어서 업체 목록(`SHOPS`) 또는 공개 업체 정보에서 읽어요 · `GPLACE_SKIP`(28곳: 장소 ID 가 다른 도시 · 다른 가게를 가리킴 → 위치로만 열기 · `common.js` 와 `share-build.py` 두 곳 · 데이터를 고치면 지우기) · 남은 일: `geo` 가 어긋난 업체 · 장소 ID 오류 데이터 고치기(점검표는 작업물/시험파일) · 짧은 링크 · cid 링크 56곳 확인 · 시험: 실제 업체 데이터 3곳 링크 확인 · 실제 모바일은 대표님 확인 필요
 264. **지도 위치 · 장소 ID 정리** `universe161` (12/28 대표님 요청 · 263번 이어서 · DB 변경: 위치 `geo` · 장소 ID `gplace` 값만): 점검(구글 Places 로 위치만 읽음 · 사진 · 후기 저장 안 함)으로 둘이 300m 넘게 어긋난 95곳 중 ① 장소 ID 가 이름 · 주소 검색과 맞고 `geo` 만 어긋난 53곳 → `geo` 를 장소 ID 위치로 ② 저장된 장소 ID 가 다른 도시 · 다른 가게를 가리키던 6곳(`hoang-gia-spa-dalat` `la-belle-vie-spa-da-nang` `nail-mi-spa-nguyen-hue-sapa` `nana-spa-2-phu-quoc` `spa-like-phu-quoc` `sun-spa-phu-quoc`) → 다시 찾은 장소 ID 로 · 지금 값이 점검 때와 같을 때만 바꿈 · 백업 `settings.backup_u161` · **애매한 36곳은 손대지 않음**(둘 다 맞지 않거나 검색이 안 됨 · 대표님 확인 후 따로) · `common.js` `GPLACE_SKIP` 28곳은 이 정리와 별개로 유지(데이터를 고친 뒤 지우기) · 짧은 링크 · cid 링크 56곳은 아직 · universe161 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
+265. **다른 이름 한 줄 + alternateName** (12/28 대표님 요청 · `tools/share-build.py` `alias_names` `aka_names` · `tools/ml_strings.py` `aka` · `shop.js` `akaLine` · `i18n.js` `akaLbl` · `style.css` `.aka-line` · `?v=20261228n` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 관리자 검색 동의어 중 '보이기'를 켠 말에서 **사람이 실제로 부르는 이름 · 철자 변형만** 골라 업체 소개 아래 한 줄(한국어 '다른 이름' · 영어 'Also known as' · 10개 언어 라벨)과 JSON-LD `alternateName` 에 **같은 값**으로 내요 · 고르는 법: 보이기 말을 앞에서부터 읽다가 도시 · 동네 이름(`cities.js` 이름 + 미케 · 한시장 · 롯데마트 등)이나 '마사지 · 근처 · 공항 · 픽업' 같은 검색용 낱말이 나오면 거기서 멈춤 · 최대 3개 · 업체 이름과 같은 글자(공백 · 대소문자 · 악센트 무시)는 뺌 · 페이지 쪽 표시: 한국어 = 변형 + 영어 · 베트남어 이름 / 영어 · 다른 언어 = 로마자 변형 + 한국어 · 영어 이름 · 검색용 구절은 사이트 안 검색에만 쓰고 숨김 글자 · meta keywords 는 없음(원래도 없었음) · 한국어 정적 페이지의 '이렇게도 찾아요' 줄(`seo-hash`)은 이 줄로 바뀜 · 사이트 화면의 `#해시태그`(`hashOf`)는 그대로 · 시험: 47곳 JS · Python 결과 일치 · 실제 생성기로 페이지 984장 보이는 글 = alternateName 불일치 0 · 실제 브라우저 3곳 · 다음 단계: 서치콘솔 검색어와 동의어 맞춰 보는 관리자 표(계획 보고 대기)
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
