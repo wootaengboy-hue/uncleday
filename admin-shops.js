@@ -453,6 +453,8 @@ function openEditor(id, preset, opts = {}) {
         <div class="three">
           <label class="f"><span>세부 카테고리 <em>*</em> <small class="hint">사이트엔 ${esc(catGroup(s.cat).name.ko)}로 보여요</small></span><select data-k="cat">${CATEGORY_DETAIL.map(c => `<option value="${c.id}" ${c.id === s.cat ? "selected" : ""}>${c.icon} ${esc(c.name.ko)}</option>`).join("")}</select></label>
           <label class="f"><span>지역 <em>*</em></span><select data-k="city">${CITIES.map(c => `<option value="${c.id}" ${c.id === s.city ? "selected" : ""}>${esc(c.name.ko)}</option>`).join("")}</select></label>
+          <div class="f"><span>실제 지역 이름 <small class="hint">‘그 외 지역’을 고를 때만 · 손님 카드와 상세에 도시 이름 대신 보여요 (예: 붕따우 / Vung Tau / Vũng Tàu) · 영어 · 베트남어를 비우면 한국어가 보여요</small></span>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><input data-k="region.ko" placeholder="한국어" value="${esc((s.region || {}).ko || "")}"><input data-k="region.en" placeholder="English" value="${esc((s.region || {}).en || "")}"><input data-k="region.vi" placeholder="Tiếng Việt" value="${esc((s.region || {}).vi || "")}"></div></div>
           <label class="f"><span>아이디 (주소용) <em>*</em></span><input id="idIn" value="${esc(s.id)}" placeholder="예: dahan-spa"></label>
         </div>
         <div class="hint">아이디는 영어 소문자·숫자·- 만 써요. 업체 상세 주소에 쓰여서, 한 번 정하면 되도록 바꾸지 마세요.</div>
@@ -1055,7 +1057,7 @@ const COLS = [
   ["verified", "입점확인(Y/N)"], ["tags.ko", "태그(한국어)"], ["tags.en", "태그(영어)"], ["tags.vi", "태그(베트남어)"],
   ["desc.ko", "소개(한국어)"], ["desc.en", "소개(영어)"], ["desc.vi", "소개(베트남어)"], ["recommend.ko", "추천대상(한국어)"], ["recommend.en", "추천대상(영어)"], ["recommend.vi", "추천대상(베트남어)"],
   ["notice.ko", "방문전참고(한국어)"], ["notice.en", "방문전참고(영어)"], ["notice.vi", "방문전참고(베트남어)"],
-  ["address.ko", "주소(한국어)"], ["address.en", "주소(영어)"], ["address.vi", "주소(베트남어)"], ["map", "지도링크"], ["geo", "좌표(위도,경도)"],
+  ["region.ko", "지역이름(한국어)"], ["region.en", "지역이름(영어)"], ["region.vi", "지역이름(베트남어)"], ["address.ko", "주소(한국어)"], ["address.en", "주소(영어)"], ["address.vi", "주소(베트남어)"], ["map", "지도링크"], ["geo", "좌표(위도,경도)"],
   ["open", "여는시간"], ["close", "닫는시간"], ["lastBook", "마지막예약시간"], ["closed", "휴무요일"], ["staffLangs", "응대언어"],
   ["rating", "평점"], ["reviews", "후기수"], ["menu", "메뉴"], ["review", "확인필요(;로 구분)"],
   ["feat.pickup", "픽업·송영(Y/N)"], ["feat.card", "카드결제(Y/N)"], ["feat.couple", "커플룸(Y/N)"], ["feat.shower", "샤워(Y/N)"], ["feat.kids", "어린이(Y/N)"], ["feat.pregnant", "임산부(Y/N)"],
@@ -1143,6 +1145,7 @@ function rowToShop(obj, line, errs) {
   if (!s.notice.ko && !s.notice.en && !s.notice.vi) delete s.notice;
   s.name.vi = g("name.vi");
   s.map = g("map"); s.img = g("img");
+  { const r = { ko: g("region.ko"), en: g("region.en"), vi: g("region.vi") }; if (r.ko || r.en || r.vi) s.region = r; else delete s.region; }   // 그 외 지역의 실제 지역 이름
   if (s.img && isGoogleImg(s.img)) { errs.push(`${line}번째 줄 (${s.name.ko}): 구글 사진은 썸네일로 쓸 수 없어서 비웠어요 (구글 약관).`); s.img = ""; }
   { const m = g("geo").match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/); if (m) s.geo = [+m[1], +m[2]]; }
   const tm = v => { const m = v.match(/^(\d{1,2}):?(\d{2})$/); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };

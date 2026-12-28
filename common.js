@@ -277,7 +277,9 @@ function drawCommon() {
 const cityName = id => tx((CITIES.find(c => c.id === id) || {}).name || "");
 // 🏙️ 도시 상태 (cities.js): active=보임 · coming=칩에 '준비 중' · hidden=칩에서 숨김 · auto 인 coming 은 공개 업체가 1곳 생기면 저절로 active
 const cityShopN = id => (typeof SHOPS !== "undefined" ? SHOPS : []).filter(s => s.city === id && s.published !== false && !s._hidden).length;
-const cityState = id => { const c = CITIES.find(x => x.id === id); if (!c || c.status === "hidden") return "hidden"; if (c.status === "active") return "active"; return c.auto && cityShopN(id) > 0 ? "active" : "coming"; };
+const cityState = id => { const c = CITIES.find(x => x.id === id); if (!c || c.status === "hidden") return "hidden"; if (c.status === "active") return "active"; if (c.hideEmpty && cityShopN(id) === 0) return "hidden"; return c.auto && cityShopN(id) > 0 ? "active" : "coming"; };
+// '그 외 지역'(other) 업체는 카드에 실제 지역 이름(shop.region · ko/en/vi)을 보여줘요 · 없으면 '그 외 지역'
+const shopCity = s => (s.city === "other" && s.region && tx(s.region)) || cityName(s.city);
 const shownCities = () => CITIES.filter(c => cityState(c.id) !== "hidden");
 // 칩 · 드롭다운 순서: 열려 있는(active) 도시 먼저 · 준비 중(coming)은 뒤에 (각각 cities.js 순서)
 const cityOrder = () => { const l = shownCities(); return [...l.filter(c => cityState(c.id) === "active"), ...l.filter(c => cityState(c.id) === "coming")]; };

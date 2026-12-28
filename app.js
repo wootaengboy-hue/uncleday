@@ -198,7 +198,7 @@ function drawShops() {
     return `<a class="shop ${s.best ? "is-best" : ""}${isPick(s) ? " is-pick" : ""}${extra ? " more-hide" : ""}" href="${shopLink(s.id)}"><div class="shop-media">${img}${s.best ? `<span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</div><div class="info">
       ${hidBadge(s)}${pickBadge(s)}<b>${tx(s.name)}</b>
       ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${s.reviews})</small></div>` : ""}
-      <div class="meta">${hasAddr(s) ? `${state.from && s.geo ? `<b class="dist">📍 ${distText(distKm(state.from, s.geo))}</b> · ` : ""}${cityName(s.city)}` : `${cityName(s.city)} · ${tx((catDetail(s.cat) || catGroup(s.cat)).name)}`}</div>
+      <div class="meta">${hasAddr(s) ? `${state.from && s.geo ? `<b class="dist">📍 ${distText(distKm(state.from, s.geo))}</b> · ` : ""}${shopCity(s)}` : `${cityName(s.city)} · ${tx((catDetail(s.cat) || catGroup(s.cat)).name)}`}</div>
       ${cardPrice(s)}
       <div class="card-badges">${openBadge(s)}${pmBadge(s)}${ocBadge(s)}${ptsBadge(s)}</div>
       <div class="tags card-tags">${s.tags.slice(0, CARD_TAGS).map(t => `<span class="tag">${tx(t)}</span>`).join("")}${s.tags.length > CARD_TAGS ? `<span class="tag tag-more" aria-hidden="true">+${s.tags.length - CARD_TAGS}</span>` : ""}</div>

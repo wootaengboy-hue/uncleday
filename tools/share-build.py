@@ -1355,7 +1355,7 @@ def phrase_page(asked):
 
 hubs = [c["id"] for c in d["cities"] if any(x.get("city") == c["id"] for x in live)]
 # 🏙️ 도시 상태: hidden · coming(auto 아님)은 소개 글에 안 올려요 · auto 인 coming 은 공개 업체가 있으니 active 로 셈
-def _city_on(c): return c.get("status", "active") == "active" or (c.get("status") == "coming" and bool(c.get("auto")))
+def _city_on(c): return not c.get("noText") and (c.get("status", "active") == "active" or (c.get("status") == "coming" and bool(c.get("auto"))))
 TEXT_OK = {c["id"] for c in d["cities"] if c["id"] in hubs and _city_on(c)}
 # 업체가 minIndexShops 곳보다 적거나 열려 있지 않은 도시는 도시 페이지를 검색에 안 내보내요 (noindex · 사이트맵에서 뺌 · 페이지 · 링크는 그대로)
 THIN = {c["id"] for c in d["cities"] if c["id"] in hubs and (not _city_on(c) or sum(1 for x in live if x.get("city") == c["id"]) < c.get("minIndexShops", 3))}

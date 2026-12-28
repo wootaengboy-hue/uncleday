@@ -64,7 +64,7 @@ const UDMAP = (() => {
   }
   function nearCity(p) {                  // 60km 안에 있는 도시
     // 지금 열려 있는(active) 도시 중, 그 도시의 거리(radiusKm · 기본 60km) 안에서 가장 가까운 곳
-    return CITIES.filter(c => cityState(c.id) === "active").map(c => [c.id, distKm(p, CENTER[c.id]), c.radiusKm || 60]).filter(x => x[1] <= x[2]).sort((a, b) => a[1] - b[1]).map(x => x[0])[0] || "";
+    return CITIES.filter(c => cityState(c.id) === "active" && !c.noNear).map(c => [c.id, distKm(p, CENTER[c.id]), c.radiusKm || 60]).filter(x => x[1] <= x[2]).sort((a, b) => a[1] - b[1]).map(x => x[0])[0] || "";
   }
 
   // ---------- 카드 (여기에 적은 칸만 나와요)
@@ -85,7 +85,7 @@ const UDMAP = (() => {
       <div class="mc-top"><div class="shop-media">${img}</div></div>
       <div class="mc-info">${hidBadge(s)}${pickBadge(s)}<b>${esc(tx(s.name))}</b>
         ${s.best ? `<span class="mc-cert">✦ ${esc(ui("certBadge"))}</span>` : ""}
-        <div class="mc-line"><div class="meta">${hasAddr(s) || cityFirst ? `${cityFirst ? `${esc(cityName(s.city))} · ${dist}${esc(tx(cat.name))}` : `${dist}${esc(tx(cat.name))} · ${esc(cityName(s.city))}`}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(cityName(s.city))} · ${esc(tx(cat.name))}`}</div>
+        <div class="mc-line"><div class="meta">${hasAddr(s) || cityFirst ? `${cityFirst ? `${esc(shopCity(s))} · ${dist}${esc(tx(cat.name))}` : `${dist}${esc(tx(cat.name))} · ${esc(shopCity(s))}`}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(shopCity(s))} · ${esc(tx(cat.name))}`}</div>
           ${cardPrice(s)}</div>
         ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${+s.reviews || 0})</small></div>` : ""}
       </div>${ARROW}</a>`;

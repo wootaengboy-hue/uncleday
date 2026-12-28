@@ -312,7 +312,7 @@ if (!shop) {
     ${img}
     <div class="head">
       <div class="chips"><span class="tag cat-tag">${cat ? cat.icon + " " + tx(cat.name) : ""}</span>
-        <span class="tag">📍 ${cityName(shop.city)}</span>
+        <span class="tag">📍 ${shopCity(shop)}</span>
         ${shop.rating ? `<span class="tag">⭐ ${shop.rating} (${shop.reviews})</span>` : ""}
         ${openBadge(shop)}${pmBadge(shop)}${ocBadge(shop)}${ptsBadge(shop)}<span id="spdBadge"></span>
         <button type="button" class="tag share-btn" id="shareBtn">🔗 ${ui("shareBtn")}</button></div>
@@ -376,7 +376,7 @@ if (!shop) {
     ${pending ? `<div class="done pend-ask"><h2>${ui("book")}</h2><p>${ui("askNote2")}</p><a class="btn big-btn" href="${SITE.kakao}" target="_blank" rel="noopener" data-chat>💬 ${ui("ctaAskFull")}</a></div>` : ""}
 
     ${similar.length ? `<h2>${ui("similar")}</h2>
-    <div class="sim">${similar.map(s => `<a class="sim-item" href="${shopLink(s.id)}"><b>${tx(s.name)}</b><small>${cityName(s.city)} · ${s.tags.slice(0, 2).map(t => tx(t)).join(", ")}</small></a>`).join("")}</div>` : ""}
+    <div class="sim">${similar.map(s => `<a class="sim-item" href="${shopLink(s.id)}"><b>${tx(s.name)}</b><small>${shopCity(s)} · ${s.tags.slice(0, 2).map(t => tx(t)).join(", ")}</small></a>`).join("")}</div>` : ""}
 
     <h2 id="bookTitle" ${pending ? "hidden" : ""}>${ui("book")}</h2>
     <p class="find-hint" ${pending ? "hidden" : ""}>${ui("vAlready")} <a href="booking.html">🔎 ${ui("vFind")}</a></p>
