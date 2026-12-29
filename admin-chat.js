@@ -196,12 +196,16 @@ function chatVV() {
   if (CHAT_VV || !window.visualViewport) return; CHAT_VV = true;
   const set = () => { const v = visualViewport, r = document.documentElement.style; r.setProperty("--vvh", Math.round(v.height) + "px"); r.setProperty("--vvt", Math.round(v.offsetTop) + "px"); };
   visualViewport.addEventListener("resize", set); visualViewport.addEventListener("scroll", set); set();
+  // 크롬 주소창이 다시 나타나거나 키보드 줄(제안 막대)이 바뀔 때 visualViewport 이벤트가 빠지는 기기가 있어서 (입력줄 아래에 빈 띠가 남음)
+  // 창 크기 변경 · 입력 중 0.3초마다도 다시 재요
+  window.addEventListener("resize", set); window.addEventListener("orientationchange", () => setTimeout(set, 300));
+  setInterval(() => { const m = document.getElementById("chatMain"); if (m && m.classList.contains("kb")) set(); }, 300);
 }
 // 📱 입력창에 글을 쓰는 동안(키보드가 올라온 동안)은 대화 영역을 가장 넓게: #chatMain 에 .kb 를 붙여 이메일 줄 · 답장 알림 줄을 숨겨요 (CSS · 900px 이하)
 //   입력줄의 다른 버튼(⚡ 😊 📎 보내기)으로 포커스가 옮겨 가도 form 안이면 그대로 두고, form 밖으로 나갈 때만 풀어요
 (() => {
   const kb = on => { const m = document.getElementById("chatMain"); if (m) m.classList.toggle("kb", on); };
-  document.addEventListener("focusin", e => { const t = e.target; if (t && t.classList && t.classList.contains("cm-ta") && matchMedia("(max-width:900px)").matches) kb(true); });
+  document.addEventListener("focusin", e => { const t = e.target; if (t && t.classList && t.classList.contains("cm-ta") && matchMedia("(max-width:900px)").matches) { kb(true); if (window.visualViewport) [100, 400, 900].forEach(ms => setTimeout(() => visualViewport.dispatchEvent(new Event("resize")), ms)); } });
   document.addEventListener("focusout", e => { const t = e.target; if (!t || !t.closest || !t.closest(".cm-form")) return; setTimeout(() => { const a = document.activeElement; if (!a || !a.closest || !a.closest(".cm-form")) kb(false); }, 200); });
 })();
 // 메시지 한 개를 그리기: 손님 글은 번역문(원문 보기), 내 글은 내가 쓴 원문(보낸 번역 보기)

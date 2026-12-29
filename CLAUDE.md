@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **483**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **484**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -424,6 +424,7 @@
 293. **방문 전 참고사항 · 방문 전 질문 손님 화면에서 숨기기 (A안)** (12/30 대표님 요청 · `data.js` `shop.js` `booking.js` `shop.html` `booking.html` `?v=20261230a`~`20261231b` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): `data.js` 맨 위 `const PREVISIT_ON = false;` 한 곳 · 업체 상세 '📌 방문 전 참고사항' 상자(`shop.js`)와 예약확인증의 '📋 방문 전 질문' 상자(`booking.js` `svCan`)가 이 값을 봄 · **다시 켜려면 `true` 로 바꿔 올리기** · 업체 데이터(`shops.data.notice` · `survey`) · 손님이 쓴 답(`booking_surveys`) · 관리자 편집 칸 · 사장님 화면 · 확정 채팅의 질문 줄(`chat_booking_msg`) · 방문 전날 자동 안내(`survey_remind` · cron `ud-survey-remind`)는 안 건드림(B안으로 끄려면 cron 만 멈추면 됨: `select cron.unschedule('ud-survey-remind');` · 되돌리기 `cron.schedule('ud-survey-remind','5 1 * * *','select public.survey_remind()')`) · SEO 자동 생성 페이지(`share-build.py`)에는 원래 방문 전 참고 · 질문이 안 들어가 영향 없음 · 방문 2시간 전 알림 · 방문 뒤 확인 질문은 별개라 그대로
 294. **관리자 채팅 키보드 화면 넓히기 · 한시장 지도 글자 가운데** (12/30 대표님 요청 · `admin-chat.js` `admin.html` `?v=20261230a` · `market.css` `hsj-map.js` `tools/market-build.py` V_CSS · V_JS `20261230a` + `travel/market/**` 5쪽 다시 만듦 · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): ① 900px 이하 관리자 채팅에서 글 입력칸을 누르면 `#chatMain` 에 `kb` 가 붙어 이메일 줄 · 번역 줄 · 정보 줄을 숨기고 머리글을 얇게(가로 화면 낮은 높이는 머리글도 숨김) · 답장 알림 줄은 휴대폰에서 [정보 ▾] 안으로 · 입력줄은 키보드 바로 위 · 시험(테스트 데이터): 360x780 키보드 때 대화 높이 288 → 375px · 390x844 326 → 413px · 가로 화면 20 → 120px · 실제 휴대폰 키보드는 못 봄(`--vvh` 를 줄여 흉내) ② 한시장 지도: 도착 말풍선 글자가 5.5px 아래로 치우치던 것(`hsj-map.js` text y −27) · 단계 상자(`.hs-steps li`)는 flex 가운데 맞춤 · 안내 상자(`.hs-cap`) 위아래 여백 8 · 6 · 글자 먼지 잰 값 차이 ±1px 안
 295. **대시보드 채팅 나라별: 손님 글 없는 대화 따로 표시** (12/30 대표님 '진행' · `admin.js` `drawCty` `?v=20261231j` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 손님(`sender='guest'`) 글이 하나도 없는 대화(예약 확정 자동 안내만 있는 방 등)는 나라 집계 · 총 건수에서 빼고 윗줄 '🤖 손님 글 없이 자동 안내만 있는 대화 N건'(누르면 목록 · 나라 바꾸기 가능)으로 따로 보여요 · 글 조회가 실패하면 예전처럼 전부 세요 · 판정 기준(지정 → 연락처 국가번호 → 브라우저 언어 → 시간대)은 그대로 · 베트남 안에 있는 외국인이 '베트남'으로 잡히는 문제(B안) · 글 언어로 판정(C안)은 안 함
+296. **관리자 채팅 키보드 위 빈 띠 고침** (12/31 대표님 폰 캡처 · `admin-chat.js` `?v=20261231a` · `admin.html` viewport `interactive-widget=resizes-content` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 294번 뒤 실제 폰에서 입력줄 아래에 약 50px 빈 띠가 남음 → 대화창 높이(`--vvh`)가 옛 값으로 굳은 것으로 추정(크롬 주소창 · 키보드 제안 줄이 바뀔 때 visualViewport 이벤트 누락) · 창 resize · 입력 중 0.3초마다 · 입력칸 누른 뒤 100/400/900ms 에 다시 잼 · 시뮬레이션은 통과(빈 띠 0)지만 원인은 추정이라 **대표님 폰에서 다시 확인 필요** · 그래도 남으면 폰 기종 · 키보드 · 크롬/삼성 인터넷 알려 주기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
