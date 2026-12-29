@@ -58,10 +58,16 @@ jobs:
           A=""; case "$K" in eyJ*) A="Authorization: Bearer $K";; esac
           curl -s -m 30 -X POST "$U/rest/v1/rpc/survey_remind" -H "apikey: $K" ${A:+-H "$A"} -H "Content-Type: application/json" -d '{}' || true; echo
       - name: 미입점 업체 공개 지도 정보 (오픈스트리트맵, 일주일에 한 번)
+        timeout-minutes: 8
+        continue-on-error: true
         run: python3 tools/osm-fetch.py || echo "OSM 건너뜀"
       - name: 여행자 정보 · ATM 위치 (오픈스트리트맵, 일주일에 한 번 · 실패하면 지난 자료 그대로)
+        timeout-minutes: 8
+        continue-on-error: true
         run: python3 tools/atm-fetch.py || echo "ATM 건너뜀"
       - name: 💱 환율 (하루 한 번 · 키 없음 · 실패하면 지난 값 그대로)
+        timeout-minutes: 3
+        continue-on-error: true
         run: python3 tools/fx-fetch.py || echo "환율 건너뜀"
       - name: 미리보기 만들기
         run: |
