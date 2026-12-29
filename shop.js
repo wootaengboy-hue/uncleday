@@ -333,7 +333,7 @@ if (!shop) {
     <p class="go-row">${mapHref(shop) ? `<a class="map-link" href="${mapHref(shop)}" target="_blank" rel="noopener">🗺️ ${ui("map")}</a>` : ""}</p>
     ${rideRow(shop)}
     ${travelOn() ? `<p class="near-atm"><a href="/travel/atm/">🏧 ${ui("travelNear")}</a></p>` : ""}
-    ${PREVISIT_ON && tx(shop.notice) && tx(shop.notice).trim() ? `<div class="vn-box"><b>📌 ${ui("visitNote")}</b>${window.mdLooks && mdLooks(tx(shop.notice)) ? `<div class="md">${mdLite(tx(shop.notice))}</div>` : (L => L.length > 1 ? `<ul>${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div>${esc(L[0] || "")}</div>`)(tx(shop.notice).split("\n").map(x => x.trim()).filter(Boolean))}</div>` : ""}
+    ${tx(shop.notice) && tx(shop.notice).trim() ? `<div class="vn-box"><b>📌 ${ui("visitNote")}</b>${window.mdLooks && mdLooks(tx(shop.notice)) ? `<div class="md">${mdLite(tx(shop.notice))}</div>` : (L => L.length > 1 ? `<ul>${L.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div>${esc(L[0] || "")}</div>`)(tx(shop.notice).split("\n").map(x => x.trim()).filter(Boolean))}</div>` : ""}
     <div id="gBox"></div>
     ${guideBar(shop.city, "in-shop")}
     <div id="shopGal"></div>
