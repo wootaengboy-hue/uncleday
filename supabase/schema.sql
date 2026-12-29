@@ -21061,3 +21061,146 @@ end $$;
 --     if seen then update chat_threads set guest_seen_at = now() where id = th.id; v := v || jsonb_build_object('unread', 0); end if;
 --     return v;
 --   end $$;
+
+-- ===== universe179 =====
+-- universe179: 업체별 '사이트 예약 받기' 끄기 — 서버 쪽 거절 (create_booking 한 줄 추가)
+--  · 업체 편집의 '사이트 예약 받기'를 끄면 shops.data.bookOff = true (칸이 없으면 켜짐 · 기존 업체는 그대로)
+--  · 꺼진 업체로 예약 요청이 오면 'BOOK_OFF' 로 시작하는 오류로 거절해요 (화면이 상담 안내로 바꿔 줘요)
+--  · 관리자가 직접 만드는 예약 · 예약 확정은 create_booking 을 쓰지 않아서 그대로 가능해요 · 이미 접수된 예약은 영향 없음
+--  · 표 · 데이터는 안 바뀌고 함수 하나만 다시 정의해요 (universe125 의 정의 + 위 한 줄) · 두 번 실행해도 같음 · 연락처 · 개인정보 없음
+-- 되돌리기: supabase/universe125.sql 의 create_booking 정의를 다시 실행
+
+-- 예약 접수: 사람마다 다른 메뉴 (items) · 없으면 예전 menu · people
+create or replace function public.create_booking(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  s shops; sp shop_private; m jsonb; i int; ppl int; c text; b bookings;
+  vd date; nm text; ct text; cp text; pr jsonb; up bigint; tm text;
+  x jsonb; k int; q int; ks int[] := '{}'; qs int[] := '{}'; n int; j int;
+  its jsonb := '[]'::jsonb; lp bigint := 0; lp_null boolean := false; mx int := 0; pr1 jsonb;
+  mname text; first_name text; menu_text text; unit_one bigint; mn int;
+begin
+  perform set_config('app.actor', '손님', true);
+  select * into s from shops where id = p ->> 'shop_id' and published;
+  if not found then raise exception '업체를 찾을 수 없어요'; end if;
+  if coalesce(s.data ->> 'bookOff', 'false') = 'true' then raise exception 'BOOK_OFF: 이 업체는 상담 후 예약이 확정돼요'; end if;   -- universe179: 관리자가 '사이트 예약 받기'를 끈 업체는 서버도 거절해요
+  vd := (p ->> 'date')::date;
+  tm := left(p ->> 'time', 5);
+  nm := left(trim(coalesce(p ->> 'name', '')), 60);
+  ct := left(trim(coalesce(p ->> 'contact', '')), 80);
+  cp := nullif(upper(left(regexp_replace(coalesce(p ->> 'coupon', ''), '[^A-Za-z0-9-]', '', 'g'), 30)), '');
+  if vd is null or vd < (now() at time zone 'Asia/Ho_Chi_Minh')::date or vd > (now() at time zone 'Asia/Ho_Chi_Minh')::date + 365 then
+    raise exception '날짜를 확인해 주세요';
+  end if;
+  if nm = '' or ct = '' then raise exception '이름과 연락처를 적어 주세요'; end if;
+  if (select count(*) from bookings where contact = ct and created_at > now() - interval '1 hour') >= 5
+     or (select count(*) from bookings where source = 'web' and created_at > now() - interval '1 minute') >= 20 then
+    raise exception '잠시 후 다시 시도해 주세요';
+  end if;
+  -- 메뉴 줄 모으기: items 가 있으면 번호별 인원으로 묶고 · 없으면 예전 menu · people 한 줄
+  if jsonb_typeof(p -> 'items') = 'array' and jsonb_array_length(p -> 'items') > 0 then
+    if jsonb_array_length(p -> 'items') > 12 then raise exception '메뉴를 확인해 주세요'; end if;
+    for x in select * from jsonb_array_elements(p -> 'items') loop
+      if coalesce(x ->> 'menu', '') !~ '^[0-9]{1,3}$' or coalesce(x ->> 'qty', '1') !~ '^[0-9]{1,2}$' then raise exception '메뉴를 확인해 주세요'; end if;
+      k := (x ->> 'menu')::int; q := coalesce((x ->> 'qty')::int, 1);
+      if q < 1 then raise exception '인원을 확인해 주세요'; end if;
+      j := array_position(ks, k);
+      if j is null then ks := ks || k; qs := qs || q; else qs[j] := qs[j] + q; end if;
+    end loop;
+    ppl := (select coalesce(sum(v), 0) from unnest(qs) v);
+    if ppl < 1 or ppl > 10 then raise exception '인원을 확인해 주세요'; end if;
+  else
+    ks := array[coalesce((p ->> 'menu')::int, 0)];
+    ppl := greatest(1, least(10, coalesce((p ->> 'people')::int, 1)));
+    qs := array[ppl];
+  end if;
+  select * into sp from shop_private where shop_id = s.id;
+  n := array_length(ks, 1);
+  for j in 1..n loop
+    i := ks[j]; q := qs[j];
+    m := s.data -> 'menu' -> i;
+    if m is null then raise exception '메뉴를 찾을 수 없어요'; end if;
+    pr := promo_pick(s.data -> 'promos', i, vd, (m ->> 'price')::bigint, ppl, tm);   -- 인원 · 시간 조건 할인 (합계 인원 기준)
+    up := coalesce((pr ->> 'price')::bigint, (m ->> 'price')::bigint);
+    if pr1 is null and pr is not null then pr1 := pr; end if;
+    if up is null then lp_null := true; else lp := lp + up * q; end if;
+    mn := nullif(m ->> 'min', '')::int;
+    if coalesce(mn, 0) > mx then mx := mn; end if;
+    if j = 1 then first_name := m -> 'name' ->> 'ko'; unit_one := up; end if;
+    its := its || jsonb_build_array(jsonb_build_object('menu', m -> 'name' ->> 'ko', 'nm', m -> 'name', 'min', mn, 'price', up, 'qty', q));
+  end loop;
+  menu_text := case when n = 1 then first_name else first_name || ' 외 ' || (n - 1) || '종' end;
+  c := new_booking_code();
+  insert into bookings (code, shop_id, shop_name, menu_name, menu_min, unit_price, people, list_price, items,
+                        visit_date, visit_time, customer_name, contact, note, lang, source, commission_rate, marketing_ok, coupon_code, promo)
+  values (c, s.id, s.data -> 'name' ->> 'ko', menu_text, case when mx > 0 then mx else (s.data -> 'menu' -> ks[1] ->> 'min')::int end,
+          case when n = 1 then unit_one end, ppl, case when lp_null then null else lp end,
+          case when n > 1 then its end,
+          vd, tm, nm, ct, left(p ->> 'note', 500),
+          left(coalesce(p ->> 'lang', 'ko'), 2), 'web', coalesce(sp.commission_rate, 0),
+          coalesce((p ->> 'marketing')::boolean, false), cp, pr1)
+  returning * into b;
+  return jsonb_build_object('code', b.code, 'token', b.customer_token);
+end $$;
+revoke all on function public.create_booking(jsonb) from public;
+grant execute on function public.create_booking(jsonb) to anon, authenticated;
+
+-- ===== universe180 =====
+-- universe180: 관리자 업체 목록에 '💬 사이트 예약 꺼짐' 거르기 + 줄마다 bookOff 표시 (shops_page 다시 정의)
+-- 하는 일: shops_page 의 상태 거르기에 p_status = 'bookoff' (shops.data.bookOff = true 인 업체) 와 줄마다 'bookOff' 칸을 더해요
+--          나머지는 universe153 과 똑같아요 · 표 · 값은 안 바꾸고 읽기 전용 함수라 백업이 필요 없어요 · 두 번 실행해도 같아요
+-- 순서: universe179 실행 → 이 파일 실행 (이 SQL 을 안 돌려도 목록은 그대로 보이고 '사이트 예약 꺼짐' 거르기만 서버 쪽에서 안 먹어요)
+-- 되돌리기: universe153.sql 의 shops_page 정의(32~81줄)를 다시 실행
+
+create or replace function public.shops_page(
+  p_q text default null, p_city text default null, p_cat text default null, p_status text default null,
+  p_sort text default 'sort', p_limit int default 20, p_offset int default 0, p_gaps text default null) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare lim int := least(greatest(coalesce(p_limit, 20), 1), 100); off int := greatest(coalesce(p_offset, 0), 0);
+  q text := lower(btrim(coalesce(p_q, ''))); pat text; total bigint; rows jsonb; st jsonb; gaps_j jsonb;
+  want text[] := coalesce((select array_agg(btrim(w)) from unnest(string_to_array(lower(coalesce(p_gaps, '')), ',')) w where btrim(w) <> ''), '{}');
+begin
+  if not public.is_staff() then raise exception 'denied'; end if;
+  pat := '%' || replace(replace(replace(q, '\', '\\'), '%', '\%'), '_', '\_') || '%';
+  with f0 as (
+    select s.id, s.sort, s.published, s.data, coalesce(sp.commission_rate, 0) as rate, public.shop_gaps(s.data) as gp
+    from shops s left join shop_private sp on sp.shop_id = s.id
+    where (coalesce(p_city, '') = '' or s.data ->> 'city' = p_city)
+      and (coalesce(p_cat, '') = '' or s.data ->> 'cat' = p_cat)
+      and (q = '' or lower(s.id || ' ' || (s.data -> 'name')::text || ' ' || coalesce((s.data -> 'tags')::text, '')) like pat)
+      and (coalesce(p_status, '') = ''
+        or (p_status = 'review' and jsonb_typeof(s.data -> 'review') = 'array' and jsonb_array_length(s.data -> 'review') > 0)
+        or (p_status = 'hidden' and s.published = false)
+        or (p_status = 'bookoff' and s.data ->> 'bookOff' = 'true')
+        or (p_status = 'norate' and coalesce(sp.commission_rate, 0) = 0)
+        or (p_status = 'ok' and (s.data -> 'verified') is distinct from 'false'::jsonb)
+        or (p_status = 'wait' and (s.data -> 'verified') is not distinct from 'false'::jsonb))
+  ), f as (select * from f0 where want <@ gp), c as (select count(*) as n from f),
+  pg0 as (
+    select f.*, row_number() over (order by case p_sort when 'name' then coalesce(data -> 'name' ->> 'ko', data -> 'name' ->> 'en', id) end,
+             case p_sort when 'city' then data ->> 'city' end, case p_sort when 'cat' then data ->> 'cat' end,
+             case p_sort when 'rate' then rate end desc nulls last, sort, id) as rn from f),
+  pg as (select * from pg0 where rn > off and rn <= off + lim)
+  select (select n from c), (select jsonb_build_object(
+      'hours', count(*) filter (where 'hours' = any(gp)), 'langs', count(*) filter (where 'langs' = any(gp)), 'geo', count(*) filter (where 'geo' = any(gp)),
+      'menu', count(*) filter (where 'menu' = any(gp)), 'price', count(*) filter (where 'price' = any(gp)), 'addr', count(*) filter (where 'addr' = any(gp)),
+      'feat', count(*) filter (where 'feat' = any(gp))) from f), coalesce(jsonb_agg(jsonb_build_object(
+      'id', pg.id, 'published', pg.published, 'rate', pg.rate, 'name', pg.data -> 'name', 'cat', pg.data ->> 'cat', 'city', pg.data ->> 'city',
+      'img', pg.data ->> 'img', 'imgPos', pg.data ->> 'imgPos', 'best', coalesce((pg.data ->> 'best')::boolean, false),
+      'verified', (pg.data -> 'verified') is distinct from 'false'::jsonb,
+      'bookOff', (pg.data ->> 'bookOff') = 'true',
+      'hasGeo', pg.data -> 'geo' is not null and pg.data -> 'geo' <> 'null'::jsonb, 'geoApprox', coalesce((pg.data ->> 'geoApprox')::boolean, false),
+      'review', case when jsonb_typeof(pg.data -> 'review') = 'array' then pg.data -> 'review' else '[]'::jsonb end,
+      'checks', coalesce(pg.data -> 'checks', '{}'::jsonb),
+      'gaps', to_jsonb(pg.gp),
+      'low', (select coalesce(jsonb_agg(jsonb_build_object('n', coalesce(m -> 'name' ->> 'ko', m -> 'name' ->> 'en', ''), 'p', (m ->> 'price')::numeric)), '[]'::jsonb)
+              from jsonb_array_elements(case when jsonb_typeof(pg.data -> 'menu') = 'array' then pg.data -> 'menu' else '[]'::jsonb end) m
+              where (m ->> 'price') ~ '^[0-9]+(\.[0-9]+)?$' and (m ->> 'price')::numeric > 0 and (m ->> 'price')::numeric < 10000)
+    ) order by pg.rn), '[]'::jsonb) into total, gaps_j, rows from pg;
+  -- 칩 숫자(gaps_j): 지금 보이는 목록(도시 · 분야 · 상태 · 검색어 + 켜 둔 칩) 안에서 그 정보가 비어 있는 업체 수 → 칩을 더 켜면 남는 수
+  select jsonb_build_object('all', count(*), 'ok', count(*) filter (where (data -> 'verified') is distinct from 'false'::jsonb),
+    'review', count(*) filter (where jsonb_typeof(data -> 'review') = 'array' and jsonb_array_length(data -> 'review') > 0), 'gaps', gaps_j) into st from shops;
+  return jsonb_build_object('total', total, 'rows', rows, 'stats', st, 'limit', lim, 'offset', off);
+end $$;
+revoke all on function public.shops_page(text, text, text, text, text, int, int, text) from public, anon;
+grant execute on function public.shops_page(text, text, text, text, text, int, int, text) to authenticated;

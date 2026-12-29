@@ -78,7 +78,7 @@ function syncRep(s) {
 let SHOPS_LITE = false;   // 아직 채우지 않은 업체가 하나라도 있으면 true
 const LITE_SET = new Set();   // 아직 채우지 않은 업체 id
 const isLiteShop = id => LITE_SET.has(id);
-const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified", "feat", "rep", "pick", "rank", "contracted", "lastBook", "lastBookWd"];
+const LITE_KEYS = ["best", "cat", "city", "close", "closed", "geo", "gplace", "hours", "img", "imgPos", "name", "open", "rating", "reviews", "secOrder", "staffLangs", "verified", "bookOff", "feat", "rep", "pick", "rank", "contracted", "lastBook", "lastBookWd"];
 const HEAVY = { menu: () => [], tags: () => [], desc: () => ({}), recommend: () => ({}), address: () => ({}), notice: () => ({}), map: () => "", menuImgs: () => [], extras: () => undefined, survey: () => undefined, promos: () => undefined, aliases: () => undefined, review: () => undefined, checks: () => undefined, geoApprox: () => undefined };
 function markLite(o) {
   LITE_SET.add(o.id);
@@ -217,14 +217,14 @@ function clientPage(f) {
   };
   const list = shops.filter(s =>
     (!f.city || s.city === f.city) && (!f.cat || s.cat === f.cat) &&
-    (!f.st || (f.st === "review" ? needsReview(s) : f.st === "hidden" ? !isPub(s) : f.st === "norate" ? !rateOf(s.id) : (f.st === "ok") === isOk(s))) &&
+    (!f.st || (f.st === "bookoff" ? s.bookOff === true : f.st === "review" ? needsReview(s) : f.st === "hidden" ? !isPub(s) : f.st === "norate" ? !rateOf(s.id) : (f.st === "ok") === isOk(s))) &&
     (!q || (s.id + JSON.stringify(s.name) + JSON.stringify(s.tags)).toLowerCase().includes(q)));
   if (f.gaps && f.gaps.length) { const keep = list.filter(s => { const g = shopGaps(s); return f.gaps.every(k => g.includes(k)); }); list.length = 0; list.push(...keep); }
   const gc = Object.fromEntries(GAP_KEYS.map(([k]) => [k, 0])); list.forEach(s => shopGaps(s).forEach(k => gc[k]++));   // 칩 숫자: 지금 보이는 목록 안에서 센 값
   if (by[f.sort]) list.sort(by[f.sort]);
   const ok = shops.filter(isOk).length;
   const rows = list.slice(f.offset, f.offset + f.limit).map(s => ({
-    id: s.id, published: isPub(s), rate: rateOf(s.id) || 0, name: s.name, cat: s.cat, city: s.city, img: s.img, imgPos: s.imgPos, best: !!s.best, pick: !!s.pick, contracted: !!s.contracted, verified: s.verified,
+    id: s.id, published: isPub(s), rate: rateOf(s.id) || 0, name: s.name, cat: s.cat, city: s.city, img: s.img, imgPos: s.imgPos, best: !!s.best, pick: !!s.pick, contracted: !!s.contracted, verified: s.verified, bookOff: s.bookOff === true,
     hasGeo: !!s.geo, geoApprox: !!s.geoApprox, review: s.review || [], checks: s.checks || {}, gaps: shopGaps(s),
     low: (s.menu || []).filter(m => m.price > 0 && m.price < 10000).map(m => ({ n: (m.name && (m.name.ko || m.name.en)) || "", p: m.price }))
   }));
@@ -234,7 +234,7 @@ function shopRowHtml(r) {
   const c = catOf(r.cat), ok = r.verified !== false, pub = r.published !== false, rv = r.review || [], low = r.low || [], ck = chkCount(r);
   return `<div class="row">
       <div class="thumb">${r.img ? `<img src="${esc(thumbSrc(r))}" data-full="${esc(imgSrc(r.img))}" data-pos="${esc(r.imgPos || "50% 50%")}" alt="" width="52" height="40" loading="lazy" decoding="async">` : (c ? c.icon : "✨")}</div>
-      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(r.name) : r.name.ko || r.name.en) || "(이름 없음)")}${r.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${r.pick ? `<span class="badge best" style="background:#1F2A44;color:#F2D27A">⭐ 엉클 강추</span>` : ""}${rv.length ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${low.length ? `<span class="badge chk" title="${esc(low.map(m => m.n + " " + m.p).join(" · "))}">⚠ 가격 10,000동 미만 ${low.length}개</span>` : ""}${!pub ? `<span class="badge hid">사이트에서 숨김</span>` : ""}</b><small>${esc((r.name && r.name.en) || "")} · ${esc(r.id)}</small>${(() => { const g = (r.gaps || []).filter(k => k !== "feat" && GAP_NAME[k]); return g.length ? `<small class="gap-line" title="비어 있는 정보">없음 · ${g.map(k => esc(GAP_NAME[k])).join(" · ")}</small>` : ""; })()}${rv.length ? `<ul class="rv-list">${rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
+      <div class="nm"><b>${esc((typeof adminNm === "function" ? adminNm(r.name) : r.name.ko || r.name.en) || "(이름 없음)")}${r.best ? `<span class="badge best">✦ 엉클 인증</span>` : ""}${r.pick ? `<span class="badge best" style="background:#1F2A44;color:#F2D27A">⭐ 엉클 강추</span>` : ""}${rv.length ? `<span class="badge chk">⚠ 확인 필요</span>` : ""}${low.length ? `<span class="badge chk" title="${esc(low.map(m => m.n + " " + m.p).join(" · "))}">⚠ 가격 10,000동 미만 ${low.length}개</span>` : ""}${!pub ? `<span class="badge hid">사이트에서 숨김</span>` : ""}${r.bookOff ? `<span class="badge chk" title="손님이 사이트에서 바로 예약할 수 없고 상담으로 안내돼요">💬 사이트 예약 꺼짐</span>` : ""}</b><small>${esc((r.name && r.name.en) || "")} · ${esc(r.id)}</small>${(() => { const g = (r.gaps || []).filter(k => k !== "feat" && GAP_NAME[k]); return g.length ? `<small class="gap-line" title="비어 있는 정보">없음 · ${g.map(k => esc(GAP_NAME[k])).join(" · ")}</small>` : ""; })()}${rv.length ? `<ul class="rv-list">${rv.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>
       <span class="c-cat">${c ? c.icon + " " : ""}${esc(catName(r.cat))}</span>
       <span class="c-city">${esc(cityName(r.city))}</span>
       <span class="c-st">${ok ? `<span class="badge ok">입점 확인됨</span>` : `<span class="badge wait">정보 확인 중</span>`}${r.hasGeo && r.geoApprox ? `<br><small class="geo-apx">📍 대략 위치</small>` : !r.hasGeo ? `<br><small class="geo-apx">📍 좌표 없음</small>` : ""}<br><small class="chk-prog ${ck[0] === ck[1] ? "full" : ""}">확인 ${ck[0]}/${ck[1]}</small><br><small class="rate-tag ${r.rate ? "" : "none"}">수수료 ${r.rate ? r.rate + "%" : "미정"}</small></span>
@@ -393,6 +393,8 @@ function openEditor(id, preset, opts = {}) {
           <div><b>🏨 호텔 출장 가능</b><div class="hint">사장님께 <b>직접 확인한 경우에만</b> 켜요. 켜면 손님 화면에 '호텔 출장 가능' 표시가 붙고, '🏨 호텔 출장' 필터에 나와요. 출장 가격 · 지역은 메뉴나 소개 글에 적어 주세요.</div></div></label>
         <label class="switch ${isOk(s) ? "on" : ""}" id="vSw"><input type="checkbox" id="vChk" ${isOk(s) ? "checked" : ""}>
           <div><b>입점 확인 완료</b><div class="hint">켜면 손님 화면에서 "정보 확인 중" 표시가 사라지고, 영업시간과 메뉴가 있으면 예약 폼이 열려요.</div></div></label>
+        <label class="switch ${s.bookOff === true ? "" : "on"}" id="bkSw"><input type="checkbox" id="bkChk" ${s.bookOff === true ? "" : "checked"}>
+          <div><b>사이트 예약 받기</b><div class="hint">끄면 손님이 사이트에서 바로 예약할 수 없고 '상담 후 예약이 확정돼요'로 안내돼요. 메뉴 · 가격은 그대로 보여요. 관리자가 직접 만드는 예약 · 이미 있는 예약은 그대로예요.</div></div></label>
         <div class="f"><span>정보 확인 체크 <small style="font-weight:400;color:var(--sub)">업체에 직접 확인한 항목에 체크해요. 손님에게는 안 보여요.</small></span>
           <div class="checks" id="chkList">${CHK.map(([k, n]) => `<label><input type="checkbox" data-chk="${k}" ${(s.checks || {})[k] ? "checked" : ""}>${n}</label>`).join("")}</div>
           <div class="hint" id="chkSum"></div></div>
@@ -649,6 +651,7 @@ function openEditor(id, preset, opts = {}) {
   $("bChk").onchange = () => { if ($("bChk").checked) s.best = true; else delete s.best; $("bSw").classList.toggle("on", !!s.best); };
   shopSvDraw(s); shopPmDraw(s); shopExDraw(s);
   $("ocChk").onchange = () => { if ($("ocChk").checked) s.outcall = true; else delete s.outcall; $("ocSw").classList.toggle("on", !!s.outcall); };
+  $("bkChk").onchange = () => { if ($("bkChk").checked) delete s.bookOff; else s.bookOff = true; $("bkSw").classList.toggle("on", $("bkChk").checked); };
   $("vChk").onchange = () => { s.verified = $("vChk").checked; $("vSw").classList.toggle("on", s.verified); drawChk(); };
   $("chkList").querySelectorAll("[data-chk]").forEach(el => el.onchange = () => {
     s.checks = s.checks || {}; s.checks[el.dataset.chk] = el.checked; drawChk(); });
@@ -1054,7 +1057,7 @@ const COLS = [
   ["action", "action(C/U/D)"], ["id", "아이디"], ["published", "공개(Y/N)"], ["cat", "카테고리"], ["city", "지역"],
   ["name.ko", "업체명(한국어)"], ["name.en", "업체명(영어)"], ["name.vi", "업체명(베트남어)"],
   ["web", "홈페이지·참고링크"], ["fb", "페이스북"], ["img", "썸네일(사진주소)"],
-  ["verified", "입점확인(Y/N)"], ["tags.ko", "태그(한국어)"], ["tags.en", "태그(영어)"], ["tags.vi", "태그(베트남어)"],
+  ["verified", "입점확인(Y/N)"], ["bookOn", "사이트예약받기(Y/N)"], ["tags.ko", "태그(한국어)"], ["tags.en", "태그(영어)"], ["tags.vi", "태그(베트남어)"],
   ["desc.ko", "소개(한국어)"], ["desc.en", "소개(영어)"], ["desc.vi", "소개(베트남어)"], ["recommend.ko", "추천대상(한국어)"], ["recommend.en", "추천대상(영어)"], ["recommend.vi", "추천대상(베트남어)"],
   ["notice.ko", "방문전참고(한국어)"], ["notice.en", "방문전참고(영어)"], ["notice.vi", "방문전참고(베트남어)"],
   ["region.ko", "지역이름(한국어)"], ["region.en", "지역이름(영어)"], ["region.vi", "지역이름(베트남어)"], ["address.ko", "주소(한국어)"], ["address.en", "주소(영어)"], ["address.vi", "주소(베트남어)"], ["map", "지도링크"], ["geo", "좌표(위도,경도)"],
@@ -1069,7 +1072,7 @@ const CT_KEYS = ["kakao", "kakao_id", "whatsapp", "zalo", "line", "wechat", "ins
 const ctOK = () => !(typeof IS_FIELD === "function" && IS_FIELD());   // 현장 영업 직원은 연락처 칸을 못 보고 못 바꿔요
 const COL_ALIAS = { "사진주소": "img", "thumbnail": "img", "썸네일": "img", "action": "action", "productUrl": "web", "홈페이지": "web", "참고링크": "web" };
 // 한 칸이 바뀌면 업체 정보의 어느 부분을 바꾸나요 (U 고치기)
-const COL_FIELD = k => ({ verified: "verified", geo: "geo", open: "open", close: "close", closed: "closed", staffLangs: "staffLangs", rating: "rating", reviews: "reviews", menu: "menu", img: "img", review: "review", map: "map", cat: "cat", city: "city" }[k] || k.split(".")[0]);
+const COL_FIELD = k => ({ verified: "verified", bookOn: "bookOff", geo: "geo", open: "open", close: "close", closed: "closed", staffLangs: "staffLangs", rating: "rating", reviews: "reviews", menu: "menu", img: "img", review: "review", map: "map", cat: "cat", city: "city" }[k] || k.split(".")[0]);
 const BULK_SRC = {};   // 내보낼 때 홈페이지 · 페이스북 링크 (shop_sources)
 const csvCell = v => { v = String(v ?? ""); return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
 // 메뉴 한 칸: 카테고리 | 한국어 | 영어 | 베트남어 | 분 | 가격 | 설명  (메뉴끼리는 ;) — 예전 5칸 · 4칸 양식도 받아요
@@ -1084,6 +1087,7 @@ function rowVals(s) {
     case "cat": return catName(s.cat);
     case "city": return cityName(s.city);
     case "verified": return isOk(s) ? "Y" : "N";
+    case "bookOn": return s.bookOff === true ? "N" : "Y";
     case "tags.ko": return (s.tags || []).map(t => t.ko).join(", ");
     case "tags.en": return (s.tags || []).map(t => t.en).join(", ");
     case "tags.vi": return (s.tags || []).map(t => t.vi || "").join(", ");
@@ -1139,6 +1143,7 @@ function rowToShop(obj, line, errs) {
   if (!s.cat) { errs.push(`${line}번째 줄 (${s.name.ko}): 카테고리 "${g("cat")}"를 못 찾았어요.`); return null; }
   if (!s.city) { errs.push(`${line}번째 줄 (${s.name.ko}): 지역 "${g("city")}"를 못 찾았어요.`); return null; }
   s.verified = /^(y|yes|o|확인|true|1)$/i.test(g("verified"));
+  if (/^(n|no|x|꺼짐|끔|false|0)$/i.test(String(g("bookOn") || "").trim())) s.bookOff = true;   // 비어 있거나 Y 면 켜짐(키 없음)
   const tk = split(g("tags.ko")), te = split(g("tags.en")), tv = split(g("tags.vi"));
   s.tags = Array.from({ length: Math.max(tk.length, te.length) }, (_, i) => ({ ko: tk[i] || te[i] || "", en: te[i] || tk[i] || "", vi: tv[i] || "" }));
   ["desc", "recommend", "address", "notice"].forEach(k => s[k] = { ko: g(k + ".ko"), en: g(k + ".en"), vi: g(k + ".vi") });

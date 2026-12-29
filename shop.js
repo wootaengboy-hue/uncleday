@@ -258,7 +258,10 @@ if (!shop) {
   const staff = shop.staffLangs.length ? shop.staffLangs.map(l => ui("lang_" + l)).join(", ") : ui("tbd");
   const revs = (shop.userReviews || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const avg = revs.length ? (revs.reduce((t, r) => t + r.stars, 0) / revs.length).toFixed(1) : 0;
-  const pending = shop.verified === false || !shop.open || !shop.menu.length;   // 정보 미확인 → 예약 폼 대신 상담 버튼
+  const pendBase = shop.verified === false || !shop.open || !shop.menu.length;   // 정보 미확인 → 예약 폼 대신 상담 버튼
+  const bookOff = shop.bookOff === true && !pendBase;   // 관리자가 '사이트 예약 받기'를 끈 업체: 메뉴 · 가격은 그대로 보이고 예약 폼 대신 상담 (서버 create_booking 도 거절해요)
+  const pending = pendBase || bookOff;
+  const askBox = off => `<div class="done pend-ask"><h2>${ui("book")}</h2><p>${ui(off ? "bookOffNote" : "askNote2")}</p><a class="btn big-btn" href="${SITE.kakao}" target="_blank" rel="noopener" data-chat>💬 ${ui("ctaAskFull")}</a></div>`;
   // 이름이 같은 메뉴(시간만 다른 것)는 하나로 묶어 시간을 골라요 (저장은 시간별 한 줄씩)
   //  분류(m.sec · 예: 스파 / 네일)가 있으면 분류별 제목 아래로 모아요 · 설명(m.desc)은 이름 밑에 작게
   const mSplit = v => { const t = String(v || "").trim(); if (!t) return ["", ""]; const p = t.split(/\s*[>›»]\s*/); return [p[0].trim(), p.slice(1).join(" · ").trim()]; };   // 대분류 · 소분류는 ">"로만 나눠요 ("헤드스파 · 귀 관리"의 "·"는 "와"라서 안 나눠요) · "네일 > 여성" → 대분류 · 소분류
@@ -373,7 +376,7 @@ if (!shop) {
     </form>
     <div id="rvDone" class="done" hidden></div>
 
-    ${pending ? `<div class="done pend-ask"><h2>${ui("book")}</h2><p>${ui("askNote2")}</p><a class="btn big-btn" href="${SITE.kakao}" target="_blank" rel="noopener" data-chat>💬 ${ui("ctaAskFull")}</a></div>` : ""}
+    ${pending ? askBox(bookOff) : ""}
 
     ${similar.length ? `<h2>${ui("similar")}</h2>
     <div class="sim">${similar.map(s => `<a class="sim-item" href="${shopLink(s.id)}"><b>${tx(s.name)}</b><small>${shopCity(s)} · ${s.tags.slice(0, 2).map(t => tx(t)).join(", ")}</small></a>`).join("")}</div>` : ""}
@@ -736,6 +739,11 @@ ${f.text}
         return;
       } catch (err) {
         btn.disabled = false; btn.textContent = ui("bookBtn");
+        if (err.server && /BOOK_OFF/.test(err.message)) {   // 서버가 '사이트 예약 받기 꺼짐'으로 거절 → 폼을 상담 안내로 바꿔요
+          form.hidden = true; const bt = $("bookTitle"); if (bt) bt.hidden = true; const fh = document.querySelector(".find-hint"); if (fh) fh.hidden = true;
+          if (!document.querySelector(".pend-ask")) form.insertAdjacentHTML("beforebegin", askBox(true));
+          document.querySelector(".pend-ask").scrollIntoView({ behavior: "smooth" }); return;
+        }
         if (err.server) { alertBox(err.message); return; }
       }
     }
