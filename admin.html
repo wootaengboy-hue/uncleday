@@ -543,6 +543,14 @@ button.cm-shop{cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden
 .crm-tbl tbody tr{cursor:pointer}.crm-tbl tbody tr:hover{background:#faf7ef}.crm-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
 .ctag{font-size:11.5px;background:#eef2ff;color:#3730a3;border-radius:999px;padding:1px 8px}
 .crm-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.crm-modal{background:#F5F1E8;padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:90vh}.crm-modal>.crm-head{background:#fff;padding:18px 22px 14px;border-bottom:1px solid var(--line)}.crm-modal h2{font-size:20px}.crm-body{padding:16px 22px 6px;overflow:auto;flex:1}.crm-modal .crm-kpis{margin:0 0 14px}.crm-modal .kpi{border:1px solid var(--line);box-shadow:0 1px 2px #0000000a}.crm-modal .box{border:1px solid var(--line);box-shadow:0 1px 2px #0000000a;padding:14px 16px}.crm-modal .box h3{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #EFE9DB;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.crm-modal .box h3 small{font-weight:500}.crm-modal .tl-row{background:#FBF9F4;border:1px solid #F0EBDF}.crm-modal .crm-foot{background:#fff;border-top:1px solid var(--line);margin:0;padding:12px 22px;align-items:center}.crm-modal #cuMemo{border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}.cu-name{font:inherit;font-weight:800;border:0;border-bottom:1.5px dashed var(--line);background:none;width:min(320px,60vw)}
+body:has(.overlay){overflow:hidden}
+.cu-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cu-row>input{flex:1 1 160px;min-width:0;width:auto;box-sizing:border-box}.cu-row>.btn{flex:0 0 auto}
+.crm-body{overflow-x:hidden}.crm-modal .box,.crm-modal .kpi,.crm-modal .tl-row,.crm-modal .cp-row,.crm-modal .msg-item{box-sizing:border-box;max-width:100%}.crm-modal .box,.crm-modal .tl-row,.crm-modal .hint,.crm-modal p,.crm-modal a,.crm-modal code{overflow-wrap:anywhere}.crm-foot .cf-s{display:none}
+@media(max-width:700px){.modal{overflow-x:hidden;box-sizing:border-box;max-width:calc(100% - 12px)}.modal input,.modal select,.modal textarea{max-width:100%;box-sizing:border-box}
+.crm-modal{width:calc(100% - 12px)!important;max-height:94dvh;border-radius:14px}.crm-modal>.crm-head{padding:10px 12px 8px;gap:6px;max-height:35dvh;overflow:auto;flex:0 0 auto}.crm-modal>.crm-foot{flex:0 0 auto}.crm-modal h2{font-size:17px}.cu-name{width:min(260px,64vw)}.crm-head>div{width:100%}
+.crm-head .btn-row{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px!important}.crm-head .btn-row .btn{height:40px;min-height:40px;padding:0 6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.crm-body{padding:10px 12px 4px;min-height:50dvh}.crm-modal .box{padding:10px 12px}.crm-modal .crm-foot{padding:8px 12px;gap:6px;flex-wrap:nowrap}.crm-foot .cf-l{display:none}.crm-foot .cf-h{flex:1 1 auto;min-width:0;margin-right:0!important}.crm-foot .cf-s{display:block;font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crm-foot .btn{flex:0 0 auto;min-height:40px}}
+@media(max-width:360px){.crm-head .btn-row .btn{font-size:12px;padding:0 3px}}
 .crm-kpis{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:12px 0}.crm-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px}@media(max-width:800px){.crm-cols{grid-template-columns:minmax(0,1fr)}}
 .crm-cols .box{margin:0 0 12px;display:block;align-self:start}.crm-cols{align-items:start}.crm-tagpick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.crm-tagpick .chip{border:1px solid #d9dde3;background:#fff;color:#374151;font-size:13px;padding:5px 12px;cursor:pointer;font-weight:600;font-family:inherit;transition:background .12s}.crm-tagpick .chip:hover{background:#f0fdf4;border-color:#86c9a0}.crm-tagpick .chip.on{background:#14532d;border-color:#14532d;color:#fff}.crm-tagpick .chip.on::before{content:"✓ "}
 .crm-tl{display:grid;gap:8px;max-height:52vh;overflow:auto}.tl-row{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:8px;border-radius:10px;background:#faf8f3;font-size:14px}.tl-ic{font-size:16px}
@@ -1310,7 +1318,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-editor.js?v=20261216a"></script>
 <script src="admin-shopsel.js?v=20261225a"></script>
 <script src="admin-work.js?v=20261228a"></script>
-<script src="admin-crm.js?v=20261231b"></script>
+<script src="admin-crm.js?v=20261231c"></script>
 <script src="admin-inq.js?v=20261231a"></script>
 <script src="bk-items.js?v=20261223a"></script>
 <script src="admin-resv.js?v=20261231p"></script>

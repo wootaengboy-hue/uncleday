@@ -234,9 +234,9 @@ async function openCustomer(cid) {
       <div class="kpi"><small>결제 합계</small><b>${s.paid ? vnd(s.paid) : "-"}</b></div><div class="kpi"><small>취소·노쇼</small><b>${s.cancel}건</b></div>
       <div class="kpi"><small>자주 간 업체</small><b style="font-size:15px">${s.fav ? esc(shopById(s.fav) ? shopById(s.fav).name.ko : s.fav) : "-"}</b></div></div>
     ${IS_FIELD() ? "" : `<div class="box cu-lab" style="margin:6px 0"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>🏷 구분 표시</b>${custTag(c.id) ? `<span>${custTag(c.id)}</span>` : ""}<small class="hint">같은 이름의 손님을 구분하는 관리자 메모예요 · 손님 · 업체 알림 · 예약확인증 · 채팅에는 나가지 않아요</small></div>
-      <div style="display:flex;gap:6px;margin-top:6px"><input id="cuLabel" maxlength="30" value="${esc(c.label || "")}" placeholder="예: 다낭 · 3명 · 12/29" style="flex:1;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:10px"><button class="btn sm" id="cuLabelSave" type="button">저장</button></div></div>`}
+      <div class="cu-row" style="margin-top:6px"><input id="cuLabel" maxlength="30" value="${esc(c.label || "")}" placeholder="예: 다낭 · 3명 · 12/29" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><button class="btn sm" id="cuLabelSave" type="button">저장</button></div></div>`}
     <div class="box cu-ct" style="margin:6px 0"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>📞 연락처</b> ${c.contact ? `<span class="hint">${ctHtml(c.contact)}</span>` : `<span class="badge wait">연락처 없음</span>`}
-      ${IS_FIELD() ? "" : `<input id="cuCt" placeholder="${c.contact ? "연락처 바꾸기" : "전화 · 카톡 ID · 이메일"}" maxlength="200" style="flex:1;min-width:150px;padding:7px 10px;border:1px solid var(--line);border-radius:9px"><button class="btn sm" id="cuCtSave" type="button">연락처 저장</button><button class="btn sm" id="cuMerge" type="button">🔗 다른 손님과 합치기</button>`}</div>
+      ${IS_FIELD() ? "" : `<input id="cuCt" placeholder="${c.contact ? "연락처 바꾸기" : "전화 · 카톡 ID · 이메일"}" maxlength="200" style="flex:1 1 150px;min-width:0;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:9px"><button class="btn sm" id="cuCtSave" type="button">연락처 저장</button><button class="btn sm" id="cuMerge" type="button">🔗 다른 손님과 합치기</button>`}</div>
       <small class="hint">연락처가 없으면 손님이 '내 예약 내역'(예약번호 + 연락처)을 조회할 수 없고, 같은 손님인지 자동으로 알 수 없어요. 나중에 적으면 같은 연락처의 손님 기록과 합쳐 드려요.</small></div>
     ${c.email ? `<p class="hint" id="cuEmail" style="margin:6px 0">📧 <b>${esc(c.email)}</b> <small>· ${c.email_src === "chat" ? "사이트 채팅에서 받은 주소" : "직접 입력"}${c.email_at ? " · " + dt(c.email_at) : ""} · ${c.marketing_ok ? "안내 받기 동의함 ✓" : "답변 안내용이에요 (안내 받기 동의는 아님)"}</small></p>` : ""}
     <div class="crm-cols">
@@ -253,11 +253,11 @@ async function openCustomer(cid) {
         <div class="box"><h3>🎟 쿠폰 <small class="hint">${cps.length}장</small></h3>${cps.length ? cps.map(k => couponRow(k)).join("") : `<p class="hint">아직 없어요</p>`}</div>
       </div>
       <div>${HIST}<div class="box"><h3>🕓 이용·연락 기록</h3>
-        <div style="display:flex;gap:6px;margin-bottom:10px"><input id="cuNote" placeholder="기록 남기기 (예: 카톡으로 재방문 문의함)" style="flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:9px"><button class="btn sm" id="cuNoteAdd">기록</button></div>
+        <div class="cu-row" style="margin-bottom:10px"><input id="cuNote" placeholder="기록 남기기 (예: 카톡으로 재방문 문의함)" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px"><button class="btn sm" id="cuNoteAdd">기록</button></div>
         <div class="crm-tl">${tl.map(x => `<div class="tl-row">${x.html}</div>`).join("") || `<p class="hint">기록이 없어요</p>`}</div></div></div>
     </div>
     </div>
-    <div class="btns crm-foot"><span class="hint" style="margin-right:auto">태그는 누르면 바로 저장돼요 · 메모 · 이름 · 안내 동의는 '저장'을 눌러야 반영돼요</span><button class="btn" data-no>닫기</button><button class="btn main" id="cuSave">저장</button></div></div>`;
+    <div class="btns crm-foot"><span class="hint cf-h" style="margin-right:auto"><span class="cf-l">태그는 누르면 바로 저장돼요 · 메모 · 이름 · 안내 동의는 '저장'을 눌러야 반영돼요</span><span class="cf-s">태그만 바로 저장 · 나머지는 [저장]</span></span><button class="btn" data-no>닫기</button><button class="btn main" id="cuSave">저장</button></div></div>`;
   document.body.appendChild(d);
   let tags = [...(c.tags || [])];
   // 태그는 누르면 바로 붙고(초록 ✓) 다시 누르면 빠져요 — '저장' 안 눌러도 바로 저장
