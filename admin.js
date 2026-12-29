@@ -2050,7 +2050,19 @@ async function drawCty(box) {
   let r = await get("id,name,created_at,page,contact,lang,last_body,country"); const hasCol = !r.error;
   if (r.error) r = await get("id,name,created_at,page,contact,lang,last_body");
   if (r.error) { box.innerHTML = ""; return; }
-  const all = r.data || [], rows = all.filter(t => !chatIsTest(t)), nTest = all.length - rows.length;
+  const all = r.data || [], real = all.filter(t => !chatIsTest(t)), nTest = all.length - real.length;
+  // 손님이 쓴 글이 하나도 없는 대화(예약 확정 자동 안내 등 시스템이 먼저 만든 방)는 나라 집계에서 빼고 따로 센다
+  let gset = null;
+  try {
+    gset = new Set(); const since = CTY_DAYS ? new Date(Date.now() - CTY_DAYS * 864e5).toISOString() : null;
+    for (let pg = 0; pg < 20; pg++) {
+      let q = sb.from("chat_messages").select("thread_id").eq("sender", "guest").order("created_at", { ascending: false }).range(pg * 1000, pg * 1000 + 999);
+      if (since) q = q.gte("created_at", since);
+      const m = await q; if (m.error) { gset = null; break; }
+      (m.data || []).forEach(x => gset.add(x.thread_id)); if ((m.data || []).length < 1000) break;
+    }
+  } catch (e) { gset = null; }
+  const rows = gset ? real.filter(t => gset.has(t.id)) : real, autoRows = gset ? real.filter(t => !gset.has(t.id)) : [];
   const by = {}, area = {}; let local = 0, before = 0;
   rows.forEach(t => { const g = chatGeo(t); const k = g.home || ""; by[k] = (by[k] || 0) + 1; const a = ccArea(g.home); area[a] = (area[a] || 0) + 1; if (g.here === "VN") local++; else if (g.here) before++; });
   const list = Object.entries(by).sort((a, b) => (a[0] === "") - (b[0] === "") || b[1] - a[1]);
@@ -2059,7 +2071,7 @@ async function drawCty(box) {
   const pct = n => tot ? Math.round(n / tot * 100) + "%" : "";
   box.innerHTML = `<h2 class="sec">🌍 채팅 문의 나라별 <small>추정 · 연락처 국가번호 → 브라우저 언어 → 기기 시간대</small></h2>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">${[7, 30, 90, 0].map(chip).join("")}</div>
-    ${nTest ? `<p class="hint cty-tline" data-ctyk="__test" style="margin:0 0 4px">🧪 테스트 채팅 <b>${nTest}</b>건은 빼고 셌어요 <span class="ch-more">목록</span></p>` : ""}${tot ? `<p class="hint" style="margin:0 0 8px">총 <b>${tot}</b>건 · ${["유럽", "아시아", "미주", "오세아니아", "기타", "알 수 없음"].filter(a => area[a]).map(a => `${a} <b>${area[a]}</b>`).join(" · ")}${local + before ? `<br>🕒 문의할 때 위치: 베트남 현지 <b>${local}</b> · 여행 전 (자기 나라) <b>${before}</b>` : ""}</p>
+    ${nTest ? `<p class="hint cty-tline" data-ctyk="__test" style="margin:0 0 4px">🧪 테스트 채팅 <b>${nTest}</b>건은 빼고 셌어요 <span class="ch-more">목록</span></p>` : ""}${autoRows.length ? `<p class="hint cty-tline" data-ctyk="__auto" style="margin:0 0 4px">🤖 손님 글 없이 자동 안내만 있는 대화 <b>${autoRows.length}</b>건은 빼고 셌어요 <span class="ch-more">목록</span></p>` : ""}${tot ? `<p class="hint" style="margin:0 0 8px">총 <b>${tot}</b>건 · ${["유럽", "아시아", "미주", "오세아니아", "기타", "알 수 없음"].filter(a => area[a]).map(a => `${a} <b>${area[a]}</b>`).join(" · ")}${local + before ? `<br>🕒 문의할 때 위치: 베트남 현지 <b>${local}</b> · 여행 전 (자기 나라) <b>${before}</b>` : ""}</p>
     <div class="cty-list">${list.map(([c, n]) => `<div class="cty-row click${CTY_OPEN === c ? " on" : ""}" data-ctyk="${c}" title="눌러서 채팅 목록 보기 · 나라 바꾸기 · 테스트로 빼기"><span class="cty-nm">${c ? ccFlag(c) + " " + esc(ccName(c)) : "❔ 알 수 없음"} <span class="ch-more">목록</span></span><span class="cty-bar"><i style="width:${Math.max(3, n / max * 100)}%${c && ccArea(c) === "유럽" ? ";background:#6366f1" : ""}"></i></span><b class="cty-n">${n}</b><small class="cty-p">${pct(n)}</small></div>`).join("")}</div>`
       : `<div class="todo"><div class="empty">이 기간에는 채팅 문의가 없어요.</div></div>`}
     <div id="ctyUnk"></div>
@@ -2070,10 +2082,10 @@ async function drawCty(box) {
     CTY_OPEN = k; box.querySelectorAll("[data-ctyk]").forEach(r => r.classList.toggle("on", r.dataset.ctyk === k));
     if (k == null) { ub.innerHTML = ""; return; }
     if (!hasCol) { ub.innerHTML = `<p class="hint err-text">나라 바꾸기 · 테스트로 빼기는 supabase/universe56.sql 을 먼저 실행해 주세요.</p>`; return; }
-    const isT = k === "__test", these = isT ? all.filter(chatIsTest) : rows.filter(t => (chatGeo(t).home || "") === k);
+    const isT = k === "__test", isA = k === "__auto", these = isT ? all.filter(chatIsTest) : isA ? autoRows : rows.filter(t => (chatGeo(t).home || "") === k);
     const opt = CC_PICK.map(c => `<option value="${c}">${esc(ccName(c))}</option>`).join("");
-    ub.innerHTML = `<div class="cty-unk"><div class="cty-uh"><b>${isT ? "🧪 테스트 채팅" : k ? ccFlag(k) + " " + esc(ccName(k)) : "❔ 알 수 없음"} ${these.length}건</b>
-      ${isT ? `<small class="hint">이름·연락처에 test·테스트가 들어간 건 자동이라 여기서 못 바꿔요</small>` : `<button class="btn sm" data-ctyall>🧪 이 목록 전부 테스트로</button>`}</div>
+    ub.innerHTML = `<div class="cty-unk"><div class="cty-uh"><b>${isT ? "🧪 테스트 채팅" : isA ? "🤖 자동 안내만 있는 대화" : k ? ccFlag(k) + " " + esc(ccName(k)) : "❔ 알 수 없음"} ${these.length}건</b>
+      ${isT ? `<small class="hint">이름·연락처에 test·테스트가 들어간 건 자동이라 여기서 못 바꿔요</small>` : isA ? `<small class="hint">예약 확정 안내 등 시스템이 먼저 만든 대화예요 · 손님이 글을 쓰면 나라 집계에 들어가요</small>` : `<button class="btn sm" data-ctyall>🧪 이 목록 전부 테스트로</button>`}</div>
       ${these.map(t => { const auto = isT && t.country !== "ZZ"; return `<div class="cty-u"><div><b>${esc(t.name || "손님")}</b> <small>${esc(String(t.created_at).slice(5, 10).replace("-", "/"))}${t.lang ? " · " + esc(t.lang) : ""}${!isT && t.country ? " · 관리자 지정" : ""}</small><br><small class="hint">${esc((t.contact || "연락처 없음").slice(0, 40))} · ${esc((t.last_body || "").slice(0, 40))}</small></div>
       ${auto ? `<small class="hint">자동 테스트</small>` : `<select data-ctyset="${esc(t.id)}"><option value="">${isT ? "테스트 아님으로 되돌리기" : "나라 바꾸기"}</option>${isT ? `<option value="-">↩ 자동 추정으로</option>` : `<option value="ZZ">🧪 테스트 (통계에서 빼기)</option>`}${opt}</select>`} <a class="btn sm" href="#chat/${esc(t.id)}" onclick="event.preventDefault();goChat('${esc(t.id)}')">채팅 보기</a></div>`; }).join("")}</div>`;
     const save = async (ids, v) => { const x = await sb.from("chat_threads").update({ country: v }).in("id", ids); if (x.error) { dbErr(x.error, "나라 지정"); return; }
