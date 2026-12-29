@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **475**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **476**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -416,6 +416,7 @@
 285. **도시 ‘그 외 지역’** (12/29 대표님 요청 · `cities.js` `common.js` `map.js` `app.js` `shop.js` `admin-shops.js` `tools/share-build.py` `?v=20261229a`~`d`): 도시에 ‘그 외 지역’(id other) 추가 · cities.js 한 줄(13개 언어 이름 · geo 베트남 중앙 · noNear 가까운 순 도시 판단 제외 · noText 소개 문장 · areaServed 제외 · hideEmpty 업체 0곳이면 칩 숨김 · minIndexShops 9999 → /c/other/ 는 noindex · 사이트맵 제외) · 실제 지역 이름은 shops.data.region {ko,en,vi}(영어 · 베트남어가 비면 영어 → 한국어) · 카드(첫 화면 · 지도 · 지역찾기) · 업체 상세 · 비슷한 업체에 shopCity() 로 표시 · 관리자 업체 편집 ‘실제 지역 이름’ 3칸 · CSV 열 지역이름(한국어/영어/베트남어) · 도시 칸은 ‘그 외 지역’ · Other areas · other 로 입력 · DB 제약 없음 · SQL 없음 · 나중에 따로 도시로 만들면 그 업체들의 city 값만 바꾸면 돼요(/s/ 주소는 그대로) · 시험(가짜 업체를 화면 메모리에만): 업체 없으면 칩 숨김 · 생기면 칩 · 카드에 붕따우 · 5개 언어 × 320 · 360 · 390 · 1440 가로 밀림 없음 · 칩 줄 높이 52px 그대로(옆으로 넘기는 줄은 원래 방식) · 대표님이 ‘올려’ 하기 전에는 main 에 올리지 않기
 286. **share-previews 자동 갱신 멈춤 고침** (12/29 · `.github/workflows/share-pages.yml`): share-previews 자동 갱신이 12/28 16시쯤부터 계속 ‘취소(cancelled)’로 끝나던 것 · 원인: ‘여행자 정보 · ATM 위치(오픈스트리트맵)’ 단계가 서버 응답을 기다리며 45분 제한까지 멈춰 뒤 단계(미리보기 만들기 · 올리기)가 실행되지 못함 · 고침: 오픈스트리트맵(미입점 지도 · ATM) 단계 8분 · 환율 3분 제한 + continue-on-error(실패해도 지난 자료로 계속) · 사이트 자체 배포(pages build and deployment)는 계속 성공이라 손님 화면은 문제 없었고 /s/ · 도시 페이지 · 사이트맵 자동 갱신만 밀렸어요 · 알아 둘 것: ATM 자료는 성공해야 ‘일주일에 한 번’이 기록돼 OSM 서버가 막혀 있으면 매시간 8분씩 다시 시도해요 · 올린 뒤 Actions → share-previews 가 초록인지 확인 · 대표님이 ‘올려’ 하기 전에는 main 에 올리지 않기
 287. **ATM 받기 대기 5분 · 24시간 1회 시도** (12/29 대표님 요청 · `tools/atm-fetch.py` `.github/workflows/share-pages.yml`): ATM 받기(tools/atm-fetch.py): ① 서버 한가함 확인 대기 40분 → 5분(못 기다리면 바로 ‘지난 자료 유지’) ② 마지막 ‘시도’ 시각을 워크플로 캐시(.cache-atm/attempt · actions/cache)로 실행 사이에 기억해 서버가 막혀 있어도 24시간에 한 번만 시도(--force · --pbf 는 건너뜀 · .gitignore 에 .cache-atm/) · 성공하면 기존처럼 7일 안에는 다시 안 받음 · 미입점 지도(osm-fetch)는 이번에 안 바꿈(8분 제한만) · 시험: 시도 기록 처음 False · 표시 후 True · 25시간 뒤 False · 워크플로 YAML · 파이썬 문법 확인 · 실제 실행은 올린 뒤 Actions 에서 확인 · 대표님이 ‘올려’ 하기 전에는 main 에 올리지 않기
+288. **미입점 정산 ‘추정’ 표시** (12/29 대표님 요청 · `universe170` · `admin.js` `admin-lsettle.js` `?v=20261231g`/`c`): 미입점 정산 금액을 ‘추정(업체 확인 전)’으로 표시(universe170): bookings.amount_basis(est = 추정 · null/shop = 업체 확인 · 입금 확인) · 미입점 간편 정산 [예상으로 기록](예전 [확정])이 est 로 저장 · 입금 확인(정산 완료)이 되면 트리거가 est → shop 자동 전환 · 지난 기록은 방문 완료(visited)이면서 light_confirm 기록이 있는 건만 est(이미 정산 완료된 건은 그대로 · 백업 settings.backup_u170 에 est 로 바뀐 예약 번호) · 화면: 미입점 정산 이름 · 안내를 ‘예상 금액(업체 확인 전)’ · ‘수수료 입금 대기(예상)’ · 대시보드 수수료(확정)와 수수료 추정(미입점) 카드를 따로 · 결제액 합계 ‘이 중 추정’ · 받을 수수료(정산서 전)에서 추정 제외하고 ‘추정 별도’ 표시 · 정산할 내역 표 수수료 칸에 추정 따로 · 수동 전환 버튼은 안 만듦(입금 확인 때 자동) · 업체 정산서 만들기 흐름은 그대로 · 시험: SQL(가상 DB) 두 번 실행 · est 표시 · 입금 확인 시 전환 · 체크 제약 · 백업 · 월 집계 계산 확인 · universe170 실행 전에도 화면은 동작(amount_basis 가 없으면 전부 확정으로 보임) · universe170 실행은 대표님 확인 필요 · 대표님이 ‘올려’ 하기 전에는 main 에 올리지 않기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

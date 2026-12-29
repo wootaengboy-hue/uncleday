@@ -31,7 +31,7 @@
     const exp = +b.list_price > 0 ? +b.list_price : null, rt = rateFor(b);
     return `<div class="each-row ls-row" data-b="${b.id}" data-exp="${exp == null ? "" : exp}" data-rt0="${rt}">
       <label class="ls-ck"><input type="checkbox" data-lsck="${b.id}" ${LS.sel.has(b.id) ? "checked" : ""} aria-label="고르기"></label>${head(b)}
-      <div class="ls-in"><label class="ls-al">실제 결제 금액 ₫<input class="ls-amt" inputmode="numeric" value="${exp == null ? "" : fmt(exp)}" placeholder="${exp == null ? "금액 입력" : ""}"></label>
+      <div class="ls-in"><label class="ls-al">예상 금액 (업체 확인 전) ₫<input class="ls-amt" inputmode="numeric" value="${exp == null ? "" : fmt(exp)}" placeholder="${exp == null ? "금액 입력" : ""}"></label>
         <label class="ls-rl">수수료율 %<input class="ls-rt" inputmode="decimal" value="${rt || ""}" placeholder="%"></label></div>
       <div class="each-act"><button class="btn sm main" data-lsone="${b.id}"></button></div>
       <small class="hint ls-calc"></small><small class="ls-err" role="alert"></small></div>`;
@@ -49,7 +49,7 @@
     const same = exp != null && amt === exp && rt === +row.dataset.rt0;
     const ok = isFinite(amt) && amt > 0 && isFinite(rt) && rt >= 0 && rt <= 100;
     row.querySelector(".ls-calc").textContent = ok ? `수수료 ${vnd(Math.round(amt * rt / 100))}${exp != null && amt !== exp ? ` · 예상 ${vnd(exp)}과 달라요` : ""}` : "";
-    const bt = row.querySelector("[data-lsone]"); bt.textContent = same ? "예상대로 확정" : "확정"; 
+    const bt = row.querySelector("[data-lsone]"); bt.textContent = same ? "예상대로 기록" : "예상으로 기록"; 
     return { b: row.dataset.b, amount: ok ? amt : null, rate: rt, ok };
   }
 
@@ -67,7 +67,7 @@
       if (r.error) { dbErr(r.error, "간편 정산 확정"); return; }
       const res = r.data || [], bad = res.filter(x => !x.ok);
       items.forEach(x => LS.sel.delete(x.b));
-      await after(`${res.length - bad.length}건 확정했어요${withPaid ? " · 입금 확인까지" : ""} ✅${bad.length ? ` · 못 한 건 ${bad.length}건` : ""}`);
+      await after(`${res.length - bad.length}건 예상으로 기록했어요${withPaid ? " · 입금 확인까지" : ""} ✅${bad.length ? ` · 못 한 건 ${bad.length}건` : ""}`);
       if (bad.length) alert("처리하지 못한 건이 있어요:\n" + failText(res));
     } finally { LS.busy = false; }
   }
@@ -81,15 +81,15 @@
     if (!document.body.contains(box)) return;
     const { wait, pay } = rows(), openL = (window.sreqOpenList ? window.sreqOpenList() : []).filter(r => lightOf(r.shop_id) === true && r.state === "requested" && r.shop_amount == null);
     LS.sel = new Set([...LS.sel].filter(id => wait.some(b => b.id === id)));
-    box.innerHTML = `<h2 class="sec">🧾 미입점 정산 <small>계약서 서명이 없는 업체 · 실제 결제 금액만 넣고 확정해요 · 확정 대기 ${wait.length}건 · 입금 대기 ${pay.length}건</small></h2>
+    box.innerHTML = `<h2 class="sec">🧾 미입점 정산 (예상) <small>계약서 서명이 없는 업체 · 업체 확인 전이라 예상 금액으로 기록해요 · 기록 대기 ${wait.length}건 · 수수료 입금 대기 ${pay.length}건</small></h2>
       <div class="ls-top"><label>기본 수수료율 <input id="lsRate" inputmode="decimal" value="${LS.rate}" style="width:64px"> %</label><button class="btn sm" id="lsRateSave">저장</button>
         <span class="hint">예약에 수수료율이 없고 업체에도 없을 때 쓰는 값이에요 (업체별 수수료율이 있으면 그게 먼저예요)</span></div>
       ${openL.length ? `<div class="notice warn" style="margin:8px 0"><span class="grow">미입점 업체인데 <b>업체 금액 요청이 열려 있는 건 ${openL.length}건</b> 있어요 (업체가 아직 금액을 안 넣은 건). 간편 목록으로 옮기면 그 요청은 닫혀요 (예약 상태는 그대로 · 이력 남음).</span><button class="btn sm" id="lsAdopt">간편 목록으로 옮기기</button></div>` : ""}
       ${wait.length ? `<div class="ls-bar"><label><input type="checkbox" id="lsAll"> 전체 고르기</label><span><b id="lsSelN">0</b>건 고름</span>
-        <label title="돈이 이미 들어온 건만 켜세요"><input type="checkbox" id="lsPaid" ${LS.paid ? "checked" : ""}> 입금도 같이 확인했어요</label><button class="btn sm main" id="lsBulk" disabled>고른 건 확정</button></div>
-        <div class="each-list">${wait.map(waitRow).join("")}</div>` : `<div class="todo"><div class="empty">확정을 기다리는 미입점 방문 완료 예약이 없어요.</div></div>`}
-      ${pay.length ? `<h3 class="sec" style="margin-top:14px">입금 대기 <small>금액은 확정됐고 수수료 입금을 기다려요</small></h3><div class="each-list">${pay.map(payRow).join("")}</div>` : ""}
-      <p class="hint" style="margin:6px 0 20px">미입점 업체에는 금액 요청 · 재알림이 가지 않아요. 확정하면 건별 정산과 같은 기록(수수료 = 결제 금액 × 수수료율)으로 남아요. 계약서에 서명하면 그때부터 일반 방식(업체 금액 확인)이 돼요.</p>`;
+        <label title="돈이 이미 들어온 건만 켜세요"><input type="checkbox" id="lsPaid" ${LS.paid ? "checked" : ""}> 입금도 같이 확인했어요</label><button class="btn sm main" id="lsBulk" disabled>고른 건 예상으로 기록</button></div>
+        <div class="each-list">${wait.map(waitRow).join("")}</div>` : `<div class="todo"><div class="empty">기록을 기다리는 미입점 방문 완료 예약이 없어요.</div></div>`}
+      ${pay.length ? `<h3 class="sec" style="margin-top:14px">수수료 입금 대기 (예상) <small>예상 금액으로 기록했고 수수료 입금을 기다려요 · 입금을 확인하면 정식 금액이 돼요</small></h3><div class="each-list">${pay.map(payRow).join("")}</div>` : ""}
+      <p class="hint" style="margin:6px 0 20px">미입점 업체에는 금액 요청 · 재알림이 가지 않아요. 예상으로 기록하면 건별 정산과 같은 방식(수수료 = 금액 × 수수료율)으로 계산하되, 대시보드 · 정산에는 ‘추정’으로 따로 보여요. 계약서에 서명하면 그때부터 일반 방식(업체 금액 확인)이 돼요.</p>`;
     box.querySelectorAll(".ls-row[data-exp]").forEach(r => { calc(r); });
     refreshBar(box);
     box.oninput = e => { const r = e.target.closest(".ls-row[data-exp]"); if (r && /ls-amt|ls-rt/.test(e.target.className)) { calc(r); const er = r.querySelector(".ls-err"); if (er) er.textContent = ""; r.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid")); } };
@@ -107,13 +107,13 @@
       if (t.dataset.lsone) { const row = t.closest(".ls-row"), c = calc(row), b = BOOKINGS.find(x => x.id === c.b); if (!b) return;
         if (!c.ok) {   // 저장하지 않고 입력 칸 아래에 이유를 보여 줘요
           const ai = row.querySelector(".ls-amt"), ri = row.querySelector(".ls-rt"), a = num(ai.value), r = rateNum(ri.value), badAmt = !(isFinite(a) && a > 0), bad = badAmt ? ai : ri;
-          row.querySelector(".ls-err").textContent = badAmt ? "실제 결제 금액을 입력해 주세요" : "수수료율은 0~100 사이로 넣어 주세요";
+          row.querySelector(".ls-err").textContent = badAmt ? "예상 금액을 입력해 주세요" : "수수료율은 0~100 사이로 넣어 주세요";
           ai.setAttribute("aria-invalid", badAmt ? "true" : "false"); ri.setAttribute("aria-invalid", badAmt || (isFinite(r) && r >= 0 && r <= 100) ? "false" : "true"); bad.focus(); return; }
-        const paid = LS.paid; confirmBox(`${shopName(b)} · ${b.code} 결제 ${vnd(c.amount)} · 수수료 ${c.rate}% = ${vnd(Math.round(c.amount * c.rate / 100))}${paid ? " (입금 확인까지)" : ""} 확정할까요?`, () => confirmMany([c], paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요." : "확정 뒤 수수료가 들어오면 '입금 대기'에서 ✅ 입금 확인을 눌러요.", "확정", false); return; }
+        const paid = LS.paid; confirmBox(`${shopName(b)} · ${b.code} 결제 ${vnd(c.amount)} · 수수료 ${c.rate}% = ${vnd(Math.round(c.amount * c.rate / 100))}${paid ? " (입금 확인까지)" : ""} 예상으로 기록할까요?`, () => confirmMany([c], paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요." : "기록 뒤 수수료가 들어오면 '수수료 입금 대기'에서 ✅ 입금 확인을 눌러요. 입금 확인을 하면 정식 금액이 돼요.", "예상으로 기록", false); return; }
       if (t.id === "lsBulk") { const items = [...LS.sel].map(id => calc(box.querySelector(`.ls-row[data-b="${id}"]`))).filter(c => c.ok), skip = LS.sel.size - items.length;
         if (!items.length) { toast("금액을 확인해 주세요"); return; }
         const sum = items.reduce((s, c) => s + c.amount, 0), paid = LS.paid;
-        confirmBox(`${items.length}건 (결제 합계 ${vnd(sum)})을 확정할까요?${skip ? ` 금액이 비어 건너뛰는 ${skip}건은 제외해요.` : ""}`, () => confirmMany(items, paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요. 돈이 실제로 들어온 건만 켜 두세요." : "각 건의 금액은 칸에 적힌 값이에요.", "확정", false); return; }
+        confirmBox(`${items.length}건 (예상 결제 합계 ${vnd(sum)})을 예상으로 기록할까요?${skip ? ` 금액이 비어 건너뛰는 ${skip}건은 제외해요.` : ""}`, () => confirmMany(items, paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요. 돈이 실제로 들어온 건만 켜 두세요." : "각 건의 금액은 칸에 적힌 값이에요.", "예상으로 기록", false); return; }
       if (t.dataset.lspay) { const b = BOOKINGS.find(x => x.id === t.dataset.lspay); if (!b) return;
         confirmBox(`${shopName(b)} · ${b.code} 수수료 ${vnd(b.commission)} 입금을 확인했나요?`, async () => { const r = await sb.rpc("settle_one", { p_booking: b.id }); if (r.error) { dbErr(r.error); return; } await after("입금 완료로 바꿨어요 ✅"); }, "예약이 '정산 완료'로 바뀌고 금액이 잠겨요.", "입금 확인", false); return; }
       if (t.dataset.lsrate) { const b = BOOKINGS.find(x => x.id === t.dataset.lsrate), v = num(t.parentElement.querySelector(".ls-rt2").value); if (!b || !(v > 0 && v <= 100)) { toast("수수료율을 1~100 사이로 넣어 주세요"); return; }

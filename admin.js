@@ -404,6 +404,8 @@ window.onShopsChanged = () => { if (TAB !== "shops") showTab(TAB); };
 
 /* ===== 대시보드 ===== */
 let dashMonth = null;
+// 추정(업체 확인 전) 금액: amount_basis === 'est' (미입점 간편 정산 · universe170) · 입금 확인(정산 완료)이 되면 자동으로 일반 금액
+const isEst = b => b.amount_basis === "est";
 function monthStats(m, shopId) {
   const inM = BOOKINGS.filter(b => (b.visit_date || "").startsWith(m) && (!shopId || b.shop_id === shopId));
   const done = inM.filter(b => b.status === "visited" || b.status === "settled");
@@ -413,7 +415,10 @@ function monthStats(m, shopId) {
     done: done.length,
     paid: done.reduce((t, b) => t + (+b.paid_amount || 0), 0),
     comm: done.reduce((t, b) => t + (+b.commission || 0), 0),
-    unsettled: done.filter(b => b.status === "visited").reduce((t, b) => t + (+b.commission || 0), 0),
+    unsettled: done.filter(b => b.status === "visited" && !isEst(b)).reduce((t, b) => t + (+b.commission || 0), 0),
+    estN: done.filter(isEst).length,
+    estPaid: done.filter(isEst).reduce((t, b) => t + (+b.paid_amount || 0), 0),
+    estComm: done.filter(isEst).reduce((t, b) => t + (+b.commission || 0), 0),
     noshow: inM.filter(b => b.status === "noshow").length,
     cancel: inM.filter(b => b.status === "cancelled").length
   };
@@ -426,7 +431,8 @@ function drawDash() {
   const today = vnToday();
   const todays = BOOKINGS.filter(b => b.visit_date === today && !["cancelled", "rejected"].includes(b.status));
   const st = monthStats(dashMonth);
-  const owed = BOOKINGS.filter(b => b.status === "visited").reduce((t, b) => t + (+b.commission || 0), 0);
+  const owed = BOOKINGS.filter(b => b.status === "visited" && !isEst(b)).reduce((t, b) => t + (+b.commission || 0), 0);
+  const owedEst = BOOKINGS.filter(b => b.status === "visited" && isEst(b)).reduce((t, b) => t + (+b.commission || 0), 0);
   const billed = SETTLES.filter(s => s.status === "billed").reduce((t, s) => t + (+s.total_commission || 0), 0);
   const months = [...new Set([vnMonth(), ...BOOKINGS.map(b => (b.visit_date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
   const todos = TODO.map(([k, ic, label, f]) => [k, ic, label, BOOKINGS.filter(f).length]);
@@ -447,7 +453,7 @@ function drawDash() {
       <div class="kpi click ${BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length ? "alert" : ""}" data-go="requested"><small>새 예약 (업체 확인 전)</small><b>${BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length}</b><em>눌러서 보기</em></div>
       <div class="kpi"><small>오늘 사이트 방문</small><b>${STATS[vnMonth()] ? statSum(vnMonth(), "hit", undefined, today).toLocaleString() : "…"}회</b><em>방문자 ${STATS[vnMonth()] ? statSum(vnMonth(), "visit", undefined, today).toLocaleString() : "…"}명 · 업체 조회 ${STATS[vnMonth()] ? statSum(vnMonth(), "view", undefined, today).toLocaleString() : "…"}회</em></div>
       <div class="kpi click" data-go="today"><small>오늘 방문 예정</small><b>${todays.length}</b><em>${todays.reduce((t, b) => t + b.people, 0)}명</em></div>
-      <div class="kpi money"><small>받을 수수료 (정산서 전)</small><b>${vnd(owed)}</b><em>${krw(owed)}</em></div>
+      <div class="kpi money"><small>받을 수수료 (정산서 전)</small><b>${vnd(owed)}</b><em>${krw(owed)}${owedEst ? ` · 추정(미입점) ${vnd(owedEst)} 별도` : ""}</em></div>
       <div class="kpi money"><small>청구했는데 입금 전</small><b>${vnd(billed)}</b><em>${krw(billed)}</em></div>
       ${(() => { const T = typeof portalTodos === "function" ? portalTodos().flatMap(g => g[1]).filter(x => +x[2] > 0) : [], n = T.reduce((a, x) => a + +x[2], 0);
         return `<div class="kpi click todo-kpi ${n ? "alert" : ""}" data-tab-go-home="1"><small>✅ 오늘 할 일</small><b>${n}건</b><em>${T.length ? `${T.length}가지 일 · ` : "모두 처리했어요 🎉 · "}포털에서 보기 →</em></div>`; })()}
@@ -457,8 +463,9 @@ function drawDash() {
     <div class="kpis">
       <div class="kpi"><small>예약</small><b>${st.active}</b><em>취소 ${st.cancel} · 노쇼 ${st.noshow}</em></div>
       <div class="kpi"><small>방문 완료</small><b>${st.done}</b><em>${st.active ? Math.round(st.done / st.active * 100) : 0}% 방문</em></div>
-      <div class="kpi"><small>손님 결제액 합계</small><b>${vnd(st.paid)}</b><em>${krw(st.paid)}</em></div>
-      <div class="kpi money"><small>수수료</small><b>${vnd(st.comm)}</b><em>${krw(st.comm)}${st.unsettled ? ` · 미정산 ${vnd(st.unsettled)}` : ""}</em></div>
+      <div class="kpi"><small>손님 결제액 합계</small><b>${vnd(st.paid)}</b><em>${krw(st.paid)}${st.estPaid ? ` · 이 중 추정 ${vnd(st.estPaid)}` : ""}</em></div>
+      <div class="kpi money"><small>수수료 (확정)</small><b>${vnd(st.comm - st.estComm)}</b><em>${krw(st.comm - st.estComm)}${st.unsettled ? ` · 미정산 ${vnd(st.unsettled)}` : ""}</em></div>
+      ${st.estN ? `<div class="kpi money" style="opacity:.85"><small>수수료 추정 (미입점 · 업체 확인 전)</small><b>${vnd(st.estComm)}</b><em>${st.estN}건 · ${krw(st.estComm)}</em></div>` : ""}
     </div>
     <h2 class="sec">사이트 반응 <small>${monthKo(dashMonth)} · 자동 집계 (로봇 제외, 개인정보 없이 숫자만)</small></h2>
     <div class="kpis">
@@ -1188,7 +1195,7 @@ function drawSettle() {
         const miss = arr.filter(b => b.paid_amount == null).length;
         return `<tr><td><b>${esc(shopName(arr[0]))}</b>${rateOf(id) ? ` <span class="hint">${rateOf(id)}%</span>` : ""}${miss ? `<br><span class="err-text">금액 미입력 ${miss}건 — 먼저 넣어 주세요</span>` : ""}</td>
           <td class="num">${arr.length}</td><td class="num">${vnd(arr.reduce((t, b) => t + (+b.paid_amount || 0), 0))}</td>
-          <td class="num"><b>${vnd(arr.reduce((t, b) => t + (+b.commission || 0), 0))}</b></td>
+          <td class="num"><b>${vnd(arr.filter(b => !isEst(b)).reduce((t, b) => t + (+b.commission || 0), 0))}</b>${arr.some(isEst) ? `<br><span class="hint">추정 ${vnd(arr.filter(isEst).reduce((t, b) => t + (+b.commission || 0), 0))} (${arr.filter(isEst).length}건)</span>` : ""}</td>
           <td class="num"><button class="btn sm" data-list="${esc(id)}">내역</button> <button class="btn sm main" data-mk="${esc(id)}" ${miss || id === "-" ? "disabled" : ""}>정산서 만들기</button></td></tr>`; }).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">${monthKo(setMonth)}에 정산할 방문 완료 예약이 없어요.</div></div>`}
 
