@@ -1616,3 +1616,9 @@ a.mc.is-pick { border-color: #C99A2E; box-shadow: 0 0 0 1.5px rgba(201, 154, 46,
 /* 🏷️ 다른 이름 한 줄 (업체 소개 아래 · 12/28) */
 .aka-line { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--sub-text, #5b6676); }
 .aka-line b { font-weight: 700; color: var(--text, #1f2937); }
+
+/* 📝 상담창: 인사 예시 한 줄 · 빠른 선택 칩 (큰 버튼 아님 · 작은 칩) */
+.cb-ex { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.45; color: #6b5a3c; }
+.cb-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cb-qk { flex: 1 1 auto; min-height: 36px; padding: 6px 8px; border: 1px solid #D8CCAE; border-radius: 999px; background: #FFF8EC; color: #7a3a00; font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.25; cursor: pointer; text-wrap: balance; }
+.cb-qk:hover { background: #FFEFD6; }

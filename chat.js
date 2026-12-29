@@ -98,11 +98,18 @@ const CHAT = (() => {
   let speed = null;
   try { speed = JSON.parse(sessionStorage.getItem("ud-chat-speed") || "null"); } catch (e) {}
   if (!speed) LIVE.rpc("chat_speed", {}).then(j => { if (j && j.n != null) { speed = j; try { sessionStorage.setItem("ud-chat-speed", JSON.stringify(speed)); } catch (e) {} if (open) draw(); } }).catch(() => {});
+  // 시간을 약속하는 말은 쓰지 않아요: 기록이 있으면 '지난 30일 중간값' 사실만, 없으면 확인 뒤 답한다는 안내만
   function subText() {
-    if (!speed || !(speed.n >= 10) || speed.min == null) return t("sub");
+    if (!speed || !(speed.n >= 10) || speed.min == null) return t("sub2");
     const m = Math.max(1, +speed.min);
-    return m <= 60 ? t("subMin", { n: m }) : m <= 24 * 60 ? t("subHr", { n: Math.ceil(m / 60) }) : t("sub");
+    return m <= 60 ? t("subS", { n: m }) : m <= 24 * 60 ? t("subSH", { n: Math.ceil(m / 60) }) : t("sub2");
   }
+  // 📝 칸 없이 글로 적는 문의: 빠른 선택 칩 · 양식 글 (보내는 건 그냥 일반 글)
+  const exDate = () => { const d = new Date(Date.now() + 3 * 864e5), M = d.getMonth() + 1, D = d.getDate(), l = L(); return l === "en" ? d.toLocaleDateString("en", { month: "short", day: "numeric" }) : ["ko", "ja", "zh", "zh-TW", "th"].includes(l) ? M + "/" + D : D + "/" + M; };
+  const shopNow = () => { const m = (window.SHOP_ID && [0, window.SHOP_ID]) || location.hash.match(/^#\/shop\/([^/?]+)/) || (/shop\.html$/.test(location.pathname) && [0, location.hash.slice(1)]); const sh = m && typeof SHOPS !== "undefined" && SHOPS.find(x => x.id === decodeURIComponent(m[1])); return sh ? tx(sh.name) : ""; };
+  const blank = x => String(x == null ? "" : x).replace(/\s+/g, "");
+  const tplOf = k => t("f" + k, { shop: shopNow() });
+  const isTpl = body => { const b = blank(body); return [1, 2, 3].some(k => b === blank(t("f" + k, { shop: "" })) || b === blank(tplOf(k))); };
   function withPartner(html, grps) {
     if (partner && msgs.length) { let k = partnerAfter == null ? html.length : grps.findIndex(g => g[0].id > partnerAfter); html.splice(k < 0 ? html.length : k, 0, partnerHello()); }
     return html.join("");
@@ -123,7 +130,7 @@ const CHAT = (() => {
     const showForm = !known && !(typeof ACCT !== "undefined" && ACCT.user()) && !onVoucher;
     box.innerHTML = `<div class="cb-head"><div><b>${t("title")}</b><small>${subText()}</small></div><button type="button" class="cb-x" aria-label="close">✕</button></div>
       <div class="cb-list">
-        ${partner ? (msgs.length ? "" : partnerHello()) : `<div class="cb-m us"><span>${booking ? `<b>${esc(t("bk", { c: booking }))}</b><br>` : ""}${esc(t("hello")).replace(/\n/g, "<br>")}</span></div>`}
+        ${partner ? (msgs.length ? "" : partnerHello()) : `<div class="cb-m us"><span>${booking ? `<b>${esc(t("bk", { c: booking }))}</b><br>` : ""}${esc(t("hello")).replace(/\n/g, "<br>")}<br><small class="cb-ex">${esc(t("ex", { d: exDate() }))}</small></span></div>`}
         ${withPartner(rows().map(grp => { const m = grp[0], z = grp[grp.length - 1];
           if (m.del) return `<div class="cb-m ${m.from === "admin" ? "us" : "me"}"><span class="cb-del">🚫 ${esc(t("deleted"))}</span><time>${fmt(m.at)}</time></div>`;
           const un = m.from !== "admin" && Date.now() - Date.parse(z.at) < 5 * 60e3 ? `<button type="button" class="cb-un" data-un="${m.id}">${esc(t("unsend"))}</button> · ` : "";
@@ -132,7 +139,8 @@ const CHAT = (() => {
       </div>
       <form class="cb-form">
         ${showForm ? `<div class="cb-who"><input name="name" placeholder="${partner ? pt().name : t("name")}" maxlength="60" autocomplete="name"><input name="contact" placeholder="${partner ? pt().contact : t("contact")}" maxlength="100" autocomplete="tel"></div>` : ""}
-        <div class="cb-row"><button type="button" class="cb-att" aria-label="${esc(t("attach"))}" title="${esc(t("attach"))}">📎</button><input type="file" class="cb-fi" accept="image/*,application/pdf" multiple hidden><textarea name="body" rows="1" placeholder="${t("ph")}" maxlength="2000"></textarea><button class="cb-send" type="submit">${t("send")}</button></div>
+        ${!partner && !msgs.some(m => m.from !== "admin") ? `<div class="cb-quick">${[1, 2, 3].map(k => `<button type="button" class="cb-qk" data-q="${k}">${esc(t("q" + k))}</button>`).join("")}</div>` : ""}
+        <div class="cb-row"><button type="button" class="cb-att" aria-label="${esc(t("attach"))}" title="${esc(t("attach"))}">📎</button><input type="file" class="cb-fi" accept="image/*,application/pdf" multiple hidden><textarea name="body" rows="1" placeholder="${partner ? t("ph") : t(matchMedia("(max-width:600px)").matches ? "ph2s" : "ph2")}" maxlength="2000"></textarea><button class="cb-send" type="submit">${t("send")}</button></div>
         <div class="cb-up" hidden></div>
         <div class="cb-foot">${msgs.length ? `<span>${t("keep")}</span>` : ""}
           ${typeof ACCT !== "undefined" && ACCT.on && !ACCT.user() ? `<button type="button" class="cb-link" data-login>${t("login")}</button>` : ""}
@@ -178,8 +186,13 @@ const CHAT = (() => {
     ["name", "contact", "body"].forEach(n => { if (kept[n] && f[n]) f[n].value = kept[n]; });
     if (kept.body) { ta.oninput(); if (focused) ta.focus(); }
     ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
+    box.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
+      const v = tplOf(+b.dataset.q), cur = ta.value, sq = t("shopQ", { shop: shopNow() }).trim();
+      ta.value = !cur.trim() || cur.trim() === sq || isTpl(cur) ? v : cur.replace(/\s+$/, "") + "\n\n" + v;
+      ta.oninput && ta.oninput(); ta.focus(); const i = ta.value.indexOf("\n", ta.value.length - v.length); ta.setSelectionRange(i < 0 ? ta.value.length : i, i < 0 ? ta.value.length : i);
+    });
     f.onsubmit = async e => {
-      e.preventDefault(); const body = ta.value.trim(); if (!body || sending) return; pinPartner(); sending = true; f.querySelector(".cb-send").disabled = true;
+      e.preventDefault(); const body = ta.value.trim(); if (!body || sending) return; if (!partner && isTpl(body)) { alert(t("fill")); return; } pinPartner(); sending = true; f.querySelector(".cb-send").disabled = true;
       try {
         const r = await LIVE.rpc("chat_send", { body, t: get() || null, bt: bt(), name: f.name ? f.name.value.trim() || null : null, contact: f.contact ? f.contact.value.trim() || null : null, lang: L(), page: typeof UD_TRAIL !== "undefined" ? UD_TRAIL.pack() : ((location.hash.match(/#\/shop\/([^/?]+)/) || [])[1] || (onVoucher ? "voucher" : "home")) });   // 어떤 화면을 보다가 문의했는지 · 어디서 왔는지
         if (r && r.token && !bt()) put(r.token);
