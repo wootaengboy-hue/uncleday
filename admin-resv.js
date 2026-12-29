@@ -470,12 +470,13 @@ const RS = { reply: "답변 필요", await: "손님 답 대기", shop: "업체 �
 const PRE_K = ["reply", "await", "shop", "shok", "adj", "ask"];   // 확정 전 · 아직 진행 중인 상태
 let FLAG = {};   // 문의 · 예약마다 직원이 남긴 표시 (universe175 resv_flag): { shop: 확인 요청 시각 | 없음, rc: 다시 확인일 | null(지움) | 없음 } · 키 = 채팅 · 문의 번호, 예약은 "b:예약번호"
 async function loadTurnFlags() {
-  const r = await sb.from("customer_history").select("action,body,at,thread_id,inquiry_id,booking_id").in("action", ["업체 확인 중", "업체 확인됨", "다시 확인일"]).order("id", { ascending: false }).limit(3000);
+  const r = await sb.from("customer_history").select("action,body,at,thread_id,inquiry_id,booking_id").in("action", ["업체 확인 중", "업체 확인됨", "다시 확인일", "문의 종료", "문의 다시 열기"]).order("id", { ascending: false }).limit(3000);
   FLAG = {}; if (r.error) return;
   (r.data || []).forEach(h => {
     const k = h.thread_id || h.inquiry_id || (h.booking_id ? "b:" + h.booking_id : ""); if (!k) return;
     const F = FLAG[k] = FLAG[k] || {};
-    if (h.action === "다시 확인일") { if (!("rc" in F)) F.rc = /^\d{4}-\d\d-\d\d$/.test(h.body || "") ? h.body : null; }
+    if (h.action === "문의 종료" || h.action === "문의 다시 열기") { if (!("endSeen" in F)) { F.endSeen = 1; if (h.action === "문의 종료") F.end = h.at; } }   // 카톡 · 전화 직접 입력 문의의 종료 (가장 나중 줄)
+    else if (h.action === "다시 확인일") { if (!("rc" in F)) F.rc = /^\d{4}-\d\d-\d\d$/.test(h.body || "") ? h.body : null; }
     else if (!("shopSeen" in F)) { F.shopSeen = 1; if (h.action === "업체 확인 중") F.shop = h.at; }
   });
 }
@@ -597,6 +598,8 @@ function logState(l) {
   if (d && Date.parse(d) >= Date.parse(l.at)) return { k: "direct" };   // 그 뒤에 새 상담을 반영하면 다시 대기 손님
   const m = MARK[holdKey(l.customer_id, null)];
   if (m === "예약 취소" || (!m && l.status === "cancelled")) return { k: "cxb" };
+  const F0 = FLAG[l.thread_id || l.inquiry_id] || {};
+  if (!l.thread_id && F0.end && Date.parse(F0.end) >= Date.parse(l.at)) return { k: "end", note: "문의 종료" };   // 직접 입력 문의: 종료한 뒤 새로 반영하면 다시 대기 손님
   if (m === "예약 대기") return { k: "adj" };
   // 채팅이 있는 문의는 사람이 쓴 마지막 글로 정해요 (자동 안내 제외) · SQL 전이거나 글이 없으면 전처럼 '문의중'
   const t = l.thread_id && TURN_OK ? TURN[l.thread_id] : null, F = FLAG[l.thread_id || l.inquiry_id] || {};
@@ -795,7 +798,8 @@ async function drawResv(el) {
     if (p && ["reply", "await", "ask"].includes(k)) h += B("shop_on", "🏪 업체에 확인 중");
     if (p && k === "shop") h += B("shop_off", "✓ 업체 확인됨");
     if (["await", "adj", "shop"].includes(k) && (p || k === "adj")) h += rc;
-    if (p && thr && PRE_K.includes(k)) h += B("end", "문의 종료");
+    if (p && (thr || iq) && PRE_K.includes(k)) h += B("end", "문의 종료");
+    if (p && !thr && iq && k === "end") h += B("reopen", "↩ 다시 열기");
     return h;
   };
   const injectBtns = (h, extra) => !extra ? h : h ? h.replace(/<\/div>$/, extra + "</div>") : `<div class="btn-row">${extra}</div>`;
@@ -920,7 +924,7 @@ async function drawResv(el) {
   const flDo = async (x, kind, date) => {
     x.disabled = true;
     const r = await sb.rpc("resv_flag", { p_customer: x.dataset.cu || null, p_thread: x.dataset.th || null, p_inquiry: x.dataset.iq || null, p_booking: x.dataset.bk || null, p_kind: kind, p_date: date || null });
-    if (r.error) { x.disabled = false; dbErr(r.error, /resv_flag/.test(r.error.message || "") ? "표시 남기기 (supabase/universe175.sql 실행 필요)" : "표시 남기기"); return false; }
+    if (r.error) { x.disabled = false; dbErr(r.error, /resv_flag/.test(r.error.message || "") ? "표시 남기기 (supabase/universe175.sql · universe176.sql 실행 필요)" : "표시 남기기"); return false; }
     TURN_AT = 0; after(); return true;
   };
   const rcAsk = x => {
@@ -934,7 +938,7 @@ async function drawResv(el) {
   el.querySelectorAll("[data-fl]").forEach(x => x.onclick = () => {
     const k = x.dataset.fl;
     if (k === "rc") return rcAsk(x);
-    if (k === "end") return confirmBox("문의를 종료할까요?", () => flDo(x, "end"), "채팅을 '종료'로 옮기고 예약 안 함으로 정리해요. 손님에게는 아무것도 안 가요. 손님이 다시 글을 쓰면 자동으로 다시 열려요.", "문의 종료", false);
+    if (k === "end") return confirmBox("문의를 종료할까요?", () => flDo(x, "end"), x.dataset.th ? "채팅을 '종료'로 옮기고 예약 안 함으로 정리해요. 손님에게는 아무것도 안 가요. 손님이 다시 글을 쓰면 자동으로 다시 열려요." : "예약 안 함으로 정리해요(기본 화면에서는 숨겨져요). 손님에게는 아무것도 안 가요. 언제든 '다시 열기'로 되돌릴 수 있어요.", "문의 종료", false);
     flDo(x, k);
   });
   const selBar = () => { const bar = document.querySelector(".bk-selbar"); if (bar) { const o = RV_SELOPEN || RESV_SEL.size > 0; bar.classList.toggle("open", o); const g = $("rvSelTg"); if (g) g.setAttribute("aria-expanded", String(o)); } };
