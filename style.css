@@ -1663,3 +1663,6 @@ header.top.slim .top-in { --hb: 40px; --hg: 8px; align-items: center !important;
 header.top.slim .logo img.logo-full { height: 40px !important; }
 header.top.slim #search { height: 40px !important; min-height: 40px !important; }
 @media (max-width: 700px) { header.top.slim .logo img.logo-full { height: 40px !important; } header.top.slim #search { height: 40px !important; } header.top.slim #langs { height: 40px !important; } }
+
+/* 머리글 첫 줄: 왼쪽 그룹(로고 + 언어) · 오른쪽 그룹(예약 조회 · 시술 기록 · 내 예약 · 상담 · 여행자 정보)을 본문과 같은 폭의 양 끝에 맞춰요 (검색창 · 도시 칩 끝선과 같음) */
+.top-in > #langs { margin-right: auto; }
