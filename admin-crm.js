@@ -112,7 +112,7 @@ async function drawCrm() {
     <tbody>${list.slice(0, 500).map(({ c, s }) => `<tr data-cid="${c.id}">
       <td class="ck"><input type="checkbox" data-sel="${c.id}" ${crmSel.has(c.id) ? "checked" : ""}></td>
       <td><b>${esc(crmName(c))}</b> <small class="hint">${LANG_KO[c.lang] || ""}</small>${crmTestBadge(c)}${(c.tags || []).length ? `<div class="crm-tags">${c.tags.map(t => `<span class="ctag">${esc(t)}</span>`).join("")}</div>` : ""}</td>
-      <td class="hint">${ctHtml(c.contact) || "-"}</td>
+      <td class="hint">${ctHtml(c.contact) || `<span class="badge wait" title="연락처가 없어요 · 손님 상세에서 적을 수 있어요">연락처 없음</span>`}</td>
       <td class="num">${s.all}건 · <b>${s.done}회</b>${s.cancel ? `<br><small class="hint">취소·노쇼 ${s.cancel}</small>` : ""}</td>
       <td class="num">${s.paid ? vnd(s.paid) : `<span class="hint">-</span>`}</td>
       <td>${s.lastVisit ? `${s.lastVisit.slice(5).replace("-", "/")} <small class="hint">${daysAgo(s.lastVisit)}일 전</small>` : `<small class="hint">-</small>`}</td>
@@ -153,6 +153,31 @@ async function drawCrm() {
 }
 
 /* ----- 손님 카드 ----- */
+// 🔗 다른 손님과 합치기: 이 손님을 고른 손님에게 합쳐요 (예약 · 기록 · 쿠폰 · 이력 · 메모가 고른 손님으로 모이고 이 손님 카드는 사라져요)
+function crmMergePick(cid, parent) {
+  const me = CUSTOMERS.find(x => x.id === cid); if (!me) return;
+  const d = document.createElement("div"); d.className = "overlay center";
+  d.innerHTML = `<div class="modal" style="width:min(520px,calc(100% - 32px))"><h2>🔗 다른 손님과 합치기</h2>
+    <p class="hint"><b>${esc(crmName(me))}</b> 기록을 아래에서 고른 손님에게 합쳐요. 예약 · 기록 · 쿠폰 · 메모가 그 손님으로 모이고, 이 손님 카드는 사라져요. 되돌릴 수 없어요.</p>
+    <input id="mgQ" placeholder="🔎 이름 · 연락처 검색" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--line);border-radius:10px"><div id="mgList" style="max-height:300px;overflow:auto;margin:10px 0"></div>
+    <div class="btns"><button class="btn" data-no>닫기</button></div></div>`;
+  document.body.appendChild(d); d.querySelector("[data-no]").onclick = () => d.remove();
+  const draw = () => {
+    const q = d.querySelector("#mgQ").value.trim().toLowerCase();
+    const list = CUSTOMERS.filter(c => c.id !== cid && !c.hidden_at && !!c.is_test === !!me.is_test && (!q || (String(c.name || "") + " " + String(c.contact || "")).toLowerCase().includes(q))).slice(0, 40);
+    d.querySelector("#mgList").innerHTML = list.map(c => `<button class="btn" style="display:flex;width:100%;justify-content:space-between;margin-bottom:6px;text-align:left" data-into="${c.id}"><b>${esc(crmName(c))}</b><small class="hint">${esc(maskContact(c.contact) || "연락처 없음")}</small></button>`).join("") || `<p class="hint">고를 수 있는 손님이 없어요 (테스트 손님과 실제 손님은 합칠 수 없어요)</p>`;
+    d.querySelectorAll("[data-into]").forEach(b => b.onclick = async () => {
+      const into = CUSTOMERS.find(x => x.id === b.dataset.into); if (!into) return;
+      if (!confirm(`'${crmName(me)}' 기록을 '${crmName(into)}' 손님에게 합칠까요?\n이 손님 카드는 사라져요. 되돌릴 수 없어요.`)) return;
+      b.disabled = true;
+      const r = await sb.rpc("crm_merge_customers", { p_from: cid, p_into: into.id });
+      if (r.error) { b.disabled = false; return /crm_merge_customers|does not exist|schema cache/i.test(r.error.message) ? toast("먼저 supabase/universe181.sql 을 실행해 주세요") : dbErr(r.error); }
+      BOOKINGS.forEach(x => { if (x.customer_id === cid) x.customer_id = into.id; });
+      await loadCrm(); d.remove(); if (parent) parent.remove(); toast("손님 기록을 합쳤어요"); crmRefresh();
+    });
+  };
+  d.querySelector("#mgQ").oninput = draw; draw();
+}
 async function openCustomer(cid) {
   const c = CUSTOMERS.find(x => x.id === cid); if (!c) return;
   const s = custStats(cid);
@@ -181,6 +206,9 @@ async function openCustomer(cid) {
       <div class="kpi"><small>예약</small><b>${s.all}건</b></div><div class="kpi"><small>방문</small><b>${s.done}회</b></div>
       <div class="kpi"><small>결제 합계</small><b>${s.paid ? vnd(s.paid) : "-"}</b></div><div class="kpi"><small>취소·노쇼</small><b>${s.cancel}건</b></div>
       <div class="kpi"><small>자주 간 업체</small><b style="font-size:15px">${s.fav ? esc(shopById(s.fav) ? shopById(s.fav).name.ko : s.fav) : "-"}</b></div></div>
+    <div class="box cu-ct" style="margin:6px 0"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>📞 연락처</b> ${c.contact ? `<span class="hint">${ctHtml(c.contact)}</span>` : `<span class="badge wait">연락처 없음</span>`}
+      ${IS_FIELD() ? "" : `<input id="cuCt" placeholder="${c.contact ? "연락처 바꾸기" : "전화 · 카톡 ID · 이메일"}" maxlength="200" style="flex:1;min-width:150px;padding:7px 10px;border:1px solid var(--line);border-radius:9px"><button class="btn sm" id="cuCtSave" type="button">연락처 저장</button><button class="btn sm" id="cuMerge" type="button">🔗 다른 손님과 합치기</button>`}</div>
+      <small class="hint">연락처가 없으면 손님이 '내 예약 내역'(예약번호 + 연락처)을 조회할 수 없고, 같은 손님인지 자동으로 알 수 없어요. 나중에 적으면 같은 연락처의 손님 기록과 합쳐 드려요.</small></div>
     ${c.email ? `<p class="hint" id="cuEmail" style="margin:6px 0">📧 <b>${esc(c.email)}</b> <small>· ${c.email_src === "chat" ? "사이트 채팅에서 받은 주소" : "직접 입력"}${c.email_at ? " · " + dt(c.email_at) : ""} · ${c.marketing_ok ? "안내 받기 동의함 ✓" : "답변 안내용이에요 (안내 받기 동의는 아님)"}</small></p>` : ""}
     <div class="crm-cols">
       <div>
@@ -224,7 +252,23 @@ async function openCustomer(cid) {
   d.querySelectorAll("[data-cp-void]").forEach(b => b.onclick = () => voidCoupon(b.dataset.cpVoid, () => { d.remove(); openCustomer(cid); }));
   d.querySelector("[data-no]").onclick = () => d.remove();
   d.querySelector("#cuMsg").onclick = () => composeMsg([cid]);
-  if (d.querySelector("#cuAgain")) d.querySelector("#cuAgain").onclick = () => { if (!String(c.contact || "").trim()) return toast("연락처가 없어서 같은 손님으로 이어지지 않아요. 연락처를 먼저 적어 주세요."); d.remove(); newBookingAgain(cid); };
+  if (d.querySelector("#cuAgain")) d.querySelector("#cuAgain").onclick = () => { d.remove(); newBookingAgain(cid); };   // 연락처가 없어도 손님 번호(customer_id)로 같은 손님에 묶여요
+  const ctNeedSql = e => /crm_set_contact|crm_merge_customers|does not exist|schema cache/i.test(String(e && e.message)) ? toast("먼저 supabase/universe181.sql 을 실행해 주세요") : dbErr(e);
+  const moveBk = (from, into) => { BOOKINGS.forEach(b => { if (b.customer_id === from) b.customer_id = into; }); };
+  if (d.querySelector("#cuCtSave")) d.querySelector("#cuCtSave").onclick = async e => {
+    const btn = e.currentTarget, v = d.querySelector("#cuCt").value.trim(); if (!v) return toast("연락처를 적어 주세요");
+    btn.disabled = true;
+    let r = await sb.rpc("crm_set_contact", { p_cid: cid, p_contact: v, p_merge: false });
+    if (r.error) { btn.disabled = false; return ctNeedSql(r.error); }
+    if (r.data && r.data.conflict) {
+      if (!confirm(`같은 연락처의 손님(${r.data.other_name || "이름 없음"})이 이미 있어요.\n이 손님 기록을 그 손님과 합칠까요?\n(예약 · 기록 · 쿠폰이 한 손님으로 모여요)`)) { btn.disabled = false; return; }
+      r = await sb.rpc("crm_set_contact", { p_cid: cid, p_contact: v, p_merge: true });
+      if (r.error) { btn.disabled = false; return ctNeedSql(r.error); }
+      if (r.data && r.data.merged) moveBk(cid, r.data.id);
+    }
+    await loadCrm(); d.remove(); toast("연락처를 저장했어요"); crmRefresh();
+  };
+  if (d.querySelector("#cuMerge")) d.querySelector("#cuMerge").onclick = () => crmMergePick(cid, d);
   d.querySelector("#cuCoupon").onclick = () => issueCoupon([cid], () => { d.remove(); openCustomer(cid); });
   d.querySelector("#cuNoteAdd").onclick = async () => {
     const v = d.querySelector("#cuNote").value.trim(); if (!v) return;

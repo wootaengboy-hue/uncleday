@@ -1147,6 +1147,7 @@ function newBooking(pre = {}) {
       list_price: m.price ? m.price * ppl : null, visit_date: $$("nDate").value || null, visit_time: $$("nTime").value || null,
       customer_name: $$("nName").value.trim(), contact: ctRead("n"), note: $$("nNote").value, lang: $$("nLang").value,
       source: $$("nSrc").value, status: $$("nSt").value, commission_rate: other ? (parseFloat($$("nOtherRate").value) || 0) : rateOf(s.id), marketing_ok: $$("nMk").checked };
+    if (pre.customerId) row.customer_id = pre.customerId;   // ↻ 이 손님으로 새 예약: 연락처가 없어도 같은 손님에 묶어요 (연락처가 있으면 DB 가 연락처로 묶어요)
     const ex = $$("nExWrap").hidden ? [] : exRows();
     if (ex.length) {   // 👥 사람마다 다른 메뉴
       const first = ppl - ex.reduce((a, x) => a + x.q, 0); if (first < 1) { $$("nErr").textContent = "추가 메뉴 인원이 총 인원보다 많아요. 총 인원을 늘려 주세요."; return; }
@@ -1157,14 +1158,14 @@ function newBooking(pre = {}) {
     try {
       if (pre.save) { const b = await pre.save(row); d.remove(); openBooking(b.id); return; }
       const b = await q(sb.from("bookings").insert(row).select().single(), "예약 등록");
-      BOOKINGS.unshift(b); d.remove(); toast(`${b.code} 예약을 등록했어요`); openBooking(b.id);
+      BOOKINGS.unshift(b); d.remove(); toast(`${b.code} 예약을 등록했어요${String(row.contact || "").trim() ? "" : " · 연락처가 없어요. 나중에라도 받아 두세요"}`); openBooking(b.id);
     } catch (e) { yes.disabled = false; }
   };
 }
 
 /* ===== ↻ 이 손님으로 새 예약 (손님 정보만 이어받고 업체 · 메뉴 · 날짜 · 시간은 새로) ===== */
 // 같은 손님은 연락처로 묶여요 (DB 트리거 bookings_crm) → 연락처를 그대로 넣으면 같은 손님 기록에 이어져요
-const againOk = b => !IS_FIELD() && !!b && !!b.customer_id && !!String(b.contact || "").trim();
+const againOk = b => !IS_FIELD() && !!b && !!b.customer_id;   // 연락처가 없어도 손님 번호(customer_id)로 같은 손님에 묶여요
 function againPre(cid, b0) {
   const c = typeof CUSTOMERS !== "undefined" ? CUSTOMERS.find(x => x.id === cid) : null;
   const bs = BOOKINGS.filter(b => b.customer_id === cid).sort((x, y) => String(y.created_at || "").localeCompare(String(x.created_at || "")));
@@ -1175,8 +1176,7 @@ function againPre(cid, b0) {
 function newBookingAgain(cid, b0) {
   if (IS_FIELD()) return;
   const a = againPre(cid, b0);
-  if (!String(a.contact || "").trim()) return toast("연락처가 없어서 같은 손님으로 이어지지 않아요. 고객 기록에서 연락처를 먼저 적어 주세요.");
-  newBooking({ title: "↻ 새 예약 · " + (a.name || "손님"), again: a });
+  newBooking({ title: "↻ 새 예약 · " + (a.name || "손님"), again: a, customerId: cid });
 }
 
 /* ===== 정산 ===== */
