@@ -636,9 +636,9 @@ button.cm-shop{cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden
 .logo{order:0;flex:0 1 auto;min-width:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
 .logo img{margin-right:4px;flex:none}
 .grow{order:1;min-width:0}
-#siteBtn{order:2}.bell-wrap{order:3}#accBtn{order:4}.me{order:5}
-#siteBtn,#accBtn,.bell{min-height:44px;height:44px;box-sizing:border-box;flex:none}
-.bell{width:44px;border-radius:12px}
+#siteBtn{order:2}.bell-wrap{order:3}#trBtn{order:3}#accBtn{order:4}.me{order:5}
+#siteBtn,#accBtn,.bell,#trBtn{min-height:44px;height:44px;box-sizing:border-box;flex:none}
+.bell,#trBtn{width:44px;border-radius:12px}
 .bell-wrap{flex:none}
 #siteBtn,#accBtn{padding:0 12px;border-radius:12px}#siteBtn{color:var(--text)}
 .bell .cnt{right:-5px;max-width:34px;white-space:nowrap;box-sizing:border-box}
@@ -1006,6 +1006,32 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 .mq-ob{display:flex;flex-direction:column;gap:5px;min-width:0}.mq-om{color:var(--muted,#5b6676)!important}.mq-ow{color:#b42318!important;font-weight:700}.mq-oa{display:flex;gap:5px}
 .mq-ot{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px}.mq-ot select,.mq-ot input{font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid #8a93a0;border-radius:8px;background:#fff;min-width:0}.mq-ot input{flex:1 1 160px}
 .mq-ot2{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px}.mq-ot2 label{display:flex;gap:6px;align-items:center}
+/* 🌐 관리자 번역기 (admin-translator.js) */
+#trPanel{position:fixed;right:16px;bottom:16px;width:380px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(15,23,42,.22);z-index:60;overflow:hidden}
+#trPanel[hidden]{display:none}
+#trPanel .tr-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0E2843;color:#fff;cursor:move;touch-action:none}
+#trPanel .tr-h b{font-size:15px}#trPanel .tr-us{flex:1;text-align:right;font-size:12px;opacity:.8}
+#trPanel .tr-x{border:0;background:transparent;color:#fff;font-size:18px;width:32px;height:32px;border-radius:8px;cursor:pointer}
+#trPanel .tr-b{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+#trPanel .tr-dir{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#trPanel .tr-dir select{font:inherit;font-size:14px;padding:6px 8px;border:1.5px solid #8a93a0;border-radius:999px;background:#fff}
+#trPanel textarea{font:inherit;font-size:16px;line-height:1.5;width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #8a93a0;border-radius:10px;resize:vertical;min-height:96px;max-height:40vh}
+#trPanel .tr-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#trPanel .tr-act .hint{flex:1}
+#trPanel .tr-act .btn.main{background:#F06000;border-color:#F06000;color:#fff;font-weight:800;min-width:96px}
+#trPanel .tr-act .btn[disabled]{opacity:.5}
+#trPanel .tr-out{border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:10px;min-height:64px}
+#trPanel .tr-res{font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;margin-bottom:6px}
+#trPanel .tr-err{color:#b91c1c;font-size:14px}
+#trPanel .tr-note{line-height:1.5}
+#trPanel .tr-ph summary{cursor:pointer;font-weight:700;font-size:14px}
+#trPanel .tr-p{display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+#trPanel .tr-p>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#trPanel .tr-p .vi{color:#475569}
+#trPanel .tr-p .btn{flex:none}
+@media (max-width:900px){
+#trPanel{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto;max-height:84vh;max-height:84dvh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+#trPanel .tr-h{cursor:default}
+#trPanel .tr-dir .chip,#trPanel .tr-dir select,#trPanel .tr-act .btn{min-height:40px}
+}
 .mq-pk{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;cursor:pointer}.mq-pk input{width:20px;height:20px;accent-color:#F06000}.mq-pk.off{color:#94a3b8;cursor:help;font-size:18px}.mq-card.psel{outline:2px solid #F06000;outline-offset:-1px}.mq-pall{font-size:14px;font-weight:700;display:inline-flex;gap:6px;align-items:center}.mq-pbar .btn.main{background:#F06000;border-color:#F06000;color:#fff;font-weight:800}.mq-pbar .btn[disabled]{opacity:.5}
 .mq-obar{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #fdba74;border-radius:10px;padding:8px 10px;margin-top:10px;box-shadow:0 -4px 12px rgba(0,0,0,.06)}.mq-obar select{font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid #8a93a0;border-radius:8px;min-width:0;flex:1 1 180px}.mq-obn{font-weight:800;font-size:14px}.mq-obar .btn[disabled]{opacity:.5}
 .mq-olog{margin-top:10px;font-size:13.5px}.mq-olog summary{cursor:pointer;font-weight:700}.mq-ol1{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:8px 0;border-top:1px dashed #fed7aa}
@@ -1179,6 +1205,7 @@ textarea.ed-ta:focus{overflow:auto}
   <a class="logo" id="logoHome" href="admin.html#home" title="관리자 첫 화면 (포털)"><img src="images/logo-t.png" alt="Uncle Day" style="height:44px;width:auto;vertical-align:middle;margin-right:4px"><small>관리자</small></a>
   <span class="grow"></span>
   <span class="bell-wrap"><button class="bell" id="bell" hidden title="알림">🔔<span class="cnt" id="cntBell"></span></button><div class="noti" id="noti" hidden></div></span>
+  <button class="bell" id="trBtn" type="button" hidden aria-label="번역기" aria-expanded="false" title="번역기">🌐</button>
   <span class="me" id="me"></span>
   <button class="btn" id="accBtn" data-tab="acc" type="button">⚙️ 계정</button>
   <a class="btn" id="siteBtn" href="./" target="_blank" rel="noopener" aria-label="사이트 보기"><span class="sb-l">사이트 보기</span><span class="sb-s" aria-hidden="true">↗</span></a>
@@ -1291,7 +1318,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-vi.js?v=20261203a"></script>
 <script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
-window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231b", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261230c", "admin-atm": "20261224a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
+window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231b", "admin-translator": "20261231a", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261230c", "admin-atm": "20261224a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
 </script>
 <script src="admin.js?v=20261231j"></script>
 <script src="admin-quick.js?v=20261128s"></script>

@@ -342,7 +342,7 @@ const UD_LAZY = (() => {
   const G = {
     seo: ["admin-seo"], payback: ["admin-payback"], i18n: ["admin-i18n"], price: ["admin-price"],
     fill: ["admin-price", "admin-fill"], verify: ["admin-verify", "admin-imgshrink"],
-    guide: ["admin-seo", "admin-guide"], brand: ["admin-brand"], udlib: ["admin-udlib"],
+    tr: ["admin-translator"], guide: ["admin-seo", "admin-guide"], brand: ["admin-brand"], udlib: ["admin-udlib"],
     con: ["admin-seo", "admin-console"], crawl: ["admin-crawl", "admin-blog"], blog: ["admin-crawl", "admin-blog"],
     field: ["admin-field"], links: ["vendor/qrcode-generator-1.4.4", "admin-links"], syn: ["admin-syn"],
     uni: ["owner-board", "admin-universe"], esign: ["sigpad", "admin-cgroup", "admin-esign"], cgroup: ["admin-cgroup"], atm: ["admin-atm"], chmig: ["admin-chmig"], featfill: ["admin-featfill"], alt: ["admin-alt"], proposal: ["vendor/qrcode-generator-1.4.4", "admin-proposal"],
@@ -1854,6 +1854,7 @@ async function afterLogin(session) {
   if (IS_FIELD() && !um.pw_set && !pwLocal) { newPasswordForm(true); return; }
   started = true;
   document.body.classList.toggle("role-field", IS_FIELD());
+  { const tb = $("trBtn"); if (tb) { tb.hidden = IS_FIELD(); if (!IS_FIELD()) tb.onclick = () => udEnsure("tr").then(() => trToggle()).catch(() => {}); } }   // 🌐 번역기: 관리자(full)만
   if (IS_FIELD() && typeof adminLangInit === "function") adminLangInit();
   if (IS_FIELD() && !$("myPw")) { const b = document.createElement("button"); b.id = "myPw"; b.className = "btn sm"; b.type = "button"; b.textContent = "🔑 비밀번호"; b.title = "비밀번호 바꾸기"; b.onclick = () => newPasswordForm(true); $("me").after(b);
     // 👷 현장 직원은 ⚙️ 계정 화면을 못 보니 로그아웃 버튼도 위에 둬요
