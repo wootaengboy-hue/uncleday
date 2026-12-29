@@ -630,21 +630,21 @@ button.cm-shop{cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden
 .noti-h button{border:0;background:none;color:var(--main);font-weight:700;cursor:pointer;font-size:12.5px}
 /* 휴대폰 · 태블릿: 종 버튼이 화면 가운데쯤에 있어서, 알림창은 버튼이 아니라 머리글 폭에 맞춰 펼쳐요 (왼쪽이 잘리지 않게) */
 @media (max-width:900px){.top-in{position:relative}.bell-wrap{position:static}.noti{left:12px;right:12px;top:calc(100% - 4px);width:auto;max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px);overscroll-behavior:contain}}
-.sb-s{display:none}
+.sb-m{display:none}
 @media (max-width:900px){
 .top-in{flex-wrap:nowrap;gap:8px;padding:8px 12px}
-.logo{order:0;flex:0 1 auto;min-width:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.logo{order:0;flex:0 0 auto;min-width:max-content;display:flex;align-items:center;white-space:nowrap}
 .logo img{margin-right:4px;flex:none}
 .grow{order:1;min-width:0}
 #siteBtn{order:2}.bell-wrap{order:3}#trBtn{order:3}#accBtn{order:4}.me{order:5}
 #siteBtn,#accBtn,.bell,#trBtn{min-height:44px;height:44px;box-sizing:border-box;flex:none}
 .bell,#trBtn{width:44px;border-radius:12px}
 .bell-wrap{flex:none}
-#siteBtn,#accBtn{padding:0 12px;border-radius:12px}#siteBtn{color:var(--text)}
+#accBtn{padding:0 12px;border-radius:12px}#siteBtn{color:var(--text);padding:0;width:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border-color:transparent}
+.sb-l{display:none}.sb-m{display:block;position:relative;width:38px;height:38px}.sb-m img{display:block;width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 1px rgba(14,40,67,.14)}.sb-m i{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#fff;color:#0E2843;font:700 10px/15px sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 1px rgba(14,40,67,.25)}
 .bell .cnt{right:-5px;max-width:34px;white-space:nowrap;box-sizing:border-box}
 }
-@media (max-width:400px){.logo small{display:none}.top-in{gap:6px;padding:8px 10px}#siteBtn,#accBtn{padding:0 10px}}
-@media (max-width:340px){.sb-l{display:none}.sb-s{display:inline;font-size:18px}#siteBtn{padding:0;width:44px;justify-content:center}}
+@media (max-width:400px){.logo small{display:none}.top-in{gap:6px;padding:8px 10px}.logo img{height:40px!important}#accBtn{padding:0;width:44px;justify-content:center}.ac-t{display:none}}
 .ni{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid #f3efe6;cursor:pointer}
 .ni:hover{background:#fbfaf6}
 .ni.unread{background:#f3f8f5}
@@ -1208,8 +1208,8 @@ textarea.ed-ta:focus{overflow:auto}
   <span class="bell-wrap"><button class="bell" id="bell" hidden title="알림">🔔<span class="cnt" id="cntBell"></span></button><div class="noti" id="noti" hidden></div></span>
   <button class="bell" id="trBtn" type="button" hidden aria-label="번역기" aria-expanded="false" title="번역기">🌐</button>
   <span class="me" id="me"></span>
-  <button class="btn" id="accBtn" data-tab="acc" type="button">⚙️ 계정</button>
-  <a class="btn" id="siteBtn" href="./" target="_blank" rel="noopener" aria-label="사이트 보기"><span class="sb-l">사이트 보기</span><span class="sb-s" aria-hidden="true">↗</span></a>
+  <button class="btn" id="accBtn" data-tab="acc" type="button" aria-label="계정">⚙️<span class="ac-t"> 계정</span></button>
+  <a class="btn" id="siteBtn" href="./" target="_blank" rel="noopener" aria-label="사이트 보기" title="사이트 보기"><span class="sb-l">사이트 보기</span><span class="sb-m" aria-hidden="true"><img src="images/site-mark.webp" alt="" width="38" height="38"><i>↗</i></span></a>
 </div>
 <nav class="tabs" id="tabs" hidden>
   <button data-tab="home" class="on">🏠 포털</button>
