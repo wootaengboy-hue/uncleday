@@ -171,7 +171,7 @@ function inqCur(r) {
 }
 function inqState(r) {
   const { s } = inqCur(r);
-  const badge = s ? rsBadge(s.k, s.k === "ask" && r.mark === "booked" ? "예약함" : "") : "";
+  const badge = s ? rsBadge(s.k, s.k === "ask" && r.mark === "booked" ? "예약함" : "") + (r.mark === "booked" && ["reply", "await", "adj"].includes(s.k) ? ` <span class="rs rs-ask">예약함</span>` : "") : "";
   const res = !s || r.res === "later" || r.res === "wait" ? `<span class="inq-r ${r.res}">${INQ_RES[r.res]}</span>` : "";
   return badge + res;
 }
