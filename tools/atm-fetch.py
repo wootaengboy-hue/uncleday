@@ -92,7 +92,7 @@ def load_pbf(path):
 
 PBF_ELS = None
 
-def wait_server(max_min=40):
+def wait_server(max_min=5):
     """서버가 꽉 차 있으면 시작하지 않고 기다려요 (1분마다 작은 조회로 확인). 끝내 안 되면 False."""
     t0 = time.time()
     while time.time() - t0 < max_min * 60:
@@ -115,6 +115,13 @@ def fetch(c):
         time.sleep(1)
     return list(els.values()), bad
 
+ATTEMPT = ".cache-atm/attempt"      # 마지막으로 '시도한' 시각 (성공 여부와 상관없이) · 워크플로의 캐시로 실행 사이에 이어져요
+def tried_recently(hours=24):
+    try: return datetime.datetime.fromisoformat(open(ATTEMPT).read().strip()) > datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.timedelta(hours=hours)
+    except Exception: return False
+def mark_attempt():
+    try: os.makedirs(os.path.dirname(ATTEMPT), exist_ok=True); open(ATTEMPT, "w").write(datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).replace(microsecond=0).isoformat())
+    except Exception: pass
 def fresh(cs):
     if "--force" in sys.argv or not os.path.exists(OUT): return False
     try:
@@ -144,6 +151,8 @@ if __name__ == "__main__":
     cs = cities()
     if "--report" in sys.argv: report(json.load(open(OUT))); sys.exit(0)
     if fresh(cs): print("ATM 자료가 아직 최신이에요 (7일 안)"); sys.exit(0)
+    if "--force" not in sys.argv and "--pbf" not in sys.argv and tried_recently(): print("24시간 안에 한 번 시도했어요 → 이번에는 건너뛰고 지난 자료 유지"); sys.exit(0)
+    mark_attempt()
     rules = load_dict(); ver = json.load(open(MATRIX, encoding="utf8")).get("version")
     old = json.load(open(OUT)) if os.path.exists(OUT) else {"atms": [], "cities": {}}
     old_by = {x[0]: x for x in old.get("atms", [])}

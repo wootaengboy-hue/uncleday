@@ -61,6 +61,12 @@ jobs:
         timeout-minutes: 8
         continue-on-error: true
         run: python3 tools/osm-fetch.py || echo "OSM 건너뜀"
+      # ATM 받기를 마지막으로 시도한 시각을 실행 사이에 기억해요 (서버가 막혀 있어도 하루에 한 번만 시도)
+      - uses: actions/cache@v4
+        with:
+          path: .cache-atm
+          key: atm-attempt-${{ github.run_id }}
+          restore-keys: atm-attempt-
       - name: 여행자 정보 · ATM 위치 (오픈스트리트맵, 일주일에 한 번 · 실패하면 지난 자료 그대로)
         timeout-minutes: 8
         continue-on-error: true
