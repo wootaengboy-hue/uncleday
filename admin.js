@@ -1406,27 +1406,45 @@ function drawReviews() {
       ${r.menu ? `<div class="hint">메뉴: ${esc(r.menu)}${r.visit_month ? " · " + esc(r.visit_month) + " 방문" : ""}</div>` : ""}
       <p>${esc(r.body)}</p>
       ${r.status === "pending" ? `<div class="btn-row"><button class="btn sm main" data-ok="${r.id}">게시</button><button class="btn sm danger" data-no="${r.id}">반려</button></div>`
-        : `<div class="hint">${r.status === "approved" ? "✅ 게시됨" : "반려됨"} · ${dt(r.decided_at)}</div>`}</div>`; };
+        : `<div class="hint">${r.status === "approved" ? "✅ 게시됨" : "반려됨"} · ${dt(r.decided_at)}</div>${r.status === "rejected" ? `<div class="btn-row" style="margin-top:6px"><button class="btn sm main" data-ok="${r.id}">게시</button><button class="btn sm" data-back="${r.id}">대기로 되돌리기</button></div>` : ""}`}</div>`; };
   $("tab-rv").innerHTML = `<h2 class="sec">게시 대기 <small>${pend.length}개</small></h2>
     <div style="display:grid;gap:10px">${pend.map(card).join("") || `<div class="todo"><div class="empty">새로 들어온 후기가 없어요.</div></div>`}</div>
     <h2 class="sec">처리한 후기 <small>최근 30개</small></h2><div style="display:grid;gap:10px;margin-bottom:40px">${done.map(card).join("") || `<div class="todo"><div class="empty">아직 없어요.</div></div>`}</div>`;
   $("tab-rv").querySelectorAll("[data-ok]").forEach(x => x.onclick = async () => {
-    const r = RVS.find(y => y.id === x.dataset.ok); const s = shopById(r.shop_id);
-    if (!s) { toast("업체를 찾을 수 없어요"); return; }
-    const ns = clone(s);
-    ns.userReviews = [{ stars: r.stars, name: (r.name || "").trim() || "손님", date: r.visit_month || r.created_at.slice(0, 7), menu: r.menu || "", text: r.body.trim(), ...(r.booking_id ? { verified: true } : {}) }, ...(ns.userReviews || [])];
-    ns.rating = Math.round(ns.userReviews.reduce((t, v) => t + v.stars, 0) / ns.userReviews.length * 10) / 10; ns.reviews = ns.userReviews.length;
+    const r = RVS.find(y => y.id === x.dataset.ok);
     x.disabled = true;
+    // 가벼운 업체는 저장이 막혀 있어요(빠진 칸이 지워지는 것 방지) → 먼저 그 업체를 다 받아 와요 (clone 은 JSON 이라 저절로는 안 받아졌어요)
+    try { if (typeof isLiteShop === "function" && isLiteShop(r.shop_id)) await hydrateShop(r.shop_id); } catch (e) { x.disabled = false; dbErr(e, "업체 불러오기"); return; }
+    const s = shopById(r.shop_id);
+    if (!s) { x.disabled = false; toast("업체를 찾을 수 없어요"); return; }
+    if (typeof isLiteShop === "function" && isLiteShop(r.shop_id)) { x.disabled = false; toast("업체 정보를 아직 다 불러오지 못했어요 · 잠시 뒤 다시 눌러 주세요"); return; }
+    const ns = clone(s);
+    const dupRv = (ns.userReviews || []).some(v => v.text === r.body.trim() && v.stars === r.stars);   // 지난번에 업체에는 들어갔는데 상태 저장만 실패한 경우 두 번 넣지 않아요
+    ns.userReviews = dupRv ? (ns.userReviews || []) : [{ stars: r.stars, name: (r.name || "").trim() || "손님", date: r.visit_month || r.created_at.slice(0, 7), menu: r.menu || "", text: r.body.trim(), ...(r.booking_id ? { verified: true } : {}) }, ...(ns.userReviews || [])];
+    ns.rating = Math.round(ns.userReviews.reduce((t, v) => t + v.stars, 0) / ns.userReviews.length * 10) / 10; ns.reviews = ns.userReviews.length;
     try {
-      await dbSaveShop(ns); shops[shops.indexOf(s)] = ns;
-      await q(sb.from("reviews").update({ status: "approved", decided_at: new Date().toISOString() }).eq("id", r.id));
+      if (!dupRv) { await dbSaveShop(ns); shops[shops.indexOf(s)] = ns; }
+      const up = await q(sb.from("reviews").update({ status: "approved", decided_at: new Date().toISOString() }).eq("id", r.id).select("id"));
+      if (!up || !up.length) throw new Error("후기 상태가 저장되지 않았어요 (관리자 권한 확인)");
       r.status = "approved"; r.decided_at = new Date().toISOString(); drawReviews(); drawCounts(); toast("게시했어요 ✅ 사이트에 바로 보여요.");
     } catch (e) { x.disabled = false; dbErr(e, "게시"); }
   });
   $("tab-rv").querySelectorAll("[data-no]").forEach(x => x.onclick = () => confirmBox("이 후기를 반려할까요?", async () => {
     const r = RVS.find(y => y.id === x.dataset.no);
-    try { await q(sb.from("reviews").update({ status: "rejected", decided_at: new Date().toISOString() }).eq("id", r.id)); r.status = "rejected"; r.decided_at = new Date().toISOString(); drawReviews(); drawCounts(); } catch (e) {}
+    try {
+      const up = await q(sb.from("reviews").update({ status: "rejected", decided_at: new Date().toISOString() }).eq("id", r.id).select("id"));
+      if (!up || !up.length) throw new Error("후기 상태가 저장되지 않았어요 (관리자 권한 확인)");
+      r.status = "rejected"; r.decided_at = new Date().toISOString(); drawReviews(); drawCounts();
+    } catch (e) { if (!e || !e.code) dbErr(e, "반려"); }
   }, "손님 화면에 나오지 않아요.", "반려"));
+  $("tab-rv").querySelectorAll("[data-back]").forEach(x => x.onclick = async () => {
+    const r = RVS.find(y => y.id === x.dataset.back); x.disabled = true;
+    try {
+      const up = await q(sb.from("reviews").update({ status: "pending", decided_at: null }).eq("id", r.id).select("id"));
+      if (!up || !up.length) throw new Error("후기 상태가 저장되지 않았어요 (관리자 권한 확인)");
+      r.status = "pending"; r.decided_at = null; drawReviews(); drawCounts(); toast("게시 대기로 되돌렸어요");
+    } catch (e) { x.disabled = false; if (!e || !e.code) dbErr(e, "되돌리기"); }
+  });
 }
 
 /* ===== 계정 ===== */
