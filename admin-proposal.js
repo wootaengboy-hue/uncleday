@@ -16,7 +16,7 @@ const PP_T = {
     brand: "엉클데이", cover: { eb: "PARTNERSHIP PROPOSAL", t1: n => `${n} 제휴 제안서`, t2: "방문 고객 중개 파트너십", tag: "여행자가 오고, 아저씨가 안내합니다" },
     date: d => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`,
     sum: { eb: "PROPOSAL", t: "제안 한눈에 보기", st: "엉클데이를 통해 예약하고 방문한 손님에게만 수수료가 발생합니다", fee: "중개 수수료", feeS: "결제 금액 기준", when: "수수료 발생 시점", whenV: "방문 완료", whenS: "방문이 완료된 건에만 발생해요", term: "계약 기간", termV: "1년", termS: "매년 갱신 방식", payT: "손님은 업체에 직접 결제", payB: "엉클데이는 결제를 받지 않아요. 업체가 평소처럼 현금·카드를 받습니다.", negT: "협의로 정하는 부분", negB: "정산 주기와 지급 방식은 상호 협의합니다.", perT: "정산 방식", perB: "방문이 완료된 건마다 정산해요. 지급 방식은 상호 협의합니다." },
-    about: { eb: "ABOUT UNCLE DAY", t: "엉클데이는 이런 곳이에요", st: "직접 모아 정리한 베트남 뷰티·마사지 예약 안내 사이트", shops: "게시된 업체", shopsV: n => `${n}곳`, grow: "늘어나는 중", city: "도시", cityV: "4개", cityS: "다낭·호치민·하노이 등 확대 예정", lang: "손님 안내 언어", langV: "13개", nv: "상담·예약 확정", nvV: "고객 언어", c1: "가격을 한곳에", c1b: "업체 메뉴판 기준 가격표와 방문 전 참고사항을 한 페이지에 정리해요.", c2: "말이 달라도 상담", c2b: "사이트 채팅 문의를 자동 번역해, 엉클데이가 먼저 응대해요.", c3: "직원이 확인 후 전달", c3b: "예약 요청을 직원이 확인한 뒤 업체에 전달해, 업체 부담을 줄여요." },
+    about: { eb: "ABOUT UNCLE DAY", t: "엉클데이는 이런 곳이에요", st: "직접 모아 정리한 베트남 뷰티·마사지 예약 안내 사이트", shops: "게시된 업체", shopsV: n => `${n}곳`, grow: "늘어나는 중", city: "지역", cityV: "전 지역", cityS: "엉클데이가 안내하는 모든 지역", lang: "손님 안내 언어", langV: "13개", nv: "상담·예약 확정", nvV: "고객 언어", c1: "가격을 한곳에", c1b: "업체 메뉴판 기준 가격표와 방문 전 참고사항을 한 페이지에 정리해요.", c2: "말이 달라도 상담", c2b: "사이트 채팅 문의를 자동 번역해, 엉클데이가 먼저 응대해요.", c3: "직원이 확인 후 전달", c3b: "예약 요청을 직원이 확인한 뒤 업체에 전달해, 업체 부담을 줄여요." },
     page: { eb: n => `${n} ON UNCLE DAY`, t: "엉클데이 안의 업체 페이지", st: "손님이 가격표와 업체 정보를 보고 바로 상담을 시작해요", k1: "업체 전용 페이지", v1: "13개 언어", s1: "여행객이 자기 언어로 읽어요", k2: "업체 메뉴판 기준", v2: "가격표", s2: "엉클데이가 제작해 게시", k3: "상담·예약", v3: "사이트 채팅", s3: "메시지는 자동 번역돼요", addr: "페이지 주소", body: "손님의 모든 상담·예약 요청이 이 페이지에서 시작됩니다.", priv: "지금은 비공개 처리되어 있어 보이지 않을 수 있어요", qr: "업체 페이지 보기" },
     expo: { t: n => `${n}, 이미 엉클데이와 함께해요`, st1: "페이지 노출과 예약 진행까지 경험한 업체입니다", st0: "엉클데이 업체 페이지가 검색에 노출되고 있어요", k1: "구글 검색 노출", v1: n => `${n}회`, s1: (p, n) => `${p ? p + " · " : ""}${n} 페이지 기준`, k2: "가격표 메뉴", v2: n => `${n}개`, s2: "업체 메뉴판 기준 등록", k3: "예약 진행", v3: "예약 접수", s3: "실제 손님 예약 접수 완료", kl: "손님 안내 언어", vl: "13개 언어", sl: "13개 언어로 업체 페이지를 제공" },
     res: { eb: "RESERVATION STATUS", t: n => `${n} 예약 현황`, st: a => `엉클데이 예약 기록 기준${a ? ` · ${a} 현재` : ""}`, k1: "예약 손님 수", v1: n => `${n}명`, s1: "취소·노쇼·업체 불가 제외", k2: "예약 접수", v2: n => `${n}건`, s2: "엉클데이를 통해 접수된 예약", k3: "엉클데이 예약", v3: "진행 중", s3: "예약 접수가 이어지고 있어요", bt: "예약이 이어지고 있어요", bb: "검색 노출과 사이트 채팅 문의가 늘어나는 시점이라, 지금 제휴하면 초기부터 함께할 수 있어요." },
@@ -25,14 +25,14 @@ const PP_T = {
     ben: { eb: "BENEFITS", t: "업체가 얻는 것", st: "새 손님과 예약 대응을 함께 드립니다", i: [["새 고객 유입", "13개 언어 사이트에서 외국인 여행객을 만나요."], ["상담 부담 감소", "채팅 문의를 엉클데이가 먼저 응대해요."], ["예약 업무 단순화", "직원이 확인한 요청만 업체에 전달돼요."], ["성과 기반 비용", "선불 비용 없이, 방문이 완료된 건에만 수수료가 발생해요."], ["홍보 자료 제작", "가격표와 소개 페이지를 엉클데이가 만들어 게시해요."]] },
     stp: { eb: "NEXT STEPS", t: "진행 절차", st: "제안부터 오픈까지 여섯 단계", i: [["제안 미팅", "조건 협의"], ["업체 정보 확인", "영업시간·메뉴"], ["계약 체결", "1년 단위"], ["정보 업데이트", "소개·사진"], ["가격표 최신화", "메뉴·가격 확인"], ["정식 제휴 시작", "예약 중개 지속"]], bt: "먼저 정할 것", bNeg: "정산 주기와 지급 방식 · 사진·가격표 사용 범위", bPer: "지급 방식 · 사진·가격표 사용 범위" },
     early: { rbA: "FOUNDING PARTNER", rbB: "초기 입점 업체 한정", nf: 1, suf: "에게만", post: "드리는 특별 혜택", anon: "입점 업체", stamp: "무료", k1: "메인 페이지 상단 배너", v1: "무료 게시", s1: "추후 유료 전환 예정 · 지금 시작하면 무료", k2: "각종 SNS", v2: "홍보영상 배포", s2: "귀사 홍보영상을 엉클데이 SNS 에 배포", bt: "초기 입점 업체만의 혜택이에요", bb: "배너 무료 게시는 추후 유료로 변경될 예정입니다" },
-    end: { l: n => [`${n}에`, "손님을 연결해 드릴게요", "함께 시작해 보시겠어요?"], q1: "엉클데이 소개 영상", q2: "엉클데이 사이트" }
+    end: { l: n => [`${n}에`, "손님을 연결해 드릴게요", "함께 시작해 보시겠어요?"], q1: "사장님 소개 자료", q2: "엉클데이 사이트", note: "편하게 검토해 보시고, 조정하고 싶은 부분은 부담 없이 말씀해 주세요." }
   },
   vi: {
     font: "Roboto,'Be Vietnam Pro','Segoe UI',Arial,sans-serif",
     brand: "Uncle Day", cover: { eb: "PARTNERSHIP PROPOSAL", t1: () => "Đề xuất hợp tác", t2: n => n, tag: "Du khách đến, chú Uncle hướng dẫn" },
     date: d => `Ngày ${d.getDate()} tháng ${d.getMonth() + 1} năm ${d.getFullYear()}`,
     sum: { eb: "PROPOSAL", t: "Tóm tắt đề xuất", st: "Chỉ phát sinh phí với khách đặt qua Uncle Day và đã đến sử dụng dịch vụ", fee: "Phí giới thiệu", feeS: "Tính trên số tiền thanh toán", when: "Thời điểm phát sinh phí", whenV: "Khách đã đến", whenS: "Chỉ phát sinh khi khách đã đến sử dụng dịch vụ", term: "Thời hạn hợp đồng", termV: "1 năm", termS: "Gia hạn hằng năm", payT: "Khách trả tiền trực tiếp cho quán", payB: "Uncle Day không thu tiền của khách. Quán nhận tiền mặt/thẻ như bình thường.", negT: "Điều khoản cần thống nhất", negB: "Chu kỳ đối soát và phương thức chi trả do hai bên cùng thỏa thuận.", perT: "Phương thức đối soát", perB: "Đối soát theo từng đơn khách đã đến. Phương thức chi trả do hai bên thỏa thuận." },
-    about: { eb: "ABOUT UNCLE DAY", t: "Uncle Day là gì?", st: "Trang hướng dẫn đặt lịch làm đẹp và massage tại Việt Nam do Uncle Day tự tổng hợp", shops: "Cửa hàng đã đăng", shopsV: n => `${n}`, grow: "Đang tăng", city: "Thành phố", cityV: "4", cityS: "Mở rộng: Đà Nẵng, TP.HCM, Hà Nội…", lang: "Ngôn ngữ", langV: "13", nv: "Tư vấn và xác nhận đặt chỗ", nvV: "Tiếng của khách", c1: "Giá cả gom về một chỗ", c1b: "Bảng giá theo menu của quán và lưu ý trước khi đến nằm gọn trong một trang.", c2: "Tư vấn dù khác ngôn ngữ", c2b: "Tin nhắn chat trên web được dịch tự động, Uncle Day phản hồi trước.", c3: "Nhân viên xác nhận trước", c3b: "Yêu cầu đặt chỗ được nhân viên kiểm tra rồi mới chuyển đến quán, giúp quán đỡ việc." },
+    about: { eb: "ABOUT UNCLE DAY", t: "Uncle Day là gì?", st: "Trang hướng dẫn đặt lịch làm đẹp và massage tại Việt Nam do Uncle Day tự tổng hợp", shops: "Cửa hàng đã đăng", shopsV: n => `${n}`, grow: "Đang tăng", city: "Khu vực", cityV: "Mọi khu vực", cityS: "Mọi khu vực Uncle Day hướng dẫn", lang: "Ngôn ngữ", langV: "13", nv: "Tư vấn và xác nhận đặt chỗ", nvV: "Tiếng của khách", c1: "Giá cả gom về một chỗ", c1b: "Bảng giá theo menu của quán và lưu ý trước khi đến nằm gọn trong một trang.", c2: "Tư vấn dù khác ngôn ngữ", c2b: "Tin nhắn chat trên web được dịch tự động, Uncle Day phản hồi trước.", c3: "Nhân viên xác nhận trước", c3b: "Yêu cầu đặt chỗ được nhân viên kiểm tra rồi mới chuyển đến quán, giúp quán đỡ việc." },
     page: { eb: n => `${n} ON UNCLE DAY`, t: "Trang của quán trên Uncle Day", st: "Khách xem bảng giá, thông tin quán và gửi yêu cầu tư vấn ngay trên một trang", k1: "Trang riêng của quán", v1: "13 ngôn ngữ", s1: "Du khách đọc bằng tiếng của mình", k2: "Theo menu của quán", v2: "Bảng giá", s2: "Uncle Day thiết kế và đăng", k3: "Tư vấn và đặt chỗ", v3: "Chat trên web", s3: "Tin nhắn được dịch tự động", addr: "Địa chỉ trang", body: "Mọi yêu cầu tư vấn và đặt chỗ của khách bắt đầu từ trang này.", priv: "Hiện trang đang ở chế độ không công khai nên có thể chưa xem được.", qr: "Xem trang của quán" },
     expo: { t: n => `${n} đã đồng hành cùng Uncle Day`, st1: "Quán đã có lượt hiển thị trang và đơn đặt chỗ", st0: "Trang của quán trên Uncle Day đang hiển thị trên tìm kiếm", k1: "Lượt hiển thị trên Google", v1: n => `${n} lượt`, s1: (p, n) => `${p ? p + " · " : ""}Theo trang của ${n}`, k2: "Menu trong bảng giá", v2: n => `${n} món`, s2: "Đăng ký theo menu của quán", k3: "Đặt chỗ", v3: "Đã có đơn", s3: "Đã tiếp nhận đơn đặt chỗ của khách thật", kl: "Ngôn ngữ hỗ trợ khách", vl: "13 ngôn ngữ", sl: "Trang của quán có 13 ngôn ngữ" },
     res: { eb: "RESERVATION STATUS", t: n => `Tình hình đặt chỗ của ${n}`, st: a => `Theo ghi nhận đặt chỗ của Uncle Day${a ? ` · tính đến ${a}` : ""}`, k1: "Số khách đặt chỗ", v1: n => `${n} khách`, s1: "Không tính đơn hủy, no-show, quán không nhận", k2: "Đơn đã tiếp nhận", v2: n => `${n} đơn`, s2: "Đơn nhận qua Uncle Day", k3: "Đặt chỗ qua Uncle Day", v3: "Đang diễn ra", s3: "Đơn đặt chỗ vẫn tiếp tục đến", bt: "Đơn đặt chỗ vẫn đang tiếp tục", bb: "Lượt hiển thị tìm kiếm và tin nhắn chat đang tăng, hợp tác ngay bây giờ quán sẽ đồng hành từ giai đoạn đầu." },
@@ -41,14 +41,14 @@ const PP_T = {
     ben: { eb: "BENEFITS", t: "Quý quán nhận được gì", st: "Khách mới và hỗ trợ xử lý đặt chỗ", i: [["Khách hàng mới", "Tiếp cận du khách nước ngoài qua web 13 ngôn ngữ."], ["Giảm việc tư vấn", "Uncle Day phản hồi tin nhắn chat trước."], ["Đặt chỗ đơn giản hơn", "Chỉ yêu cầu đã được nhân viên kiểm tra mới chuyển đến quán."], ["Chi phí theo kết quả", "Không phí trả trước, chỉ tính phí khi khách đã đến."], ["Làm tài liệu quảng bá", "Uncle Day làm và đăng bảng giá, trang giới thiệu cho quán."]] },
     stp: { eb: "NEXT STEPS", t: "Quy trình", st: "Sáu bước từ đề xuất đến khi bắt đầu hợp tác", i: [["Họp đề xuất", "Trao đổi điều kiện"], ["Xác nhận thông tin", "Giờ mở cửa · menu"], ["Ký hợp đồng", "Theo năm"], ["Cập nhật thông tin", "Giới thiệu · ảnh"], ["Cập nhật bảng giá", "Kiểm tra menu · giá"], ["Bắt đầu hợp tác", "Tiếp tục đưa khách"]], bt: "Cần thống nhất trước", bNeg: "Chu kỳ đối soát và phương thức chi trả · Phạm vi sử dụng hình ảnh, bảng giá", bPer: "Phương thức chi trả · Phạm vi sử dụng hình ảnh, bảng giá" },
     early: { rbA: "FOUNDING PARTNER", rbB: "Dành riêng cho đối tác đầu tiên", nf: 0, pre: "Ưu đãi đặc biệt chỉ dành riêng cho", anon: "quý đối tác", stamp: "MIỄN PHÍ", k1: "Banner đầu trang chủ", v1: "Đăng miễn phí", s1: "Sau này sẽ có phí · bắt đầu bây giờ là miễn phí", k2: "Các mạng xã hội", v2: "Phát video quảng bá", s2: "Video quảng bá của quý quán được đăng trên mạng xã hội của Uncle Day", bt: "Ưu đãi dành riêng cho đối tác đầu tiên", bb: "Việc đăng banner miễn phí sẽ chuyển sang có phí trong tương lai" },
-    end: { l: () => ["Uncle Day sẽ đưa", "khách đến quán", "Cùng bắt đầu nhé?"], q1: "Video giới thiệu", q2: "Website Uncle Day" }
+    end: { l: () => ["Uncle Day sẽ đưa", "khách đến quán", "Cùng bắt đầu nhé?"], q1: "Tài liệu giới thiệu", q2: "Website Uncle Day", note: "Bạn cứ thong thả xem qua. Nếu muốn điều chỉnh phần nào, xin cứ cho chúng tôi biết, đừng ngại." }
   },
   en: {
     font: "Roboto,'Be Vietnam Pro','Segoe UI',Arial,sans-serif",
     brand: "Uncle Day", cover: { eb: "PARTNERSHIP PROPOSAL", t1: () => "Partnership Proposal", t2: n => n, tag: "Travelers arrive, Uncle shows the way" },
     date: d => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
     sum: { eb: "PROPOSAL", t: "Proposal at a Glance", st: "A fee applies only to guests who booked through Uncle Day and completed their visit", fee: "Referral fee", feeS: "Based on the amount paid", when: "When the fee applies", whenV: "Visit completed", whenS: "Only on bookings where the guest has visited", term: "Contract term", termV: "1 year", termS: "Renewed every year", payT: "Guests pay the shop directly", payB: "Uncle Day does not take payments. The shop accepts cash and cards as usual.", negT: "Terms to agree together", negB: "The settlement cycle and payment method are agreed by both sides.", perT: "Settlement method", perB: "Settled for each completed visit. The payment method is agreed by both sides." },
-    about: { eb: "ABOUT UNCLE DAY", t: "What is Uncle Day?", st: "A beauty and massage booking guide for Vietnam, compiled by Uncle Day", shops: "Listed shops", shopsV: n => `${n}`, grow: "Growing", city: "Cities", cityV: "4", cityS: "Next: Da Nang, HCMC, Hanoi", lang: "Guest languages", langV: "13", nv: "Chat and booking confirmation", nvV: "In the guest's language", c1: "Prices in one place", c1b: "Menu-based price lists and pre-visit notes on a single page.", c2: "Chat across languages", c2b: "Website chat messages are translated automatically, and Uncle Day replies first.", c3: "Staff check first", c3b: "Staff review each booking request before passing it to the shop, so the shop has less to handle." },
+    about: { eb: "ABOUT UNCLE DAY", t: "What is Uncle Day?", st: "A beauty and massage booking guide for Vietnam, compiled by Uncle Day", shops: "Listed shops", shopsV: n => `${n}`, grow: "Growing", city: "Areas", cityV: "All areas", cityS: "Every area Uncle Day covers", lang: "Guest languages", langV: "13", nv: "Chat and booking confirmation", nvV: "In the guest's language", c1: "Prices in one place", c1b: "Menu-based price lists and pre-visit notes on a single page.", c2: "Chat across languages", c2b: "Website chat messages are translated automatically, and Uncle Day replies first.", c3: "Staff check first", c3b: "Staff review each booking request before passing it to the shop, so the shop has less to handle." },
     page: { eb: n => `${n} ON UNCLE DAY`, t: "The Shop Page on Uncle Day", st: "Guests see the price list and shop details, then start a chat right on the page", k1: "Dedicated shop page", v1: "13 languages", s1: "Travelers read it in their own language", k2: "Based on the shop menu", v2: "Price list", s2: "Designed and posted by Uncle Day", k3: "Chat and booking", v3: "Website chat", s3: "Messages are translated automatically", addr: "Page address", body: "Every guest inquiry and booking request starts from this page.", priv: "The page is currently private, so it may not be visible yet.", qr: "View the shop page" },
     expo: { t: n => `${n} is already with Uncle Day`, st1: "A shop that has already seen page views and bookings", st0: "The shop page on Uncle Day is showing up in search", k1: "Google search impressions", v1: n => `${n}`, s1: (p, n) => `${p ? p + " · " : ""}${n} page`, k2: "Price list items", v2: n => `${n}`, s2: "Registered from the shop menu", k3: "Bookings", v3: "Received", s3: "Real guest bookings have come in", kl: "Guest languages", vl: "13 languages", sl: "The shop page is offered in 13 languages" },
     res: { eb: "RESERVATION STATUS", t: n => `${n} Booking Status`, st: a => `Based on Uncle Day booking records${a ? ` · as of ${a}` : ""}`, k1: "Guests booked", v1: n => `${n}`, s1: "Excludes cancellations, no-shows and shop-unavailable", k2: "Bookings received", v2: n => `${n}`, s2: "Received through Uncle Day", k3: "Uncle Day bookings", v3: "Ongoing", s3: "Booking requests keep coming in", bt: "Bookings are continuing", bb: "Search views and website chat inquiries are growing, so partnering now means joining from the early stage." },
@@ -57,7 +57,7 @@ const PP_T = {
     ben: { eb: "BENEFITS", t: "What the Shop Gains", st: "New guests and help with handling bookings", i: [["New guests", "Reach foreign travelers through a 13-language website."], ["Less chat to handle", "Uncle Day answers chat messages first."], ["Simpler bookings", "Only requests checked by staff are passed to the shop."], ["Results-based cost", "No upfront fee; a fee applies only when the guest has visited."], ["Promotional material", "Uncle Day makes and posts the price list and the intro page."]] },
     stp: { eb: "NEXT STEPS", t: "Process", st: "Six steps from proposal to partnership", i: [["Proposal meeting", "Discuss terms"], ["Confirm details", "Hours · menu"], ["Sign contract", "Yearly"], ["Update details", "Intro · photos"], ["Update price list", "Check menu · prices"], ["Start partnership", "Keep sending guests"]], bt: "To agree first", bNeg: "Settlement cycle and payment method · Scope of use for photos and price lists", bPer: "Payment method · Scope of use for photos and price lists" },
     early: { rbA: "FOUNDING PARTNER", rbB: "Early partners only", nf: 0, pre: "A special offer just for", anon: "our partner shops", stamp: "FREE", k1: "Top banner on the home page", v1: "Free posting", s1: "Will become paid later · free if you start now", k2: "Social media", v2: "Promo video posting", s2: "Your promo video is shared on Uncle Day's social channels", bt: "Only for early partner shops", bb: "Free banner posting will become paid in the future" },
-    end: { l: n => [`Uncle Day will bring`, `guests to ${n}`, "Shall we get started?"], q1: "Intro video", q2: "Uncle Day website" }
+    end: { l: n => [`Uncle Day will bring`, `guests to ${n}`, "Shall we get started?"], q1: "Intro for shop owners", q2: "Uncle Day website", note: "Please review at your leisure, and feel free to tell us if you'd like to adjust anything." }
   }
 };
 
@@ -119,6 +119,8 @@ body{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:var(-
 .end .qs{position:absolute;right:45px;top:194px;display:flex;gap:50px}
 .end .q{width:123px;text-align:center;font-size:12.5px;font-weight:700}
 .end .q svg{width:123px;height:123px;display:block;margin-bottom:10px}
+.end .nt{position:absolute;left:65px;top:344px;width:560px;font-size:17px;font-weight:500;line-height:1.4;color:#3F4F6B}
+.end .lk{position:absolute;left:65px;top:420px;font-size:14px;color:#12284C}.end .lk a{color:#C45100;font-weight:700;text-decoration:none}
 .end .bt{position:absolute;left:0;right:0;bottom:0;height:66px;background:#12284C;color:#fff;font-size:16px;padding:22px 65px}
 .sl.early{background:radial-gradient(circle at 84% 34%,transparent 0,transparent 16%,rgba(251,243,225,.6) 80%),repeating-conic-gradient(from 0deg at 84% 34%,rgba(240,96,0,.09) 0deg 6deg,transparent 6deg 12deg),#FBF3E1}
 .sl.early .lg{top:24px;right:50px;width:128px}
@@ -160,7 +162,7 @@ function ppQr(url) {
 }
 function ppUrls(d) {
   const lg = d.lang === "ko" ? "" : "?lang=" + d.lang;
-  return { page: `${PP_BASE}/s/${d.id}/${lg}`, pageShow: `www.uncleday.com/s/${d.id}/`, video: `${PP_BASE}/gioi-thieu.html`, site: `${PP_BASE}/${lg}` };
+  return { page: `${PP_BASE}/s/${d.id}/${lg}`, pageShow: `www.uncleday.com/s/${d.id}/`, video: `${PP_BASE}/gioi-thieu.html${d.lang === "ko" ? "?lang=ko" : ""}`, videoShow: `www.uncleday.com/gioi-thieu.html${d.lang === "ko" ? "?lang=ko" : ""}`, site: `${PP_BASE}/${lg}` };
 }
 const ppNum = v => { const n = String(v == null ? "" : v).replace(/[^\d.]/g, ""); return n === "" ? "" : n; };
 
@@ -179,8 +181,8 @@ function ppSlides(d) {
   // 2 한눈에
   S.push({ html: `${hd(T.sum.eb, T.sum.t, T.sum.st)}<div class="g" style="top:165px;grid-template-columns:repeat(3,1fr);height:165px">${card({ nv: 1, k: T.sum.fee, v: rate + "%", s: T.sum.feeS })}${card({ k: T.sum.when, v: T.sum.whenV, m: 1, s: T.sum.whenS })}${card({ k: T.sum.term, v: T.sum.termV, s: T.sum.termS })}</div><div class="g" style="top:352px;grid-template-columns:1fr 1fr;height:132px">${tcard(T.sum.payT, T.sum.payB)}${tcard(per ? T.sum.perT : T.sum.negT, per ? T.sum.perB : T.sum.negB)}</div>` });
   // 3 소개
-  // 도시 숫자 · 이름은 cities.js 의 active 도시에서 와요 (도시가 늘면 저절로 바뀌어요)
-  const actC = (typeof CITIES !== "undefined" ? CITIES : []).filter(c => c.status === "active"), cityV = actC.length ? (d.lang === "ko" ? actC.length + "개" : String(actC.length)) : T.about.cityV, cityS = actC.length ? actC.map(c => c.name[d.lang] || c.name.en).join(" · ") : T.about.cityS;
+  // 지역 카드: 도시를 나열하지 않고 '엉클데이가 안내하는 모든 지역'으로 써요 (도시가 늘어도 문구는 그대로)
+  const cityV = T.about.cityV, cityS = T.about.cityS;
   const shopsV = d.shopsMode === "num" && ppNum(d.shopsN) ? T.about.shopsV(ppNum(d.shopsN)) : T.about.grow;
   S.push({ html: `${hd(T.about.eb, T.about.t, T.about.st)}<div class="g" style="top:165px;grid-template-columns:178px 178px 178px 1fr;height:138px">${card({ cls: "sm", k: T.about.shops, v: shopsV, m: shopsV === T.about.grow })}${card({ cls: "sm", k: T.about.city, v: cityV, s: cityS })}${card({ cls: "sm", k: T.about.lang, v: T.about.langV })}${card({ nv: 1, cls: "sm", k: T.about.nv, v: T.about.nvV, m: 1 })}</div><div class="g" style="top:325px;grid-template-columns:repeat(3,1fr);height:157px">${tcard(T.about.c1, T.about.c1b)}${tcard(T.about.c2, T.about.c2b)}${tcard(T.about.c3, T.about.c3b)}</div>` });
   // 4 노출 수 장 | 업체 페이지 장
@@ -227,7 +229,7 @@ function ppSlides(d) {
   }
   // 마무리
   const L = T.end.l(name);
-  S.push({ cls: "end", nofoot: true, html: `<img class="logo" src="${PP_BASE}/images/logo-full.webp" alt=""><div class="msg">${L.map(ppEsc).join("<br>")}</div><div class="qs"><div class="q">${ppQr(U.video)}${ppEsc(T.end.q1)}</div><div class="q">${ppQr(U.site)}${ppEsc(T.end.q2)}</div></div><div class="bt">${ppEsc(T.brand)}  |  TODAY IS YOUR SPECIAL DAY  |  www.uncleday.com</div>` });
+  S.push({ cls: "end", nofoot: true, html: `<img class="logo" src="${PP_BASE}/images/logo-full.webp" alt=""><div class="msg">${L.map(ppEsc).join("<br>")}</div><div class="qs"><div class="q">${ppQr(U.video)}${ppEsc(T.end.q1)}</div><div class="q">${ppQr(U.site)}${ppEsc(T.end.q2)}</div></div><div class="nt">${ppEsc(T.end.note)}</div><div class="lk"><b>${ppEsc(T.end.q1)}</b> <a href="${ppEsc(U.video)}">${ppEsc(U.videoShow)}</a></div><div class="bt">${ppEsc(T.brand)}  |  TODAY IS YOUR SPECIAL DAY  |  www.uncleday.com</div>` });
   return S;
 }
 function ppDoc(d, zoom) {
@@ -291,11 +293,16 @@ async function openProposal(shopId) {
      <label class="chk"><input type="checkbox" data-k="earlyVideo"> SNS 홍보영상</label>
      <div class="hint">둘 다 끄면 이 장이 통째로 빠져요</div></fieldset>
     <label class="chk"><input type="checkbox" data-k="privNote"> 업체 페이지 비공개 안내 문구 <span class="hint" id="ppPrivHint"></span></label>
+    <fieldset class="box" style="margin:10px 0"><legend>📨 업체에 보낼 전달 문구</legend>
+     <div class="hint" style="margin:0 0 6px">PDF 파일과 함께 메신저로 보내세요 (자동으로 보내지 않아요 · 문구는 고쳐서 써도 돼요)</div>
+     ${F("ppMsgLg", "문구 언어", `<select id="ppMsgLg">${Object.entries(PP_LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>`)}
+     <textarea id="ppMsg" style="width:100%;min-height:210px;font-size:13px;line-height:1.5;margin-top:6px"></textarea>
+     <div class="btn-row" style="margin-top:6px"><button type="button" class="btn sm main" id="ppMsgCp">📋 전달 문구 복사</button></div></fieldset>
     <div class="hint" style="margin-top:10px">총 건수 · 비율 · 순위처럼 역산되는 숫자는 쓰지 않는 것이 원칙이에요. 숫자는 '이만큼 하고 있다'는 뜻으로만 적어 주세요.</div>
    </div>
    <div style="display:flex;flex-direction:column;min-height:0"><iframe id="ppPrev" title="미리보기" style="flex:1;width:100%;border:1px solid #d6d0c2;border-radius:10px;background:#d9d4c7;min-height:420px"></iframe><div class="hint" id="ppCount" style="margin-top:6px"></div></div>
   </div>
-  <div class="btns"><button class="btn" data-no>닫기</button><button class="btn" id="ppSave">💾 입력값 저장</button><button class="btn main" id="ppPdf">📄 PDF로 저장</button></div></div>`;
+  <div class="btns"><button class="btn" data-no>닫기</button><button class="btn" id="ppSave">💾 입력값 저장</button><button class="btn" id="ppPrint">🖨 인쇄 창으로 저장</button><button class="btn main" id="ppPdf">⬇️ PDF 파일 받기</button></div></div>`;
   document.body.appendChild(el);
   const prev = el.querySelector("#ppPrev");
   const fillForm = () => {
@@ -333,8 +340,73 @@ async function openProposal(shopId) {
   el.querySelector("#ppSave").onclick = async () => {
     try { await q(sb.from("settings").upsert({ key: "proposal:" + s.id, value: { lang: d.lang, fields: stamp(), edited: [...edited], by: (ME.email || "").toLowerCase(), at: new Date().toISOString() } }), "제안서 입력값 저장"); toast("입력값을 저장했어요 ✅"); } catch (e) { /* q 가 안내함 */ }
   };
-  el.querySelector("#ppPdf").onclick = () => ppPrint(d);
+  el.querySelector("#ppPrint").onclick = () => ppPrint(d);
+  el.querySelector("#ppPdf").onclick = async ev => {
+    const b = ev.currentTarget; if (b.disabled) return; b.disabled = true; const t0 = b.textContent; b.textContent = "만드는 중…";
+    try { const r = await ppPdfFile(d); toast(`PDF ${r.pages}쪽을 내려받았어요 ✅`); }
+    catch (e) { toast("PDF 파일을 만들지 못했어요 · '인쇄 창으로 저장'을 써 주세요 (" + (e && e.message || e) + ")", 6000); }
+    finally { b.disabled = false; b.textContent = t0; }
+  };
+  const msgBox = el.querySelector("#ppMsg"), msgLg = el.querySelector("#ppMsgLg"); let msgEdited = false;
+  const msgFill = () => { if (!msgEdited) msgBox.value = ppMsg(msgLg.value, d.name); };
+  msgLg.value = d.lang; msgBox.oninput = () => { msgEdited = true; };
+  msgLg.onchange = () => { msgEdited = false; msgFill(); };
+  el.addEventListener("input", ev => { if (ev.target && ev.target.dataset && ev.target.dataset.k === "name") msgFill(); });
+  el.querySelector("#ppLang").addEventListener("change", ev => { msgLg.value = ev.target.value; msgEdited = false; msgFill(); });
+  el.querySelector("#ppMsgCp").onclick = async () => {
+    try { await navigator.clipboard.writeText(msgBox.value); toast("전달 문구를 복사했어요 ✅"); } catch (e) { msgBox.select(); document.execCommand("copy"); toast("전달 문구를 복사했어요 ✅"); }
+  };
+  msgFill();
   fillForm(); render();
+}
+/* ---------- 전달 문구 (복사해서 메신저로 보내요 · 자동 발송 없음 · 업체 연락처 · 열쇠 링크 없음) ---------- */
+function ppMsg(lang, name) {
+  const base = "https://www.uncleday.com/gioi-thieu.html", n = String(name || "").trim();
+  if (lang === "ko") return `안녕하세요${n ? ", " + n + " 사장님" : ""}. 엉클데이입니다.\n엉클데이 제안서를 PDF 파일로 보내 드려요.\n편하게 검토해 보시고, 제안드린 내용 중 조정하고 싶은 부분이 있으면 부담 없이 말씀해 주세요.\n\n엉클데이가 처음이시면 사장님 소개 자료도 함께 봐 주세요 (한 장씩 넘겨 보는 자료예요):\n${base}?lang=ko`;
+  if (lang === "vi") return `Xin chào${n ? " " + n : ""}, đây là Uncle Day.\nChúng tôi gửi bạn bản đề xuất hợp tác (file PDF đính kèm).\nBạn cứ thong thả xem qua nhé. Nếu có phần nào muốn điều chỉnh, xin cứ cho chúng tôi biết, đừng ngại.\n\nNếu bạn chưa biết nhiều về Uncle Day, mời bạn xem thêm tài liệu giới thiệu (lướt từng trang):\n${base}`;
+  return `Hello${n ? " " + n : ""}, this is Uncle Day.\nWe're sending our partnership proposal as a PDF file.\nPlease take a look at your convenience, and if there's anything you'd like to adjust, feel free to let us know.\n\nIf Uncle Day is new to you, here is a short introduction (Vietnamese / Korean, page by page):\n${base}`;
+}
+/* PDF 파일 받기: 슬라이드를 숨긴 창에서 그려 한 장 = 한 쪽(16:9) 파일로 내려받아요 (인쇄 창을 거치지 않아요) */
+async function ppPdfFile(d) {
+  const T = PP_T[d.lang];
+  const ifr = document.createElement("iframe"); ifr.style.cssText = "position:fixed;left:-12000px;top:0;width:1000px;height:600px;border:0;visibility:hidden";
+  const lib = new URL("vendor/html2pdf.bundle.min.js", location.href).href;
+  // 그림으로 바꿀 때 못 그리는 CSS(원뿔 줄무늬 · 마스크)는 같은 모양의 그림 · 동그라미로 바꿔서 그려요 (화면 · 인쇄용 문서는 그대로)
+  const cx = 960 * 0.84, cy = 540 * 0.34, R = 1300; let wd = "";
+  for (let a = 0; a < 360; a += 12) { const p1 = a * Math.PI / 180, p2 = (a + 6) * Math.PI / 180; wd += `M${cx} ${cy}L${(cx + R * Math.sin(p1)).toFixed(1)} ${(cy - R * Math.cos(p1)).toFixed(1)}L${(cx + R * Math.sin(p2)).toFixed(1)} ${(cy - R * Math.cos(p2)).toFixed(1)}Z`; }
+  const rays = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='960' height='540' viewBox='0 0 960 540'><path d='${wd}' fill='#F06000' fill-opacity='.09'/></svg>`);
+  const capCss = `.sl{margin:0!important}.sl.early{background-color:#FBF3E1!important;background-image:radial-gradient(circle at 84% 34%,rgba(251,243,225,0) 0%,rgba(251,243,225,0) 16%,rgba(251,243,225,.6) 80%),url("data:image/svg+xml,${rays}")!important;background-size:100% 100%,960px 540px!important;background-repeat:no-repeat!important;background-position:0 0!important}.cp::before,.cp::after{content:"";position:absolute;top:50%;width:34px;height:34px;margin-top:-17px;border-radius:50%;background:#FBF3E1;z-index:2}.cp::before{left:-17px}.cp::after{right:-17px}`;
+  ifr.srcdoc = ppDoc(d, 0).replace("</body>", () => `<style>${capCss}</style><script src="${lib}"><\/script></body>`);
+  document.body.appendChild(ifr);
+  try {
+    await new Promise((ok, no) => { ifr.onload = ok; setTimeout(() => no(new Error("시간이 너무 오래 걸려요")), 25000); });
+    const w = ifr.contentWindow, doc = ifr.contentDocument;
+    for (let i = 0; i < 100 && !w.html2pdf; i++) await new Promise(r => setTimeout(r, 100));
+    if (!w.html2pdf) throw new Error("PDF 도구를 불러오지 못했어요");
+    await Promise.all([...doc.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    try { await doc.fonts.load("700 16px Roboto", "Đề xuất hợp tác ặ ớ"); await doc.fonts.load("700 16px Pretendard Variable", "제안서"); await doc.fonts.ready; } catch (e) { /* 시스템 글꼴 */ }
+    // QR(SVG)은 그림 파일로 바꿔 두어야 크기가 틀어지지 않고 그려져요
+    for (const sv of [...doc.querySelectorAll(".q svg")]) {
+      sv.setAttribute("width", "246"); sv.setAttribute("height", "246");
+      const im = doc.createElement("img"); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new w.XMLSerializer().serializeToString(sv));
+      im.style.cssText = "width:123px;height:123px;display:block;margin-bottom:10px"; sv.replaceWith(im); try { await im.decode(); } catch (e) { /* 그대로 진행 */ }
+    }
+    await new Promise(r => setTimeout(r, 400));   // 글자 크기 맞춤(fit)이 끝나길 기다려요
+    const sl = [...doc.querySelectorAll(".sl")];
+    const opt = { image: { type: "jpeg", quality: 0.92 }, jsPDF: { unit: "px", format: [960, 540], orientation: "landscape", hotfixes: ["px_scaling"] }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#FBF3E1", logging: false } };
+    let pdf = null;
+    for (const el of sl) {
+      const cv = await w.html2pdf().set(opt).from(el).toCanvas().get("canvas");
+      if (!pdf) pdf = await w.html2pdf().set(opt).from(cv, "canvas").toPdf().get("pdf");
+      else { pdf.addPage([960, 540], "landscape"); pdf.addImage(cv.toDataURL("image/jpeg", 0.92), "JPEG", 0, 0, 960, 540); }
+    }
+    const blob = pdf.output("blob");
+    const nm = String(d.name || "").replace(/[\\/:*?"<>|]+/g, " ").trim() || "partner";
+    const file = (d.lang === "ko" ? "엉클데이_제안서_" : "UncleDay_Proposal_") + nm + ".pdf";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    return { blob, pages: sl.length, file };
+  } finally { ifr.remove(); }
 }
 function ppIso(dt) { const x = dt instanceof Date ? dt : new Date(dt); const p = n => String(n).padStart(2, "0"); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; }
 /* 인쇄: 새 창에 같은 슬라이드를 열고 글꼴 · 그림이 다 뜬 뒤에 인쇄창을 열어요 (한 장 = 한 쪽) */
@@ -350,4 +422,4 @@ function ppPrint(d) {
   if (w.document.readyState === "complete") go(); else w.addEventListener("load", go);
 }
 window.openProposal = openProposal;
-window.ppSlides = ppSlides; window.ppDoc = ppDoc; window.ppDefaults = ppDefaults;
+window.ppMsg = ppMsg; window.ppPdfFile = ppPdfFile; window.ppSlides = ppSlides; window.ppDoc = ppDoc; window.ppDefaults = ppDefaults;
