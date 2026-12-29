@@ -249,12 +249,13 @@ const CHAT = (() => {
   async function poll(full) {
     if (!get() && !bt() && !(typeof ACCT !== "undefined" && ACCT.user())) return;
     try {
-      const r = await LIVE.rpc("chat_get", { t: get() || null, bt: bt(), since: full ? 0 : last, seen: open });
+      const r = await LIVE.rpc("chat_get", { t: get() || null, bt: bt(), since: full ? 0 : last, seen: open && !document.hidden });
       if (r && r.token && !bt() && !get()) put(r.token);
       const before = msgs.length; take(r, full);
       if (open && (full || msgs.length !== before || changed)) draw(); changed = false;
     } catch (e) {}
   }
+  document.addEventListener("visibilitychange", () => { if (open && !document.hidden) poll(false); });   // 화면이 다시 보이면 바로 읽음 확인 (숨은 탭은 읽음으로 안 쳐요)
   function toggle(v) {
     open = v; box.hidden = !open; fab.classList.toggle("on", open); place();
     clearInterval(timer);

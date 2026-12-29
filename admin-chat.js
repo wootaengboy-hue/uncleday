@@ -3,6 +3,24 @@ let CM_INFO_OPEN = false;   // 📱 [정보 ▾] 를 펼쳐 두었는지 (대화
 let CHAT_SIG = "", CHAT_FULL_AT = 0;
 let THREADS = [], CHAT_CUR = null, CHAT_MSGS = [], CHAT_TIMER = null, CHAT_READY = true;
 const chatUnread = th => th.last_from === "guest" && (!th.admin_seen_at || th.admin_seen_at < th.last_at);
+// ===== 손님 읽음 표시 (universe178 chat_messages.read_at · chat_threads.guest_seen_at) =====
+// 읽음 = 손님이 채팅창을 열어 화면에 보고 있을 때 (휴대폰 · 카톡 알림만 보면 안 잡혀요) · 자동 메시지(인사 · 예약 안내 · 시스템)에는 줄을 안 붙여요
+const CHAT_AUTO_BODY = /^(📥|✅|📋|❌|🔁)/;
+const isAutoMsg = m => m.sender === "admin" && (/자동|🤖/.test(m.author || "") || (m.author || "") === "엉클데이" || CHAT_AUTO_BODY.test(m.body || ""));
+const chatRead = (th, m) => !!(m.read_at || (th.guest_seen_at && th.guest_seen_at >= m.created_at));
+function chatReadInfo(th, rows) {   // rows = chatRows() 묶음 목록 → {mark: 읽음 줄을 붙일 묶음 번호 집합, div: '여기까지 읽음' 선 자리(없으면 -1)}
+  const mark = new Set(); let div = -1;
+  const last = i => rows[i][rows[i].length - 1], adm = i => rows[i][0].sender === "admin" && !rows[i][0].deleted_at;
+  const fu = rows.findIndex((g, i) => adm(i) && !chatRead(th, last(i)));   // 처음으로 안 읽은 우리 메시지 — 그 앞에 선을 그어요 (앞에 읽은 메시지가 있을 때만)
+  if (fu > 0 && rows.some((g, i) => i < fu && adm(i))) div = fu;
+  rows.forEach((g, i) => {
+    if (!adm(i) || isAutoMsg(g[0])) return;
+    let j = i + 1; while (j < rows.length && (rows[j][0].deleted_at || isAutoMsg(rows[j][0]))) j++;
+    if (j >= rows.length || rows[j][0].sender !== "admin") mark.add(i);   // 연속으로 보낸 글은 마지막 한 줄에만
+  });
+  return { mark, div };
+}
+const chatRdHtml = (th, m) => `<div class="cm-rd">${chatRead(th, m) ? "읽음" + (m.read_at ? " " + esc(dt(m.read_at)) : "") : "안 읽음"}</div>`;
 const chatPhone = c => { c = String(c || ""); if (/[a-z]/i.test(c)) return ""; const n = c.replace(/[^\d+]/g, ""); return n.replace("+", "").length >= 9 ? n : ""; };
 /* 채팅에 보이는 이름 (관리자 화면에만 · chat_threads 는 손님에게 돌아가는 표라 건드리지 않아요)
    상담 기록에 적은 이름 → 예약관리로 반영한 손님 이름 → 예약자 이름 → 손님이 적은 이름 */
@@ -61,7 +79,7 @@ async function drawChat() {
         return `<button class="ct-row ${CHAT_CUR === th.id ? "on" : ""} ${chatUnread(th) ? "new" : ""}" data-th="${th.id}">
           <span class="ct-n">${th.status === "closed" && f !== "closed" ? `<small class="badge hid" style="margin:0 4px 0 0">종료</small>` : ""}${esc(chatName(th))}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
           <span class="ct-t">${esc(rel(th.last_at))}</span>
-          <span class="ct-b">${th.last_from === "admin" ? "↪ " : ""}${esc(th.last_body || "")}</span></button>`; }).join("") || `<p class="hint" style="padding:14px">${f === "closed" ? "끝낸 대화가 없어요." : "대화가 없어요."}</p>`}</div></div>
+          <span class="ct-b">${th.last_from === "admin" ? "↪ " : ""}${th.last_from === "admin" && th.status === "open" && !CHAT_AUTO_BODY.test(th.last_body || "") && !(th.guest_seen_at && th.guest_seen_at >= th.last_at) ? `<small class="ct-rd">손님 안 읽음</small> ` : ""}${esc(th.last_body || "")}</span></button>`; }).join("") || `<p class="hint" style="padding:14px">${f === "closed" ? "끝낸 대화가 없어요." : "대화가 없어요."}</p>`}</div></div>
     <div class="chat-main" id="chatMain">${CHAT_CUR ? "" : `<div class="hint chat-empty">왼쪽에서 대화를 고르세요.<br>손님이 사이트나 예약확인증에서 💬로 보낸 메시지가 여기 모여요.</div>`}</div></div>`;
   el.querySelectorAll("[data-cf]").forEach(b => b.onclick = () => { el.dataset.f = b.dataset.cf; drawChat(); });
   el.querySelectorAll("[data-th]").forEach(b => b.onclick = () => openThread(b.dataset.th));
@@ -340,6 +358,7 @@ function drawThread() {
   const b = th.booking_id && BOOKINGS.find(x => x.id === th.booking_id), phone = chatPhone(th.contact || (b && b.contact));
   const lastAdmin = [...CHAT_MSGS].reverse().find(m => m.sender === "admin");
   const read = lastAdmin && th.guest_seen_at && th.guest_seen_at >= lastAdmin.created_at;
+  const rrows = (CGAL = [], chatRows()), rdi = chatReadInfo(th, rrows);
   const typed = box.querySelector("textarea") ? box.querySelector("textarea").value : "";
   box.innerHTML = `<div class="cm-head"><button class="btn sm cm-back" type="button">‹ 목록</button>
       <div><b>${esc(chatName(th))}</b> <span class="hint">${esc(th.contact || "")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</span><span class="m-only cm-mini"><i class="cm-chip ${th.status === "open" ? "on" : ""}">${th.status === "open" ? "진행 중" : "종료"}</i>${th.shop_id && th.shop_id !== "-" && shopById(th.shop_id) ? " 🏪 " + esc(shopById(th.shop_id).name.ko || shopById(th.shop_id).name.en) : ""}</span></div>
@@ -356,11 +375,11 @@ function drawThread() {
       <span>내가 볼 말</span><select data-ctr="me">${["ko", "vi", "en"].map(l => `<option value="${l}" ${CTR.me === l ? "selected" : ""}>${ctrName(l)}</option>`).join("")}</select>
       <span class="hint">손님 말: <b>${esc(ctrName(ctrGuestLang(th)))}</b>${CTR.on && ctrGuestLang(th) !== CTR.me ? ` · 내 답장은 ${esc(ctrName(ctrGuestLang(th)))}로 바꿔서 보내요` : ""}</span>
       ${CTR.fail ? `<span class="cm-trerr">번역이 안 돼요: ${esc(CTR.fail)} <button type="button" class="btn sm" data-ctr="retry">다시</button></span>` : ""}</div>
-    <div class="cm-list">${(CGAL = [], chatRows()).map(grp => { const m = grp[0], z = grp[grp.length - 1];
-      if (m.deleted_at) return `<div class="cm ${m.sender === "admin" ? "us" : "them"}"><span class="cm-del">🚫 ${m.sender === "admin" ? "보내기 취소한 메시지" : "손님이 보내기 취소한 메시지"}</span><time>${m.sender === "admin" ? esc(m.author || "") + " · " : ""}${esc(dt(m.created_at))}</time></div>`;
+    <div class="cm-list">${rrows.map((grp, ri) => { const m = grp[0], z = grp[grp.length - 1], pre = rdi.div === ri ? `<div class="cm-rdline"><span>여기까지 읽음</span></div>` : "";
+      if (m.deleted_at) return pre + `<div class="cm ${m.sender === "admin" ? "us" : "them"}"><span class="cm-del">🚫 ${m.sender === "admin" ? "보내기 취소한 메시지" : "손님이 보내기 취소한 메시지"}</span><time>${m.sender === "admin" ? esc(m.author || "") + " · " : ""}${esc(dt(m.created_at))}</time></div>`;
       const un = m.sender === "admin" && Date.now() - Date.parse(z.created_at) < 24 * 3600e3 ? `<button type="button" class="cm-un" data-un="${m.id}">보내기 취소</button> · ` : "";
-      return `<div class="cm ${m.sender === "admin" ? "us" : "them"}">${grp.length > 1 ? chatGridHtml(grp) : chatAttHtml(m)}${chatAttPh(m) ? "" : ctrMsgHtml(m)}<time>${un}${m.sender === "admin" ? esc(m.author || "") + " · " : ""}${grp.length > 1 ? "📷 " + grp.length + "장 · " : ""}${esc(dt(z.created_at))}</time></div>`; }).join("")}
-      ${lastAdmin ? `<div class="cm-read">${read ? "✓ 손님이 읽었어요" : "손님이 아직 안 읽었어요"}</div>` : ""}</div>
+      return pre + `<div class="cm ${m.sender === "admin" ? "us" : "them"}">${grp.length > 1 ? chatGridHtml(grp) : chatAttHtml(m)}${chatAttPh(m) ? "" : ctrMsgHtml(m)}<time>${un}${m.sender === "admin" ? esc(m.author || "") + " · " : ""}${grp.length > 1 ? "📷 " + grp.length + "장 · " : ""}${esc(dt(z.created_at))}</time></div>${rdi.mark.has(ri) ? chatRdHtml(th, z) : ""}`; }).join("")}
+      ${lastAdmin ? `<div class="cm-rdhelp">읽음은 손님이 채팅창을 열어 본 기준이에요. 휴대폰이나 카톡 알림만 보고 창을 열지 않으면 '안 읽음'으로 남아요.</div>` : ""}</div>
     <form class="cm-form"><button type="button" class="btn cm-att" title="사진 · PDF 보내기 (10MB까지)">📎</button><input type="file" class="cm-fi" accept="image/*,application/pdf" multiple hidden><textarea rows="2" class="cm-ta" placeholder="${chatPh(th)}">${esc(typed)}</textarea><button class="btn main">보내기</button></form>
     ${lastAdmin && !read ? `<div class="cm-ping"><button type="button" class="btn sm m-only cm-pingtg" data-pingtg>📨 답장 알림 ▾</button><span>손님이 사이트를 닫았으면 답장을 못 봐요 →</span>
       ${phone ? `<button class="btn sm" data-ping="sms">📱 답장 알림 문자 (${esc(phone)})</button>` : ""}<button class="btn sm" data-ping="copy">📋 알림 메시지 복사 (카톡 등)</button></div>` : ""}`;
