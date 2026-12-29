@@ -468,6 +468,17 @@ function resvEdit(b, after) {
    문의중(ask)은 채팅이 없는 카톡 · 전화 직접 입력 문의에만 남아요 (전처럼 직원이 입력할 때 정해요) · 예약 보류는 더 안 써요 */
 const RS = { reply: "답변 필요", await: "손님 답 대기", shop: "업체 확인 중", shok: "확정 대기", adj: "조율 중", ask: "문의중", ok: "예약 확정", cxb: "취소 · 확정 전", cx: "취소 · 확정 후", end: "예약 안 함", done: "방문 완료", direct: "직접 예약" };
 const PRE_K = ["reply", "await", "shop", "shok", "adj", "ask"];   // 확정 전 · 아직 진행 중인 상태
+let FLAG = {};   // 문의 · 예약마다 직원이 남긴 표시 (universe175 resv_flag): { shop: 확인 요청 시각 | 없음, rc: 다시 확인일 | null(지움) | 없음 } · 키 = 채팅 · 문의 번호, 예약은 "b:예약번호"
+async function loadTurnFlags() {
+  const r = await sb.from("customer_history").select("action,body,at,thread_id,inquiry_id,booking_id").in("action", ["업체 확인 중", "업체 확인됨", "다시 확인일"]).order("id", { ascending: false }).limit(3000);
+  FLAG = {}; if (r.error) return;
+  (r.data || []).forEach(h => {
+    const k = h.thread_id || h.inquiry_id || (h.booking_id ? "b:" + h.booking_id : ""); if (!k) return;
+    const F = FLAG[k] = FLAG[k] || {};
+    if (h.action === "다시 확인일") { if (!("rc" in F)) F.rc = /^\d{4}-\d\d-\d\d$/.test(h.body || "") ? h.body : null; }
+    else if (!("shopSeen" in F)) { F.shopSeen = 1; if (h.action === "업체 확인 중") F.shop = h.at; }
+  });
+}
 let TURN = {}, TURN_OK = null, TURN_AT = 0;   // 채팅방마다 사람이 쓴 마지막 글 (universe174 chat_turns · 읽기 전용)
 async function loadTurns() {
   if (TURN_OK && Date.now() - TURN_AT < 15000) return;
@@ -555,7 +566,7 @@ async function setDirect(customer, booking, on) {
   return true;
 }
 async function loadHolds() {
-  await Promise.all([loadDirect(), loadTurns()]);
+  await Promise.all([loadDirect(), loadTurns(), loadTurnFlags()]);
   const r = await sb.from("customer_history").select("action,body,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 대기", "예약 보류", "예약 취소"]).order("id", { ascending: false }).limit(2000);
   MARK = {};
   (r.data || []).forEach(h => {
@@ -588,13 +599,27 @@ function logState(l) {
   if (m === "예약 취소" || (!m && l.status === "cancelled")) return { k: "cxb" };
   if (m === "예약 대기") return { k: "adj" };
   // 채팅이 있는 문의는 사람이 쓴 마지막 글로 정해요 (자동 안내 제외) · SQL 전이거나 글이 없으면 전처럼 '문의중'
-  const t = l.thread_id && TURN_OK ? TURN[l.thread_id] : null;
-  if (t && t.last_from) {
-    if (t.status === "closed" && l.status !== "booked") return { k: "end", note: "문의 종료" };
-    return { k: t.last_from === "guest" ? "reply" : "await" };
-  }
+  const t = l.thread_id && TURN_OK ? TURN[l.thread_id] : null, F = FLAG[l.thread_id || l.inquiry_id] || {};
+  if (t && t.last_from && t.status === "closed" && l.status !== "booked") return { k: "end", note: "문의 종료" };
+  // '업체에 확인 중'으로 표시한 뒤 손님이 새로 글을 쓰면 다시 답변 필요
+  if (F.shop && !(t && t.last_from === "guest" && Date.parse(t.last_at) > Date.parse(F.shop))) return { k: "shop", note: "업체에 확인 중" };
+  if (t && t.last_from) return { k: t.last_from === "guest" ? "reply" : "await" };
   return { k: m === "예약 보류" ? "await" : "ask" };   // 카톡 · 전화 직접 입력 문의는 전처럼 직원이 정해요 (예전 '보류' 표시는 손님 답 대기로 봐요)
 }
+/* ⏰ 다시 확인일: 손님 답 대기 · 업체 확인 중 · 조율 중에서만 · 직원이 정한 날짜가 먼저, 없으면 손님 답 대기는 직원이 마지막으로 답한 날 + 1일 · 업체 확인 중(표시한 건)은 표시한 날 + 1일 · 조율 중은 정할 때만 */
+const vnYmd = iso => new Date(Date.parse(iso) + 7 * 36e5).toISOString().slice(0, 10);
+function rcOf(k, key, thread) {
+  if (!["await", "adj", "shop"].includes(k)) return null;
+  const F = FLAG[key] || {}; let d = F.rc, dflt = false;
+  if (d === undefined) {
+    const t = thread && TURN_OK ? TURN[thread] : null;
+    if (k === "await" && t && t.last_staff_at) { d = dayShift(vnYmd(t.last_staff_at), 1); dflt = true; }
+    else if (k === "shop" && F.shop) { d = dayShift(vnYmd(F.shop), 1); dflt = true; }
+  }
+  return d ? { d, dflt, due: d <= vnToday() } : null;
+}
+// ⌛ 직원이 마지막으로 답한 지 24시간이 넘었고 아직 열려 있으면 '문의 종료할까요?' 제안 (표시만 · 자동으로 닫지 않아요)
+const endHint = (k, thread, r) => { const t = thread && TURN_OK ? TURN[thread] : null; return k === "await" && !!t && t.status === "open" && t.last_from === "admin" && !!t.last_staff_at && Date.now() - Date.parse(t.last_staff_at) > 864e5 && !(r && !r.dflt && !r.due); };
 const rsBadge = (k, label) => `<span class="rs rs-${k}">${label || RS[k]}</span>`;
 
 /* ----- 📅 예약관리 목록 (확정 전 손님 + 모든 예약) ----- */
@@ -683,8 +708,8 @@ async function drawResv(el) {
   const kpiOn = !!bkF.kpi && !td0 && !inTest && bkView === "list";
   const kBk = kpiOn ? kpiSet(bkF.kpi, bkF.kpiShop).map(b => ({ b, s: bkState(b), visit: b.visit_date || "", rec: ymdLocal(b.created_at), shopKey: b.shop_id || b.shop_name || "none", route: routeOf(b) })) : null;
   // 줄마다 필터에 쓸 값 (방문 날짜 · 기록 날짜 · 업체)
-  [...allP, ...testP].forEach(x => { x.visit = x.l.wish_date || ""; x.rec = ymdLocal(x.l.at); x.shopKey = x.shop || "none"; x.route = "chat"; });
-  [...allB, ...testB].forEach(x => { x.visit = x.b.visit_date || ""; x.rec = ymdLocal(x.b.created_at); x.shopKey = x.b.shop_id || x.b.shop_name || "none"; x.route = routeOf(x.b); });
+  [...allP, ...testP].forEach(x => { x.visit = x.l.wish_date || ""; x.rec = ymdLocal(x.l.at); x.shopKey = x.shop || "none"; x.route = "chat"; x.rcI = rcOf(x.s.k, x.l.thread_id || x.l.inquiry_id, x.l.thread_id); x.hint24 = endHint(x.s.k, x.l.thread_id, x.rcI); });
+  [...allB, ...testB].forEach(x => { x.visit = x.b.visit_date || ""; x.rec = ymdLocal(x.b.created_at); x.shopKey = x.b.shop_id || x.b.shop_name || "none"; x.route = routeOf(x.b); x.rcI = rcOf(x.s.k, "b:" + x.b.id, null); });
   const viewP = inTest ? testP : kpiOn ? [] : allP, viewB = inTest ? testB : kpiOn ? kBk : allB, every = [...viewP, ...viewB];
   const custName = x => x.b ? (x.b.customer_name || "") : (x.name || "");
   const shopNames = {}; every.forEach(x => shopNames[x.shopKey] = x.shopKey === "none" ? "아직 안 정함" : x.b ? shopName(x.b) : (shopById(x.shop) ? shopById(x.shop).name.ko : x.shop));
@@ -707,10 +732,11 @@ async function drawResv(el) {
     && (!bkF.from || (!!x.b && x.visit >= bkF.from)) && (!bkF.to || (!!x.b && !!x.visit && x.visit <= bkF.to)) && (!stG || (!!x.b && stG[2](x.b))));
   const colOk = x => fnPass(defs, { ...bkF.col, status: [] }, x) && extra(x);
   const count = {}; every.filter(colOk).forEach(x => count[x.s.k] = (count[x.s.k] || 0) + 1);
+  const nRc = [...allP, ...allB].filter(x => colOk(x) && x.rcI && x.rcI.due).length;   // ⏰ 오늘 다시 확인
   const f = td0 ? "" : bkF.chip;
-  const statusSel = td0 ? [] : fnOn(bkF.col, "status") ? bkF.col.status : OK_SUB.includes(f) ? ["ok"] : f === "cancel" ? ["cxb", "cx", "end"] : f && f !== "test" ? [f] : [];
+  const statusSel = td0 ? [] : fnOn(bkF.col, "status") ? bkF.col.status : OK_SUB.includes(f) ? ["ok"] : f === "cancel" ? ["cxb", "cx", "end"] : f && f !== "test" && f !== "rc" ? [f] : [];
   const changed = x => !!x.b && wasChanged(x.b);
-  const ok = x => colOk(x) && (!statusSel.length || statusSel.includes(x.s.k)) && (f !== "okY" || changed(x)) && (f !== "okN" || !changed(x));
+  const ok = x => colOk(x) && (!statusSel.length || statusSel.includes(x.s.k)) && (f !== "rc" || (x.rcI && x.rcI.due)) && (f !== "okY" || changed(x)) && (f !== "okN" || !changed(x));
   let P = viewP.filter(ok), B = viewB.filter(ok);
   // 🧹 '취소 · 종료 포함'이 꺼져 있으면 취소(확정 전 · 후) · 직접 예약으로 종료 줄은 숨겨요 — 위 상태 칩 · 상태 깔때기 · 숫자 카드로 고른 때는 그 줄이 보여요(칩이 우선) · 테스트 보관함 · 할 일 보기는 그대로
   const X_ST = ["cxb", "cx", "end", "direct"], hideX = !bkF.inclX && !inTest && !kpiOn && !td0 && !statusSel.length;
@@ -757,25 +783,42 @@ async function drawResv(el) {
   const money = b => b.paid_amount != null ? `<br><small>결제 ${vnd(b.paid_amount)} · <b style="color:var(--main)">수수료 ${vnd(b.commission)}</b></small>` : b.list_price ? `<br><small class="hint">예상 ${vnd(b.list_price)}</small>` : "";
   // 연락처 칸이 길어 표 밖으로 밀리지 않게: 비어 있는 조각(None · null)은 빼고 / 뒤에서 줄바꿈
   const ctShow = t => String(t || "").split("/").map(x => x.trim()).filter(x => x && !/^(none|null|undefined)$/i.test(x)).join(" / ");
+  const mdd = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
+  const rcTxt = r => r ? (r.due ? `<b class="rc-due">⏰ 오늘 다시 확인</b>` : `⏰ 다시 확인 ${mdd(r.d)}`) + (r.dflt ? " (기본)" : "") : "";
+  // 표시 버튼: 업체에 확인 중 · 확인됨 · 다시 확인일 · 문의 종료 (universe175) — 직원이 누를 때만 · 손님에게는 아무것도 안 가요
+  const flBtns = x => {
+    if (inTest) return "";
+    const p = !x.b, k = x.s.k, thr = p ? x.l.thread_id || "" : "", iq = p ? x.l.inquiry_id || "" : "", bk = p ? "" : x.b.id, cu = p ? x.l.customer_id || "" : x.b.customer_id || "";
+    const at = `data-th="${esc(thr)}" data-iq="${esc(iq)}" data-bk="${esc(bk)}" data-cu="${esc(cu)}"`, B = (kind, label, extra = "") => `<button type="button" class="btn sm" data-fl="${kind}" ${at} ${extra}>${label}</button>`;
+    const rc = B("rc", "⏰ 다시 확인일", `data-rc="${esc(x.rcI ? x.rcI.d : dayShift(vnToday(), 1))}"`);
+    let h = "";
+    if (p && ["reply", "await", "ask"].includes(k)) h += B("shop_on", "🏪 업체에 확인 중");
+    if (p && k === "shop") h += B("shop_off", "✓ 업체 확인됨");
+    if (["await", "adj", "shop"].includes(k) && (p || k === "adj")) h += rc;
+    if (p && thr && PRE_K.includes(k)) h += B("end", "문의 종료");
+    return h;
+  };
+  const injectBtns = (h, extra) => !extra ? h : h ? h.replace(/<\/div>$/, extra + "</div>") : `<div class="btn-row">${extra}</div>`;
   const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? `<small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : `<span class="hint">-</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
     ${td("메뉴", p.l.wish_menu ? `<span${wishItems(p.l).length ? ` title="${esc("👥 " + wishItemsTxt(p.l))}"` : ""}>${esc(p.l.wish_menu)}${wishItems(p.l).length > 1 ? " 👥" : ""}</span>` : `<span class="hint">-</span>`)}
     ${td("희망 날짜", `${wishLine(p.l) || `<span class="chip today">날짜 입력 전</span><br><small class="hint">희망 날짜 미입력</small>`}${PRE_K.includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
-    ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && ["ask", "reply", "await", "adj"].includes(p.s.k) ? "<b>예약함</b>" : "", p.s.note, p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}`)}
-    ${td("", inTest ? "" : btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`), "", p.l.customer_id))}</tr>`;
-  const rowB = ({ b, s }) => {
+    ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && ["ask", "reply", "await", "adj"].includes(p.s.k) ? "<b>예약함</b>" : "", p.s.note, rcTxt(p.rcI), p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}${p.hint24 ? `<br><small class="rc-end">⌛ 24시간 넘게 답이 없어요 · 문의 종료할까요?</small>` : ""}`)}
+    ${td("", inTest ? "" : injectBtns(btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`), "", p.l.customer_id), flBtns(p)))}</tr>`;
+  const rowB = ({ b, s, rcI }) => {
     const wl = wishForBooking(logs, b), m = managed(b);
     const own = s.k === "ok" ? `<button type="button" class="btn sm" data-chg="${b.id}">변경</button><button type="button" class="btn sm danger" data-cxbk="${b.id}">확정 후 취소</button>` : "";
     const tell = needTell(b) ? `<button type="button" class="btn sm" data-tell="${b.id}">업체에 알리기</button>` : "";
     let h = inTest ? `<div class="btn-row"><button type="button" class="btn sm" data-unt="${b.id}">↩ 되돌리기</button></div>`
       : btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", own, b.customer_id || "", b.id);
     if (!inTest && tell) h = h ? h.replace(/<\/div>$/, tell + "</div>") : `<div class="btn-row">${tell}</div>`;
+    h = injectBtns(h, flBtns({ b, s, rcI }));
     if (!inTest && ["done", "cx", "cxb"].includes(s.k) && againOk(b)) { const ag = `<button type="button" class="btn sm" data-again="${b.id}">↻ 새 예약</button>`; h = h ? h.replace(/<\/div>$/, ag + "</div>") : `<div class="btn-row">${ag}</div>`; }
     return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> `)}${td("경로", routeTag(b) || `<small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${[...PRE_K, "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}
-    ${td("상태", `${rsBadge(s.k)}${s.k === "ok" ? chgBadge(b) : ""}${shfBadge(b)}${twBadge(b)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, noOf[b.id] ? "문의 #" + noOf[b.id] : "")}${m && toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}${m ? `<br>${marks(b)}` : ""}`)}
+    ${td("상태", `${rsBadge(s.k)}${s.k === "ok" ? chgBadge(b) : ""}${shfBadge(b)}${twBadge(b)}${b.cancel_req_at && b.status !== "cancelled" ? ` <span class="chip late">취소 요청 중</span>` : ""}${small(saidBook[b.id] && s.k === "ask" ? "<b>예약함</b>" : "", s.note, rcTxt(rcI), noOf[b.id] ? "문의 #" + noOf[b.id] : "")}${m && toldTxt(b.id) ? `<br><small class="${toldStale(b) ? "stale-t" : "ok-t"}">${toldTxt(b.id)}</small>` : ""}${typeof vcLine === "function" ? vcLine(b) : ""}${typeof remLine === "function" ? remLine(b) : ""}${m ? `<br>${marks(b)}` : ""}`)}
     ${td("", h)}</tr>`;
   };
   // 📄 쪽 나누기 (20 · 50 · 100개 · 이 브라우저에 기억) · 조건이 바뀌면 1쪽으로
@@ -792,11 +835,11 @@ async function drawResv(el) {
   // 상태 칩 숫자는 '🧪 테스트'를 보는 중에도 실제 손님 기준
   if (inTest) { Object.keys(count).forEach(k => delete count[k]); [...allP, ...allB].forEach(x => count[x.s.k] = (count[x.s.k] || 0) + 1); }
   const nChg = (inTest ? allB : viewB).filter(x => x.s.k === "ok" && changed(x) && (inTest || colOk(x))).length;
-  const nTest = testP.length + testB.length, nCx = (count.cxb || 0) + (count.cx || 0) + (count.end || 0), label = { ...RS, cancel: "취소", okY: "변경 있는 확정", okN: "변경 없는 확정", test: "🧪 테스트 보관함" };
+  const nTest = testP.length + testB.length, nCx = (count.cxb || 0) + (count.cx || 0) + (count.end || 0), label = { ...RS, cancel: "취소", okY: "변경 있는 확정", okN: "변경 없는 확정", rc: "오늘 다시 확인할", test: "🧪 테스트 보관함" };
   const act = document.activeElement, keep = act && act.id === "bkQ" ? [act.selectionStart, act.selectionEnd] : null;
   const oldBar = el.querySelector(".rv-filter"), barX = oldBar ? oldBar.scrollLeft : 0;
   const chips = td0 ? `<div class="notice warn" style="margin:12px 0 8px"><span class="grow">${td0[1]} <b>${td0[2]}</b> 만 보는 중</span><button class="btn sm" id="rvTodoOff">전체 보기</button></div>`
-    : `<div class="crm-segs rv-filter">${chip("", "전체", allP.length + allB.length)}${Object.entries(RS).map(([k, v]) => k === "cx" || k === "end" ? "" : k === "cxb" ? chip("cancel", "취소", nCx, CX.includes(bkF.chip)) : k === "ok" ? chip("ok", v, count.ok || 0, OK_SUB.includes(bkF.chip)) : chip(k, v, count[k] || 0)).join("")}${chip("test", "🧪 테스트 보관함", nTest)}${ROUTE_OK ? (() => { const on = fnOn(bkF.col, "route") && bkF.col.route.length === 1 && bkF.col.route[0] === "site" && bkF.kpi === "cnt" && !bkF.kpiShop, per = (KPI_PER.find(p => p[0] === KPI_P) || [, ""])[1], n = kpiData(KPI_P).A.filter(b => routeOf(b) === "site").length; return `<button class="chip ${on ? "on" : ""}" data-rvroute="site" title="숫자 요약의 '예약 건수'와 같은 기준이에요 (${per} · 방문일 기준 · 테스트 · 취소 · 노쇼 · 업체 불가 제외)">🌐 사이트 예약 · ${per} <small>${n}</small></button>`; })() : ""}</div>${CX.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("cancel", "전체 취소", nCx)}${chip("cxb", RS.cxb, count.cxb || 0)}${chip("cx", RS.cx, count.cx || 0)}${chip("end", RS.end + " (문의 종료)", count.end || 0)}</div>` : ""}${OK_SUB.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("ok", "전체", count.ok || 0)}${chip("okY", "변경 있음", nChg)}${chip("okN", "변경 없음", (count.ok || 0) - nChg)}</div>` : ""}`;
+    : `<div class="crm-segs rv-filter">${chip("", "전체", allP.length + allB.length)}${Object.entries(RS).map(([k, v]) => k === "cx" || k === "end" ? "" : k === "cxb" ? chip("cancel", "취소", nCx, CX.includes(bkF.chip)) : k === "ok" ? chip("ok", v, count.ok || 0, OK_SUB.includes(bkF.chip)) : chip(k, v, count[k] || 0)).join("")}${chip("rc", "⏰ 오늘 다시 확인", nRc)}${chip("test", "🧪 테스트 보관함", nTest)}${ROUTE_OK ? (() => { const on = fnOn(bkF.col, "route") && bkF.col.route.length === 1 && bkF.col.route[0] === "site" && bkF.kpi === "cnt" && !bkF.kpiShop, per = (KPI_PER.find(p => p[0] === KPI_P) || [, ""])[1], n = kpiData(KPI_P).A.filter(b => routeOf(b) === "site").length; return `<button class="chip ${on ? "on" : ""}" data-rvroute="site" title="숫자 요약의 '예약 건수'와 같은 기준이에요 (${per} · 방문일 기준 · 테스트 · 취소 · 노쇼 · 업체 불가 제외)">🌐 사이트 예약 · ${per} <small>${n}</small></button>`; })() : ""}</div>${CX.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("cancel", "전체 취소", nCx)}${chip("cxb", RS.cxb, count.cxb || 0)}${chip("cx", RS.cx, count.cx || 0)}${chip("end", RS.end + " (문의 종료)", count.end || 0)}</div>` : ""}${OK_SUB.includes(bkF.chip) ? `<div class="crm-segs rv-filter rv-sub">${chip("ok", "전체", count.ok || 0)}${chip("okY", "변경 있음", nChg)}${chip("okN", "변경 없음", (count.ok || 0) - nChg)}</div>` : ""}`;
   RV_CNT = {}; [...allP, ...allB].forEach(x => RV_CNT[x.s.k] = (RV_CNT[x.s.k] || 0) + 1);
   el.innerHTML = chips + resvBkHead() + `
     ${stG ? `<div class="notice warn" style="margin:0 0 8px"><span class="grow"><b>${stG[1]}</b> 만 보는 중</span><button class="btn sm" id="stOff">전체 보기</button></div>` : ""}
@@ -873,6 +916,27 @@ async function drawResv(el) {
     toast({ wait: "조율 중으로 바꿨어요", ask: "되돌렸어요 · 상태는 채팅 · 예약 기준으로 다시 정해져요", cancel: "확정 전 취소로 정리했어요" }[m]); after();
   };
   el.querySelectorAll("[data-mark]").forEach(x => x.onclick = () => mark(x, x.dataset.mark));
+  // 🏪 업체에 확인 중 · ✓ 확인됨 · ⏰ 다시 확인일 · 문의 종료 (universe175 resv_flag)
+  const flDo = async (x, kind, date) => {
+    x.disabled = true;
+    const r = await sb.rpc("resv_flag", { p_customer: x.dataset.cu || null, p_thread: x.dataset.th || null, p_inquiry: x.dataset.iq || null, p_booking: x.dataset.bk || null, p_kind: kind, p_date: date || null });
+    if (r.error) { x.disabled = false; dbErr(r.error, /resv_flag/.test(r.error.message || "") ? "표시 남기기 (supabase/universe175.sql 실행 필요)" : "표시 남기기"); return false; }
+    TURN_AT = 0; after(); return true;
+  };
+  const rcAsk = x => {
+    const d = document.createElement("div"); d.className = "overlay center";
+    d.innerHTML = `<div class="modal" style="width:min(380px,calc(100% - 32px))" role="dialog" aria-label="다시 확인일"><h2>⏰ 다시 확인할 날</h2><p class="hint">이 날이 되면 위쪽 '오늘 다시 확인' 칩에 나와요. 손님에게는 아무것도 안 가요.</p><label class="f"><span>날짜</span><input type="date" value="${esc(x.dataset.rc || "")}"></label><div class="btns"><button class="btn" data-no>닫기</button><button class="btn" data-clr>날짜 지우기</button><button class="btn main" data-yes>저장</button></div></div>`;
+    document.body.appendChild(d);
+    const close = () => d.remove(); d.querySelector("[data-no]").onclick = close;
+    d.querySelector("[data-yes]").onclick = async () => { const v = d.querySelector("input").value; if (!v) return; if (await flDo(x, "recheck", v)) close(); };
+    d.querySelector("[data-clr]").onclick = async () => { if (await flDo(x, "recheck", null)) close(); };
+  };
+  el.querySelectorAll("[data-fl]").forEach(x => x.onclick = () => {
+    const k = x.dataset.fl;
+    if (k === "rc") return rcAsk(x);
+    if (k === "end") return confirmBox("문의를 종료할까요?", () => flDo(x, "end"), "채팅을 '종료'로 옮기고 예약 안 함으로 정리해요. 손님에게는 아무것도 안 가요. 손님이 다시 글을 쓰면 자동으로 다시 열려요.", "문의 종료", false);
+    flDo(x, k);
+  });
   const selBar = () => { const bar = document.querySelector(".bk-selbar"); if (bar) { const o = RV_SELOPEN || RESV_SEL.size > 0; bar.classList.toggle("open", o); const g = $("rvSelTg"); if (g) g.setAttribute("aria-expanded", String(o)); } };
   const selTg = $("rvSelTg"); if (selTg) selTg.onclick = () => { RV_SELOPEN = !(RV_SELOPEN || RESV_SEL.size > 0); selBar(); };
   const selBtn = () => { selBar(); $("rvToTest").disabled = !RESV_SEL.size; $("rvToTest").querySelector("span").innerHTML = goText(); };
