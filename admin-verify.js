@@ -554,6 +554,7 @@ function mqPermBind(el) {
  * 서버 함수 media_batch_source · media_batch_down · media_batch_undo 가 건너뛸 것을 다시 걸러요 (구글 사진 · 바깥 사이트 · 이미 기록 있음)
  * 처리마다 media_batches 에 기록 · 가장 최근 한 건은 [되돌리기] */
 const MQ_BIG = 20;
+const MQ_CHUNK = 300;   // 서버(media_batch_verdict)가 한 번에 받는 최대 장수
 const MQ_GOOG = /(googleusercontent|ggpht|gstatic\.com|maps\.google|google\.[a-z.]+\/|goo\.gl|maps\.app)/i;
 const MQ_OURS = u => !/^https?:\/\//i.test(u) || /\/storage\/v1\/object\/public\//.test(u) || /^https:\/\/(www\.)?uncleday\.com\//i.test(u);
 const mqOrphWhy = s => MQ_GOOG.test(s.img) ? "google" : MQ_OURS(s.img) ? "" : "ext";
@@ -578,12 +579,19 @@ function mqOrphCard(s) {
     <div class="mq-ob"><b>${esc(vfName(s))}</b><small class="mq-om">${esc(cityName(s.city))} · ${esc(catName(s.cat))}</small>${why ? `<small class="mq-ow">⚠ ${why === "google" ? "구글 사진 의심 · 내리기 권장" : "바깥 사이트 주소 · 출처 일괄 적용에서 빠져요"}</small>` : ""}
     <div class="mq-oa"><select data-mqos="${esc(s.id)}"><option value="">출처 고르기…</option><option value="field">📷 현장 사진 (우리가 찍음)</option><option value="owner">🤝 업체 제공 · 허락</option></select><button class="btn sm" data-mqdown="${esc(s.id)}">내리기</button></div></div></div>`;
 }
+function mqLogGroups(L) {   // 같은 사람이 60초 안에 잇달아 만든 '판정 일괄 통과' 기록(300장씩 나눈 것)은 한 줄로
+  const g = []; (L || []).forEach(x => { const p = g[g.length - 1];
+    if (p && x.kind === "verdict" && p.kind === "verdict" && x.actor === p.actor && Math.abs(new Date(p.oldest) - new Date(x.at)) < 60000) { p.parts.push(x); p.oldest = x.at; }
+    else g.push({ kind: x.kind, actor: x.actor, parts: [x], oldest: x.at }); });
+  return g.map(p => { const x = p.parts[0], pend = p.parts.filter(y => !y.undone_at);
+    return { ...x, undo: [].concat(...p.parts.map(y => y.undo || [])), shop_ids: [...new Set([].concat(...p.parts.map(y => y.shop_ids || [])))], skipped: [].concat(...p.parts.map(y => y.skipped || [])), undone_at: pend.length ? null : x.undone_at, pend: pend.map(y => y.id), n: p.parts.length }; });
+}
 function mqOrphLog() {
   const L = MQ.ol; if (L === undefined) return `<small class="hint">기록을 불러오는 중…</small>`;
   if (L === "setup") return `<small class="mq-ow">일괄 처리 기록을 쓰려면 먼저 Supabase SQL 편집기에서 <b>supabase/universe165.sql</b> (판정 일괄 통과는 <b>universe172.sql</b>) 을 실행해 주세요.</small>`;
-  const first = (L || []).findIndex(x => !x.undone_at);
+  const LG = mqLogGroups(L), first = LG.findIndex(x => !x.undone_at);
   const nm = x => { const n = (x.shop_ids || []).map(id => { const s = vfShop(id); return s ? vfName(s) : id; }); return n.slice(0, 6).join(", ") + (n.length > 6 ? ` 외 ${n.length - 6}곳` : ""); };
-  return `<details class="mq-olog" ${MQ.olOpen ? "open" : ""}><summary>🕘 일괄 처리 기록 ${(L || []).length}건</summary>${(L || []).length ? (L || []).map((x, i) => `<div class="mq-ol1"><div><b>${x.kind === "source" ? `출처 일괄 적용 · ${x.source === "field" ? "📷 현장 사진" : "🤝 업체 제공"}` : x.kind === "verdict" ? `판정 일괄 통과 · ${(x.undo || []).length}장` : "일괄 내리기"}</b> · ${(x.shop_ids || []).length}곳 <small class="hint">${esc(dt(x.at))} · ${esc(x.actor || "")}${x.undone_at ? ` · 되돌림 ${esc(dt(x.undone_at))}` : ""}${(x.skipped || []).length ? ` · 건너뜀 ${x.skipped.length}곳` : ""}</small><br><small class="hint">${esc(nm(x))}</small></div>${i === first ? `<button class="btn sm" data-mqundo="${x.id}">↩ 되돌리기</button>` : ""}</div>`).join("") : `<p class="hint">아직 없어요</p>`}</details>`;
+  return `<details class="mq-olog" ${MQ.olOpen ? "open" : ""}><summary>🕘 일괄 처리 기록 ${LG.length}건</summary>${LG.length ? LG.map((x, i) => `<div class="mq-ol1"><div><b>${x.kind === "source" ? `출처 일괄 적용 · ${x.source === "field" ? "📷 현장 사진" : "🤝 업체 제공"}` : x.kind === "verdict" ? `판정 일괄 통과 · ${(x.undo || []).length}장${x.n > 1 ? ` (${x.n}번 나눠 처리)` : ""}` : "일괄 내리기"}</b> · ${(x.shop_ids || []).length}곳 <small class="hint">${esc(dt(x.at))} · ${esc(x.actor || "")}${x.undone_at ? ` · 되돌림 ${esc(dt(x.undone_at))}` : ""}${(x.skipped || []).length ? ` · 건너뜀 ${x.skipped.length}곳` : ""}</small><br><small class="hint">${esc(nm(x))}</small></div>${i === first ? `<button class="btn sm" data-mqundo="${(x.pend && x.pend.length ? x.pend : [x.id]).join(",")}">↩ 되돌리기</button>` : ""}</div>`).join("") : `<p class="hint">아직 없어요</p>`}</details>`;
 }
 function mqOrphHtml() {
   const all = mqOrphanList(), shown = mqOrphShown(), f = MQ.of;
@@ -610,7 +618,7 @@ function mqOrphRedraw() {
 }
 async function mqOrphLogLoad() {
   if (MQ.olBusy) return; MQ.olBusy = true;
-  try { const r = await sb.from("media_batches").select("*").order("id", { ascending: false }).limit(15);
+  try { const r = await sb.from("media_batches").select("*").order("id", { ascending: false }).limit(60);
     MQ.ol = r.error ? (/media_batches|PGRST205|42P01|schema cache/i.test((r.error.message || "") + (r.error.code || "")) ? "setup" : []) : (r.data || []); }
   catch (e) { MQ.ol = []; }
   MQ.olBusy = false; const b = document.getElementById("mqOlogBox"); if (b) b.innerHTML = mqOrphLog(), mqOrphBindLog();
@@ -651,15 +659,16 @@ async function mqOrphDown() {
       const d = r.data || {}; await mqOrphRefresh(d.ids); sel.forEach(s => MQ.os.delete(s.id)); MQ.ol = undefined;
       toast(`${d.applied || 0}곳의 사진을 내렸어요${(d.skipped || []).length ? ` · 건너뜀 ${d.skipped.length}곳` : ""}`, 5000); mqDraw(); } });
 }
-function mqOrphUndo(id) {
-  const x = (MQ.ol || []).find(b => b.id === id); if (!x) return;
+function mqOrphUndo(idStr) {
+  const ids = String(idStr).split(",").map(Number), G = mqLogGroups(MQ.ol || []).find(g => g.pend ? g.pend.join(",") === ids.join(",") || g.id === ids[0] : g.id === ids[0]); const x = G || (MQ.ol || []).find(b => b.id === ids[0]); if (!x) return;
   confirmBox(x.kind === "source" ? `출처 일괄 적용(${(x.shop_ids || []).length}곳)을 되돌릴까요?` : x.kind === "verdict" ? `판정 일괄 통과(${(x.undo || []).length}장)를 '판정 대기'로 되돌릴까요?` : `일괄 내리기(${(x.shop_ids || []).length}곳)를 되돌릴까요?`, async () => {
-    const r = await sb.rpc("media_batch_undo", { p_batch: id }); if (r.error) return dbErr(r.error, "되돌리기");
-    const d = r.data || {}; if (d.kind === "down") await mqOrphRefresh(d.ids); MQ.ol = undefined; await mqLoad();
-    toast(`${d.undone || 0}${d.kind === "verdict" ? "장" : "곳"}을 되돌렸어요${d.kept ? ` · ${d.kept}곳은 그 사이 바뀌어서 그대로 뒀어요` : ""}`, 5000); },
-    x.kind === "verdict" ? "그 사이 다시 판정한 사진은 그대로 둬요. 가장 최근 일괄 처리 한 건만 되돌릴 수 있어요." : x.kind === "source" ? "그 사이 판정을 한 사진 기록은 남겨 둬요." : "그 사이 새 사진을 넣은 업체는 그대로 둬요. 사진 파일은 처음부터 지우지 않았어요.", "되돌리기", false);
+    let undone = 0, kept = 0, kind = x.kind, last = {};
+    for (const id of ids) { const r = await sb.rpc("media_batch_undo", { p_batch: id }); if (r.error) { if (undone || kept) break; return dbErr(r.error, "되돌리기"); } last = r.data || {}; undone += last.undone || 0; kept += last.kept || 0; }
+    if (kind === "down") await mqOrphRefresh(last.ids); MQ.ol = undefined; await mqLoad();
+    toast(`${undone}${kind === "verdict" ? "장" : "곳"}을 되돌렸어요${kept ? ` · ${kept}${kind === "verdict" ? "장" : "곳"}은 그 사이 바뀌어서 그대로 뒀어요` : ""}`, 5000); },
+    x.kind === "verdict" ? "그 사이 다시 판정한 사진은 그대로 둬요. 가장 최근 일괄 처리 한 번만 되돌릴 수 있어요." : x.kind === "source" ? "그 사이 판정을 한 사진 기록은 남겨 둬요." : "그 사이 새 사진을 넣은 업체는 그대로 둬요. 사진 파일은 처음부터 지우지 않았어요.", "되돌리기", false);
 }
-function mqOrphBindLog() { document.querySelectorAll("[data-mqundo]").forEach(b => b.onclick = () => mqOrphUndo(+b.dataset.mqundo)); }
+function mqOrphBindLog() { document.querySelectorAll("[data-mqundo]").forEach(b => b.onclick = () => mqOrphUndo(b.dataset.mqundo)); }
 function mqOrphBindCards() {
   const el = document.getElementById("mqOrl"); if (!el) return;
   el.querySelectorAll("[data-mqock]").forEach(c => c.onchange = () => { c.checked ? MQ.os.add(c.dataset.mqock) : MQ.os.delete(c.dataset.mqock); mqOrphSync(); });
@@ -685,23 +694,23 @@ function mqOrphBind() {
  * 업체를 골랐을 때만 '모두 고르기' · 서버가 제외할 것(바깥 사이트 · 문제 표시 · 작업본 없음 · 구글 사진 의심)을 다시 걸러요 · 기록은 media_batches */
 function mqPassPool(list) { return (list || []).filter(m => m.verdict === "none" && !mqPassWhy(m)); }
 function mqPassBar(list) {
-  const todo = (list || []).filter(m => m.verdict === "none"); if (!todo.length || !(MQ.f === "todo" || MQ.f === "all")) return "";
-  const pool = mqPassPool(list), out = todo.length - pool.length;
+  const todo = (list || []).filter(m => m.verdict === "none"); if (!todo.length || !(MQ.f === "todo" || MQ.f === "all")) { MQ.pl = []; return ""; }
+  const pool = mqPassPool(list), out = todo.length - pool.length; MQ.pl = pool;   // 지금 화면 목록 기준 (탭 · 업체 · 검색) · 이미 판정한 카드는 처음부터 빠져요
   [...MQ.ps].forEach(id => { if (!pool.some(m => m.id === id)) MQ.ps.delete(id); });   // 안 보이는 건 선택에서 빠져요
-  return `<div class="mq-obar mq-pbar" id="mqPbar">${MQ.shop ? `<label class="mq-pall"><input type="checkbox" id="mqPall"> 이 업체 판정 대기 ${pool.length}장 모두 고르기</label>` : `<small class="hint">카드 왼쪽 네모로 고르거나, 위에서 업체를 고르면 그 업체 것을 한꺼번에 고를 수 있어요</small>`}
-    <b class="mq-obn" id="mqPsel"></b><button class="btn sm" id="mqPclr" type="button">선택 해제</button><button class="btn sm main" id="mqPgo" type="button">✓ 통과로</button>${out ? `<small class="hint">${out}장은 일괄 통과에서 빠져요 (홈페이지 캡처 · 문제 표시 · 작업본 없음 · 구글 사진 의심)</small>` : ""}</div>`;
+  return `<div class="mq-obar mq-pbar" id="mqPbar"><div class="mq-pinfo"><b class="mq-obn" id="mqPsel"></b>${out ? `<small class="hint">${out}장은 일괄 통과에서 빠져요 (홈페이지 캡처 · 문제 표시 · 작업본 없음 · 구글 사진 의심)</small>` : ""}</div>
+    <div class="mq-pbtns"><button class="btn sm" id="mqPall" type="button">이 목록 ${pool.length}건 전체 선택</button><button class="btn sm" id="mqPclr" type="button">선택 해제</button><button class="btn sm main" id="mqPgo" type="button">✓ 통과로</button></div></div>`;
 }
 function mqPassSync() {
   const n = MQ.ps.size, t = document.getElementById("mqPsel"); if (t) t.textContent = `선택 ${n}건`;
-  const go = document.getElementById("mqPgo"); if (go) { go.disabled = !n; go.textContent = n ? `✓ 선택 ${n}건 통과로` : "✓ 통과로"; }
-  const cl = document.getElementById("mqPclr"); if (cl) cl.disabled = !n;
-  const all = document.getElementById("mqPall"); if (all) { const pool = mqPassPool((MQ.list || []).filter(m => m.shop_id === MQ.shop)), c = pool.filter(m => MQ.ps.has(m.id)).length; all.checked = !!pool.length && c === pool.length; all.indeterminate = c > 0 && c < pool.length; }
+  const go = document.getElementById("mqPgo"); if (go && !MQ.pBusy) { go.disabled = !n; go.textContent = "✓ 통과로"; }
+  const cl = document.getElementById("mqPclr"); if (cl) cl.disabled = !n || !!MQ.pBusy;
+  const all = document.getElementById("mqPall"); if (all) { const pool = MQ.pl || [], c = pool.filter(m => MQ.ps.has(m.id)).length, full = !!pool.length && c === pool.length; all.disabled = !pool.length || full || !!MQ.pBusy; all.textContent = full ? `✓ 이 목록 ${pool.length}건 선택됨` : `이 목록 ${pool.length}건 전체 선택`; }
   document.querySelectorAll("#ptImgqa .mq-card[data-mqid]").forEach(c => c.classList.toggle("psel", MQ.ps.has(+c.dataset.mqid)));
 }
 function mqPassBind(el) {
   if (!el.querySelector("#mqPbar")) { MQ.ps.clear(); return; }
   el.querySelectorAll("[data-mqpk]").forEach(c => c.onchange = () => { c.checked ? MQ.ps.add(+c.dataset.mqpk) : MQ.ps.delete(+c.dataset.mqpk); mqPassSync(); });
-  const all = el.querySelector("#mqPall"); if (all) all.onchange = () => { mqPassPool((MQ.list || []).filter(m => m.shop_id === MQ.shop)).forEach(m => all.checked ? MQ.ps.add(m.id) : MQ.ps.delete(m.id)); el.querySelectorAll("[data-mqpk]").forEach(c => c.checked = MQ.ps.has(+c.dataset.mqpk)); mqPassSync(); };
+  el.querySelector("#mqPall").onclick = () => { (MQ.pl || []).forEach(m => MQ.ps.add(m.id)); el.querySelectorAll("[data-mqpk]").forEach(c => c.checked = MQ.ps.has(+c.dataset.mqpk)); mqPassSync(); };
   el.querySelector("#mqPclr").onclick = () => { MQ.ps.clear(); el.querySelectorAll("[data-mqpk]").forEach(c => c.checked = false); mqPassSync(); };
   el.querySelector("#mqPgo").onclick = mqPassGo; mqPassSync();
 }
@@ -715,13 +724,24 @@ function mqPassGo() {
       no ? `<b>${no}장은 빠져요</b> (홈페이지 캡처 · 문제 표시 · 작업본 없음 · 구글 사진 의심)` : "",
       noPerm.length ? `⚠ <b>${noPerm.length}장</b>은 '업체 제공'인데 이 업체에 사진 허락 표시가 없어요 · 통과해도 허락 전에는 대표로 공개할 수 없어요` : "",
       tall ? `⚠ <b>${tall}장</b>은 세로 사진이에요 · 대표로 쓰면 위쪽 기준으로 잘려요` : "", unk ? `⚠ <b>${unk}장</b>은 사진 크기를 아직 못 읽었어요 · 눈으로 확인한 사진만 통과해 주세요` : "",
-      "처리 뒤 '일괄 처리 기록'에서 가장 최근 한 건을 되돌릴 수 있어요."].filter(Boolean),
+      `<b>되돌릴 수 있어요.</b> 처리 뒤 '일괄 처리 기록'의 [↩ 되돌리기]로 이번 처리 전체를 '판정 대기'로 돌려요 (그 사이 다시 판정한 사진은 그대로 · 가장 최근 처리 한 번만).`,
+      ok.length > MQ_CHUNK ? `서버는 한 번에 ${MQ_CHUNK}장까지만 받아서 <b>${MQ_CHUNK}장씩 ${Math.ceil(ok.length / MQ_CHUNK)}번 나눠</b> 처리해요. 중간에 멈추면 처리된 만큼만 바뀌고, 기록에서 그만큼 되돌릴 수 있어요.` : ""].filter(Boolean),
     rows: ok.map(m => `${nm(m)} · 사진 #${m.id}`), onYes: async () => {
-      const r = await sb.rpc("media_batch_verdict", { p_ids: ok.map(m => m.id), p_verdict: "pass" });
-      if (r.error) return mqSetupMsg(r.error, "universe172") ? toast(mqSetupMsg(r.error, "universe172"), 5000) : dbErr(r.error, "일괄 통과");
-      const d = r.data || {}; ok.forEach(m => MQ.ps.delete(m.id)); MQ.ol = undefined; MQ.olOpen = true;   // 방금 처리한 기록이 바로 보이게 펼쳐 둬요
-      await mqLoad();
-      toast(`${d.applied || 0}장을 통과로 바꿨어요${(d.skipped || []).length ? ` · 건너뜀 ${d.skipped.length}장 (${[...new Set(d.skipped.map(x => MQ_PWHY[x.why] || x.why))].join(" · ")})` : ""}`, 6000); } });
+      if (MQ.pBusy) return; MQ.pBusy = true;
+      const go = document.getElementById("mqPgo"), setP = (i) => { const g = document.getElementById("mqPgo"); if (g) { g.disabled = true; g.textContent = `처리 중 ${i} / ${ok.length}`; } mqPassSync(); };
+      let done = 0, applied = 0, fail = 0, err = null; const skip = {};
+      setP(0);
+      for (let i = 0; i < ok.length; i += MQ_CHUNK) {
+        const part = ok.slice(i, i + MQ_CHUNK);
+        let r; try { r = await sb.rpc("media_batch_verdict", { p_ids: part.map(m => m.id), p_verdict: "pass" }); } catch (e) { r = { error: e }; }
+        if (r.error) { err = r.error; fail = ok.length - done; break; }
+        const d = r.data || {}; applied += d.applied || 0; (d.skipped || []).forEach(x => { skip[x.why] = (skip[x.why] || 0) + 1; });
+        part.forEach(m => MQ.ps.delete(m.id)); done += part.length; setP(done);
+      }
+      MQ.pBusy = false; MQ.ol = undefined; MQ.olOpen = true; await mqLoad();   // 방금 처리한 기록이 바로 보이게 펼쳐 둬요
+      const nSkip = Object.values(skip).reduce((a, b) => a + b, 0), why = Object.keys(skip).map(k => MQ_PWHY[k] || k).join(" · ");
+      if (err && !done) return mqSetupMsg(err, "universe172") ? toast(mqSetupMsg(err, "universe172"), 5000) : dbErr(err, "일괄 통과");
+      toast(`성공 ${applied}장${nSkip ? ` · 건너뜀 ${nSkip}장 (${why})` : ""}${err ? ` · 실패 ${fail}장 (중간에 멈췄어요: ${(err.message || "오류").slice(0, 60)} · 다시 눌러 이어서 처리할 수 있어요)` : " · 실패 0장"}`, 9000); } });
 }
 async function mqLoad() {
   const r = await fetchAll(() => sb.from("shop_media").select("*").order("created_at", { ascending: false }).order("id"));   // 1,000줄씩 이어 받기 (사진이 1,000장을 넘어도 전부)
