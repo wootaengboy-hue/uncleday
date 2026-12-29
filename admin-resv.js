@@ -752,6 +752,7 @@ async function drawResv(el) {
     let h = inTest ? `<div class="btn-row"><button type="button" class="btn sm" data-unt="${b.id}">↩ 되돌리기</button></div>`
       : btns(s, `<button class="btn sm main" data-ok="${b.id}">✅ 예약 확정</button>`, b.customer_id ? cardBtn(`data-card="${esc(b.customer_id)}"`) : "", own, b.customer_id || "", b.id);
     if (!inTest && tell) h = h ? h.replace(/<\/div>$/, tell + "</div>") : `<div class="btn-row">${tell}</div>`;
+    if (!inTest && ["done", "cx", "cxb"].includes(s.k) && againOk(b)) { const ag = `<button type="button" class="btn sm" data-again="${b.id}">↻ 새 예약</button>`; h = h ? h.replace(/<\/div>$/, ag + "</div>") : `<div class="btn-row">${ag}</div>`; }
     return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> `)}${td("경로", routeTag(b) || `<small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
@@ -837,6 +838,7 @@ async function drawResv(el) {
   const act2 = (sel, k, fn) => el.querySelectorAll(sel).forEach(x => x.onclick = e => { e.stopPropagation(); fn(by(x.dataset[k])); });
   act2("[data-chg]", "chg", b => resvEdit(b, drawBookings));
   act2("[data-tell]", "tell", b => openShopTell(b.id));
+  act2("[data-again]", "again", b => newBookingAgain(b.customer_id, b));
   act2("[data-remcp]", "remcp", b => remCopy(b));
   act2("[data-remmk]", "remmk", b => remMark(b, drawBookings));
   act2("[data-vccp]", "vccp", b => vcCopy(b));

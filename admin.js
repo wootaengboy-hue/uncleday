@@ -681,7 +681,7 @@ async function openBooking(id) {
       <div class="box" id="bkWish" hidden></div>
       <div class="box"><h3>진행 상태</h3>
         <div class="btn-row" id="stBtns"></div>
-        <div class="btn-row" style="margin-top:8px"><button type="button" class="btn sm" id="testBtn"></button></div>
+        <div class="btn-row" style="margin-top:8px"><button type="button" class="btn sm" id="testBtn"></button> <button type="button" class="btn sm" id="againBtn" hidden>↻ 이 손님으로 새 예약</button></div>
         <div class="calc">
           <label class="f"><span>손님이 업체에 낸 금액 (₫)</span><input id="paid" inputmode="numeric" placeholder="${b.list_price ? Number(b.list_price).toLocaleString("en-US") : "0"}"></label>
           <label class="f"><span>수수료율 (%)</span><input id="rate" type="number" min="0" max="100" step="0.5"></label>
@@ -773,6 +773,7 @@ async function openBooking(id) {
     calc();
     $("amtHint").textContent = b.settlement_id ? "정산서에 들어간 예약이에요." : "";
     $("testBtn").hidden = locked || !!b.settlement_id;
+    { const ab = $("againBtn"); if (ab) { ab.hidden = !(["visited", "settled", "cancelled", "noshow"].includes(b.status) && againOk(b) && !TEST_IDS.has(b.id)); ab.onclick = () => newBookingAgain(b.customer_id, b); } }
     $("testBtn").textContent = TEST_IDS.has(b.id) ? "↩ 테스트에서 꺼내기" : "🧪 테스트 예약으로 옮기기";
     $("testBtn").onclick = async () => { $("testBtn").disabled = true; if (await setTest([b.id], !TEST_IDS.has(b.id))) behind(); $("testBtn").disabled = false; drawTop(); };
     $("stBtns").querySelectorAll("[data-st]").forEach(x => x.onclick = () => setStatus(x.dataset.st));
@@ -1024,7 +1025,7 @@ async function openBooking(id) {
 function newBooking(pre = {}) {
   const d = document.createElement("div"); d.className = "overlay center";
   const live = shops.filter(isPub).concat(shops.filter(s => !isPub(s)));
-  d.innerHTML = `<div class="modal" style="width:min(720px,calc(100% - 32px))"><h2>${pre.title || "예약 직접 등록"}</h2><p class="hint">${pre.save ? "날짜 · 업체 · 메뉴를 확인하고 '예약 확정'을 누르면 📅 예약관리에 등록돼요. 손님 사이트 채팅에도 확정 안내가 가요." : "카카오톡·전화로 받은 예약도 여기에 넣어야 수수료 기록이 남아요."}</p>
+  d.innerHTML = `<div class="modal" style="width:min(720px,calc(100% - 32px))"><h2>${pre.title || "예약 직접 등록"}</h2><p class="hint">${pre.again ? "지난 예약에서 손님 정보만 이어받았어요. 업체 · 메뉴 · 날짜 · 시간은 새로 골라 주세요. 연락처가 같아서 같은 손님 기록에 이어져요." : pre.save ? "날짜 · 업체 · 메뉴를 확인하고 '예약 확정'을 누르면 📅 예약관리에 등록돼요. 손님 사이트 채팅에도 확정 안내가 가요." : "카카오톡·전화로 받은 예약도 여기에 넣어야 수수료 기록이 남아요."}</p>
     <div style="display:grid;gap:10px;margin-top:10px">
       <div class="two"><label class="f"><span>업체 <em>*</em></span><select id="nShop" data-ss>${live.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)} · ${esc(cityName(s.city))}</option>`).join("")}<option value="__other">＋ 목록에 없는 업체 (이름 직접 입력)</option></select></label>
         <label class="f"><span>메뉴 <em>*</em></span><select id="nMenu"></select></label></div>
@@ -1051,6 +1052,14 @@ function newBooking(pre = {}) {
     $$("nName").value = pre.name || ""; { const o = ctSplit(pre.contact); $$("nPh").value = o.phone.join(" / "); $$("nId").value = o.id.join(" / "); $$("nEm").value = o.email.join(" / "); } $$("nSrc").value = pre.src || "etc";
     if (LANG_KO[pre.lang]) $$("nLang").value = pre.lang;
     $$("nDate").value = (pre.wish && /^\d{4}-\d\d-\d\d$/.test(pre.wish.date || "") && pre.wish.date >= vnToday()) ? pre.wish.date : ""; $$("nSt").value = "confirmed"; $$("nSt").closest("label").hidden = true; $$("nMk").closest("label").hidden = true;
+  }
+  if (pre.again) {   // ↻ 같은 손님의 새 예약: 손님 정보만 · 업체 · 메뉴 · 날짜 · 시간은 비움
+    const a = pre.again;
+    $$("nShop").insertAdjacentHTML("afterbegin", `<option value="" selected>업체를 골라 주세요</option>`);
+    $$("nName").value = a.name || ""; { const o = ctSplit(a.contact); $$("nPh").value = o.phone.join(" / "); $$("nId").value = o.id.join(" / "); $$("nEm").value = o.email.join(" / "); }
+    $$("nSrc").value = "etc"; if (LANG_KO[a.lang]) $$("nLang").value = a.lang;
+    $$("nPpl").value = Math.min(30, Math.max(1, +a.people || 1)); $$("nDate").value = ""; $$("nTime").value = "";
+    if (a.note) { $$("nNote").value = a.note; $$("nNote").insertAdjacentHTML("afterend", `<small class="hint">지난 예약(${esc(a.noteCode || "")})에서 가져왔어요. 이번에도 맞는지 확인해 주세요.</small>`); }
   }
   const fill = () => { const sid0 = $$("nShop").value; if (sid0 && isLiteShop(sid0)) { hydrateShop(sid0).then(fill).catch(() => {}); return; } const other = $$("nShop").value === "__other"; $$("nOtherWrap").hidden = !other; const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
   // 👥 사람마다 다른 메뉴: 위 메뉴 = 첫 메뉴 (인원은 '총 인원 − 아래 추가 메뉴 인원'), 아래 줄 = 추가 메뉴와 인원
@@ -1091,6 +1100,12 @@ function newBooking(pre = {}) {
     row.querySelectorAll("[data-sc]").forEach(x => x.onclick = () => { $$("nShop").value = x.dataset.sc; $$("nShop").dispatchEvent(new Event("change")); });
   }
   fill(); $$("nShop").onchange = () => { $$("nExRows").innerHTML = ""; fill(); exShow(); wishApply(); }; $$("nMenu").onchange = () => { $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; exShow(); }; exShow(); if (pre.save) wishApply();
+  if (pre.again) { $$("nMenu").insertAdjacentHTML("afterbegin", `<option value="" selected>— 메뉴를 골라 주세요 —</option>`); $$("nMenu").value = ""; $$("nCustomWrap").hidden = true; }
+  // ⚠ 영업시간 · 쉬는 날 · 마지막 예약 시간 경고 (막지 않고 알려만 줘요)
+  const twWarn = $$("nErr").insertAdjacentElement("beforebegin", Object.assign(document.createElement("div"), { className: "hint", id: "nTwWarn", hidden: true }));
+  const twCheck = () => { let h = ""; try { if (typeof twBadge === "function" && $$("nDate").value && $$("nTime").value) { const s = shopById($$("nShop").value), m = s && s.menu[+$$("nMenu").value]; h = twBadge({ status: "requested", visit_date: $$("nDate").value, visit_time: $$("nTime").value, shop_id: $$("nShop").value, menu_min: (m && +m.min) || 60 }); } } catch (e) {}
+    twWarn.hidden = !h; twWarn.innerHTML = h ? `⚠ 업체 영업시간을 확인해 주세요 ${h} <small>· 막지 않아요. 손님과 확인하고 그대로 등록해도 돼요.</small>` : ""; };
+  ["nShop", "nMenu", "nDate", "nTime"].forEach(k => { $$(k).addEventListener("change", twCheck); $$(k).addEventListener("input", twCheck); }); twCheck();
   d.querySelector("[data-no]").onclick = () => d.remove();
   d.querySelector("[data-yes]").onclick = async () => {
     const s = shopById($$("nShop").value);
@@ -1098,7 +1113,7 @@ function newBooking(pre = {}) {
     const m = !s && !other ? null : mi === "custom" || other ? { name: { ko: $$("nMenuName").value.trim() }, min: null, price: num($$("nPrice").value) } : s.menu[+mi];
     if (!s && !other) { $$("nErr").textContent = "업체를 골라 주세요."; return; }
     if (other && !oName) { $$("nErr").textContent = "업체 이름을 적어 주세요."; return; }
-    if (pre.save && !$$("nDate").value) { $$("nErr").textContent = "방문일을 골라 주세요."; return; }
+    if ((pre.save || pre.again) && !$$("nDate").value) { $$("nErr").textContent = "방문일을 골라 주세요."; return; }
     if (!$$("nName").value.trim()) { $$("nErr").textContent = "손님 이름을 적어 주세요."; return; }
     if (mi === "" || !m || !m.name.ko) { $$("nErr").textContent = "메뉴를 골라 주세요."; return; }
     const ppl = Math.max(1, +$$("nPpl").value || 1);
@@ -1119,6 +1134,23 @@ function newBooking(pre = {}) {
       BOOKINGS.unshift(b); d.remove(); toast(`${b.code} 예약을 등록했어요`); openBooking(b.id);
     } catch (e) { yes.disabled = false; }
   };
+}
+
+/* ===== ↻ 이 손님으로 새 예약 (손님 정보만 이어받고 업체 · 메뉴 · 날짜 · 시간은 새로) ===== */
+// 같은 손님은 연락처로 묶여요 (DB 트리거 bookings_crm) → 연락처를 그대로 넣으면 같은 손님 기록에 이어져요
+const againOk = b => !IS_FIELD() && !!b && !!b.customer_id && !!String(b.contact || "").trim();
+function againPre(cid, b0) {
+  const c = typeof CUSTOMERS !== "undefined" ? CUSTOMERS.find(x => x.id === cid) : null;
+  const bs = BOOKINGS.filter(b => b.customer_id === cid).sort((x, y) => String(y.created_at || "").localeCompare(String(x.created_at || "")));
+  const last = b0 || bs[0] || null, withNote = (last && last.note ? last : bs.find(b => b.note && String(b.note).trim())) || null;
+  return { name: (c && c.name) || (last && last.customer_name) || "", contact: (c && c.contact) || (last && last.contact) || "", lang: (c && c.lang) || (last && last.lang) || "",
+    people: last ? last.people : 1, note: withNote ? String(withNote.note).trim() : "", noteCode: withNote ? withNote.code : "" };
+}
+function newBookingAgain(cid, b0) {
+  if (IS_FIELD()) return;
+  const a = againPre(cid, b0);
+  if (!String(a.contact || "").trim()) return toast("연락처가 없어서 같은 손님으로 이어지지 않아요. 고객 기록에서 연락처를 먼저 적어 주세요.");
+  newBooking({ title: "↻ 새 예약 · " + (a.name || "손님"), again: a });
 }
 
 /* ===== 정산 ===== */

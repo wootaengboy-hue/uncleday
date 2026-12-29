@@ -175,7 +175,7 @@ async function openCustomer(cid) {
   d.innerHTML = `<div class="modal crm-modal" style="width:min(1040px,calc(100% - 32px))">
     <div class="crm-head"><div>${c.hidden_at ? `<div class="notice warn">🙈 숨긴 손님이에요 (${dt(c.hidden_at)} 에 숨김)</div>` : ""}<h2 style="margin:0">👤 <input id="cuName" class="cu-name" value="${esc(c.name || "")}" placeholder="이름"></h2>
       <div class="hint">${esc(c.contact || "")} · ${LANG_KO[c.lang] || c.lang || ""} · 처음 ${dt(c.first_at)} · 최근 ${dt(c.last_at)}</div>${(w0 => wishLine(w0) + wishItemsHtml(w0))((logs.data || []).find(l => l.kind === "crm" && wishHas(l)))}</div>
-      <div class="btn-row" style="margin:0"><button class="btn main" id="cuMsg">💬 메시지</button><button class="btn" id="cuCoupon">🎟 쿠폰 발급</button>${!CRM_V96 ? "" : c.hidden_at ? `<button class="btn" id="cuRestore">👁 다시 보이기</button>` : `<button class="btn" id="cuHide">🙈 숨기기</button>`}</div></div>
+      <div class="btn-row" style="margin:0"><button class="btn main" id="cuMsg">💬 메시지</button><button class="btn" id="cuCoupon">🎟 쿠폰 발급</button>${c.hidden_at || IS_FIELD() ? "" : `<button class="btn" id="cuAgain">↻ 이 손님으로 새 예약</button>`}${!CRM_V96 ? "" : c.hidden_at ? `<button class="btn" id="cuRestore">👁 다시 보이기</button>` : `<button class="btn" id="cuHide">🙈 숨기기</button>`}</div></div>
     <div class="crm-body">
     <div class="kpis crm-kpis">
       <div class="kpi"><small>예약</small><b>${s.all}건</b></div><div class="kpi"><small>방문</small><b>${s.done}회</b></div>
@@ -224,6 +224,7 @@ async function openCustomer(cid) {
   d.querySelectorAll("[data-cp-void]").forEach(b => b.onclick = () => voidCoupon(b.dataset.cpVoid, () => { d.remove(); openCustomer(cid); }));
   d.querySelector("[data-no]").onclick = () => d.remove();
   d.querySelector("#cuMsg").onclick = () => composeMsg([cid]);
+  if (d.querySelector("#cuAgain")) d.querySelector("#cuAgain").onclick = () => { if (!String(c.contact || "").trim()) return toast("연락처가 없어서 같은 손님으로 이어지지 않아요. 연락처를 먼저 적어 주세요."); d.remove(); newBookingAgain(cid); };
   d.querySelector("#cuCoupon").onclick = () => issueCoupon([cid], () => { d.remove(); openCustomer(cid); });
   d.querySelector("#cuNoteAdd").onclick = async () => {
     const v = d.querySelector("#cuNote").value.trim(); if (!v) return;
