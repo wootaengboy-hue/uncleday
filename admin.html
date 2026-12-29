@@ -938,7 +938,7 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 .ls-row[data-exp] .each-act{justify-content:stretch}.ls-row[data-exp] .each-act .btn{width:100%}
 .ls-row.ls-pay{grid-template-columns:1fr}.each-row.sq .each-act{justify-content:flex-start}}
 .each-done{margin:6px 0 0}.each-done summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted,#5b6676);padding:6px 0}
-.chat-greet-btn{margin:0 10px 8px;width:calc(100% - 20px)}.gr-on{display:flex;gap:8px;align-items:center;font-weight:700;margin:10px 0}.gr-langs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chat-btnrow{display:flex;gap:8px;margin:0 10px 8px}.chat-btnrow .chat-greet-btn{flex:1 1 0;min-width:0;width:auto;margin:0;height:40px;min-height:40px;box-sizing:border-box;padding:0 6px;font-size:13px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-greet-btn{margin:0 10px 8px;width:calc(100% - 20px)}.gr-on{display:flex;gap:8px;align-items:center;font-weight:700;margin:10px 0}.gr-langs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .sv-edit{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#F8FBFF}.sv-edit summary{cursor:pointer}.sv-r{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:3px 0}.sv-c{display:grid;grid-template-columns:repeat(3,1fr) auto auto;gap:6px;margin:6px 0}.sv-c input,.sv-c select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;min-width:0}@media(max-width:640px){.sv-c{grid-template-columns:1fr 1fr}}.sv-adm{margin:0;display:grid;grid-template-columns:1fr;gap:2px;font-size:14px}.sv-adm dt{color:var(--muted,#5b6676);margin-top:6px}.sv-adm dd{margin:0;font-weight:700}
 
 /* 🔎 검색 동의어 */
@@ -1016,8 +1016,9 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 #trPanel .tr-dir{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #trPanel .tr-dir select{font:inherit;font-size:14px;padding:6px 8px;border:1.5px solid #8a93a0;border-radius:999px;background:#fff}
 #trPanel textarea{font:inherit;font-size:16px;line-height:1.5;width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #8a93a0;border-radius:10px;resize:vertical;min-height:96px;max-height:40vh}
-#trPanel .tr-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#trPanel .tr-act .hint{flex:1}
-#trPanel .tr-act .btn.main{background:#F06000;border-color:#F06000;color:#fff;font-weight:800;min-width:96px}
+#trPanel .tr-act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-start}#trPanel .tr-act .hint{flex:1;min-width:0;white-space:nowrap}
+#trPanel .tr-act .btn,#trPanel .tr-act a.btn{flex:none;border-radius:8px;box-sizing:border-box;height:40px;min-height:40px;padding:0 14px;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+#trPanel .tr-act .btn.main{background:#F06000;border-color:#F06000;color:#fff;font-weight:800}
 #trPanel .tr-act .btn[disabled]{opacity:.5}
 #trPanel .tr-out{border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:10px;min-height:64px}
 #trPanel .tr-res{font-size:16px;line-height:1.55;white-space:pre-wrap;word-break:break-word;margin-bottom:6px}
@@ -1030,7 +1031,7 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 @media (max-width:900px){
 #trPanel{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:auto;max-height:84vh;max-height:84dvh;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom)}
 #trPanel .tr-h{cursor:default}
-#trPanel .tr-dir .chip,#trPanel .tr-dir select,#trPanel .tr-act .btn{min-height:40px}
+#trPanel .tr-dir .chip,#trPanel .tr-dir select{min-height:40px}
 }
 .mq-pk{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;cursor:pointer}.mq-pk input{width:20px;height:20px;accent-color:#F06000}.mq-pk.off{color:#94a3b8;cursor:help;font-size:18px}.mq-card.psel{outline:2px solid #F06000;outline-offset:-1px}.mq-pall{font-size:14px;font-weight:700;display:inline-flex;gap:6px;align-items:center}.mq-pbar .btn.main{background:#F06000;border-color:#F06000;color:#fff;font-weight:800}.mq-pbar .btn[disabled]{opacity:.5}
 .mq-obar{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid #fdba74;border-radius:10px;padding:8px 10px;margin-top:10px;box-shadow:0 -4px 12px rgba(0,0,0,.06)}.mq-obar select{font:inherit;font-size:14px;padding:7px 9px;border:1.5px solid #8a93a0;border-radius:8px;min-width:0;flex:1 1 180px}.mq-obn{font-weight:800;font-size:14px}.mq-obar .btn[disabled]{opacity:.5}
@@ -1312,13 +1313,13 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-lsettle.js?v=20261231c"></script>
 <script src="admin-rank.js?v=20261231a"></script>
 <script src="admin-ai.js?v=20261126c"></script>
-<script src="admin-chat.js?v=20261231a"></script>
+<script src="admin-chat.js?v=20261231b"></script>
 <script src="admin-macro.js?v=20261229b"></script>
 <script src="admin-portal.js?v=20261227c"></script>
 <script src="admin-vi.js?v=20261203a"></script>
 <script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
-window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231b", "admin-translator": "20261231a", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261230c", "admin-atm": "20261224a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
+window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231b", "admin-translator": "20261231b", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261230c", "admin-atm": "20261224a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261223d", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
 </script>
 <script src="admin.js?v=20261231j"></script>
 <script src="admin-quick.js?v=20261128s"></script>

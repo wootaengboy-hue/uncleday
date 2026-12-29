@@ -57,7 +57,7 @@ async function drawChat() {
   const cnt = { unread: THREADS.filter(chatUnread).length, open: THREADS.filter(th => th.status === "open").length, closed: THREADS.filter(th => th.status === "closed").length };
   el.innerHTML = `<div class="chat-wrap ${CHAT_CUR ? "has-cur" : ""}">
     <div class="chat-side"><div class="chat-flt">${[["unread", "안 읽음"], ["open", "진행 중"], ["all", "전체"], ["closed", "종료"]].map(([k, n]) => `<button class="pill ${f === k ? "on" : ""}" data-cf="${k}">${n}${cnt[k] ? ` ${cnt[k]}` : ""}</button>`).join("")}</div>
-      <button class="btn sm chat-greet-btn" id="chatGreetBtn" type="button">🤖 자동 인사 설정</button><button class="btn sm chat-greet-btn" id="chatMacroBtn" type="button">⚡ 단축 답변 관리</button><div class="chat-threads">${list.map(th => { const b = th.booking_id && BOOKINGS.find(x => x.id === th.booking_id);
+      <div class="chat-btnrow"><button class="btn sm chat-greet-btn" id="chatGreetBtn" type="button">🤖 자동 인사 설정</button><button class="btn sm chat-greet-btn" id="chatMacroBtn" type="button">⚡ 단축 답변 관리</button></div><div class="chat-threads">${list.map(th => { const b = th.booking_id && BOOKINGS.find(x => x.id === th.booking_id);
         return `<button class="ct-row ${CHAT_CUR === th.id ? "on" : ""} ${chatUnread(th) ? "new" : ""}" data-th="${th.id}">
           <span class="ct-n">${th.status === "closed" && f !== "closed" ? `<small class="badge hid" style="margin:0 4px 0 0">종료</small>` : ""}${esc(chatName(th))}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
           <span class="ct-t">${esc(rel(th.last_at))}</span>
