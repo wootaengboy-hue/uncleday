@@ -1622,3 +1622,44 @@ a.mc.is-pick { border-color: #C99A2E; box-shadow: 0 0 0 1.5px rgba(201, 154, 46,
 .cb-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .cb-qk { flex: 1 1 auto; min-height: 36px; padding: 6px 8px; border: 1px solid #D8CCAE; border-radius: 999px; background: #FFF8EC; color: #7a3a00; font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.25; cursor: pointer; text-wrap: balance; }
 .cb-qk:hover { background: #FFEFD6; }
+
+/* ===== 머리글 한 세트 (12/30) =====
+   한 줄의 로고 · 검색창 · 언어 · 아이콘 버튼이 같은 높이(--hb)와 같은 간격(--hg)을 쓰고, 세로 가운데로 맞춰요.
+   아이콘 버튼 = 흰 원 · 테두리 없이 남색 선 아이콘만 (눌렀을 때 · 지금 페이지만 연한 배경) · 카톡만 노란색 · 언어만 작은 알약.
+   좁아서 줄바꿈이 생기면 common.js 의 hd-1~5 가 --hb · --hg 만 한 단계씩 줄여요 (버튼끼리는 항상 같은 크기). */
+header.top .top-in { --hb: 40px; --hg: 8px; gap: var(--hg) !important; align-items: center !important; }
+header.top .top-in.hd-1, header.top .top-in.hd-2, header.top .top-in.hd-3, header.top .top-in.hd-4 { --hb: 38px; --hg: 6px; }
+header.top .top-in.hd-5 { --hb: 32px; --hg: 3px; }
+@media (max-width: 340px) { header.top .top-in.hd-5 { --hb: 30px; --hg: 2px; } header.top .top-in.hd-5 { padding-left: 12px; padding-right: 12px; } header.top .top-in.hd-5 .logo img.logo-full { height: 28px; } header.top .top-in.hd-5 .hd-ic { width: 20px; height: 20px; } }
+header.top .top-in :is(.find-bk, .hist-btn, .acct-btn, .trv-btn, .kk-btn) {
+  box-sizing: border-box; height: var(--hb) !important; min-height: var(--hb) !important; min-width: var(--hb) !important; margin: 0 !important;
+  display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; padding: 0 12px !important; flex: 0 0 auto !important;
+  background: transparent !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important;
+  color: #1B2A49 !important; font: inherit; font-size: 14px; font-weight: 700; line-height: 1; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+header.top .top-in :is(.find-bk, .hist-btn, .acct-btn, .trv-btn):is(:hover, :focus-visible, :active), header.top .top-in .trv-btn[aria-current="page"] { background: #F3EAD6 !important; }
+header.top .top-in :is(.find-bk, .hist-btn, .acct-btn, .trv-btn):focus-visible, header.top .top-in .lang-btn:focus-visible { outline: 2px solid #1B2A49; outline-offset: 2px; }
+header.top .top-in .hd-ic { width: 22px; height: 22px; display: block; flex: none; }
+header.top .top-in :is(.fb-ic, .tb-ic, .acct-ic, .hist-btn > span:first-child) { display: inline-flex; align-items: center; }
+header.top .top-in .acct-av { width: auto; height: auto; background: none !important; color: #1B2A49 !important; font-size: 19px; font-weight: 800; line-height: 1; }
+header.top .top-in .kk-btn { background: #FEE500 !important; color: #191919 !important; }
+header.top .top-in .kk-btn:hover { background: #F5DC00 !important; }
+header.top .top-in .kk-ic { width: 22px; height: auto; }
+header.top .top-in > .btn.kakao-link:not(.kk-btn) { height: var(--hb) !important; min-height: var(--hb) !important; box-sizing: border-box; padding-top: 0; padding-bottom: 0; }
+header.top .top-in .lang-btn { box-sizing: border-box; height: var(--hb) !important; min-height: var(--hb) !important; padding: 0 12px !important; background: transparent !important; border: 1px solid #DCCFB3 !important; border-radius: 999px !important; color: #1B2A49; }
+header.top .top-in .lang-btn:hover { background: #F3EAD6 !important; }
+header.top .top-in:is(.hd-1, .hd-2, .hd-3, .hd-4) .lang-btn { padding: 0 9px !important; }
+header.top .top-in.hd-5 .lang-btn { padding: 0 6px !important; }
+header.top .top-in #langs { height: var(--hb) !important; min-height: var(--hb) !important; align-items: center; }
+/* 글자 없이 아이콘만: 휴대폰 · 좁아서 단계가 걸렸을 때 → 폭 = 높이 (터치 영역 그대로) */
+@media (max-width: 700px) {
+  header.top .top-in :is(.fb-t, .hist-l, .acct-l, .tb-l, .kk-l) { display: none !important; }
+  header.top .top-in :is(.find-bk, .hist-btn, .acct-btn, .trv-btn, .kk-btn) { width: var(--hb) !important; padding: 0 !important; }
+}
+header.top .top-in.hd-2 .hist-btn, header.top .top-in.hd-2 .trv-btn, header.top .top-in.hd-3 .find-bk, header.top .top-in.hd-3 .acct-btn, header.top .top-in.hd-4 .kk-btn { width: var(--hb) !important; padding: 0 !important; }
+header.top .top-in.hd-5 :is(.find-bk, .hist-btn, .acct-btn, .trv-btn, .kk-btn) { width: var(--hb) !important; padding: 0 !important; }
+/* 아래로 내려가 얇아진 머리글: 로고 · 검색창 · 언어가 같은 높이(40px)에 같은 윗선 */
+header.top.slim .top-in { --hb: 40px; --hg: 8px; align-items: center !important; }
+header.top.slim .logo img.logo-full { height: 40px !important; }
+header.top.slim #search { height: 40px !important; min-height: 40px !important; }
+@media (max-width: 700px) { header.top.slim .logo img.logo-full { height: 40px !important; } header.top.slim #search { height: 40px !important; } header.top.slim #langs { height: 40px !important; } }

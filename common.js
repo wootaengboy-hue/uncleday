@@ -227,6 +227,14 @@ function pwaBtn() {
   };
 }
 
+// 머리글 아이콘: 직접 만든 선 아이콘(두께 1.8 · 색은 글자색을 따라요 · 외부 이미지 없음)
+const HD_SVG = d => `<svg class="hd-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
+window.HD_IC = {
+  find: HD_SVG('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+  hist: HD_SVG('<path d="M5 4.5h11a2 2 0 012 2v13H7a2 2 0 01-2-2z"/><path d="M8.5 9h6M8.5 12.5h6"/>'),
+  user: HD_SVG('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
+  trv: HD_SVG('<rect x="5" y="8" width="14" height="12" rx="2.5"/><path d="M9 8V6a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 6v2M5 13h14"/>')
+};
 // 공통 머리글/바닥글 채우기
 function drawCommon() {
   document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = ui(e.dataset.i18n));
@@ -238,6 +246,7 @@ function drawCommon() {
   { const fi = $("footInfo"); let pl = document.getElementById("footPriv");
     if (!pl) { pl = document.createElement("a"); pl.id = "footPriv"; pl.className = "foot-priv"; pl.href = "privacy.html"; fi.after(pl); }
     pl.textContent = ui("privacy"); }
+  document.querySelectorAll(".find-bk .fb-ic").forEach(e => { e.innerHTML = window.HD_IC.find; });
   pwaBtn();
   // 💛 카카오톡 상담 — 사이트 채팅(상담하기)과 따로, 카톡 채널 1:1 채팅으로 바로
   { const top = document.querySelector(".top-in"), cs = top && top.querySelector(".kakao-link[data-chat]");
@@ -253,7 +262,7 @@ function drawCommon() {
         b.addEventListener("click", () => { try { if (typeof LIVE !== "undefined" && LIVE.track) LIVE.track("travel"); } catch (e) {} }); }
       b.setAttribute("aria-label", ui("travelBtnAria")); b.title = ui("travelBtn");
       if (location.pathname.startsWith("/travel")) b.setAttribute("aria-current", "page");
-      b.innerHTML = `<span class="tb-ic" aria-hidden="true">🧳</span><span class="tb-l">${esc(ui("travelBtn"))}</span>`;
+      b.innerHTML = `<span class="tb-ic" aria-hidden="true">${window.HD_IC.trv}</span><span class="tb-l">${esc(ui("travelBtn"))}</span>`;
     } else if (b) b.remove(); }
   document.querySelectorAll(".kakao-link").forEach(a => a.href = SITE.kakao);
   // 🔗 관리자로 로그인해 둔 브라우저면 바로가기 바를 불러와요 (관리자가 아니면 서버가 빈 목록을 줘서 안 보여요)
