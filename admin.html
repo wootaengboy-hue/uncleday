@@ -520,6 +520,14 @@ button.cm-shop{cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden
 .cm-form{flex:none;display:flex;gap:6px;align-items:flex-end;padding:6px 8px;border-top:1px solid var(--line);background:#fff}
 .cm-form .cm-ta{flex:1;min-width:0;min-height:40px;max-height:calc(4 * 1.5em + 18px);resize:none;box-sizing:border-box;font-size:16px;line-height:1.5;padding:8px 10px;overflow-y:auto}
 .cm-form .btn{padding:8px 10px;font-size:13px;flex:none;min-height:40px}.cm-form .cm-att{padding:8px}
+.cm-form.mc-form{position:relative}.cm-form .mc-btn{padding:8px 6px;min-width:36px;font-size:16px;line-height:1}.cm-form .mc-btn.on{background:#FFF1E3;border-color:#C45100}
+.mc-pop{position:absolute;left:6px;right:6px;bottom:calc(100% + 4px);max-height:min(46vh,320px);overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(20,30,50,.18);z-index:30;padding:4px}
+.mc-pop .mc-it{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:8px;cursor:pointer;font:inherit;min-height:44px}
+.mc-pop .mc-it b{font-size:14px;color:#1b2a49}.mc-pop .mc-it span{font-size:12.5px;color:#5b6577;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-pop .mc-it.on,.mc-pop .mc-it:hover{background:#FFF1E3}.mc-pop .mc-empty{margin:8px 10px;font-size:13px;color:#5b6577}
+.mc-pop.emoji{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px}.mc-pop .mc-e{border:0;background:none;font-size:22px;line-height:1;padding:8px 0;border-radius:8px;cursor:pointer}.mc-pop .mc-e:hover{background:#FFF1E3}
+.mc-rows{max-height:60vh;overflow-y:auto;margin:8px 0}.mc-row{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}.mc-rt{display:flex;gap:6px;margin-bottom:6px}.mc-ti{flex:1;min-width:0;font-size:16px;padding:6px 8px}.mc-bo{width:100%;box-sizing:border-box;font-size:16px;padding:6px 8px;line-height:1.5}
+.role-field #chatMacroBtn{display:none!important}
 .cm-ping{flex:none;padding:3px 8px;gap:4px;border-top:1px dashed var(--line)}.cm-ping>span{display:none}.cm-ping>.btn:not(.cm-pingtg){display:none}.cm-ping.open>.btn:not(.cm-pingtg){display:inline-flex}.cm-ping.open>span{display:block;flex:1 1 100%}
 .cm-bye{flex:none;max-height:45vh;overflow:auto}
 }
@@ -1269,7 +1277,8 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-lsettle.js?v=20261231c"></script>
 <script src="admin-rank.js?v=20261231a"></script>
 <script src="admin-ai.js?v=20261126c"></script>
-<script src="admin-chat.js?v=20261227h"></script>
+<script src="admin-chat.js?v=20261229a"></script>
+<script src="admin-macro.js?v=20261229a"></script>
 <script src="admin-portal.js?v=20261227c"></script>
 <script src="admin-vi.js?v=20261203a"></script>
 <script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */

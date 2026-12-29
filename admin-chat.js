@@ -57,7 +57,7 @@ async function drawChat() {
   const cnt = { unread: THREADS.filter(chatUnread).length, open: THREADS.filter(th => th.status === "open").length, closed: THREADS.filter(th => th.status === "closed").length };
   el.innerHTML = `<div class="chat-wrap ${CHAT_CUR ? "has-cur" : ""}">
     <div class="chat-side"><div class="chat-flt">${[["unread", "안 읽음"], ["open", "진행 중"], ["all", "전체"], ["closed", "종료"]].map(([k, n]) => `<button class="pill ${f === k ? "on" : ""}" data-cf="${k}">${n}${cnt[k] ? ` ${cnt[k]}` : ""}</button>`).join("")}</div>
-      <button class="btn sm chat-greet-btn" id="chatGreetBtn" type="button">🤖 자동 인사 설정</button><div class="chat-threads">${list.map(th => { const b = th.booking_id && BOOKINGS.find(x => x.id === th.booking_id);
+      <button class="btn sm chat-greet-btn" id="chatGreetBtn" type="button">🤖 자동 인사 설정</button><button class="btn sm chat-greet-btn" id="chatMacroBtn" type="button">⚡ 단축 답변 관리</button><div class="chat-threads">${list.map(th => { const b = th.booking_id && BOOKINGS.find(x => x.id === th.booking_id);
         return `<button class="ct-row ${CHAT_CUR === th.id ? "on" : ""} ${chatUnread(th) ? "new" : ""}" data-th="${th.id}">
           <span class="ct-n">${th.status === "closed" && f !== "closed" ? `<small class="badge hid" style="margin:0 4px 0 0">종료</small>` : ""}${esc(chatName(th))}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
           <span class="ct-t">${esc(rel(th.last_at))}</span>
@@ -66,6 +66,7 @@ async function drawChat() {
   el.querySelectorAll("[data-cf]").forEach(b => b.onclick = () => { el.dataset.f = b.dataset.cf; drawChat(); });
   el.querySelectorAll("[data-th]").forEach(b => b.onclick = () => openThread(b.dataset.th));
   if ($("chatGreetBtn")) $("chatGreetBtn").onclick = openGreet;
+  if ($("chatMacroBtn")) $("chatMacroBtn").onclick = () => { if (typeof openMacroMgr === "function") openMacroMgr(); };
   if (CHAT_CUR) drawThread();
 }
 const rel = d => { const s = (Date.now() - Date.parse(d)) / 1000; return s < 60 ? "방금" : s < 3600 ? `${Math.floor(s / 60)}분 전` : s < 86400 ? `${Math.floor(s / 3600)}시간 전` : dt(d); };
@@ -386,7 +387,8 @@ function drawThread() {
     };
   };
   const f = box.querySelector(".cm-form"), ta = f.querySelector("textarea");
-  ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
+  if (typeof udMacroAttach === "function") udMacroAttach(box, th, ta, f);   // ⚡ 단축 답변 · 😊 이모티콘 (admin-macro.js)
+  ta.onkeydown = e => { if (typeof udMacroKey === "function" && udMacroKey(e)) return; if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } };
   // 📎 사진 · PDF 보내기 → 저장소 chat/a/… 에 올리고 chat_reply_att
   const fi = f.querySelector(".cm-fi"); f.querySelector(".cm-att").onclick = () => { if (f.dataset.busy) { CHAT_STOP = true; toast("남은 파일은 보내지 않을게요"); } else fi.click(); };   // 보내는 중에 누르면 취소
   fi.onchange = () => { const fl = [...(fi.files || [])]; fi.value = ""; if (fl.length) CHAT_UP(fl); };
