@@ -1406,7 +1406,8 @@ function drawReviews() {
       ${r.menu ? `<div class="hint">메뉴: ${esc(r.menu)}${r.visit_month ? " · " + esc(r.visit_month) + " 방문" : ""}</div>` : ""}
       <p>${esc(r.body)}</p>
       ${r.status === "pending" ? `<div class="btn-row"><button class="btn sm main" data-ok="${r.id}">게시</button><button class="btn sm danger" data-no="${r.id}">반려</button></div>`
-        : `<div class="hint">${r.status === "approved" ? "✅ 게시됨" : "반려됨"} · ${dt(r.decided_at)}</div>${r.status === "rejected" ? `<div class="btn-row" style="margin-top:6px"><button class="btn sm main" data-ok="${r.id}">게시</button><button class="btn sm" data-back="${r.id}">대기로 되돌리기</button></div>` : ""}`}</div>`; };
+        : `<div class="hint">${r.status === "approved" ? "✅ 게시됨" : "반려됨"} · ${dt(r.decided_at)}</div>${r.status === "rejected" ? `<div class="btn-row" style="margin-top:6px"><button class="btn sm main" data-ok="${r.id}">게시</button><button class="btn sm" data-back="${r.id}">대기로 되돌리기</button></div>` : ""}`}
+      ${r.booking_id ? "" : `<div style="margin-top:6px"><button class="btn sm" data-rvlink="${r.id}">🔗 예약 연결</button></div>`}</div>`; };
   $("tab-rv").innerHTML = `<h2 class="sec">게시 대기 <small>${pend.length}개</small></h2>
     <div style="display:grid;gap:10px">${pend.map(card).join("") || `<div class="todo"><div class="empty">새로 들어온 후기가 없어요.</div></div>`}</div>
     <h2 class="sec">처리한 후기 <small>최근 30개</small></h2><div style="display:grid;gap:10px;margin-bottom:40px">${done.map(card).join("") || `<div class="todo"><div class="empty">아직 없어요.</div></div>`}</div>`;
@@ -1437,6 +1438,7 @@ function drawReviews() {
       r.status = "rejected"; r.decided_at = new Date().toISOString(); drawReviews(); drawCounts();
     } catch (e) { if (!e || !e.code) dbErr(e, "반려"); }
   }, "손님 화면에 나오지 않아요.", "반려"));
+  $("tab-rv").querySelectorAll("[data-rvlink]").forEach(x => x.onclick = () => rvLink(RVS.find(y => y.id === x.dataset.rvlink)));
   $("tab-rv").querySelectorAll("[data-back]").forEach(x => x.onclick = async () => {
     const r = RVS.find(y => y.id === x.dataset.back); x.disabled = true;
     try {
@@ -1445,6 +1447,34 @@ function drawReviews() {
       r.status = "pending"; r.decided_at = null; drawReviews(); drawCounts(); toast("게시 대기로 되돌렸어요");
     } catch (e) { x.disabled = false; if (!e || !e.code) dbErr(e, "되돌리기"); }
   });
+}
+
+// 후기에 예약 연결: 업체 페이지에서 쓴 후기(예약 번호 없음)를 그 업체의 예약과 이어요 → '✓ 예약 손님' + 이미 게시된 후기는 손님 화면의 확인 표시(verified)
+function rvLink(r) {
+  if (!r) return;
+  const used = new Set(RVS.filter(y => y.booking_id).map(y => y.booking_id));
+  const list = BOOKINGS.filter(b => b.shop_id === r.shop_id && !used.has(b.id) && !["cancelled", "rejected", "noshow"].includes(b.status))
+    .sort((a, b) => (b.visit_date || "").localeCompare(a.visit_date || "")).slice(0, 30);
+  const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 70;
+  d.innerHTML = `<div class="modal"><h2>🔗 예약 연결</h2><p class="hint" style="font-size:13.5px">후기 쓴 때 ${dt(r.created_at)}${r.menu ? " · " + esc(r.menu) : ""}${r.visit_month ? " · " + esc(r.visit_month) + " 방문" : ""} — 맞는 예약을 골라 주세요. (같은 업체의 아직 후기가 안 붙은 예약만 보여요)</p>
+    <div style="display:grid;gap:6px;max-height:50vh;overflow:auto;margin:10px 0">${list.map(b => `<label style="display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line,#ddd);border-radius:10px"><input type="radio" name="rvb" value="${b.id}"><span><b>${esc(b.code)}</b> · ${esc(b.visit_date || "")} · ${b.people}명${b.menu_name ? " · " + esc(b.menu_name) : ""} · ${esc(ST_SHORT[b.status] || b.status)}</span></label>`).join("") || `<div class="empty">연결할 수 있는 예약이 없어요.</div>`}</div>
+    <div class="btns"><button class="btn" data-x>닫기</button><button class="btn main" data-go ${list.length ? "" : "disabled"}>연결</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelector("[data-x]").onclick = () => d.remove();
+  d.querySelector("[data-go]").onclick = async () => {
+    const pick = d.querySelector("input[name=rvb]:checked"); if (!pick) { toast("예약을 골라 주세요"); return; }
+    const bid = pick.value, btn = d.querySelector("[data-go]"); btn.disabled = true;
+    try {
+      if (r.status === "approved") {   // 이미 게시된 후기는 업체 데이터의 같은 후기에 verified 표시
+        if (typeof isLiteShop === "function" && isLiteShop(r.shop_id)) await hydrateShop(r.shop_id);
+        const s = shopById(r.shop_id), i = s ? (s.userReviews || []).findIndex(v => v.text === r.body.trim() && v.stars === r.stars) : -1;
+        if (i >= 0 && !s.userReviews[i].verified) { const ns = clone(s); ns.userReviews[i].verified = true; await dbSaveShop(ns); shops[shops.indexOf(s)] = ns; }
+      }
+      const up = await q(sb.from("reviews").update({ booking_id: bid }).eq("id", r.id).select("id"));
+      if (!up || !up.length) throw new Error("저장되지 않았어요 (관리자 권한 확인)");
+      r.booking_id = bid; d.remove(); drawReviews(); toast("예약을 연결했어요 ✅");
+    } catch (e) { btn.disabled = false; if (!e || !e.code) dbErr(e, "예약 연결"); }
+  };
 }
 
 /* ===== 계정 ===== */
