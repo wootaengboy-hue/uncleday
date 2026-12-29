@@ -302,6 +302,7 @@ async function uncancel(b, after) {
     `예약 ${b.code} 가 취소 전 상태 '${ST[prev] || prev}'(으)로 돌아가요. ` + (prev === "confirmed" ? "손님 사이트 채팅에 '예약 확정' 안내가 다시 가요."
       : prev === "reschedule" ? "손님 사이트 채팅에 '시간 변경 안내'(업체 사정으로 어렵다는 글)가 다시 가요." : "손님에게는 아무것도 가지 않아요."), "되돌리기", false);
 }
+const custTagSafe = id => (typeof custTag === "function" ? custTag(id) : "");
 const cancelOk = (b, after) => askCancel(`예약 ${esc(b.code)} ${wasConfirmed(b) ? "확정 후 취소" : "확정 전 취소"}`, `${esc(b.customer_name || "")} · ${esc(shopName(b))} · ${dayKo(b.visit_date)} ${esc(b.visit_time || "")}<br>확정하면 예약이 '취소'가 되고 손님 사이트 채팅에 안내가 들어가요.`, why => cancelDecide(b.id, true, why, after));
 const cancelNo = (b, after) => confirmBox("취소 요청을 거절할까요?", () => cancelDecide(b.id, false, null, after), "예약은 그대로 남아요. 손님에게는 '내 예약 내역'에서 거절로 보여요. 이유는 상담 채팅으로 알려 주세요.", "거절", false);
 
@@ -418,7 +419,7 @@ function drawMonth(el) {
   }
   const day = on(calDay), ok = day.filter(b => b.status !== "cancelled"), no = day.filter(b => b.status === "cancelled");
   const row = b => `<button type="button" class="cal-row${b.status === "cancelled" ? " cx" : wasChanged(b) ? " chg" : ""}" data-cb="${b.id}"><b>${esc(b.visit_time || "시간 미정")}</b>
-    <span><b>${esc(b.customer_name || "(이름 없음)")}</b> · ${b.people}명<br><small class="hint">${esc(shopName(b))} · ${esc(b.menu_name || "-")}${b.cancel_reason ? ` · 사유: ${esc(b.cancel_reason)}` : ""}${toldTxt(b.id) ? ` · ${toldTxt(b.id)}` : ""}</small></span>
+    <span><b>${esc(b.customer_name || "(이름 없음)")}</b>${custTagSafe(b.customer_id)} · ${b.people}명<br><small class="hint">${esc(shopName(b))} · ${esc(b.menu_name || "-")}${b.cancel_reason ? ` · 사유: ${esc(b.cancel_reason)}` : ""}${toldTxt(b.id) ? ` · ${toldTxt(b.id)}` : ""}</small></span>
     <span>${resvBadge(b)}</span></button>`;
   el.innerHTML = resvBkHead() + `
     <div class="cal-top"><button class="btn sm" data-mv="-1" aria-label="이전 달">‹</button><h3>${monthKo(calMonth)}</h3><button class="btn sm" data-mv="1" aria-label="다음 달">›</button><button class="btn sm" data-mv="0">이번 달</button>
@@ -667,6 +668,7 @@ async function drawResv(el) {
   const hidden = new Set(CUSTOMERS.filter(c => c.hidden_at).map(c => c.id));
   const seen = new Set(), who = new Set(), pending = [], tested = [], whoT = new Set(), noOf = {}, saidBook = {};
   logs.forEach(l => {
+    if (l.thread_id && l.customer_id && typeof TH_CUST !== "undefined") TH_CUST[l.thread_id] = l.customer_id;
     const k = l.thread_id || l.inquiry_id || (l.booking_id ? "b:" + l.booking_id : "c:" + l.customer_id);
     if (l.booking_id && !noOf[l.booking_id] && (l.thread_id || l.inquiry_id)) noOf[l.booking_id] = inqNo(l.thread_id || l.inquiry_id);
     if (l.booking_id && !(l.booking_id in saidBook)) saidBook[l.booking_id] = l.status === "booked";
@@ -803,7 +805,7 @@ async function drawResv(el) {
     return h;
   };
   const injectBtns = (h, extra) => !extra ? h : h ? h.replace(/<\/div>$/, extra + "</div>") : `<div class="btn-row">${extra}</div>`;
-  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? `<small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : `<span class="hint">-</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
+  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? `<small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : `<span class="hint">-</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${custTagSafe(p.l.customer_id)}${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
     ${td("메뉴", p.l.wish_menu ? `<span${wishItems(p.l).length ? ` title="${esc("👥 " + wishItemsTxt(p.l))}"` : ""}>${esc(p.l.wish_menu)}${wishItems(p.l).length > 1 ? " 👥" : ""}</span>` : `<span class="hint">-</span>`)}
     ${td("희망 날짜", `${wishLine(p.l) || `<span class="chip today">날짜 입력 전</span><br><small class="hint">희망 날짜 미입력</small>`}${PRE_K.includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
@@ -818,7 +820,7 @@ async function drawResv(el) {
     if (!inTest && tell) h = h ? h.replace(/<\/div>$/, tell + "</div>") : `<div class="btn-row">${tell}</div>`;
     h = injectBtns(h, flBtns({ b, s, rcI }));
     if (!inTest && ["done", "cx", "cxb"].includes(s.k) && againOk(b)) { const ag = `<button type="button" class="btn sm" data-again="${b.id}">↻ 새 예약</button>`; h = h ? h.replace(/<\/div>$/, ag + "</div>") : `<div class="btn-row">${ag}</div>`; }
-    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> `)}${td("경로", routeTag(b) || `<small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
+    return `<tr class="click" data-open="${b.id}">${td("", pick("b:" + b.id, b.customer_name))}${td("기록일", `${esc(dt(b.created_at))}<br><span class="bk-code">${esc(b.code)}</span> `)}${td("경로", routeTag(b) || `<small class="src">${esc(SRC[b.source] || b.source || "")}</small>`)}${td("손님", `<b>${esc(b.customer_name || "")}</b>${custTagSafe(b.customer_id)}${small(`<span class="bk-ct">${ctHtml(b.contact) || "연락처 없음"}</span>`, b.people + "명")}`)}
     ${td("업체", esc(shopName(b)))}
     ${td("메뉴", `${esc(b.menu_name || "-")} × ${b.people}${m ? money(b) : ""}${BKI.multi(b) ? `<br><small class="hint">${BKI.rows(b).map(x => esc(x.name) + " ×" + x.qty).join(" · ")}</small>` : ""}`)}
     ${td("희망 날짜", `<b>${dayKo(b.visit_date)}</b> ${esc(b.visit_time || "")}${wl ? `<br>${wishLine(wl)}${[...PRE_K, "ok"].includes(s.k) ? " " + wishOpenChip(wl, b.shop_id) : ""}` : ""}`)}

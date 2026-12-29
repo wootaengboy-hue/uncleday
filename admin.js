@@ -675,7 +675,7 @@ async function openBooking(id) {
   let msgLang = ct.msgLang || "vi";
   const shop = shopById(b.shop_id);
   $("layer").innerHTML = `<div class="overlay" id="ov"><div class="panel" role="dialog" aria-label="예약 상세">
-    <div class="panel-head"><h2><span class="bk-code">${esc(b.code)}</span> · ${esc(b.customer_name || "")}</h2><span id="pSt"></span><button class="btn" id="pCancel">닫기</button></div>
+    <div class="panel-head"><h2><span class="bk-code">${esc(b.code)}</span> · ${esc(b.customer_name || "")}${typeof custTag === "function" ? custTag(b.customer_id) : ""}</h2><span id="pSt"></span><button class="btn" id="pCancel">닫기</button></div>
     <div class="panel-body">
       <div class="box next-box" id="nextBox"></div>
       <div class="box" id="bkWish" hidden></div>
@@ -1154,6 +1154,10 @@ function newBooking(pre = {}) {
       const its = BKI.merge([{ name: m.name.ko, names: m.name.en || m.name.vi ? m.name : null, min: +m.min || 0, price: m.price || null, qty: first }, ...ex.map(x => { const y = s.menu[x.i]; return { name: y.name.ko, names: y.name, min: +y.min || 0, price: y.price || null, qty: x.q }; })]);
       if (its.length > 1) Object.assign(row, BKI.sum(its), { items: BKI.store(its) });
     }
+    if (!pre.customerId && !String(row.contact || "").trim() && typeof dupOthers === "function") {   // 같은 이름의 손님이 있으면 이름만 보고 묶지 않고 직접 고르게 해요
+      const same = dupOthers(row.customer_name, false);
+      if (same.length) { const pick = await askSameName(row.customer_name, same); if (pick === false) return; if (pick) row.customer_id = pick; }
+    }
     const yes = d.querySelector("[data-yes]"); yes.disabled = true;   // 두 번 눌러도 한 번만
     try {
       if (pre.save) { const b = await pre.save(row); d.remove(); openBooking(b.id); return; }
@@ -1163,6 +1167,20 @@ function newBooking(pre = {}) {
   };
 }
 
+/* ===== 같은 이름의 손님 고르기: 연락처 없이 같은 이름으로 예약을 만들 때 (이름만으로는 자동으로 묶지 않아요) ===== */
+function askSameName(name, list) {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 400;
+    const nBk = c => BOOKINGS.filter(b => b.customer_id === c.id).length;
+    d.innerHTML = `<div class="modal" style="width:min(520px,calc(100% - 32px))"><h2>같은 이름의 손님이 ${list.length}명 있어요</h2>
+      <p class="hint"><b>${esc(name)}</b> 님 예약이에요. 맞는 분을 골라 주세요. 이름만 보고 자동으로 묶지 않아요.</p>
+      <div id="snList">${list.map(c => `<button type="button" class="btn" data-sn="${esc(c.id)}" style="display:flex;width:100%;justify-content:space-between;gap:8px;margin-bottom:6px;text-align:left"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(c.name || "")}</b>${typeof custTag === "function" ? custTag(c.id) : ""}</span><small class="hint nw">${c.contact ? "연락처 있음" : "연락처 없음"} · 예약 ${nBk(c)}건</small></button>`).join("")}</div>
+      <button type="button" class="btn main" data-sn="new" style="width:100%">＋ 이 중 아무도 아니에요 (새 손님으로)</button>
+      <div class="btns"><button class="btn" data-sn="cancel">닫기</button></div></div>`;
+    d.onclick = e => { const b = e.target.closest("[data-sn]"); if (!b && e.target !== d) return; const v = b ? b.dataset.sn : "cancel"; d.remove(); res(v === "cancel" ? false : v === "new" ? null : v); };
+    document.body.appendChild(d);
+  });
+}
 /* ===== ↻ 이 손님으로 새 예약 (손님 정보만 이어받고 업체 · 메뉴 · 날짜 · 시간은 새로) ===== */
 // 같은 손님은 연락처로 묶여요 (DB 트리거 bookings_crm) → 연락처를 그대로 넣으면 같은 손님 기록에 이어져요
 const againOk = b => !IS_FIELD() && !!b && !!b.customer_id;   // 연락처가 없어도 손님 번호(customer_id)로 같은 손님에 묶여요

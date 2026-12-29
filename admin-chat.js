@@ -40,6 +40,11 @@ async function loadChatNames() {
     CHAT_NAMES = map;
   } catch (e) { console.warn(e); }
 }
+function chatTag(th) {   // 같은 이름 손님 번호표 · 구분 표시 (관리자 화면 · 상담 기록으로 손님을 알 때만)
+  if (typeof custTag !== "function") return "";
+  const bk = th.booking_id && (BOOKINGS.find(x => x.id === th.booking_id) || TEST_BK.find(x => x.id === th.booking_id));
+  return custTag((bk && bk.customer_id) || (typeof TH_CUST !== "undefined" && TH_CUST[th.id]) || "");
+}
 function chatName(th) {
   const bk = th.booking_id && (BOOKINGS.find(x => x.id === th.booking_id) || TEST_BK.find(x => x.id === th.booking_id));
   return CHAT_NAMES[th.id] || (bk && bk.customer_name) || th.name || "손님";
@@ -77,7 +82,7 @@ async function drawChat() {
     <div class="chat-side"><div class="chat-flt">${[["unread", "안 읽음"], ["open", "진행 중"], ["all", "전체"], ["closed", "종료"]].map(([k, n]) => `<button class="pill ${f === k ? "on" : ""}" data-cf="${k}">${n}${cnt[k] ? ` ${cnt[k]}` : ""}</button>`).join("")}</div>
       <div class="chat-btnrow"><button class="btn sm chat-greet-btn" id="chatGreetBtn" type="button">🤖 자동 인사 설정</button><button class="btn sm chat-greet-btn" id="chatMacroBtn" type="button">⚡ 단축 답변 관리</button></div><div class="chat-threads">${list.map(th => { const b = th.booking_id && BOOKINGS.find(x => x.id === th.booking_id);
         return `<button class="ct-row ${CHAT_CUR === th.id ? "on" : ""} ${chatUnread(th) ? "new" : ""}" data-th="${th.id}">
-          <span class="ct-n">${th.status === "closed" && f !== "closed" ? `<small class="badge hid" style="margin:0 4px 0 0">종료</small>` : ""}${esc(chatName(th))}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
+          <span class="ct-n">${th.status === "closed" && f !== "closed" ? `<small class="badge hid" style="margin:0 4px 0 0">종료</small>` : ""}${esc(chatName(th))}${chatTag(th)}${b ? ` <small class="badge">${esc(b.code)}</small>` : ""}${th.user_id ? ` <small title="로그인한 손님">👤</small>` : ""}</span>
           <span class="ct-t">${esc(rel(th.last_at))}</span>
           <span class="ct-b">${th.last_from === "admin" ? "↪ " : ""}${th.last_from === "admin" && th.status === "open" && !CHAT_AUTO_BODY.test(th.last_body || "") && !(th.guest_seen_at && th.guest_seen_at >= th.last_at) ? `<small class="ct-rd">손님 안 읽음</small> ` : ""}${esc(th.last_body || "")}</span></button>`; }).join("") || `<p class="hint" style="padding:14px">${f === "closed" ? "끝낸 대화가 없어요." : "대화가 없어요."}</p>`}</div></div>
     <div class="chat-main" id="chatMain">${CHAT_CUR ? "" : `<div class="hint chat-empty">왼쪽에서 대화를 고르세요.<br>손님이 사이트나 예약확인증에서 💬로 보낸 메시지가 여기 모여요.</div>`}</div></div>`;
@@ -361,7 +366,7 @@ function drawThread() {
   const rrows = (CGAL = [], chatRows()), rdi = chatReadInfo(th, rrows);
   const typed = box.querySelector("textarea") ? box.querySelector("textarea").value : "";
   box.innerHTML = `<div class="cm-head"><button class="btn sm cm-back" type="button">‹ 목록</button>
-      <div><b>${esc(chatName(th))}</b> <span class="hint">${esc(th.contact || "")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</span><span class="m-only cm-mini"><i class="cm-chip ${th.status === "open" ? "on" : ""}">${th.status === "open" ? "진행 중" : "종료"}</i>${th.shop_id && th.shop_id !== "-" && shopById(th.shop_id) ? " 🏪 " + esc(shopById(th.shop_id).name.ko || shopById(th.shop_id).name.en) : ""}</span></div>
+      <div><b>${esc(chatName(th))}</b>${chatTag(th)} <span class="hint">${esc(th.contact || "")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</span><span class="m-only cm-mini"><i class="cm-chip ${th.status === "open" ? "on" : ""}">${th.status === "open" ? "진행 중" : "종료"}</i>${th.shop_id && th.shop_id !== "-" && shopById(th.shop_id) ? " 🏪 " + esc(shopById(th.shop_id).name.ko || shopById(th.shop_id).name.en) : ""}</span></div>
       <button type="button" class="tgl m-only cm-trm ${CTR.on ? "on" : ""}" data-ctr="on" title="자동 번역 켜기 · 끄기">🌐 번역 ${CTR.on ? "✓" : "✕"}</button><button type="button" class="btn sm m-only cm-infotg" data-info aria-expanded="false">정보 ▾</button>
       <div class="cm-info"><div class="m-only cm-ct">📞 ${esc(th.contact || "연락처 없음")}${th.lang ? ` · ${{ ko: "한국어", en: "영어", vi: "베트남어" }[th.lang] || th.lang}` : ""}</div>${chatSrcHtml(th.page, th)}
       <label class="m-only cm-me"><span>내가 볼 말</span><select data-ctr="me">${["ko", "vi", "en"].map(l => `<option value="${l}" ${CTR.me === l ? "selected" : ""}>${ctrName(l)}</option>`).join("")}</select></label>
