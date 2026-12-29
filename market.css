@@ -168,8 +168,8 @@ html.hs-lock, html.hs-lock body { overflow: hidden; }
 .hs-pmsg:empty { display: none; }
 .hs-sum { font-weight: 800; color: var(--navy, #0E2843); overflow-wrap: anywhere; }
 .hs-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14.5px; counter-reset: st; }
-.hs-steps li { position: relative; padding: 6px 10px 6px 34px; border-radius: 10px; color: #3d4b5a; counter-increment: st; overflow-wrap: anywhere; }
-.hs-steps li::before { content: counter(st); position: absolute; left: 8px; top: 6px; width: 20px; height: 20px; border-radius: 50%; background: #E9E1D2; color: #0E2843; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.hs-steps li { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 7px 10px 5px 8px; border-radius: 10px; color: #3d4b5a; counter-increment: st; overflow-wrap: anywhere; }
+.hs-steps li::before { content: counter(st); flex: none; width: 20px; height: 20px; border-radius: 50%; background: #E9E1D2; color: #0E2843; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
 .hs-steps li.on { background: #FFE9D2; color: #0E2843; font-weight: 800; }
 .hs-steps li.on::before { background: #C45100; color: #fff; }
 .hs-pact { display: grid; gap: 8px; }
@@ -216,7 +216,7 @@ html.hs-sheetopen, html.hs-sheetopen body { overflow: hidden; }
 .hs-wbar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 2; }
 .hs-wbar .hs-btn { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: 14.5px; line-height: 1.25; box-shadow: 0 1px 3px rgba(14, 40, 67, .25); }
 .hs-wbar .hs-follow { flex: 1.6 1 0; background: #FFE9D2; border-color: #C45100; color: #7A3300; }
-.hs-cap { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 140px); padding: 7px 11px; border-radius: 12px; background: rgba(14, 40, 67, .92); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.4; z-index: 2; overflow-wrap: anywhere; }
+.hs-cap { position: absolute; left: 8px; top: 8px; max-width: calc(100% - 140px); padding: 8px 11px 6px; border-radius: 12px; background: rgba(14, 40, 67, .92); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.4; z-index: 2; overflow-wrap: anywhere; }
 .hs-walking .hs-tools { bottom: 60px; }
 .hs-walking .hs-toast { bottom: 112px; }
 @media (min-width: 701px) { .hs-cap { max-width: calc(100% - 24px); } .hs-pfs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -414,7 +414,7 @@
   function dot(x, y, px, cls) { return '<path d="M' + f1(x) + " " + f1(y) + 'h0" class="hs-dt ' + cls + '" style="stroke-width:' + px + 'px"/>'; }
   function bubble(txt) {
     var w = Math.max(44, tw(String(txt), 13) + 22);
-    return '<g class="hs-bubble"><rect x="' + f1(-w / 2) + '" y="-40" width="' + f1(w) + '" height="26" rx="13"/><path d="M-6 -14.5 L0 -7 L6 -14.5z"/><text x="0" y="-21.5" text-anchor="middle" dominant-baseline="central">' + esc(txt) + "</text></g>";
+    return '<g class="hs-bubble"><rect x="' + f1(-w / 2) + '" y="-40" width="' + f1(w) + '" height="26" rx="13"/><path d="M-6 -14.5 L0 -7 L6 -14.5z"/><text x="0" y="-27" text-anchor="middle" dominant-baseline="central">' + esc(txt) + "</text></g>";
   }
   function stairTag(txt, hotTag) {
     var w = Math.max(40, tw(String(txt), 10.5) + 14);

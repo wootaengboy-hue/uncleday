@@ -197,6 +197,13 @@ function chatVV() {
   const set = () => { const v = visualViewport, r = document.documentElement.style; r.setProperty("--vvh", Math.round(v.height) + "px"); r.setProperty("--vvt", Math.round(v.offsetTop) + "px"); };
   visualViewport.addEventListener("resize", set); visualViewport.addEventListener("scroll", set); set();
 }
+// 📱 입력창에 글을 쓰는 동안(키보드가 올라온 동안)은 대화 영역을 가장 넓게: #chatMain 에 .kb 를 붙여 이메일 줄 · 답장 알림 줄을 숨겨요 (CSS · 900px 이하)
+//   입력줄의 다른 버튼(⚡ 😊 📎 보내기)으로 포커스가 옮겨 가도 form 안이면 그대로 두고, form 밖으로 나갈 때만 풀어요
+(() => {
+  const kb = on => { const m = document.getElementById("chatMain"); if (m) m.classList.toggle("kb", on); };
+  document.addEventListener("focusin", e => { const t = e.target; if (t && t.classList && t.classList.contains("cm-ta") && matchMedia("(max-width:900px)").matches) kb(true); });
+  document.addEventListener("focusout", e => { const t = e.target; if (!t || !t.closest || !t.closest(".cm-form")) return; setTimeout(() => { const a = document.activeElement; if (!a || !a.closest || !a.closest(".cm-form")) kb(false); }, 200); });
+})();
 // 메시지 한 개를 그리기: 손님 글은 번역문(원문 보기), 내 글은 내가 쓴 원문(보낸 번역 보기)
 function ctrMsgHtml(m) {
   // 글 안의 https 주소는 눌러서 새 창으로 열려요 (예약확인증 링크 등) · 끝의 문장부호는 주소에서 뺌
@@ -354,6 +361,7 @@ function drawThread() {
     ${lastAdmin && !read ? `<div class="cm-ping"><button type="button" class="btn sm m-only cm-pingtg" data-pingtg>📨 답장 알림 ▾</button><span>손님이 사이트를 닫았으면 답장을 못 봐요 →</span>
       ${phone ? `<button class="btn sm" data-ping="sms">📱 답장 알림 문자 (${esc(phone)})</button>` : ""}<button class="btn sm" data-ping="copy">📋 알림 메시지 복사 (카톡 등)</button></div>` : ""}`;
   const list = box.querySelector(".cm-list"); list.scrollTop = list.scrollHeight;
+  if (matchMedia("(max-width:900px)").matches) { const pg = box.querySelector(".cm-ping"), inf = box.querySelector(".cm-info"); if (pg && inf) inf.appendChild(pg); }   // 📱 답장 알림 줄은 입력줄 아래가 아니라 [정보 ▾] 안으로
   chatEmailLine(box, th);
   { const d = box.querySelector("details.ch-src"); if (d) d.ontoggle = () => { CH_SRC_OPEN = d.open; }; }
   { const cr = box.querySelector("[data-crm]"); if (cr) cr.onclick = () => crmReflect({ threadId: th.id }); }
