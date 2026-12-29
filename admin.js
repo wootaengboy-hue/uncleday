@@ -1034,7 +1034,7 @@ function newBooking(pre = {}) {
       <div class="three"><label class="f"><span>방문일 <em>*</em></span><input type="date" id="nDate" value="${vnToday()}"></label>
         <label class="f"><span>시간</span><input type="time" id="nTime"></label>
         <label class="f"><span>인원</span><input type="number" id="nPpl" value="1" min="1" max="30"></label></div>
-      <div id="nExWrap" hidden><div id="nExRows"></div><button type="button" class="btn sm" id="nExAdd">👥 다른 메뉴 추가 (사람마다 다르게)</button> <span class="hint" id="nExHint"></span></div>
+      <div id="nExWrap" hidden><button type="button" class="btn ei-per" id="nPerTg" hidden></button><div id="nExRows"></div><button type="button" class="btn sm" id="nExAdd">👥 다른 메뉴 추가 (사람마다 다르게)</button> <span class="hint" id="nExHint"></span></div>
       ${ctFields("n", "")}
       <div class="three"><label class="f"><span>손님 이름 <em>*</em></span><input id="nName"></label>
         <label class="f"><span>경로 · 언어</span><div style="display:flex;gap:6px"><select id="nSrc"><option value="kakao">카톡</option><option value="phone">전화</option><option value="etc">기타</option><option value="web">사이트</option></select><select id="nLang">${Object.entries(LANG_KO).map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></div></label></div>
@@ -1065,13 +1065,39 @@ function newBooking(pre = {}) {
   // 👥 사람마다 다른 메뉴: 위 메뉴 = 첫 메뉴 (인원은 '총 인원 − 아래 추가 메뉴 인원'), 아래 줄 = 추가 메뉴와 인원
   const exOpts = () => { const s = shopById($$("nShop").value); return s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : ""; };
   const exRows = () => [...d.querySelectorAll("#nExRows .ei-r")].map(r => ({ i: +r.querySelector("select").value, q: Math.max(1, Math.floor(+r.querySelector("input").value) || 1) }));
-  const addEx = (i, q) => { const r = document.createElement("div"); r.className = "ei-r"; r.innerHTML = `<select>${exOpts()}</select><input type="number" min="1" max="30" value="${q || 1}" aria-label="인원"><button type="button" class="btn sm" aria-label="빼기">✕</button>`;
+  let per = false;
+  const perCnt = () => Math.max(1, Math.floor(+$$("nPpl").value) || 1);
+  const numberPer = () => d.querySelectorAll("#nExRows .ei-r.per .ei-n").forEach((e, k) => { e.textContent = (k + 2) + "번 손님"; });
+  const addEx = (i, q, pp) => { const r = document.createElement("div"); r.className = "ei-r" + (pp ? " per" : "");
+    r.innerHTML = pp ? `<span class="ei-n"></span><select aria-label="메뉴">${exOpts()}</select><input type="hidden" value="1">`
+      : `<select>${exOpts()}</select><input type="number" min="1" max="30" value="${q || 1}" aria-label="인원"><button type="button" class="btn sm" aria-label="빼기">✕</button>`;
     if (i != null) r.querySelector("select").value = String(i);
-    r.querySelector("select").onchange = exHint; r.querySelector("input").oninput = exHint; r.querySelector("button").onclick = () => { r.remove(); exHint(); }; $$("nExRows").appendChild(r); exHint(); };
-  const exHint = () => { const ex = exRows(), tot = Math.max(1, +$$("nPpl").value || 1), sx = ex.reduce((a, x) => a + x.q, 0); $$("nExHint").textContent = ex.length ? `첫 메뉴 ${tot - sx}명 + 추가 ${sx}명 = 총 ${tot}명${tot - sx < 1 ? " · 총 인원을 늘려 주세요" : ""}` : ""; };
-  const exShow = () => { const s = shopById($$("nShop").value), ok = !!s && s.menu.length && $$("nMenu").value !== "custom"; $$("nExWrap").hidden = !ok; if (!ok) $$("nExRows").innerHTML = ""; exHint(); };
+    r.querySelector("select").onchange = exHint;
+    if (!pp) { r.querySelector("input").oninput = exHint; r.querySelector("button").onclick = () => { r.remove(); exHint(); }; }
+    $$("nExRows").appendChild(r); if (pp) numberPer(); exHint(); };
+  const dfMenu = () => /^\d+$/.test($$("nMenu").value) ? +$$("nMenu").value : 0;
+  const syncPer = () => { if (!per) return; const want = Math.max(0, perCnt() - 1), rows = d.querySelectorAll("#nExRows .ei-r");
+    for (let k = rows.length; k > want; k--) rows[k - 1].remove();
+    for (let k = rows.length; k < want; k++) addEx(dfMenu(), 1, true);
+    numberPer(); };
+  const exHint = () => { const ex = exRows(), tot = perCnt(), sx = ex.reduce((a, x) => a + x.q, 0), s = shopById($$("nShop").value), el = $$("nExHint");
+    if (!ex.length) { el.textContent = ""; return; }
+    const mi = /^\d+$/.test($$("nMenu").value) ? +$$("nMenu").value : -1, fm = s && s.menu[mi];
+    let sum = 0, miss = !fm; if (fm) { if (fm.price) sum += fm.price * Math.max(0, tot - sx); else miss = true; }
+    ex.forEach(x => { const y = s && s.menu[x.i]; if (y && y.price) sum += y.price * x.q; else miss = true; });
+    const base = per ? `1번 손님은 위 메뉴 · 총 ${tot}명` : `첫 메뉴 ${tot - sx}명 + 추가 ${sx}명 = 총 ${tot}명${tot - sx < 1 ? " · 총 인원을 늘려 주세요" : ""}`;
+    el.textContent = base + (sum ? ` · 예상 합계 ${vnd(sum)}${miss ? " (가격 상담 메뉴는 빼고)" : ""}` : miss ? " · 가격 상담 메뉴 포함" : ""); };
+  const perUi = () => { const t = $$("nPerTg"), vis = !$$("nExWrap").hidden && perCnt() >= 2;
+    if (!vis && per) { per = false; $$("nExRows").innerHTML = ""; }
+    t.hidden = !vis; t.textContent = per ? "👥 모두 같은 메뉴로 하기" : "👥 사람마다 다른 메뉴로 고르기"; t.setAttribute("aria-pressed", String(per)); $$("nExAdd").hidden = per; };
+  const exShow = () => { const s = shopById($$("nShop").value), ok = !!s && s.menu.length && $$("nMenu").value !== "custom"; $$("nExWrap").hidden = !ok; if (!ok) $$("nExRows").innerHTML = ""; syncPer(); perUi(); exHint(); };
   $$("nExAdd").onclick = () => addEx();
-  $$("nPpl").oninput = exHint;
+  $$("nPerTg").onclick = () => { const cur = exRows(); per = !per; $$("nExRows").innerHTML = "";
+    if (per) { const list = []; cur.forEach(x => { for (let k = 0; k < x.q; k++) list.push(x.i); }); const want = Math.max(0, perCnt() - 1); for (let k = 0; k < want; k++) addEx(k < list.length ? list[k] : dfMenu(), 1, true); }
+    else { const agg = new Map(); cur.forEach(x => agg.set(x.i, (agg.get(x.i) || 0) + x.q)); agg.forEach((q, i) => addEx(i, q)); }
+    perUi(); exHint(); };
+  $$("nPpl").oninput = () => { syncPer(); perUi(); exHint(); };
+  $$("nMenu").addEventListener("change", exHint);
   // 📝 문의기록에서 가져온 희망 메뉴 · 인원 · 다른 업체 칩 (비어 있으면 그대로 두고, 값은 고칠 수 있어요)
   const wishNote = $$("nErr").insertAdjacentElement("beforebegin", Object.assign(document.createElement("div"), { className: "hint", id: "nWishNote", hidden: true }));
   const wItems = (pre.wish && Array.isArray(pre.wish.items)) ? pre.wish.items : [];
