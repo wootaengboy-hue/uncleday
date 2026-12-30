@@ -253,7 +253,7 @@ function drawCommon() {
     if (cs) { let k = top.querySelector(".kk-btn");
       if (!k) { k = document.createElement("a"); k.className = "btn kk-btn kakao-link"; k.target = "_blank"; k.rel = "noopener"; cs.after(k); }
       k.title = ui("kkTalkFull"); k.setAttribute("aria-label", ui("kkTalkFull"));
-      k.innerHTML = `<img class="kk-ic" src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span class="kk-l">${esc(ui("kkTalk"))}</span>`; } }
+      k.setAttribute("aria-label", ui("kkTalk")); k.title = ui("kkTalk"); k.innerHTML = `<img class="kk-ic" src="/images/kakao-talk.png?v=1" alt="" width="22" height="20"><span class="kk-l">${esc(ui("kkTalk"))}</span>`; } }
   // 🧳 여행자 정보 버튼 — 카톡 바로 옆(맨 오른쪽) · TRAVEL_LANGS(data.js) 에 있는 언어에서만 · 허브 /travel/ 로
   { const top = document.querySelector(".top-in"), last = top && (top.querySelector(".kk-btn") || top.querySelector(".kakao-link[data-chat]"));
     let b = top && top.querySelector(".trv-btn");
