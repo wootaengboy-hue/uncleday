@@ -5,7 +5,7 @@
 - 손님은 엉클데이 사이트 채팅(한국어 · 영어 등 13개 언어 · 자동 번역)이나 카카오톡으로 상담하고, 엉클데이가 매장에 확인한 뒤 예약을 확정해요.
 - 엉클데이를 통해도 매장 가격 그대로예요. 손님이 엉클데이에 내는 추가 요금은 없고, 결제는 시술 후 매장에서 직접 해요.
 - 후기는 누구나 남길 수 있어요. 엉클데이가 확인한 뒤에 공개해요.
-- 등록 업체 1884곳 · 정보 업데이트 2026-12-30
+- 등록 업체 1885곳 · 정보 업데이트 2026-12-30
 
 ## 도시별 모아보기
 - [호치민 (Ho Chi Minh City) 256곳](https://www.uncleday.com/c/hcm/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
@@ -23,7 +23,7 @@
 - [후에 (Hue) 54곳](https://www.uncleday.com/c/hue/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
 - [꾸이년 (Quy Nhon) 57곳](https://www.uncleday.com/c/quynhon/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
 - [달랏 (Da Lat) 60곳](https://www.uncleday.com/c/dalat/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
-- [푸꾸옥 (Phu Quoc) 241곳](https://www.uncleday.com/c/phuquoc/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
+- [푸꾸옥 (Phu Quoc) 242곳](https://www.uncleday.com/c/phuquoc/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
 - [빈증 (Binh Duong) 20곳](https://www.uncleday.com/c/binhduong/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
 - [껀터 (Can Tho) 28곳](https://www.uncleday.com/c/cantho/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
 - [하이퐁 (Hai Phong) 23곳](https://www.uncleday.com/c/haiphong/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
@@ -53,7 +53,7 @@
 - 꾸이년 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 40,000동~2,700,000동](https://www.uncleday.com/c/quynhon/price/massage/) · [발 마사지 169,000동~499,000동](https://www.uncleday.com/c/quynhon/price/foot/) · [페이셜 · 피부관리 92,000동~750,000동](https://www.uncleday.com/c/quynhon/price/facial/) · [헤어 (커트 · 펌 · 염색) 40,000동~499,000동](https://www.uncleday.com/c/quynhon/price/hair/)
 - 달랏 주제별: [한국어 되는 마사지 17곳](https://www.uncleday.com/c/dalat/korean/) · [밤늦게 하는 마사지 8곳](https://www.uncleday.com/c/dalat/late/) · [가족이 함께 받는 마사지 2곳](https://www.uncleday.com/c/dalat/family/) · [아이랑 받는 키즈 마사지 2곳](https://www.uncleday.com/c/dalat/kids/) · [임산부 마사지 5곳](https://www.uncleday.com/c/dalat/pregnant/) · [핫스톤 마사지 19곳](https://www.uncleday.com/c/dalat/hotstone/) · [포핸드 마사지 2곳](https://www.uncleday.com/c/dalat/fourhands/) · [타이 · 건식 마사지 15곳](https://www.uncleday.com/c/dalat/thai/) · [발 마사지 26곳](https://www.uncleday.com/c/dalat/foot/) · [사우나 있는 스파 8곳](https://www.uncleday.com/c/dalat/sauna/) · [스킨케어 · 피부관리 3곳](https://www.uncleday.com/c/dalat/facial/) · [한국어 상담 되는 성형 · 피부과 13곳](https://www.uncleday.com/c/dalat/clinic/)
 - 달랏 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 100,000동~950,000동](https://www.uncleday.com/c/dalat/price/massage/) · [발 마사지 70,000동~625,000동](https://www.uncleday.com/c/dalat/price/foot/) · [페이셜 · 피부관리 150,000동~1,999,000동](https://www.uncleday.com/c/dalat/price/facial/) · [헤어 (커트 · 펌 · 염색) 60,000동~300,000동](https://www.uncleday.com/c/dalat/price/hair/)
-- 푸꾸옥 주제별: [한국어 되는 마사지 63곳](https://www.uncleday.com/c/phuquoc/korean/) · [밤늦게 하는 마사지 132곳](https://www.uncleday.com/c/phuquoc/late/) · [짐 보관 되는 마사지 2곳](https://www.uncleday.com/c/phuquoc/luggage/) · [픽업 되는 마사지 4곳](https://www.uncleday.com/c/phuquoc/pickup/) · [커플 마사지 (커플룸) 6곳](https://www.uncleday.com/c/phuquoc/couple/) · [가족이 함께 받는 마사지 38곳](https://www.uncleday.com/c/phuquoc/family/) · [아이랑 받는 키즈 마사지 33곳](https://www.uncleday.com/c/phuquoc/kids/) · [임산부 마사지 31곳](https://www.uncleday.com/c/phuquoc/pregnant/) · [핫스톤 마사지 121곳](https://www.uncleday.com/c/phuquoc/hotstone/) · [포핸드 마사지 6곳](https://www.uncleday.com/c/phuquoc/fourhands/) · [타이 · 건식 마사지 101곳](https://www.uncleday.com/c/phuquoc/thai/) · [발 마사지 106곳](https://www.uncleday.com/c/phuquoc/foot/) · [사우나 있는 스파 16곳](https://www.uncleday.com/c/phuquoc/sauna/) · [네일 · 속눈썹 44곳](https://www.uncleday.com/c/phuquoc/nail/) · [한국어 상담 되는 성형 · 피부과 20곳](https://www.uncleday.com/c/phuquoc/clinic/)
+- 푸꾸옥 주제별: [한국어 되는 마사지 63곳](https://www.uncleday.com/c/phuquoc/korean/) · [밤늦게 하는 마사지 133곳](https://www.uncleday.com/c/phuquoc/late/) · [짐 보관 되는 마사지 2곳](https://www.uncleday.com/c/phuquoc/luggage/) · [픽업 되는 마사지 4곳](https://www.uncleday.com/c/phuquoc/pickup/) · [커플 마사지 (커플룸) 6곳](https://www.uncleday.com/c/phuquoc/couple/) · [가족이 함께 받는 마사지 38곳](https://www.uncleday.com/c/phuquoc/family/) · [아이랑 받는 키즈 마사지 33곳](https://www.uncleday.com/c/phuquoc/kids/) · [임산부 마사지 31곳](https://www.uncleday.com/c/phuquoc/pregnant/) · [핫스톤 마사지 122곳](https://www.uncleday.com/c/phuquoc/hotstone/) · [포핸드 마사지 6곳](https://www.uncleday.com/c/phuquoc/fourhands/) · [타이 · 건식 마사지 102곳](https://www.uncleday.com/c/phuquoc/thai/) · [발 마사지 107곳](https://www.uncleday.com/c/phuquoc/foot/) · [사우나 있는 스파 16곳](https://www.uncleday.com/c/phuquoc/sauna/) · [네일 · 속눈썹 45곳](https://www.uncleday.com/c/phuquoc/nail/) · [한국어 상담 되는 성형 · 피부과 20곳](https://www.uncleday.com/c/phuquoc/clinic/)
 - 푸꾸옥 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 100,000동~5,000,000동](https://www.uncleday.com/c/phuquoc/price/massage/) · [발 마사지 50,000동~2,900,000동](https://www.uncleday.com/c/phuquoc/price/foot/) · [페이셜 · 피부관리 149,000동~3,600,000동](https://www.uncleday.com/c/phuquoc/price/facial/) · [젤네일 10,000동~1,449,000동](https://www.uncleday.com/c/phuquoc/price/nail/) · [속눈썹 연장 480,000동~700,000동](https://www.uncleday.com/c/phuquoc/price/lash/) · [헤어 (커트 · 펌 · 염색) 50,000동~4,500,000동](https://www.uncleday.com/c/phuquoc/price/hair/)
 - 빈증 주제별: [밤늦게 하는 마사지 2곳](https://www.uncleday.com/c/binhduong/late/) · [임산부 마사지 2곳](https://www.uncleday.com/c/binhduong/pregnant/) · [핫스톤 마사지 3곳](https://www.uncleday.com/c/binhduong/hotstone/) · [발 마사지 3곳](https://www.uncleday.com/c/binhduong/foot/) · [사우나 있는 스파 4곳](https://www.uncleday.com/c/binhduong/sauna/) · [스킨케어 · 피부관리 8곳](https://www.uncleday.com/c/binhduong/facial/) · [한국어 상담 되는 성형 · 피부과 12곳](https://www.uncleday.com/c/binhduong/clinic/)
 - 빈증 시술별 가격 (엉클데이 업체 실제 메뉴): [마사지 50,000동~935,000동](https://www.uncleday.com/c/binhduong/price/massage/) · [발 마사지 50,000동~499,000동](https://www.uncleday.com/c/binhduong/price/foot/) · [페이셜 · 피부관리 120,000동~2,000,000동](https://www.uncleday.com/c/binhduong/price/facial/) · [헤어 (커트 · 펌 · 염색) 49,000동~800,000동](https://www.uncleday.com/c/binhduong/price/hair/)
@@ -1443,6 +1443,7 @@
 - [렌 스파 마사지](https://www.uncleday.com/s/len-spa-massage-da-lat/): 달랏에 있는 마사지 숍이에요. 특징: 달랏, 달랏 스파, 달랏 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 
 ## 푸꾸옥 업체
+- [줄라이 스파 2](https://www.uncleday.com/s/july-spa-2-phu-quoc/): 푸꾸옥에 있는 마사지 숍이에요. 메뉴는 베트남식 전신 마사지 등 40가지이고, 가격은 마사지 250,000동부터, 전체 메뉴는 100,000동부터예요 (엉클데이 확인 참고가). 특징: 푸꾸옥 마사지, 푸꾸옥 스파, 푸꾸옥 켐비치. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [샹트렐 스파 JW 메리어트 푸꾸옥](https://www.uncleday.com/s/chanterelle-spa-jw-marriott-phu-quoc/): 푸꾸옥에 있는 스파예요. 메뉴는 스포츠 테라피 1970s 등 18가지이고, 가격은 마사지 3,600,000동부터, 전체 메뉴는 1,900,000동부터예요 (엉클데이 확인 참고가). 특징: 푸꾸옥, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [유주 스파 푸꾸옥](https://www.uncleday.com/s/yuju-spa-phu-quoc/): 푸꾸옥에 있는 스파예요. 메뉴는 웰니스 마사지 등 5가지이고, 가격은 450,000동부터예요 (엉클데이 확인 참고가). 특징: 푸꾸옥, 스파·바디케어, 마사지. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
 - [로터스 스파 (푸꾸옥 옹랑점)](https://www.uncleday.com/s/lotus-spa-phu-quoc-ong-lang/): 푸꾸옥에 있는 스파예요. 메뉴는 베트남 전통 마사지 등 23가지이고, 가격은 마사지 340,000동부터, 전체 메뉴는 250,000동부터예요 (엉클데이 확인 참고가). 특징: 푸꾸옥, 스파·바디케어, 페이셜·피부관리. 엉클데이에서 한국어로 상담하고, 추가 요금 없이 매장 가격 그대로 예약할 수 있어요.
