@@ -1697,3 +1697,13 @@ header.top:has(+ main#home) #cities, #cities.cities { display: block; position: 
   #cities .cm-o { padding: 13px 12px; }
 }
 body.city-open header.top { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* 휴대폰 시트가 머리글 안에 갇히지 않게 */
+/* 📍 지역별 보기가 머리글 첫 줄에 있을 때 (PC) */
+.top-in > #cities.in-row { display: block !important; position: relative; flex: 0 0 auto; width: auto; min-height: 0 !important; height: auto; padding: 0 !important; margin: 0; }
+.top-in > #cities.in-row .city-btn { height: var(--hb, 40px); padding: 0 12px; }
+.top-in > #cities.in-row .city-menu { left: 0; top: calc(100% + 6px); }
+.top-in.hd-1 > #cities.in-row .city-btn { padding: 0 9px; font-size: 13px; gap: 4px; }
+.top-in.hd-3 > #cities.in-row .cb-pin { display: none; }
+.top-in.hd-4 > #cities.in-row .cb-caret { display: none; }
+.top-in.hd-4 > #cities.in-row .city-btn { max-width: 96px; }
+.top-in:has(> #cities.in-row) > #langs { margin-right: 0; }   /* 언어 선택 바로 옆에 붙이고, 남는 자리는 그 오른쪽에 */
+.top-in > #cities.in-row { margin-right: auto; }

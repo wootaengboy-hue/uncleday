@@ -111,6 +111,18 @@ function pickCity(id, push) {
   drawCities(); drawNear(); drawShops(); UDMAP.sync();
 }
 function citiesFit() {}
+// 📍 지역별 보기 위치: PC(701px~)는 머리글 첫 줄 언어 선택 바로 옆 · 휴대폰은 검색창 아래 (자리가 좁으면 common.js 의 hd 단계가 간격 · 글자를 줄여요)
+(function placeCities() {
+  const el = $("cities"), langs = $("langs"); if (!el || !langs) return;
+  const home = el.parentNode, mq = window.matchMedia("(min-width: 701px)");
+  const put = () => {
+    if (mq.matches) { if (el.previousElementSibling !== langs) langs.parentNode.insertBefore(el, langs.nextSibling); el.classList.add("in-row"); el.classList.remove("wrap"); }
+    else { if (el.parentNode !== home || el.nextSibling) home.appendChild(el); el.classList.remove("in-row"); el.classList.add("wrap"); }
+    window.dispatchEvent(new Event("resize"));
+  };
+  put(); (mq.addEventListener ? mq.addEventListener("change", put) : mq.addListener(put));
+})();
+
 function citiesFade() {}
 let catHtml = "";
 function drawCats() {
