@@ -72,8 +72,8 @@ function drawCities() {
   const label = cur ? tx(cur.name) : ui("cityByArea");
   const row = (id, name, cnt, soonCls) => `<a role="option" title="${esc(name)}" class="cm-o${id === state.city ? " on" : ""}${soonCls ? " soon" : ""}" aria-selected="${id === state.city}" data-c="${id}" href="${id === "all" ? "/" : "/c/" + id + "/"}"><span>${id === state.city ? "✓ " : ""}${name}</span>${cnt ? `<b>${cnt}</b>` : ""}</a>`;
   const rows = [row("all", ui("all"), n.all), ...act.filter(c => c.id !== "other").map(c => row(c.id, tx(c.name), n[c.id] || 0)), ...(soon.some(c => c.id !== "other") ? [`<div class="cm-sec" role="presentation">${esc(ui("citySoon"))}</div>`] : []), ...soon.filter(c => c.id !== "other").map(c => row(c.id, tx(c.name), n[c.id] || 0, true)), ...list.filter(c => c.id === "other").map(c => row(c.id, tx(c.name), n[c.id] || 0, cityState(c.id) === "coming" && !n[c.id]))];
-  $("cities").innerHTML = `<button type="button" class="city-btn${cur ? " on" : ""}" aria-haspopup="listbox" aria-expanded="${cityMoreOpen}" aria-label="${esc(ui("cityByArea"))}"><span class="cb-pin" aria-hidden="true">📍</span><span class="cb-t">${esc(label)}</span><span class="cb-caret" aria-hidden="true">▾</span></button>
-    <div class="city-dim" ${cityMoreOpen ? "" : "hidden"}></div><div class="city-menu" role="listbox" aria-label="${esc(ui("cityByArea"))}" ${cityMoreOpen ? "" : "hidden"}><div class="cm-h"><b>${esc(ui("cityByArea"))}</b><button type="button" class="cm-x" aria-label="${esc(ui("close") || "×")}">✕</button></div>${rows.join("")}</div>`;
+  $("cities").innerHTML = `<button type="button" class="city-btn${cur ? " on" : ""}" aria-haspopup="listbox" aria-expanded="${cityMoreOpen}" aria-label="${esc(ui("cityByArea") + (cur ? " · " + label : ""))}"><span class="cb-pin" aria-hidden="true"><svg class="cb-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V9l6-3v15M10 21V4l10 4v13M2 21h20M14 11h2M14 15h2M6 12h2M6 16h2"/></svg></span><span class="cb-t">${esc(label)}</span><span class="cb-caret" aria-hidden="true">▾</span></button>
+    <div class="city-dim" ${cityMoreOpen ? "" : "hidden"}></div><div class="city-menu" role="listbox" aria-label="${esc(ui("cityByArea"))}" ${cityMoreOpen ? "" : "hidden"}><div class="cm-h"><b>${esc(ui("cityByArea"))}${cur ? ` <span class="cm-cur">· ${esc(label)}</span>` : ""}</b><button type="button" class="cm-x" aria-label="${esc(ui("close") || "×")}">✕</button></div>${rows.join("")}</div>`;
   document.body.classList.toggle("city-open", cityMoreOpen);
   const btn = $("cities").querySelector(".city-btn"), menu = $("cities").querySelector(".city-menu"), dim = $("cities").querySelector(".city-dim");
   const setOpen = (o) => { cityMoreOpen = o; menu.hidden = dim.hidden = !o; document.body.classList.toggle("city-open", o); btn.setAttribute("aria-expanded", String(o)); if (o) { const on = menu.querySelector(".cm-o.on") || menu.querySelector(".cm-o"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" }); } };
@@ -111,16 +111,11 @@ function pickCity(id, push) {
   drawCities(); drawNear(); drawShops(); UDMAP.sync();
 }
 function citiesFit() {}
-// 📍 지역별 보기 위치: PC(701px~)는 머리글 첫 줄 언어 선택 바로 옆 · 휴대폰은 검색창 아래 (자리가 좁으면 common.js 의 hd 단계가 간격 · 글자를 줄여요)
+// 🏙️ 지역별 보기 위치: PC · 휴대폰 모두 머리글 첫 줄 언어 선택 바로 옆 (휴대폰은 건물 아이콘만 · 자리가 좁으면 common.js 의 hd 단계가 줄여요)
 (function placeCities() {
   const el = $("cities"), langs = $("langs"); if (!el || !langs) return;
-  const home = el.parentNode, mq = window.matchMedia("(min-width: 701px)");
-  const put = () => {
-    if (mq.matches) { if (el.previousElementSibling !== langs) langs.parentNode.insertBefore(el, langs.nextSibling); el.classList.add("in-row"); el.classList.remove("wrap"); }
-    else { if (el.parentNode !== home || el.nextSibling) home.appendChild(el); el.classList.remove("in-row"); el.classList.add("wrap"); }
-    window.dispatchEvent(new Event("resize"));
-  };
-  put(); (mq.addEventListener ? mq.addEventListener("change", put) : mq.addListener(put));
+  langs.parentNode.insertBefore(el, langs.nextSibling); el.classList.add("in-row"); el.classList.remove("wrap");
+  window.dispatchEvent(new Event("resize"));
 })();
 
 function citiesFade() {}

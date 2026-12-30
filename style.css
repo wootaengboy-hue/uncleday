@@ -1240,9 +1240,9 @@ body.has-cta header.top .kakao-link[data-chat], body.has-cta header.top .kk-btn 
 header.top { overflow-anchor: none; }
 header.top > .wrap { transition: opacity .18s ease; }
 header.top.swap > .wrap { opacity: 0; transition: none; }
-header.top.slim .cities { display: none !important; }
+header.top.slim .cities:not(.in-row) { display: none !important; }
 header.top.slim .top-in { flex-wrap: nowrap !important; height: auto !important; padding-top: 8px !important; padding-bottom: 8px !important; gap: 8px !important; }
-header.top.slim .top-in > :not(.logo):not(#search):not(.langs) { display: none !important; }
+header.top.slim .top-in > :not(.logo):not(#search):not(.langs):not(#cities) { display: none !important; }
 header.top.slim .logo { margin: 0 !important; flex: none; }
 header.top.slim .logo img.logo-full { height: 44px !important; width: auto; }
 header.top.slim #search { order: 0 !important; flex: 1 1 0 !important; width: auto; height: 44px !important; box-sizing: border-box; }
@@ -1700,7 +1700,7 @@ body.city-open header.top { -webkit-backdrop-filter: none !important; backdrop-f
 /* 📍 지역별 보기가 머리글 첫 줄에 있을 때 (PC) */
 .top-in > #cities.in-row { display: block !important; position: relative; flex: 0 0 auto; width: auto; min-height: 0 !important; height: auto; padding: 0 !important; margin: 0; }
 .top-in > #cities.in-row .city-btn { height: var(--hb, 40px); padding: 0 12px; }
-.top-in > #cities.in-row .city-menu { left: 0; top: calc(100% + 6px); }
+@media (min-width: 701px) { .top-in > #cities.in-row .city-menu { left: 0; top: calc(100% + 6px); } }
 .top-in.hd-1 > #cities.in-row .city-btn { padding: 0 9px; font-size: 13px; gap: 4px; }
 .top-in.hd-3 > #cities.in-row .cb-pin { display: none; }
 .top-in.hd-4 > #cities.in-row .cb-caret { display: none; }
@@ -1729,4 +1729,22 @@ header.top .top-in > #cities.in-row .city-btn:focus-visible { outline: 2px solid
   #cities .city-menu { width: auto; max-height: 70vh; overflow-y: auto; padding: 0 10px 12px; border-radius: 18px 18px 0 0; }
   #cities .cm-h { grid-column: 1 / -1; }
   #cities .cm-o { padding: 11px 10px; min-height: 44px; box-sizing: border-box; }
+}
+/* 🏙️ 지역별 보기 · 휴대폰: 머리글 첫 줄에 건물 아이콘만 (고른 도시는 점으로) */
+.top-in > #cities.in-row .cb-pin { display: inline-flex; }
+.top-in > #cities.in-row .cb-pin svg { display: block; }
+#cities .city-btn { position: relative; }
+#cities .cm-h .cm-cur { font-weight: 600; color: #116241; }
+@media (max-width: 700px) {
+  .top-in > #cities.in-row { margin-right: auto; }
+  .top-in > #cities.in-row .city-btn { width: var(--hb, 38px); min-width: var(--hb, 38px); padding: 0 !important; justify-content: center; gap: 0; }
+  .top-in > #cities.in-row .cb-t, .top-in > #cities.in-row .cb-caret { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .top-in > #cities.in-row .city-btn.on::after { content: ""; position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: #F06000; box-shadow: 0 0 0 2px #FFF8E8; }
+  .top-in > #cities.in-row .cb-pin { display: inline-flex !important; }
+  .top-in .logo img.logo-full { height: 40px; }
+  .top-in { gap: 4px; }
+  .top-in .lang-btn { width: var(--hb, 38px); min-width: var(--hb, 38px); padding: 0 !important; justify-content: center; }
+  .top-in .lang-btn .lg-full, .top-in .lang-btn .lg-short, .top-in .lang-btn .lg-caret { display: none !important; }
+  .top-in .lang-btn .lg-flag { font-size: 18px; }
+  #cities .city-menu { max-width: none; }
 }
