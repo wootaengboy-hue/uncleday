@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **511**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **512**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -452,6 +452,7 @@
 321. **관리자 표 불러오기 1,000줄 제한 남은 곳 정리** (12/30 대표님 요청 · 320번 이어서 · `admin.js ?v=20261231p` `admin-resv.js ?v=20261231q` `admin-ai.js ?v=20261231a` · `UD_V` admin-esign · admin-seo `20261231p` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): `seo_kw` · `ai_usage` · `contract_shops` · `contracts` · `booking_events` · `chat_threads`(나라별) · `customer_history` 를 `fetchAll` + 기본 키 정렬로 · 대표님이 확인한 `stats_daily` 이번 달 1,200줄(제한 1,000 초과 · 방문 통계 잘림이 원인) · **관리자에서 표를 전부 받을 때는 `.limit(큰숫자)` 대신 `fetchAll`** (일부러 최근 몇 개만 보는 `.limit(작은수)` 는 그대로)
 322. **첫 화면 도시 칩 → '지역별 보기' 버튼** (12/30 대표님 요청 · `app.js` `style.css` `i18n.js` `index.html ?v=20261231a/g/d` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 칩 줄 대신 `[📍 지역별 보기 ▾]` 하나 · 목록(전체 → 열린 도시 → 준비 중 → 그 외 지역 · 도시별 업체 수 · ✓ · `/c/<도시>/` 링크) · 고르면 닫히고 버튼이 도시 이름으로 · 휴대폰 아래 시트 · PC 버튼 아래 · 바깥 클릭 · Esc · 방향키 · `history.pushState` 로 `?city=` + 뒤로 가기 · 문구 `cityByArea` 13개 언어 · 머리글이 `backdrop-filter` 라 열린 동안 `body.city-open` 으로 끔(시트가 머리글 안에 갇히던 것) · 새 도시는 `cities.js` 에 줄만 더하면 목록에 자동
 323. **지역별 보기 버튼 위치** (12/30 대표님 요청 · `app.js` `style.css` `index.html ?v=20261231b/i` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): PC(701px 이상)는 머리글 첫 줄 언어 선택 바로 옆 · 휴대폰은 검색창 아래 그대로 · PC 에서는 흰 바탕 · 테두리 없이 예약 조회 버튼과 같은 모양(style.css 맨 끝 · ?v=20261231j) · 자리가 좁으면 `common.js` 의 `hd-1~5` 단계에 맞춰 버튼 안 간격 · 글자 · 📍 · ▾ 를 줄임 · 화면 폭을 넘나들면 `matchMedia` 로 자리를 옮김
+324. **지역별 보기 목록 2열 디자인** (12/30 대표님 'A안' · `app.js` `style.css` `index.html ?v=20261231c/k` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 2열 · 전체는 맨 위 한 줄 · 열린 도시 → '준비 중' 구분 제목(`.cm-sec` · 문구 `citySoon`) → 준비 중 도시(회색 · 이름 뒤 글자 없음) · 모서리 16px · 약한 그림자 · 선택 초록 / 마우스 테두리 · 업체 수 tabular-nums · 휴대폰은 아래 시트
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
