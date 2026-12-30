@@ -1223,6 +1223,13 @@ textarea.ed-ta:focus{overflow:auto}
 .bkl-pv{margin:6px 0;padding:8px 10px;background:#f7f9fb;border-radius:10px;font-size:13px;overflow-wrap:anywhere;color:#0F2A44}.bkl-dup{padding-left:18px;margin:8px 0}.bkl-dup li{margin:6px 0;overflow-wrap:anywhere}
 .pn-link{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.pn-link:hover{color:#C45100}
 @media(max-width:700px){.inq-modal .btns{position:sticky;bottom:-20px;background:#fff;padding:10px 0 4px;margin:10px 0 0;border-top:1px solid var(--line);z-index:5}.inq-modal .btns .btn{flex:1 1 auto}}
+/* 모바일 모달: 보이는 화면(dvh) 안에 넣고, 버튼 줄은 맨 아래에 고정 · 내용만 스크롤 */
+@media(max-width:700px){
+.overlay .modal{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.overlay .modal.inq-modal{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+.overlay .modal>.btns{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:10px;border-top:1px solid var(--line);z-index:5}
+.overlay .modal textarea{field-sizing:content;min-height:96px}
+}
 </style>
 </head>
 <body>
@@ -1346,7 +1353,7 @@ textarea.ed-ta:focus{overflow:auto}
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
 window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231c", "admin-translator": "20261231b", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261231p", "admin-atm": "20261224a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261231p", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
 </script>
-<script src="admin.js?v=20261231r"></script>
+<script src="admin.js?v=20261231s"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>

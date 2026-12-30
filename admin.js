@@ -2198,3 +2198,11 @@ async function drawCty(box) {
 
 // 다른 화면(문의 기록 · 대시보드)에서 채팅 하나 열기 — 브라우저 '뒤로'를 누르면 보던 화면으로 돌아와요
 function goChat(id) { if (!id) return; CHAT_CUR = id; NAV_QUIET = false; showTab("chat"); NAV_QUIET = true; openThread(id).then(() => { const t = $("tab-chat"); if (t) t.scrollIntoView({ block: "start" }); }); NAV_QUIET = false; }
+
+/* 모바일 모달의 입력칸은 글 길이에 맞춰 늘어나요 (칸 안 스크롤 없이 손가락으로 밀면 모달이 움직이게 · CSS field-sizing 을 못 쓰는 브라우저용) */
+(function () {
+  if (window.CSS && CSS.supports && CSS.supports("field-sizing", "content")) return;
+  const grow = t => { if (!t.closest(".overlay .modal") || !window.matchMedia("(max-width:700px)").matches) return; t.style.height = "auto"; t.style.height = Math.max(96, t.scrollHeight + 2) + "px"; };
+  document.addEventListener("input", e => { if (e.target && e.target.tagName === "TEXTAREA") grow(e.target); }, true);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) n.querySelectorAll && n.querySelectorAll(".modal textarea").forEach(grow); }))).observe(document.body, { childList: true });
+})();

@@ -2871,6 +2871,12 @@
     "title": "관리자 채팅 목록 버튼 줄 여백",
     "status": "done",
     "memo": "[자동 인사 설정] [단축 답변 관리] 버튼 줄 위 12px · 아래 12px (admin.html .chat-btnrow margin) · 버튼 높이 40px · 글자 크기 · 50% 폭 그대로 · 360 · 390 · 1440 에서 구분선과 버튼 · 버튼과 첫 대화 줄 간격 모두 12px 확인"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "모바일 관리자 모달 아래 저장 버튼이 도구줄에 가리던 것",
+    "status": "done",
+    "memo": "원인: 모달 높이가 vh(도구줄이 접힌 큰 화면 기준)라 보이는 화면보다 커서 맨 아래가 하단 도구줄 뒤로 들어감 · 고침(admin.html · 700px 이하): .overlay .modal max-height 100dvh - 16px(vh 대체) · overscroll-behavior contain · 버튼 줄(.modal > .btns)은 맨 아래 sticky(흰 배경 · 위 선) · 아래 여백 16px + safe-area · 입력칸 field-sizing content(못 쓰는 브라우저는 admin.js 가 글 길이에 맞춰 키움) · admin.js ?v=20261231s · 시험(테스트 데이터): 360 · 390 · 412px × 도구줄 끔 · 켬 × 일반 모달 · 문의 기록 모달 · 맨 아래 버튼이 화면 안 · 마지막 칸이 버튼 줄에 안 가림 · 실제 폰 도구줄은 못 봄"
   }
   ]
 }
