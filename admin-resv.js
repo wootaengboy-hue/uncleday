@@ -720,11 +720,12 @@ async function drawResv(el) {
   });
   const ids = a => [...new Set(a.filter(Boolean))];
   const both = [...pending, ...tested], tids = ids(both.map(l => l.thread_id)), qids = ids(both.map(l => l.inquiry_id));
-  const [th, qs] = await Promise.all([
+  const [th, qs, gl] = await Promise.all([
     tids.length ? sb.from("chat_threads").select("id,name,contact,lang,page,shop_id").in("id", tids) : { data: [] },
-    qids.length ? sb.from("inquiries").select("*").in("id", qids) : { data: [] }]);
+    qids.length ? sb.from("inquiries").select("*").in("id", qids) : { data: [] },
+    tids.length ? sb.rpc("chat_guest_langs", { p_threads: tids }) : { data: {} }]);   // 손님이 실제로 쓴 말 (universe184 전에는 비어요)
   if (stale()) return;
-  const TH = {}, Q = {}; (th.data || []).forEach(x => TH[x.id] = x); (qs.data || []).forEach(x => Q[x.id] = x);
+  const TH = {}, Q = {}; (th.data || []).forEach(x => TH[x.id] = x); (qs.data || []).forEach(x => Q[x.id] = x); const GL = (gl && gl.data && typeof gl.data === "object") ? gl.data : {};   // 예약 언어 = 손님이 채팅에서 쓰는 말 → 손님이 연 사이트 언어 → 고객 기록 → 한국어
   const when = b => (b.visit_date || "9999") + (b.visit_time || "");
   const live = BOOKINGS.filter(b => !hidden.has(b.customer_id));
   const pre = live.filter(b => PRE_ST.includes(b.status)).sort((a, b) => when(a).localeCompare(when(b)));
@@ -737,7 +738,7 @@ async function drawResv(el) {
   const pend = l => {
     const c = cust(l.customer_id), t = TH[l.thread_id] || {}, q = Q[l.inquiry_id] || {};
     const shop = q.shop_id || (shops.find(s => String(t.page || "").includes(s.id)) || {}).id || "";
-    return { l, c, s: logState(l), winShop: t.shop_id || shop, name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: t.lang || c.lang || "ko", shop,
+    return { l, c, s: logState(l), winShop: t.shop_id || shop, name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: (GL[l.thread_id] || t.lang || c.lang || "ko"), shop,
       src: q.channel === "phone" ? "phone" : q.channel === "kakao" ? "kakao" : l.thread_id ? "web" : "etc" };
   };
   const allP = td0 ? [] : pending.map(pend);

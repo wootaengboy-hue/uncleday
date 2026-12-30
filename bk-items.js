@@ -22,8 +22,12 @@ const BKI = (() => {
   // 같은 메뉴는 합치기
   function merge(its) { const o = []; its.forEach(x => { const f = o.find(y => y.name === x.name && y.price === x.price && y.min === x.min); if (f) f.qty += x.qty; else o.push({ ...x }); }); return o; }
   // 메뉴 이름을 언어에 맞게 (업체 메뉴표에서 한국어 이름으로 찾아요)
+  // 메뉴를 아직 안 정한 예약에 직원이 적는 자리표시 말 (한국어로 적혀 있으면 안내 언어로 보여요)
+  const PH = [[/^(상담\s*후\s*(결정|선택|안내)|메뉴\s*미정|미정|현장\s*(결정|선택))$/, { en: "To be decided after consultation", vi: "Quyết định sau khi tư vấn" }]];
   function nm(name, shop, l, names) { if (names) return names[l] || names.en || names.ko || name;
-    const m = shop && (shop.menu || []).find(x => x.name && x.name.ko === name); return m ? (m.name[l] || m.name.en || m.name.ko) : name; }
+    const m = shop && (shop.menu || []).find(x => x.name && x.name.ko === name); if (m) return m.name[l] || m.name.en || m.name.ko;
+    if (l !== "ko") { const t = String(name || "").trim(), h = PH.find(x => x[0].test(t)); if (h) return h[1][l] || h[1].en; }
+    return name; }
   const unit = { ko: (m, q) => `${m ? ` (${m}분)` : ""} × ${q}명`, en: (m, q) => `${m ? ` (${m} min)` : ""} × ${q}`, vi: (m, q) => `${m ? ` (${m} phút)` : ""} × ${q} người` };
   // 알림 문구용: "이름 (60분) × 2명" 한 줄씩
   function lines(b, shop, l) { const f = unit[l] || unit.en; return rows(b).map(x => `${nm(x.name, shop, l, x.names)}${f(x.min, x.qty)}`); }

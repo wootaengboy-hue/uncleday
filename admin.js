@@ -18,7 +18,8 @@ const ST = {
 };
 const ST_SHORT = { requested: "접수", shop_ok: "업체가능", confirmed: "확정", rejected: "불가", reschedule: "변경안내", visited: "방문완료", settled: "정산완료", cancelled: "취소", noshow: "노쇼" };
 const SRC = { web: "사이트", kakao: "카톡", phone: "전화", etc: "기타" };
-const LANG_KO = { ko: "한국어", en: "영어", vi: "베트남어", ja: "일본어", zh: "중국어" };
+const LANG_KO = { ko: "한국어", en: "영어", vi: "베트남어", ja: "일본어", zh: "중국어", "zh-TW": "중국어(번체)", ru: "러시아어", fr: "프랑스어", de: "독일어", es: "스페인어", hi: "힌디어", th: "태국어", id: "인도네시아어" };
+const GUIDE_LANGS = ["ko", "en", "vi"];   // 안내 문구가 직접 있는 언어 · 나머지는 영어로 안내돼요
 
 /* ===== 작은 도구 ===== */
 const vnToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
@@ -712,6 +713,7 @@ async function openBooking(id) {
         <div class="box cust-box" id="custBox"><h3>🙋 손님에게 안내</h3>
           <div class="cb-ct"><span class="cb-ctx">${b.contact ? (typeof ctHtml === "function" && ctHtml(b.contact)) || `📞 ${esc(b.contact)}` : "📞 연락처 없음"} · 🌐 ${esc(LANG_KO[b.lang] || b.lang || "-")}${b.marketing_ok ? " · ✅ 안내 동의" : ""}</span>${b.customer_id && typeof openCustomer === "function" ? `<button type="button" class="btn sm cb-card" id="toCust">👤 손님 카드 보기</button>` : ""}</div>
           ${b.coupon_code ? `<div class="warn" style="margin:6px 0">🎟 손님이 쿠폰 코드 <b>${esc(b.coupon_code)}</b>를 적었어요 → 고객 탭 쿠폰 목록에서 확인하고 <b>사용 처리</b>해 주세요</div>` : ""}
+          <div class="gl-row" id="glRow"><label class="f gl-f"><span>안내 언어</span><select id="glSel">${Object.entries(LANG_KO).map(([k, v]) => `<option value="${k}" ${k === (b.lang || "ko") ? "selected" : ""}>${v}</option>`).join("")}</select></label><span class="hint" id="glNote" aria-live="polite"></span><button type="button" class="btn sm" id="glUse" hidden></button></div>
           <pre class="msg-prev" id="custMsg"></pre>
           <div class="cb-btns">
             <button class="btn main" id="copyCust">📋 안내 메시지 복사 (보낸 걸로 기록)</button>
@@ -781,6 +783,7 @@ async function openBooking(id) {
     $("stBtns").querySelectorAll("[data-st]").forEach(x => x.onclick = () => setStatus(x.dataset.st));
     $("shopMsg").textContent = shopMsg(b, msgLang);
     $("custMsg").textContent = custMsg(b);
+    if ($("glSel")) { $("glSel").value = b.lang || "ko"; $("glNote").textContent = GUIDE_LANGS.includes(b.lang || "ko") ? "" : "영어로 안내됨 (이 언어 문구는 아직 없어요)"; }
     $("toldRow").hidden = !(typeof needTell === "function" && needTell(b));
     $("toldAt").textContent = typeof toldTxt === "function" ? toldTxt(b.id) || "문구를 보낸 뒤 눌러 주세요 (자동으로 보내지 않아요)" : "";
     drawTrace(); drawNext();
@@ -918,6 +921,23 @@ async function openBooking(id) {
     } catch (e) {}
     saving = false; drawTop(); behind(); loadEvents();
   }
+  // 🌐 안내 언어: 손님 안내 문구 · 예약확인증이 읽는 예약 언어(bookings.lang)를 바로 바꿔요 (직원 화면 언어와 따로)
+  { const sel = $("glSel"), use = $("glUse");
+    if (sel) {
+      sel.onchange = async () => {
+        const v = sel.value, was = b.lang || "ko"; if (v === was) return;
+        sel.disabled = true;
+        try { b = await updBooking(b.id, { lang: v }, "안내 언어"); toast(`안내 언어를 ${LANG_KO[v] || v}로 바꿨어요${GUIDE_LANGS.includes(v) ? "" : " · 이 언어 문구는 없어서 영어로 안내돼요"}`); drawTop(); loadEvents(); } catch (e) { sel.value = was; }
+        sel.disabled = false;
+      };
+      // 손님이 채팅에서 실제로 쓰는 말이 예약 언어와 다르면 한 번에 맞추는 버튼 (universe184 전에는 안 보여요)
+      sb.rpc("booking_guest_lang", { p_booking: b.id }).then(r => {
+        const g = r && !r.error && r.data;
+        if (!g || g === (b.lang || "ko") || !LANG_KO[g] || !use) return;
+        use.hidden = false; use.textContent = `채팅에서는 ${LANG_KO[g]}를 써요 · ${LANG_KO[g]}로 바꾸기`;
+        use.onclick = () => { sel.value = g; sel.onchange(); use.hidden = true; };
+      }).catch(() => {});
+    } }
   $("saveAmt").onclick = async () => {
     try { b = await updBooking(b.id, { paid_amount: num($("paid").value), commission_rate: +$("rate").value || 0 }, "금액 저장"); toast("금액을 저장했어요"); drawTop(); loadEvents(); } catch (e) {}
   };
