@@ -316,7 +316,7 @@ function inqEdit(q, focus) {
     const row = { channel: (d.querySelector('[name="iqCh"]:checked') || {}).value || "kakao", asked_at: v("#iqAt") ? new Date(v("#iqAt")).toISOString() : new Date().toISOString(),
       name: v("#iqName") || null, contact: ctRead("iq") || null, country: v("#iqCty") || null, shop_id: (s0 => s0 && s0 !== "-" ? s0 : null)(getShop()), kind: (d.querySelector('[name="iqKind"]:checked') || {}).value || "guest", body: v("#iqBody") || null,
       topics: [...d.querySelectorAll(".inq-tps input:checked")].map(x => x.value), result: v("#iqRes"), booking_code: v("#iqCode") || null, memo: v("#iqMemo") || null, updated_at: new Date().toISOString() };
-    if (!row.name && !row.contact && !row.body) return toast("이름 · 연락처 · 문의 내용 중 하나는 적어 주세요");
+    if (isNew && !row.name && !row.contact && !row.body) return toast("이름 · 연락처 · 문의 내용 중 하나는 적어 주세요");   // 이미 있는 문의(예약관련고객 줄에서 연 것 포함)는 이름이 비어도 날짜 · 업체를 고칠 수 있어요
     const wish = wishRead(d); if (!wish) return toast("인원은 1~30 사이로 적어 주세요");
     Object.assign(row, wish);
     const wasNew = isNew;

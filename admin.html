@@ -1219,6 +1219,9 @@ textarea.ed-ta:focus{overflow:auto}
 .two:has(#custBox) .btn-row,.two:has(#custBox) .cb-btns{flex-wrap:wrap;min-width:0}
 .two:has(#custBox) .btn,.two:has(#custBox) .udct{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:1100px){.two:has(#custBox){grid-template-columns:minmax(0,1fr)}}
+/* 확정 전 줄: 이름 = 고객 기록 · 줄 = 문의 정리 / 휴대폰 문의 정리 창의 저장 줄은 아래에 고정 */
+.pn-link{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.pn-link:hover{color:#C45100}
+@media(max-width:700px){.inq-modal .btns{position:sticky;bottom:-20px;background:#fff;padding:10px 0 4px;margin:10px 0 0;border-top:1px solid var(--line);z-index:5}.inq-modal .btns .btn{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -1327,9 +1330,9 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-shopsel.js?v=20261225a"></script>
 <script src="admin-work.js?v=20261228a"></script>
 <script src="admin-crm.js?v=20261231c"></script>
-<script src="admin-inq.js?v=20261231a"></script>
+<script src="admin-inq.js?v=20261231b"></script>
 <script src="bk-items.js?v=20261231a"></script>
-<script src="admin-resv.js?v=20261231t"></script>
+<script src="admin-resv.js?v=20261231u"></script>
 <script src="admin-sreq.js?v=20261231b"></script>
 <script src="admin-lsettle.js?v=20261231c"></script>
 <script src="admin-rank.js?v=20261231a"></script>

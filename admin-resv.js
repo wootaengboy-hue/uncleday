@@ -659,7 +659,56 @@ function rvPager(g) {
 const RESV_SEL = new Set();   // 예약관리에서 고른 줄 (p:손님id = 예약 전 손님 · b:예약id)
 const OK_SUB = ["ok", "okY", "okN"];   // 예약 확정 칩의 하위 필터
 let RESV_DRAW = 0;
-// 📅 희망 날짜 · 시간 · 인원 바로 입력 (예약번호 없는 줄 · universe183 wish_set) · 상태는 안 바뀌고 이력에 한 줄
+// 확정 전 줄에서 바로 '문의 정리' (상담 기록 · 문의 고치기 창을 그대로 써요) · 예약 상태는 안 바꿔요
+async function resvTidy(p, done) {
+  const l = p.l; let ok = false;
+  try {
+    if (l.inquiry_id && typeof inqEdit === "function") {
+      const r = await sb.from("inquiries").select("*").eq("id", l.inquiry_id).maybeSingle();
+      if (r.data) { inqEdit(r.data); ok = true; }
+    } else if (l.thread_id && typeof inqSetChat === "function") {
+      const [t, m] = await Promise.all([sb.from("chat_threads").select("*").eq("id", l.thread_id).maybeSingle(),
+        sb.from("chat_messages").select("body").eq("thread_id", l.thread_id).eq("sender", "guest").order("id", { ascending: true }).limit(1)]);
+      if (t.data) { await inqSetChat(t.data, (m.data && m.data[0] && m.data[0].body) || "", null); ok = true; }
+    }
+  } catch (e) { console.warn(e); }
+  const md = [...document.querySelectorAll(".inq-modal")].pop(), ov = md && md.closest(".overlay");
+  if (!ok || !md || !ov) return openCustomer(l.customer_id);   // 원본이 없는 줄은 예전처럼 고객 기록
+  let saved = false;
+  const yes = md.querySelector("[data-yes]"); if (yes) yes.addEventListener("click", () => { saved = true; }, true);
+  // 아래 버튼 줄: 고객 기록 열기 + 예약 확정은 업체 · 날짜 · 인원이 있어야 켜져요
+  const btns = md.querySelector(".btns"), bk = md.querySelector("[data-book]");
+  if (btns) { const a = document.createElement("button"); a.type = "button"; a.className = "btn"; a.textContent = "👤 고객 기록 열기"; a.onclick = () => { ov.remove(); openCustomer(l.customer_id); }; btns.insertBefore(a, btns.firstChild); }
+  const spV = md.querySelector(".sp-v"), q = s => md.querySelector(s);
+  const need = () => {
+    if (!bk) return;
+    const sh = (spV && spV.value && spV.value !== "-") ? spV.value : (spV && spV.value === "-" ? "" : (p.winShop || p.shop || ""));
+    const date = (q('[data-wish="date"]') || {}).value, ppl = (q('[data-wish="people"]') || {}).value, pp = q('[data-wish="pp"]');
+    const miss = [!sh && "업체", !date && "희망 날짜", !(ppl || (pp && pp.checked)) && "인원"].filter(Boolean);
+    bk.disabled = miss.length > 0; bk.style.opacity = miss.length ? ".5" : ""; bk.title = miss.length ? miss.join(" · ") + "을(를) 채우면 켜져요" : "";
+  };
+  need(); md.addEventListener("input", need); md.addEventListener("change", need); md.addEventListener("click", () => setTimeout(need, 0));
+  const mo = new MutationObserver(async () => {
+    if (document.body.contains(ov)) return; mo.disconnect();
+    if (saved) {
+      const sn = id => { const s = shopById(id); return s ? s.name.ko : id; };
+      try { await refreshTidyNote(l.id, sn); } catch (e) {}
+    }
+    if (saved && done) done();
+  });
+  mo.observe(document.body, { childList: true });
+}
+// 저장한 뒤 줄의 값(업체 · 메뉴 · 날짜 · 인원)을 읽어 이력 한 줄 (이름 · 연락처 없음 · SQL(universe185) 전에는 건너뜀)
+async function refreshTidyNote(logId, sn) {
+  const r = await sb.from("customer_logs").select("wish_date,wish_time,wish_people,wish_menu,thread_id,inquiry_id").eq("id", logId).maybeSingle(), w = r.data || {};
+  let shop = "";
+  if (w.inquiry_id) { const x = await sb.from("inquiries").select("shop_id").eq("id", w.inquiry_id).maybeSingle(); shop = (x.data || {}).shop_id || ""; }
+  else if (w.thread_id) { const x = await sb.from("chat_threads").select("shop_id").eq("id", w.thread_id).maybeSingle(); shop = (x.data || {}).shop_id || ""; }
+  const txt = [shop && shop !== "-" ? sn(shop) : "", w.wish_menu || "", w.wish_date ? w.wish_date.slice(5).replace("-", "/") + (w.wish_time ? " " + w.wish_time : "") : "", w.wish_people ? w.wish_people + "명" : ""].filter(Boolean).join(" · ");
+  const h = await sb.rpc("inq_tidy_note", { p_log: logId, p_body: txt });
+  if (h && h.error) console.warn("inq_tidy_note", h.error.message);
+}
+// 예약관련고객 줄에 희망 날짜 한 줄 (예약번호 없는 줄 · universe183 wish_set) · 상태는 안 바뀌고 이력에 한 줄
 function wishInBox(p, done) {
   if (document.querySelector(".wish-in-box")) return;
   const l = p.l, sh = shopById(p.winShop || p.shop), hrs = sh && sh.open && sh.close ? { o: String(sh.open), c: String(sh.close) } : null;
@@ -841,7 +890,7 @@ async function drawResv(el) {
     return h;
   };
   const injectBtns = (h, extra) => !extra ? h : h ? h.replace(/<\/div>$/, extra + "</div>") : `<div class="btn-row">${extra}</div>`;
-  const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? `<small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : `<span class="hint">-</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${custTagSafe(p.l.customer_id)}${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
+  const rowP = (p, i) => `<tr class="click rv-pend" data-pi="${i}" data-pcard="${esc(p.l.customer_id)}" title="누르면 문의 정리 · 손님 이름을 누르면 고객 기록">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? `<small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : `<span class="hint">-</span>`)}${td("손님", `<b class="pn-link" role="link" tabindex="0" data-pname="${esc(p.l.customer_id)}" title="고객 기록 열기">${esc(p.name || "(이름 없음)")}</b>${custTagSafe(p.l.customer_id)}${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
     ${td("메뉴", p.l.wish_menu ? `<span${wishItems(p.l).length ? ` title="${esc("👥 " + wishItemsTxt(p.l))}"` : ""}>${esc(p.l.wish_menu)}${wishItems(p.l).length > 1 ? " 👥" : ""}</span>` : `<span class="hint">-</span>`)}
     ${td("희망 날짜", `${wishLine(p.l)}${p.l.wish_date ? ` <button type="button" class="btn sm wish-edit" data-wishin="${i}" aria-label="희망 날짜 고치기" title="희망 날짜 고치기">✎</button>` : `${wishLine(p.l) ? "<br>" : ""}<button type="button" class="chip today wish-in" data-wishin="${i}">날짜 입력 전 · 입력</button>${wishLine(p.l) ? "" : `<br><small class="hint">눌러서 날짜 · 시간 · 인원</small>`}`}${PRE_K.includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
@@ -1024,7 +1073,13 @@ async function drawResv(el) {
     confirmBox("직접 예약으로 종료할까요?", go, "엉클데이를 거치지 않고 업체에 직접 예약한 손님이에요. 대기 손님에서 빠지고, 손님 안내 · 매출 · 정산에는 들어가지 않아요. 언제든 되돌릴 수 있어요.", "직접 예약으로 종료", false);
   });
   el.querySelectorAll("tr[data-open]").forEach(x => x.onclick = e => { if (!e.target.closest("button")) openBooking(x.dataset.open); });
-  el.querySelectorAll("tr[data-pcard]").forEach(x => x.onclick = e => { if (!e.target.closest("button")) openCustomer(x.dataset.pcard); });
+  // 확정 전 줄: 이름은 고객 기록 · 그 밖은 문의 정리 창 (버튼 · 입력칸 · 링크를 누를 때는 안 열려요)
+  el.querySelectorAll("[data-pname]").forEach(x => { x.onclick = e => { e.stopPropagation(); openCustomer(x.dataset.pname); }; x.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openCustomer(x.dataset.pname); } }; });
+  el.querySelectorAll("tr[data-pcard]").forEach(x => x.onclick = e => {
+    if (e.target.closest("button, a, input, select, label, textarea, [data-pname], .fn-pop")) return;
+    const p = P[+x.dataset.pi];
+    if (p) resvTidy(p, async () => { await loadCrm(); again(); }); else openCustomer(x.dataset.pcard);
+  });
   el.querySelectorAll("[data-ok]").forEach(x => x.onclick = () => {
     const b = by(x.dataset.ok);
     confirmBox("예약을 확정할까요?", async () => { try { await updBooking(b.id, { status: "confirmed" }, "예약 확정"); } catch (e) { return; } toast("예약을 확정했어요 · 📅 예약관리에서 업체에 알려 주세요"); drawCounts(); again(); },

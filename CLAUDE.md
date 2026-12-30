@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe184** (다음은 universe185)
+- 마지막 번호: **universe185** (다음은 universe186)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **516**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **517**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -457,6 +457,7 @@
 326. **지역별 보기 버튼 휴대폰 머리글 첫 줄** (12/30 대표님 'X안' · `app.js` `style.css` `index.html ?v=20261231d/m` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 휴대폰(700px 이하)도 언어 선택 옆 첫 줄 · 건물 선 아이콘 하나(이름은 안 보이고 고른 도시는 주황 점 · `aria-label` · 시트 맨 위 '지역별 보기 · 도시') · 로고 40px · 간격 4px · 언어는 국기만 · 얇은 머리글에서도 유지 · 열면 아래에서 올라오는 시트(PC 쪽 `in-row` 메뉴 위치 규칙은 701px 이상에만) · 이름까지 보이려면 아이콘 2개를 '더 보기'로 묶어야 함(Y안 · 안 함)
 327. **예약 안내 언어 = 손님이 채팅에서 쓰는 말** `universe184` (12/30 대표님 요청 · `admin.js` `admin-resv.js` `bk-items.js` `?v=20261231q/s/a` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 원인 `chat_threads.lang` 은 사이트 화면 언어(영어로 쓰는 손님도 한국어 화면에서 열면 ko) · 손님 말 = 마지막 손님 글의 `chat_messages.src_lang` (`chat_guest_langs` · `booking_guest_lang` · 읽기 전용 · 관리자만) · 예약관련고객 [예약 확정]의 예약 언어 = 손님 말 → 채팅 화면 언어 → ko · 직원 화면 언어(`CTR.me`)는 안 섞음 · 예약 상세 '손님에게 안내'에 [안내 언어] 고르기(13개 · `glSel` · 바로 안내 문구 · 예약확인증 반영 · 손님 말이 다르면 '바꾸기' 제안) · 안내 문구는 ko · en · vi 만 있고 나머지는 영어 + '영어로 안내됨' 표시 · `BKI.nm` 이 '상담 후 결정' 류 자리표시 메뉴를 en · vi 로 · 채팅 보내기는 문구 그대로(자동 번역 없음) · 이미 ko 로 저장된 예약은 안내 언어 고르기로 고침 · '이 손님으로 새 예약'(`newBookingAgain`)은 고객 기록 언어를 따라 그대로 · universe184 실행은 대표님 확인 필요
 328. **예약확인증 · 업체 링크에 안내 언어 반영 · 예약 상세 두 칸 폭** (12/30 대표님 요청 · `admin.js` `admin-resv.js` `admin-chat.js` `common.js` `partner.html` `admin.html` · `admin.js ?v=20261231r` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 확인증 언어 = 주소 `?lang=` → 저장값 → 브라우저 언어 (`bookings.lang` 은 안 읽음) → 직원이 보내는 링크에 `bkUrl(b)` 로 안내 언어를 `?lang=` 으로 붙임(한국어 생략 · `#` 뒤 열쇠 그대로) · 손님이 확인증에서 직접 고르면 `ud_bk_pick` 이 `?lang=` 보다 우선 · 업체 화면은 업체가 고른 언어(`partner-lang`) > `?lang=`(`shUrl` · 문구 언어) > vi · [안내 언어]를 바꾸면 `bookings.lang` 이 바뀌고 문구 · 링크 · 확인증 보기 버튼이 같은 언어 · 상세 두 칸(`.two:has(#custBox)`)은 `minmax(0,1fr)` · 긴 링크 줄바꿈 · 1100px 이하 위아래 · SQL 없음
+329. **예약관리 확정 전 줄에서 바로 문의 정리** `universe185` (12/30 대표님 요청 · `admin-resv.js` `admin-inq.js` `admin.html` · `admin-resv.js ?v=20261231u` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 문의중 · 예약 보류 · 확정 전 줄(`rowP`)을 누르면 `resvTidy` 가 원본(채팅 `thread_id` = `inqSetChat` · 직접 입력 `inquiry_id` = `inqEdit`)의 문의 정리 창을 열어요(입력칸 재사용 · 원본이 없으면 고객 기록) · 손님 이름(`data-pname`)을 누르면 고객 기록 · 버튼 · 입력칸 · 링크를 누를 때는 안 열림 · 업체 바꾸기는 그 줄 원본에만 · 창 아래 [고객 기록 열기] · [저장하고 예약 확정]은 업체 · 날짜 · 인원이 있어야 켜짐 · 저장하면 줄이 새로고침되고 `inq_tidy_note`(universe185 · 관리자만 · 업체 · 메뉴 · 날짜 · 인원 요약만)가 `customer_history` 에 '문의 정리 수정' 한 줄 · SQL 전에는 이력만 빠짐 · 이미 있는 문의는 이름 · 연락처 · 내용이 비어도 저장 가능 · `bookings.status` 안 바꿈 · 휴대폰 창의 저장 줄은 아래 고정 · universe185 실행은 대표님 확인 필요
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
