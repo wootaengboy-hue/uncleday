@@ -1673,3 +1673,27 @@ header.top .top-in > .btn.kakao-link[data-chat]:not(.kk-btn):is(:hover, :focus-v
 header.top .top-in .kk-btn { background: transparent !important; width: var(--hb) !important; padding: 0 !important; }
 header.top .top-in .kk-btn:is(:hover, :focus-visible, :active) { background: #F3EAD6 !important; }
 header.top .top-in .kk-btn .kk-l { display: none !important; }
+
+/* 🏙️ 지역별 보기 (버튼 하나 + 목록 · 언어 선택과 같은 모양 · 높이 40px) */
+header.top:has(+ main#home) #cities, #cities.cities { display: block; position: relative; min-height: 0 !important; height: auto; padding: 0 16px 10px; overflow: visible !important; flex-wrap: nowrap; -webkit-mask-image: none; mask-image: none; }
+#cities .city-btn { display: inline-flex; align-items: center; gap: 6px; height: 40px; max-width: 100%; box-sizing: border-box; border: 1px solid var(--line, #e6dcc6); background: #fff; border-radius: 999px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 700; color: var(--navy, #0E2843); cursor: pointer; }
+#cities .city-btn.on { border-color: var(--navy, #0E2843); }
+#cities .city-btn .cb-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#cities .city-btn .cb-caret { font-size: 11px; opacity: .6; }
+#cities .city-menu { position: absolute; left: 16px; top: calc(100% - 4px); z-index: 70; background: #fff; border: 1px solid var(--line, #e6dcc6); border-radius: 14px; box-shadow: 0 10px 30px rgba(14, 40, 67, .16); padding: 6px; width: 300px; max-width: calc(100vw - 24px); max-height: min(60vh, 440px); overflow-y: auto; overscroll-behavior: contain; }
+#cities .city-menu[hidden], #cities .city-dim[hidden] { display: none; }
+#cities .cm-h { display: none; }
+#cities .cm-o { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; min-height: 24px; border-radius: 10px; font-size: 15px; color: var(--navy, #0E2843); text-decoration: none; cursor: pointer; }
+#cities .cm-o b { font-weight: 600; font-size: 13px; color: #6b7684; }
+#cities .cm-o:hover, #cities .cm-o:focus-visible { background: #f6f1e4; outline: none; }
+#cities .cm-o.on { background: #e9f4ee; font-weight: 800; }
+#cities .cm-o.soon span { color: #5b6472; }
+@media (max-width: 700px) {
+  #cities .city-btn { font-size: 14px; }
+  #cities .city-dim { position: fixed; inset: 0; z-index: 69; background: rgba(14, 40, 67, .35); }
+  #cities .city-menu { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; max-height: 60vh; border-radius: 18px 18px 0 0; padding: 0 8px 12px; z-index: 70; }
+  #cities .cm-h { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff; padding: 14px 10px 8px; font-size: 15px; }
+  #cities .cm-x { border: 0; background: none; font-size: 18px; width: 40px; height: 40px; color: var(--navy, #0E2843); cursor: pointer; }
+  #cities .cm-o { padding: 13px 12px; }
+}
+body.city-open header.top { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* 휴대폰 시트가 머리글 안에 갇히지 않게 */

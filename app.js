@@ -61,42 +61,57 @@ initHero($("banner"));
 // 🧳 맨 아래 '여행자 정보' 링크는 TRAVEL_LANGS(data.js) 에 있는 언어에서만 보여요 (머리글 버튼 · 허브는 common.js · travel/)
 if ($("footTravelP")) $("footTravelP").hidden = !travelOn();
 
-let cityMoreOpen = false;                 // '다른 도시 ▾' 목록이 펼쳐져 있는지
+let cityMoreOpen = false;                 // '지역별 보기' 목록이 열려 있는지
+// 🏙️ 지역별 보기: 버튼 하나 + 목록 (언어 선택과 같은 모양) · 도시마다 업체 수 · 목록의 도시는 /c/<도시>/ 링크 (검색엔진용 · 누르면 그 자리에서 거름)
+function cityCounts() { const n = { all: 0 }; SHOPS.forEach(s => { if (s._hidden) return; n.all++; n[s.city] = (n[s.city] || 0) + 1; }); return n; }
 function drawCities() {
   if (state.city !== "all" && cityState(state.city) === "hidden") state.city = "all";
-  const list = cityOrder(), act = list.filter(c => cityState(c.id) === "active"), soon = list.filter(c => cityState(c.id) === "coming");
-  const cur = soon.find(c => c.id === state.city);   // 준비 중인 도시를 골랐으면 그 칩은 줄에 남겨 둬요
-  const chip = (c, soonCls) => `<button class="chip ${c.id === state.city ? "on" : ""}${soonCls ? " soon" : ""}" data-c="${c.id}">${tx(c.name)}${soonCls ? ` · ${ui("citySoon")}` : ""}</button>`;
-  const rest = soon.filter(c => c !== cur);
-  $("cities").innerHTML = [`<button class="chip ${state.city === "all" ? "on" : ""}" data-c="all">${ui("all")}</button>`, ...act.map(c => chip(c)), cur ? chip(cur, true) : "",
-    rest.length ? `<button class="chip more${cityMoreOpen ? " open" : ""}" data-more aria-expanded="${cityMoreOpen}">${ui("cityMore")} ▾</button>` : "",
-    rest.length && cityMoreOpen ? `<div class="cities-more">${rest.map(c => chip(c, true)).join("")}</div>` : ""].join("");
-  $("cities").querySelectorAll("button").forEach(el =>
-    el.onclick = () => {
-      if (el.hasAttribute("data-more")) { cityMoreOpen = !cityMoreOpen; drawCities(); return; }
-      cityMoreOpen = false;
-      state.city = el.dataset.c;
-      if (!$("detail").hidden) location.hash = "";
-      // 다른 도시를 고르면 그 도시와 맞지 않는 기준 장소는 해제
-      if (state.from && state.fromName !== "me" && state.city !== "all" && PLACES[+state.fromName].city !== state.city) { state.from = null; state.fromName = ""; }
-      drawCities(); drawNear(); drawShops(); UDMAP.sync(); });
-  citiesFit();
-}
-// 🏙️ 한 줄 칩 줄: 고른 칩이 화면 밖이면 보이게 옮기고, 오른쪽에 더 있으면 흐림(fade-r)을 켜요
-function citiesFade() { const el = $("cities"); if (el) el.classList.toggle("fade-r", el.scrollWidth - el.clientWidth - el.scrollLeft > 4); }
-function citiesFit() {
-  const el = $("cities"); if (!el) return;
-  if (!el._fadeWired) { el._fadeWired = true; el.addEventListener("scroll", citiesFade, { passive: true }); window.addEventListener("resize", citiesFade); }
-  const on = el.querySelector(".chip.on"), open = cityMoreOpen && el.querySelector(".cities-more .chip");
-  const t = open || on;
-  if (t && el.scrollWidth > el.clientWidth) {
-    const a = t.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft, pad = 16;
-    if (a < el.scrollLeft + pad) el.scrollLeft = Math.max(0, a - pad);
-    else if (a + t.offsetWidth > el.scrollLeft + el.clientWidth - pad) el.scrollLeft = a + t.offsetWidth - el.clientWidth + pad;
+  const list = cityOrder().filter(c => cityState(c.id) !== "hidden"), n = cityCounts();
+  const act = list.filter(c => cityState(c.id) === "active"), soon = list.filter(c => cityState(c.id) === "coming");
+  const cur = state.city === "all" ? null : list.find(c => c.id === state.city);
+  const label = cur ? tx(cur.name) : ui("cityByArea");
+  const row = (id, name, cnt, soonCls) => `<a role="option" class="cm-o${id === state.city ? " on" : ""}${soonCls ? " soon" : ""}" aria-selected="${id === state.city}" data-c="${id}" href="${id === "all" ? "/" : "/c/" + id + "/"}"><span>${id === state.city ? "✓ " : ""}${name}${soonCls ? ` · ${ui("citySoon")}` : ""}</span>${cnt ? `<b>${cnt}</b>` : ""}</a>`;
+  const rows = [row("all", ui("all"), n.all), ...act.filter(c => c.id !== "other").map(c => row(c.id, tx(c.name), n[c.id] || 0)), ...soon.filter(c => c.id !== "other").map(c => row(c.id, tx(c.name), n[c.id] || 0, true)), ...list.filter(c => c.id === "other").map(c => row(c.id, tx(c.name), n[c.id] || 0, cityState(c.id) === "coming" && !n[c.id]))];
+  $("cities").innerHTML = `<button type="button" class="city-btn${cur ? " on" : ""}" aria-haspopup="listbox" aria-expanded="${cityMoreOpen}" aria-label="${esc(ui("cityByArea"))}"><span class="cb-pin" aria-hidden="true">📍</span><span class="cb-t">${esc(label)}</span><span class="cb-caret" aria-hidden="true">▾</span></button>
+    <div class="city-dim" ${cityMoreOpen ? "" : "hidden"}></div><div class="city-menu" role="listbox" aria-label="${esc(ui("cityByArea"))}" ${cityMoreOpen ? "" : "hidden"}><div class="cm-h"><b>${esc(ui("cityByArea"))}</b><button type="button" class="cm-x" aria-label="${esc(ui("close") || "×")}">✕</button></div>${rows.join("")}</div>`;
+  document.body.classList.toggle("city-open", cityMoreOpen);
+  const btn = $("cities").querySelector(".city-btn"), menu = $("cities").querySelector(".city-menu"), dim = $("cities").querySelector(".city-dim");
+  const setOpen = (o) => { cityMoreOpen = o; menu.hidden = dim.hidden = !o; document.body.classList.toggle("city-open", o); btn.setAttribute("aria-expanded", String(o)); if (o) { const on = menu.querySelector(".cm-o.on") || menu.querySelector(".cm-o"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" }); } };
+  btn.onclick = e => { e.stopPropagation(); setOpen(!cityMoreOpen); };
+  dim.onclick = () => { setOpen(false); btn.focus(); };
+  menu.querySelector(".cm-x").onclick = () => { setOpen(false); btn.focus(); };
+  menu.onkeydown = e => {
+    const os = [...menu.querySelectorAll(".cm-o")], i = os.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); (os[i + 1] || os[0]).focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); (os[i - 1] || os[os.length - 1]).focus(); }
+    else if (e.key === "Home") { e.preventDefault(); os[0].focus(); }
+    else if (e.key === "End") { e.preventDefault(); os[os.length - 1].focus(); }
+  };
+  btn.onkeydown = e => { if (e.key === "ArrowDown" && !cityMoreOpen) { e.preventDefault(); setOpen(true); const on = menu.querySelector(".cm-o.on") || menu.querySelector(".cm-o"); on && on.focus(); } };
+  menu.querySelectorAll(".cm-o").forEach(el => el.onclick = e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;   // 새 탭으로 열기는 그대로
+    e.preventDefault();
+    pickCity(el.dataset.c, true);
+  });
+  if (!window._cityDocWired) {
+    window._cityDocWired = true;
+    document.addEventListener("click", e => { if (cityMoreOpen && !$("cities").contains(e.target)) { cityMoreOpen = false; drawCities(); } });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && cityMoreOpen) { cityMoreOpen = false; drawCities(); const b = $("cities").querySelector(".city-btn"); b && b.focus(); } });
+    // 뒤로 가기: 고른 도시를 되돌려요
+    window.addEventListener("popstate", e => { if (e.state && "udCity" in e.state) pickCity(e.state.udCity, false); });
   }
-  citiesFade();
-  requestAnimationFrame(citiesFade);
 }
+function pickCity(id, push) {
+  cityMoreOpen = false;
+  const prev = state.city; state.city = id;
+  if (push) { try { if (!(history.state && "udCity" in history.state)) history.replaceState({ udCity: prev }, ""); const u = new URL(location.href); if (id === "all") u.searchParams.delete("city"); else u.searchParams.set("city", id); history.pushState({ udCity: id }, "", u.pathname + u.search + u.hash); } catch (e) {} }
+  if (!$("detail").hidden) location.hash = "";
+  // 다른 도시를 고르면 그 도시와 맞지 않는 기준 장소는 해제
+  if (state.from && state.fromName !== "me" && state.city !== "all" && PLACES[+state.fromName].city !== state.city) { state.from = null; state.fromName = ""; }
+  drawCities(); drawNear(); drawShops(); UDMAP.sync();
+}
+function citiesFit() {}
+function citiesFade() {}
 let catHtml = "";
 function drawCats() {
   const gImg = c => catImg(c.id) || c.members.map(catImg).find(Boolean) || "";
