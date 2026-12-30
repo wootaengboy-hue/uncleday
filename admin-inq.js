@@ -278,6 +278,34 @@ async function drawInq(el) {
   };
 }
 
+// ⚠ 같은 손님의 문의가 이미 있는지 (새 문의를 저장하기 전 · 같은 이름이나 같은 연락처 · 최근 3일) — 저장이 안 된 줄 알고 다시 입력해서 두 건이 생기는 것을 막아요
+async function inqDupFind(row) {
+  try {
+    const name = String(row.name || "").trim(), ct = String(row.contact || "").trim();
+    if (!name && !ct) return [];
+    const since = new Date(Date.now() - 3 * 864e5).toISOString(), out = new Map();
+    for (const [k, v] of [["name", name], ["contact", ct]]) {
+      if (!v) continue;
+      const r = await sb.from("inquiries").select("id,asked_at,created_at,name,contact,shop_id,body,result,booking_code,channel,topics,memo,country,kind,wish_date,wish_people,wish_menu").eq(k, v).gte("created_at", since).order("created_at", { ascending: false }).limit(5);
+      if (!r.error) (r.data || []).forEach(x => out.set(x.id, x));
+    }
+    return [...out.values()].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 4);
+  } catch (e) { return []; }
+}
+function inqDupAsk(list, host) {
+  return new Promise(res => {
+    const ov = document.createElement("div"); ov.className = "overlay center"; ov.style.zIndex = 80;
+    const one = x => `<li style="margin:6px 0"><b>${esc(typeof dt === "function" ? dt(x.created_at) : x.created_at)}</b> · ${esc(x.shop_id ? inqShopNm(x.shop_id) : "업체 없음")} · ${esc(INQ_RES[x.result] || "")}${x.booking_code ? " · " + esc(x.booking_code) : ""}<br><small class="hint">${esc(String(x.body || x.memo || "(내용 없음)").replace(/\s+/g, " ").slice(0, 60))}</small> <button type="button" class="btn sm" data-open="${esc(x.id)}">이 문의 고치기</button></li>`;
+    ov.innerHTML = `<div class="modal" style="width:min(520px,calc(100% - 24px))"><h2>같은 손님의 문의가 이미 있어요</h2><p class="hint">저장이 안 된 줄 알고 다시 입력하면 같은 문의가 두 건이 돼요. 먼저 아래 문의를 확인해 주세요.</p><ul style="padding-left:18px;margin:8px 0">${list.map(one).join("")}</ul>
+      <div class="btns"><button class="btn" data-no>돌아가기</button><button class="btn main" data-yes>그래도 새로 저장</button></div></div>`;
+    document.body.appendChild(ov);
+    const end = v => { ov.remove(); res(v); };
+    ov.querySelector("[data-no]").onclick = () => end(false);
+    ov.querySelector("[data-yes]").onclick = () => end(true);
+    ov.querySelectorAll("[data-open]").forEach(bt => bt.onclick = () => { const x = list.find(z => z.id === bt.dataset.open); end(false); if (host) host.remove(); if (x) inqEdit(x); });
+  });
+}
+
 // ✍️ 카톡 · 전화 등 사이트 밖 문의 입력 / 고치기
 function inqEdit(q, focus) {
   if (INQ.manualOk === false) return toast("먼저 supabase/universe57.sql 을 실행해 주세요", 5000);
@@ -305,7 +333,7 @@ function inqEdit(q, focus) {
   document.body.appendChild(d);
   if (focus === "wish") d.querySelector('[data-wish="date"]').focus();
   const getShop = spBind(d);
-  const touched = new Set(), body = d.querySelector("#iqBody");
+  const touched = new Set(), body = d.querySelector("#iqBody"); let dupOk = false, dupBusy = false;
   d.querySelectorAll(".inq-tps input").forEach(x => x.onchange = () => touched.add(x.value));
   const auto = () => { const t = body.value; d.querySelectorAll(".inq-tps input").forEach(x => { if (touched.has(x.value)) return; const re = (INQ_TOPICS.find(z => z[0] === x.value) || [])[2]; if (re) x.checked = re.test(t); }); };
   body.oninput = auto; if (isNew) auto();
@@ -320,6 +348,10 @@ function inqEdit(q, focus) {
     const wish = wishRead(d); if (!wish) return toast("인원은 1~30 사이로 적어 주세요");
     Object.assign(row, wish);
     const wasNew = isNew;
+    if (isNew && !dupOk) {   // 같은 손님 문의가 최근에 있으면 한 번 물어봐요 (한 번 "그래도 저장"을 고르면 다시 안 물어요)
+      if (dupBusy) return; dupBusy = true;
+      try { const ds = await inqDupFind(row); if (ds.length && !await inqDupAsk(ds, d)) return; dupOk = true; } finally { dupBusy = false; }
+    }
     const send = x => isNew ? sb.from("inquiries").insert(x).select("id").single() : sb.from("inquiries").update(x).eq("id", q.id);
     let r = await wishSave(row, send);
     if (r.error && /kind/.test(r.error.message || "")) { if (row.kind !== "guest") return dbErr(r.error, "문의 종류 저장 (supabase/universe58.sql 실행 필요)"); delete row.kind; r = await wishSave(row, send); }
