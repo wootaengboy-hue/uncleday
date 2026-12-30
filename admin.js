@@ -1208,8 +1208,8 @@ let CT_OK = null;
 async function ctLoad() {
   try {
     const [c, cs] = await Promise.all([
-      sb.from("contracts").select("id,shop_id,signed_at,is_test").not("signed_at", "is", null).eq("is_test", false).limit(3000),
-      sb.from("contract_shops").select("contract_id,shop_id").limit(8000)]);
+      fetchAll(() => sb.from("contracts").select("id,shop_id,signed_at,is_test").not("signed_at", "is", null).eq("is_test", false).order("id")),
+      fetchAll(() => sb.from("contract_shops").select("contract_id,shop_id").order("contract_id").order("shop_id"))]);
     const set = new Set(), ok = new Set();
     if (!c.error) (c.data || []).forEach(r => { ok.add(r.id); if (r.shop_id) set.add(r.shop_id); });
     if (!cs.error) (cs.data || []).forEach(r => { if (ok.has(r.contract_id)) set.add(r.shop_id); });
@@ -1742,7 +1742,7 @@ async function drawAccount() {
   const dl = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   $("bkAll").onclick = async () => {
     try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); }
-    const ev = await sb.from("booking_events").select("*").order("id").limit(100000);
+    const ev = await fetchAll(() => sb.from("booking_events").select("*").order("id"));
     dl(`엉클데이_백업_${vnToday()}.json`, JSON.stringify({ at: new Date().toISOString(), shops: shops.map(s => ({ ...s, _meta: META[s.id], _private: PRIV[s.id] })), catImgs, bookings: BOOKINGS, events: ev.data || [], settlements: SETTLES, reviews: RVS }, null, 1), "application/json");
   };
   $("bkShopsJs").onclick = async () => { try { await ensureShopsFull(); } catch (e) { return dbErr(e, "업체 불러오기"); } dl("shops.js", "/* 업체 목록 (데이터베이스에 연결되지 않을 때 쓰는 기본 파일) */\nconst SHOPS = " + JSON.stringify(shops.filter(isPub).map(s => splitShop(s)[0])) + ";\n", "text/javascript"); };
@@ -2114,8 +2114,8 @@ async function bkSurvey0(b, shop) {
 let CTY_DAYS = 30, CTY_OPEN = null;
 async function drawCty(box) {
   if (typeof chatGeo !== "function") return;
-  const get = cols => { let q = sb.from("chat_threads").select(cols).order("created_at", { ascending: false }).limit(5000);
-    if (CTY_DAYS) q = q.gte("created_at", new Date(Date.now() - CTY_DAYS * 864e5).toISOString()); return q; };
+  const get = cols => fetchAll(() => { let q = sb.from("chat_threads").select(cols).order("created_at", { ascending: false }).order("id");
+    if (CTY_DAYS) q = q.gte("created_at", new Date(Date.now() - CTY_DAYS * 864e5).toISOString()); return q; });
   let r = await get("id,name,created_at,page,contact,lang,last_body,country"); const hasCol = !r.error;
   if (r.error) r = await get("id,name,created_at,page,contact,lang,last_body");
   if (r.error) { box.innerHTML = ""; return; }

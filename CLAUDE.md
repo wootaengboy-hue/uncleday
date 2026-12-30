@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **508**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **509**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -449,6 +449,7 @@
 318. **휴대폰 손님 상세 창 옆 흔들림 고침** (12/30 대표님 요청 · `admin-crm.js ?v=20261231c` · `admin.html` 스타일 · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 입력 줄 공용 `.cu-row`(입력칸 `min-width:0` · 버튼 고정) · 본문 가로 스크롤 없음 · 긴 글 `overflow-wrap:anywhere` · 700px 이하 손님 상세: 위쪽 영역 버튼 4개 2×2 · 높이 40px · 최대 화면 35% · 본문 최소 화면 50% · 아래 안내 한 줄 짧은 문구 · 팝업 중 배경 스크롤 잠금 `body:has(.overlay){overflow:hidden}` · 시험: 손님 상세 · 새 예약 창 · 문의 기록 창 320~1440 통과 · 예약 상세(오른쪽 패널 `.panel`)는 안 바꿈 · 실기 못 봄
 319. **머리글 상담하기 · 카톡 상담 버튼 정리** (12/30 대표님 요청 · `style.css ?v=20261231e` 맨 아래 · `common.js ?v=20261231b`): 상담하기 = 투명 배경 + 남색 글자 · 카톡 상담 = 말풍선 아이콘만(`aria-label` · `title`) · 주황 · 노랑 알약 없음(21 · 22번의 머리글 주황 버튼 규칙은 이걸로 바뀜 · 본문 큰 버튼은 그대로 주황) · `/s/` 자동 생성 페이지 머리글은 안 바꿈 · 시험 32개 통과
 320. **대시보드 방문 통계가 12/29부터 0 (불러오기 잘림)** (12/30 긴급 · `admin.js ?v=20261231o` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): `loadStats` · `loadDims` 가 `.limit(50000)` 한 번으로 받아 서버 1,000줄 제한에서 잘림(최근에 고쳐진 어제 · 오늘 줄부터 빠짐) → `fetchAll` + 기본 키 정렬로 교체 · 방문 기록 코드(`live.js` `track`)와 `track` 함수는 안 바뀜 · **새 표를 `.limit(큰숫자)` 로 받지 말고 `fetchAll` 쓰기** · 같은 함정이 남은 곳(확인 필요): `admin-seo.js` `seo_kw` · `admin-ai.js` `ai_usage` · `admin.js` `chat_threads` · 시험: 가짜 서버(1,000줄 제한)로 재현 · 고침 확인
+321. **관리자 표 불러오기 1,000줄 제한 남은 곳 정리** (12/30 대표님 요청 · 320번 이어서 · `admin.js ?v=20261231p` `admin-resv.js ?v=20261231q` `admin-ai.js ?v=20261231a` · `UD_V` admin-esign · admin-seo `20261231p` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): `seo_kw` · `ai_usage` · `contract_shops` · `contracts` · `booking_events` · `chat_threads`(나라별) · `customer_history` 를 `fetchAll` + 기본 키 정렬로 · 대표님이 확인한 `stats_daily` 이번 달 1,200줄(제한 1,000 초과 · 방문 통계 잘림이 원인) · **관리자에서 표를 전부 받을 때는 `.limit(큰숫자)` 대신 `fetchAll`** (일부러 최근 몇 개만 보는 `.limit(작은수)` 는 그대로)
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

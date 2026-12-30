@@ -78,7 +78,7 @@ async function seoLoad() {
   else { SEO.err = ""; SEO.rep = r.data || { by_src: {}, by_day: [], pages: [] }; SEO.leads = l.data || []; }
   // 날짜별 표: 기간 안의 모든 날을 0 포함해서 (하루만 볼 때는 직전 기간 표를 그대로 둬요)
   if (!SEO.day) { const m = {}; (SEO.rep.by_day || []).forEach(x => m[x.day] = +x.n || 0); SEO.dayList = Array.from({ length: SEO.days }, (_, i) => seoDay(i)).map(d => ({ day: d, n: m[d] || 0 })); }
-  const kw = await sb.from("seo_kw").select("*").gte("day", seoRange()[0]).lte("day", seoRange()[1]).limit(5000);
+  const kw = await fetchAll(() => sb.from("seo_kw").select("*").gte("day", seoRange()[0]).lte("day", seoRange()[1]).order("day").order("src").order("q").order("path"));   // 1,000줄씩 이어 받아요
   SEO.kw = kw.error ? null : (kw.data || []);   // null = universe30.sql 실행 전
   const hd = await sb.from("osm_hidden").select("*").order("created_at", { ascending: false });
   SEO.hidden = hd.error ? null : (hd.data || []);   // null = universe20.sql 실행 전

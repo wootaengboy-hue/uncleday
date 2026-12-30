@@ -42,7 +42,7 @@ async function esLoad() {
   ES.cover = {};
   if (grp && typeof cgLoad === "function") {
     await cgLoad(true);
-    const cs = await sb.from("contract_shops").select("contract_id,shop_id").limit(5000);
+    const cs = await fetchAll(() => sb.from("contract_shops").select("contract_id,shop_id").order("contract_id").order("shop_id"));
     (cs.data || []).forEach(x => { (ES.cover[x.contract_id] = ES.cover[x.contract_id] || []).push(x.shop_id); });
   }
   if (r.error) { ES.err = /relation|does not exist|schema cache|permission/i.test(r.error.message || "") ? "아직 DB 준비가 안 됐어요 · Supabase에서 universe120 을 실행해 주세요" : (r.error.message || "불러오지 못했어요"); ES.rows = []; }

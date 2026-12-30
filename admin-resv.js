@@ -471,7 +471,7 @@ const RS = { reply: "답변 필요", await: "손님 답 대기", shop: "업체 �
 const PRE_K = ["reply", "await", "shop", "shok", "adj", "ask"];   // 확정 전 · 아직 진행 중인 상태
 let FLAG = {};   // 문의 · 예약마다 직원이 남긴 표시 (universe175 resv_flag): { shop: 확인 요청 시각 | 없음, rc: 다시 확인일 | null(지움) | 없음 } · 키 = 채팅 · 문의 번호, 예약은 "b:예약번호"
 async function loadTurnFlags() {
-  const r = await sb.from("customer_history").select("action,body,at,thread_id,inquiry_id,booking_id").in("action", ["업체 확인 중", "업체 확인됨", "다시 확인일", "문의 종료", "문의 다시 열기"]).order("id", { ascending: false }).limit(3000);
+  const r = await fetchAll(() => sb.from("customer_history").select("action,body,at,thread_id,inquiry_id,booking_id").in("action", ["업체 확인 중", "업체 확인됨", "다시 확인일", "문의 종료", "문의 다시 열기"]).order("id", { ascending: false }));
   FLAG = {}; if (r.error) return;
   (r.data || []).forEach(h => {
     const k = h.thread_id || h.inquiry_id || (h.booking_id ? "b:" + h.booking_id : ""); if (!k) return;
@@ -569,7 +569,7 @@ async function setDirect(customer, booking, on) {
 }
 async function loadHolds() {
   await Promise.all([loadDirect(), loadTurns(), loadTurnFlags()]);
-  const r = await sb.from("customer_history").select("action,body,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 대기", "예약 보류", "예약 취소"]).order("id", { ascending: false }).limit(2000);
+  const r = await fetchAll(() => sb.from("customer_history").select("action,body,customer_id,booking_id").in("action", ["문의중", "예약함", "예약 대기", "예약 보류", "예약 취소"]).order("id", { ascending: false }));
   MARK = {};
   (r.data || []).forEach(h => {
     if (h.action === "예약 대기" && String(h.body || "").startsWith("(오픈")) return;   // 예전 자동 계산 줄은 상태로 보지 않아요

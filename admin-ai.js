@@ -27,7 +27,7 @@ async function aiLoad() {
   const since = new Date(Date.now() - 62 * 864e5).toISOString();
   const [b, u, p] = await Promise.all([
     sb.from("ai_balance").select("*").order("at", { ascending: false }).limit(10),
-    sb.from("ai_usage").select("*").gte("at", since).order("at", { ascending: false }).limit(5000),
+    fetchAll(() => sb.from("ai_usage").select("*").gte("at", since).order("at", { ascending: false }).order("id")),   // 서버는 1,000줄까지만 줘서 1,000줄씩 이어 받아요
     sb.from("settings").select("value").eq("key", "ai_prices").maybeSingle()]);
   AI.busy = false;
   const bad = [b.error, u.error].find(Boolean);
@@ -35,7 +35,7 @@ async function aiLoad() {
   else { AI.err = ""; AI.bal = b.data || []; AI.rows = u.data || []; AI.price = (p && p.data && p.data.value) || {}; }
   // 마지막 잔액 기록이 62일보다 예전이면 그 뒤 사용분을 따로 더 불러와요
   const last = AI.bal && AI.bal[0];
-  if (last && last.at < since) { const r = await sb.from("ai_usage").select("*").gte("at", last.at).lt("at", since).limit(20000); if (!r.error) AI.older = r.data || []; }
+  if (last && last.at < since) { const r = await fetchAll(() => sb.from("ai_usage").select("*").gte("at", last.at).lt("at", since).order("at").order("id")); if (!r.error) AI.older = r.data || []; }
   aiDraw();
 }
 function aiDraw() {
