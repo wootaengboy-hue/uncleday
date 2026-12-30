@@ -977,7 +977,10 @@ async function openBooking(id) {
     if (eiBusy) return; eiBusy = true; try { eiDraw1(); } finally { eiBusy = false; }
   }
   function eiDraw1() {
-    const w = $("eItems"), s = shopById($("eShop").value), mm = s ? s.menu || [] : [];
+    const w = $("eItems"), sid0 = $("eShop").value;
+    // 업체 메뉴판은 그 업체를 열 때 받아요(가벼운 불러오기) — 아직이면 받은 뒤 한 번 더 그려요 ([＋ 메뉴 추가]가 눌리게)
+    if (sid0 && typeof isLiteShop === "function" && isLiteShop(sid0)) hydrateShop(sid0).then(() => { if ($("eShop") && $("eShop").value === sid0) eiDraw(); }).catch(() => {});
+    const s = shopById(sid0), mm = s ? s.menu || [] : [];
     $("eMenu").closest("label").hidden = !!EI; $("ePeople").disabled = !!EI;
     if (!EI) { w.innerHTML = mm.length && b.status !== "settled" ? `<button type="button" class="btn sm" id="eiOn">👥 사람마다 다른 메뉴로 바꾸기</button>` : ""; if (w.firstChild) $("eiOn").onclick = () => { const r = BKI.rows(b)[0], m0 = ((shopById($("eShop").value) || {}).menu || []).find(y => y.name.ko === r.name); EI = [{ name: r.name, names: m0 ? m0.name : null, min: r.min, price: r.price, qty: Math.max(1, +$("ePeople").value || r.qty) }]; eiDraw(); }; return; }
     const tot = EI.reduce((a, x) => a + x.qty, 0); $("ePeople").value = tot;
@@ -991,7 +994,9 @@ async function openBooking(id) {
   }
   eiDraw(); $("eShop").addEventListener("change", () => eiDraw());
   $("saveInfo").onclick = async () => {
-    const sid = $("eShop").value, s = shopById(sid);
+    const sid = $("eShop").value;
+    if (sid && typeof isLiteShop === "function" && isLiteShop(sid)) { try { await hydrateShop(sid); } catch (e) { return dbErr(e, "업체 불러오기"); } }   // 메뉴판이 아직이면 받은 뒤에 저장 (메뉴 시간 · 가격이 빠지지 않게)
+    const s = shopById(sid);
     const locN = $("eLocName").value.trim(), locA = $("eLocAddr").value.trim(), locM = $("eLocMap").value.trim();
     if (locM && !/^https:\/\//i.test(locM)) { toast("지도 링크는 https:// 로 시작해야 해요"); return; }
     const locV = locN || locA || locM ? { ...(locN ? { name: locN } : {}), ...(locA ? { address: locA } : {}), ...(locM ? { map: locM } : {}) } : null;
@@ -1091,7 +1096,7 @@ function newBooking(pre = {}) {
     $$("nPpl").value = Math.min(30, Math.max(1, +a.people || 1)); $$("nDate").value = ""; $$("nTime").value = "";
     if (a.note) { $$("nNote").value = a.note; $$("nNote").insertAdjacentHTML("afterend", `<small class="hint">지난 예약(${esc(a.noteCode || "")})에서 가져왔어요. 이번에도 맞는지 확인해 주세요.</small>`); }
   }
-  const fill = () => { const sid0 = $$("nShop").value; if (sid0 && isLiteShop(sid0)) { hydrateShop(sid0).then(fill).catch(() => {}); return; } const other = $$("nShop").value === "__other"; $$("nOtherWrap").hidden = !other; const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
+  const fill = () => { const sid0 = $$("nShop").value; if (sid0 && isLiteShop(sid0)) { hydrateShop(sid0).then(() => { fill(); exShow(); if (pre.save) wishApply(); }).catch(() => {}); return; } const other = $$("nShop").value === "__other"; $$("nOtherWrap").hidden = !other; const s = shopById($$("nShop").value); $$("nMenu").innerHTML = (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : "") + `<option value="custom">직접 입력</option>`; $$("nCustomWrap").hidden = $$("nMenu").value !== "custom"; };
   // 👥 사람마다 다른 메뉴: 위 메뉴 = 첫 메뉴 (인원은 '총 인원 − 아래 추가 메뉴 인원'), 아래 줄 = 추가 메뉴와 인원
   const exOpts = () => { const s = shopById($$("nShop").value); return s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : ""; };
   const exRows = () => [...d.querySelectorAll("#nExRows .ei-r")].map(r => ({ i: +r.querySelector("select").value, q: Math.max(1, Math.floor(+r.querySelector("input").value) || 1) }));
