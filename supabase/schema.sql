@@ -21675,3 +21675,5 @@ begin
 end $$;
 revoke all on function public.booking_dup_check(uuid, uuid) from public, anon;
 grant execute on function public.booking_dup_check(uuid, uuid) to authenticated;
+
+-- universe187 (초안 · 실행 전): 입점일 기준 미입점 정산 · 예상 금액 취소 — 내용은 supabase/universe187.sql 참고

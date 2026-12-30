@@ -406,6 +406,7 @@ function openEditor(id, preset, opts = {}) {
       <div class="box contract"><h3>💼 계약·정산 <small>관리자만 봐요. 손님 화면에는 안 나와요</small></h3>
         <div class="three">
           <label class="f"><span>수수료율 (%) <em>*</em></span><input type="number" id="cRate" min="0" max="100" step="0.5" value="${pv.commission_rate || ""}" placeholder="예: 15"></label>
+          <label class="f"><span>입점일 <small class="hint">이 날짜부터 정산서 · 전 방문은 미입점 정산</small></span><input type="date" data-c="startDate" value="${esc(pv.contract.startDate || "")}"></label>
           <label class="f"><span>계약일</span><input type="date" data-c="date" value="${esc(pv.contract.date || "")}"></label>
           <label class="f"><span>정산 방식</span><select data-c="settleMode"><option value="">자동 (계약 없으면 간편 정산)</option><option value="light"${pv.contract.settleMode === "light" ? " selected" : ""}>간편 정산으로 고정</option><option value="full"${pv.contract.settleMode === "full" ? " selected" : ""}>업체 금액 확인(일반)으로 고정</option></select></label>
           <label class="f"><span>담당자 이름</span><input data-c="person" value="${esc(pv.contract.person || "")}" placeholder="예: Ms. Linh (매니저)"></label>

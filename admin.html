@@ -928,6 +928,18 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 .notes-empty{margin:auto;text-align:center;max-width:460px;display:flex;flex-direction:column;gap:8px;align-items:center;color:#586474;line-height:1.6}.notes-empty b{font-size:20px;color:#0e2843}
 .todo-link{background:#fff;border-radius:14px;padding:14px 16px;margin:18px 0 6px;cursor:pointer;display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:1.5px solid #f3c8c3}.todo-link .go{margin-left:auto;color:#116241;font-weight:700}
 .pt-gh{margin:12px 0 6px;font-size:14px;color:#586474}
+.ls-pre{display:inline-block;font-size:11px;font-weight:700;color:#5b21b6;background:#ede9fe;border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.ls-z0{display:inline-block;font-weight:800;font-size:13px;color:#14532d;background:#dcfce7;border-radius:999px;padding:2px 9px}
+.vr-box{margin:18px 0;padding:12px 14px;border:2px dashed #7c3aed;border-radius:12px;background:#faf8ff}
+.vr-box h3.sec{margin-top:0}.vr-tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:#7c3aed;border-radius:999px;padding:2px 9px;vertical-align:middle}
+.vr-sum{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:6px 0}.vr-sum b{font-size:22px;color:#5b21b6}.vr-sum span{font-size:13px;color:#586474}
+.vr-t th,.vr-t td{white-space:nowrap}.vr-t td:first-child{white-space:normal;min-width:130px}.vr-total td{border-top:2px solid #c4b5fd;background:#f3efff}
+.vr-d{font-size:12px;margin-top:3px}.vr-d summary{cursor:pointer;color:#5b21b6}.vr-d ul{margin:4px 0 0;padding-left:16px;font-size:12px;color:#475569}
+.vr-chart{margin-top:10px}.vr-leg{font-size:12px;color:#586474;margin-bottom:6px}.vr-leg i{display:inline-block;width:14px;height:8px;margin:0 4px 0 8px;vertical-align:middle}.vr-leg i:first-child{margin-left:0}
+.vr-m{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:start;margin:4px 0;font-size:12px}.vr-m>div{display:grid;gap:2px}
+.vr-m .vr-bar{height:10px;border-radius:3px}.vr-bar.v{background:repeating-linear-gradient(45deg,#a78bfa,#a78bfa 4px,#c4b5fd 4px,#c4b5fd 8px);border:1px dashed #7c3aed}.vr-bar.r{background:#16a34a}
+.vr-m small{font-size:11px;color:#586474;margin-top:-1px}
+@media(max-width:600px){.vr-box{padding:10px}.vr-m{grid-template-columns:84px 1fr}}
 @media (max-width:900px){.notes{grid-template-columns:1fr}.notes-side{position:static;max-height:none}.notes.has .notes-side{display:none}.notes:not(.has) .notes-main{display:none}.note-back{display:inline-flex}.note-title{font-size:20px}}
 .ls-row{grid-template-columns:auto 1fr auto auto}.ls-row[data-exp]{align-items:start}.ls-ck{padding-top:2px}.ls-in{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.ls-in label{display:grid;gap:3px;font-size:12px;color:var(--muted,#5b6676)}.ls-in input{width:130px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:15px}.ls-in .ls-rt{width:70px}.ls-calc{flex-basis:100%}.ls-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.ls-bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:8px 0;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:10px}.ls-bar .btn{margin-left:auto}@media(max-width:640px){.ls-row{grid-template-columns:auto 1fr}.ls-row .ls-in,.ls-row .each-amt{grid-column:1/-1}.ls-in input{width:120px}}.each-list{display:grid;gap:8px}.each-row{display:grid;grid-template-columns:1fr auto auto;gap:10px 16px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.each-row.late{border-color:#f3b4a8;background:#fffaf8}.each-main small{display:block;color:var(--muted,#5b6676);margin-top:3px}.each-amt{text-align:right;display:grid}.each-amt small{color:var(--muted,#5b6676)}.each-amt b{font-size:16px}.each-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:640px){.each-row{grid-template-columns:1fr auto}.each-act{grid-column:1/-1}.each-act .btn{flex:1}}
 /* 미입점 정산 줄 배열: 왼쪽 = 체크박스 · 업체명 · 예약번호 + 방문 정보 / 오른쪽 끝 = 금액 · 수수료율 · 확정 한 줄 */
@@ -1333,7 +1345,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-notes.js?v=20261111b"></script>
 <script src="md-lite.js?v=20261202a"></script>
 <script src="staff-contact.js?v=20261229d"></script>
-<script src="admin-shops.js?v=20261231a"></script>
+<script src="admin-shops.js?v=20261231b"></script>
 <script src="admin-editor.js?v=20261216a"></script>
 <script src="admin-shopsel.js?v=20261225a"></script>
 <script src="admin-work.js?v=20261228a"></script>
@@ -1342,7 +1354,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="bk-items.js?v=20261231a"></script>
 <script src="admin-resv.js?v=20261231v"></script>
 <script src="admin-sreq.js?v=20261231b"></script>
-<script src="admin-lsettle.js?v=20261231c"></script>
+<script src="admin-lsettle.js?v=20261231d"></script>
 <script src="admin-rank.js?v=20261231a"></script>
 <script src="admin-ai.js?v=20261231a"></script>
 <script src="admin-chat.js?v=20261231f"></script>
@@ -1353,7 +1365,7 @@ textarea.ed-ta:focus{overflow:auto}
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
 window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231c", "admin-translator": "20261231b", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261231p", "admin-atm": "20261224a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261231p", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
 </script>
-<script src="admin.js?v=20261231t"></script>
+<script src="admin.js?v=20261231u"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>

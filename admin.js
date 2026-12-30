@@ -854,7 +854,7 @@ async function openBooking(id) {
     const after = st === "visited" || st === "settled" || (st === "confirmed" && visitEnd(b) && Date.now() > visitEnd(b));
     const rvTools = () => `<pre class="msg-prev">${esc(followMsg(b))}</pre><div class="btn-row"><button class="btn main" data-nx="follow">💌 채팅에 보내고 복사</button><button class="btn" data-nx="followCopy">📋 문구만 복사</button></div>`;
     const vdone = st === "confirmed" && cva(b) && visitEnd(b) && Date.now() > visitEnd(b);   // 손님이 방문을 확인했고 방문 시간이 지난 확정 예약
-    const lightBk = !!b.shop_id && typeof lightOf === "function" && lightOf(b.shop_id) === true;
+    const lightBk = !!b.shop_id && typeof lightOf === "function" && lightOf(b.shop_id, b.visit_date) === true;
     if (vdone) {
       h = `<h3>👉 지금 할 일 · 방문 완료 처리</h3><p>🙋 손님이 방문을 확인했어요. 업체에 다녀간 것을 확인했다면 방문 완료로 바꿔 주세요.</p>
         <div class="btn-row"><button class="btn main" data-nx="done">✅ 방문 완료로 바꾸기</button></div>
@@ -1237,27 +1237,42 @@ let setMonth = null;
 // 정산서 옆 '같은 그룹' 표시 (그룹 계약 업체 · 정산은 업체 단위 그대로) · 그룹 정보를 처음 한 번만 불러와요
 function cgTagS(id) { return (typeof cgTag === "function" ? cgTag(id) : "") + ctTagS(id); }
 // 계약을 마친 업체 표시 (정산 화면) — 전자서명 완료(🧪 테스트 제외 · 그룹 계약은 적용 업체까지) 또는 '서명 받음으로 표시'한 업체 · 관리자만 읽어요
-let CT_OK = null;
+let CT_OK = null, CT_DATE = {};
 async function ctLoad() {
   try {
     const [c, cs] = await Promise.all([
       fetchAll(() => sb.from("contracts").select("id,shop_id,signed_at,is_test").not("signed_at", "is", null).eq("is_test", false).order("id")),
       fetchAll(() => sb.from("contract_shops").select("contract_id,shop_id").order("contract_id").order("shop_id"))]);
-    const set = new Set(), ok = new Set();
-    if (!c.error) (c.data || []).forEach(r => { ok.add(r.id); if (r.shop_id) set.add(r.shop_id); });
-    if (!cs.error) (cs.data || []).forEach(r => { if (ok.has(r.contract_id)) set.add(r.shop_id); });
-    CT_OK = set;
+    const set = new Set(), ok = new Map(), dates = {};
+    const vnDay = t => { const d = new Date(new Date(t).getTime() + 7 * 36e5); return isNaN(d) ? null : d.toISOString().slice(0, 10); };
+    const put = (sid, t) => { const d = vnDay(t); if (sid && d && (!dates[sid] || d < dates[sid])) dates[sid] = d; };
+    if (!c.error) (c.data || []).forEach(r => { ok.set(r.id, r.signed_at); if (r.shop_id) { set.add(r.shop_id); put(r.shop_id, r.signed_at); } });
+    if (!cs.error) (cs.data || []).forEach(r => { if (ok.has(r.contract_id)) { set.add(r.shop_id); put(r.shop_id, ok.get(r.contract_id)); } });
+    CT_DATE = dates; CT_OK = set;
   } catch (e) { CT_OK = new Set(); }
 }
 // 미입점(간편 정산) 판단: 업체 ID 없음 · 계약 서명 없음 · (업체 편집의 '정산 방식'으로 고정 가능). 계약 정보를 아직 못 읽었으면 null (universe160 · settle_is_light 와 같은 규칙)
-function lightOf(id) {
+// 입점일: 계약 정보 '입점일'(startDate) → 가장 이른 서명 계약일 → '서명 받음 표시' 날짜 → 없음 (YYYY-MM-DD)
+function startDateOf(id) {
+  if (!id) return null;
+  const c = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract, ok = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
+  if (c && ok(c.startDate)) return c.startDate;
+  if (CT_DATE[id]) return CT_DATE[id];
+  return c && ok(String(c.signedAt || "").slice(0, 10)) ? String(c.signedAt).slice(0, 10) : null;
+}
+// 입점 전 방문(미입점 시기)인가 — 방문일이 입점일보다 앞서면 true · 입점일이 없으면 false
+function preStart(b) { const s = b && b.shop_id ? startDateOf(b.shop_id) : null; return !!s && !!b.visit_date && b.visit_date < s; }
+window.startDateOf = startDateOf; window.preStart = preStart;
+function lightOf(id, date) {
   if (!id) return true;
   const c = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract;
   const mode = c && c.settleMode;
   if (mode === "light") return true;
   if (mode === "full") return false;
   if (CT_OK === null) return null;
-  return !(CT_OK.has(id) || (c && c.signedAt));
+  if (!(CT_OK.has(id) || (c && c.signedAt))) return true;
+  const s = date ? startDateOf(id) : null;
+  return !!s && date < s;   // 계약한 업체라도 입점일 전 방문은 미입점 시기
 }
 window.lightOf = lightOf;
 function ctTagS(id) {
@@ -1270,17 +1285,17 @@ function drawSettle() {
   if (!CG_SETTLE_ASKED && !(typeof IS_FIELD === "function" && IS_FIELD())) { CG_SETTLE_ASKED = true; UD_LAZY.ensure("cgroup").then(() => cgLoad()).then(() => ctLoad()).then(() => { if (TAB === "settle") drawSettle(); }).catch(() => {}); }
   const months = [...new Set([vnMonth(), addMonth(vnMonth(), -1), ...BOOKINGS.map(b => (b.visit_date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
   setMonth = setMonth || addMonth(vnMonth(), -1);
-  const pend = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "").startsWith(setMonth));
+  const pend = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "").startsWith(setMonth) && !preStart(b));   // 입점 전 방문은 미입점 정산 · 가상 수수료 쪽
   const groups = {};
   pend.forEach(b => (groups[b.shop_id || "-"] = groups[b.shop_id || "-"] || []).push(b));
-  const older = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "") < setMonth + "-01");
+  const older = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "") < setMonth + "-01" && !preStart(b));
   const openInM = BOOKINGS.filter(b => isOpenSt(b.status) && (b.visit_date || "").startsWith(setMonth) && (b.visit_date || "") < vnToday());
   // 업체별 받을 돈
   const owe = {};
   BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id).forEach(b => { const k = b.shop_id || "-"; owe[k] = owe[k] || { unb: 0, bil: 0 }; owe[k].unb += +b.commission || 0; });
   SETTLES.filter(s => s.status === "billed").forEach(s => { const k = s.shop_id || "-"; owe[k] = owe[k] || { unb: 0, bil: 0 }; owe[k].bil += +s.total_commission || 0; });
   // 💰 건별 정산: 방문 완료 1건마다 입금 확인 (계약서 제5조 — 처음에는 건별)
-  const each = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && lightOf(b.shop_id) !== true).sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || ""));
+  const each = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && lightOf(b.shop_id, b.visit_date) !== true).sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || ""));
   const eachDone = SETTLES.filter(s => s.kind === "each" && s.status === "paid").slice(0, 8);
   const ago = d => d ? Math.max(0, Math.round((new Date(vnToday()) - new Date(d)) / 864e5)) : 0;
   $("tab-settle").innerHTML = `
