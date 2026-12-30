@@ -204,7 +204,9 @@ async function loadReviews() { RVS = await q(sb.from("reviews").select("*").orde
 const STATS = {};
 async function loadStats(m, force) {
   if (STATS[m] && !force) return STATS[m];
-  const r = await sb.from("stats_daily").select("day,shop_id,kind,n").gte("day", m + "-01").lt("day", addMonth(m, 1) + "-01").limit(50000);
+  // 서버는 한 번에 1,000줄까지만 줘서 .limit(50000)도 1,000줄에서 잘려요 → 최근에 고쳐진 줄(오늘 · 어제)부터 빠져 방문이 0으로 보였어요 (12/29~). 1,000줄씩 이어 받아요 (정렬은 기본 키까지)
+  const r = await fetchAll(() => sb.from("stats_daily").select("day,shop_id,kind,n").gte("day", m + "-01").lt("day", addMonth(m, 1) + "-01").order("day").order("shop_id").order("kind"));
+  if (r.error) console.error("방문 통계를 못 불러왔어요", r.error);
   STATS[m] = r.error ? [] : r.data;
   return STATS[m];
 }
@@ -212,7 +214,7 @@ async function loadStats(m, force) {
 const DIMS = {};
 async function loadDims(m, force) {
   if (DIMS[m] && !force) return DIMS[m];
-  const r = await sb.from("stats_dim").select("day,dim,val,n").gte("day", m + "-01").lt("day", addMonth(m, 1) + "-01").limit(50000);
+  const r = await fetchAll(() => sb.from("stats_dim").select("day,dim,val,n").gte("day", m + "-01").lt("day", addMonth(m, 1) + "-01").order("day").order("dim").order("val"));
   DIMS[m] = r.error ? [] : r.data;
   return DIMS[m];
 }
