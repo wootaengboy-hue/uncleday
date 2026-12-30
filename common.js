@@ -6,7 +6,9 @@ let lang = (() => {
   const ids = LANGS.map(l => l.id);
   let v = null;
   try { v = v || localStorage.getItem("lang"); } catch (e) {}
-  try { const q = new URLSearchParams(location.search).get("lang"); if (q && ids.includes(q)) { v = q; localStorage.setItem("lang", q); } } catch (e) {}
+  // 예약확인증(booking.html)은 직원이 링크에 붙인 ?lang= 으로 열리지만, 손님이 그 페이지에서 직접 고른 언어가 있으면 그게 우선이에요
+  try { const q = new URLSearchParams(location.search).get("lang"), pk = /\/booking\.html$/.test(location.pathname) ? localStorage.getItem("ud_bk_pick") : null;
+    if (pk && ids.includes(pk)) v = pk; else if (q && ids.includes(q)) { v = q; localStorage.setItem("lang", q); } } catch (e) {}
   // 처음 온 손님은 주소의 언어로 보여 줘요 (검색엔진도 같은 언어를 봐요)
   if (!v && /^\/s\/[^/]+\//.test(location.pathname)) v = /^vi/i.test(navigator.language || "") ? "vi" : document.documentElement.lang;   // 베트남어 브라우저는 저장된 선택이 없을 때만 베트남어로 (구글 로봇은 영어라 한국어 그대로)
   if (!v) { const n = navigator.language || ""; v = /^zh-(TW|HK|MO|Hant)/i.test(n) ? "zh-TW" : n.slice(0, 2); }
@@ -278,7 +280,7 @@ function drawCommon() {
     document.addEventListener("click", e => { if (!$("langs").contains(e.target)) shut(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") shut(); });
     lm.querySelectorAll("[data-l]").forEach(b => b.onclick = () => {
-      try { localStorage.setItem("lang", b.dataset.l); } catch (e) {}
+      try { localStorage.setItem("lang", b.dataset.l); if (/\/booking\.html$/.test(location.pathname)) localStorage.setItem("ud_bk_pick", b.dataset.l); } catch (e) {}
       try { const u = new URL(location.href); if (u.searchParams.has("lang")) { u.searchParams.set("lang", b.dataset.l); location.href = u.toString(); return; } } catch (e) {}
       location.reload();
     }); }

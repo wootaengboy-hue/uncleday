@@ -110,7 +110,12 @@ const T = {
     rejectedMsg: "이 시간은 불가로 답했어요.", proposed: "제안한 시간", resMsg: "엉클데이가 손님에게 다른 시간을 고르도록 안내하고 있어요. 손님이 고르면 새 요청이 와요.",
     changed: n => `🔁 시간이 변경된 예약이에요 (${n}번째 변경). 아래 새 시간을 확인해 주세요.` }
 };
-let L = (() => { try { return localStorage.getItem("partner-lang") || "vi"; } catch (e) { return "vi"; } })();
+let L = (() => {   // 업체가 직접 고른 언어 > 주소의 ?lang= (엉클데이가 보낸 문구 언어) > 베트남어
+  let s = null, q = null;
+  try { s = localStorage.getItem("partner-lang"); } catch (e) {}
+  try { q = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+  return ["vi", "en", "ko"].includes(s) ? s : ["vi", "en", "ko"].includes(q) ? q : "vi";
+})();
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const t = k => T[L][k] ?? T.en[k];

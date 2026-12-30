@@ -60,7 +60,7 @@ function chatCount() { const n = THREADS.filter(th => chatUnread(th) && !chatMar
 async function chatLink(th) {
   if (th.booking_id) {
     const b = BOOKINGS.find(x => x.id === th.booking_id);
-    if (b && b.customer_token) return siteUrl("booking.html?v=2#" + b.customer_token);
+    if (b && b.customer_token) return typeof bkUrl === "function" ? bkUrl(b) : siteUrl("booking.html?v=2#" + b.customer_token);
   }
   return siteUrl("./?chat=" + th.token);
 }

@@ -230,7 +230,7 @@ function shopConfirmMsg(b, l) {
   const mnB = L => BKI.multi(b) ? "\n" + BKI.lines(b, s, L).map(x => "   • " + x).join("\n") : " " + mn;   // 메뉴가 2종 이상이면 줄마다
   const nm = String(b.customer_name || "").replace(/\S+@\S+/g, "").replace(/\+?\d[\d\s().-]{5,}\d/g, "").trim() || "-";
   const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-", t = b.visit_time || "-";
-  const link = siteUrl("partner.html?v=2#" + b.shop_token);
+  const link = shUrl(b, l);
   const T = {
     vi: [`[Uncle Day] ✅ Lịch đã XÁC NHẬN · ${b.code}`, `📅 ${d} lúc ${t}`, `👤 Khách: ${nm}`, `👥 Số người: ${b.people}`, `💆 Dịch vụ:${mnB("vi")}`, `Xem lịch và nhập số tiền sau khi khách đến:`],
     en: [`[Uncle Day] ✅ Booking CONFIRMED · ${b.code}`, `📅 ${d} at ${t}`, `👤 Guest: ${nm}`, `👥 People: ${b.people}`, `💆 Menu:${mnB("en")}`, `View the booking and enter the amount paid after the visit:`],

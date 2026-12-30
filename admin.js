@@ -583,7 +583,7 @@ function shopMsg(b, l) {
   const s = shopById(b.shop_id);
   const m = s && (s.menu || []).find(x => x.name.ko === b.menu_name);
   const mn = m ? (m.name[l] || m.name.en || m.name.ko) : b.menu_name;
-  const link = siteUrl("partner.html?v=2#" + b.shop_token);
+  const link = shUrl(b, l);
   const d = b.visit_date ? b.visit_date.split("-").reverse().join("/") : "-";
   const nat = { ko: { ko: "한국", en: "Korea", vi: "Hàn Quốc" }, en: { ko: "영어권", en: "English", vi: "nói tiếng Anh" }, vi: { ko: "베트남", en: "Vietnam", vi: "Việt Nam" } }[b.lang] || {};
   const ch = b.change_count && b.status === "requested";
@@ -620,10 +620,17 @@ function followMsg(b) {
 }
 // 링크 미리보기 이미지가 상황마다 다르게 보이는 입구 주소 (한국어 안내만 · 열쇠는 # 뒤라 서버로 안 가요 · 영어 · 베트남어는 기본 이미지)
 function bkLink(b, kind, l) {
-  return kind && (l || "ko") === "ko" ? siteUrl("booking-" + kind + ".html#" + b.customer_token) : siteUrl("booking.html?v=2#" + b.customer_token);
+  return kind && (l || "ko") === "ko" ? siteUrl("booking-" + kind + ".html#" + b.customer_token) : bkUrl(b, l);
 }
+// 예약확인증 주소: 안내 언어를 ?lang= 으로 붙여요 (# 뒤 열쇠는 그대로 · 한국어는 기본이라 안 붙임 · 손님이 확인증에서 직접 고른 언어가 있으면 그게 우선)
+function bkUrl(b, l) {
+  const g = b.lang && b.lang !== "ko" ? b.lang : l && l !== "ko" ? l : "";
+  return siteUrl("booking.html?v=2" + (g && /^[A-Za-z-]+$/.test(g) ? "&lang=" + g : "") + "#" + b.customer_token);
+}
+// 업체 화면 주소: 업체에 보내는 문구 언어를 ?lang= 으로 (업체가 직접 고른 언어가 있으면 그게 우선)
+function shUrl(b, l) { return siteUrl("partner.html?v=2" + (["ko", "en", "vi"].includes(l) ? "&lang=" + l : "") + "#" + b.shop_token); }
 function custMsg(b) {
-  let link = siteUrl("booking.html?v=2#" + b.customer_token);
+  let link = bkUrl(b);
   const s = shopById(b.shop_id);
   const l = ["ko", "en", "vi"].includes(b.lang) ? b.lang : b.lang ? "en" : "ko";   // 언어가 비어 있으면 한국어 (DB 변경 안내와 같게)
   const LC = b.loc && typeof b.loc === "object" ? b.loc : {};   // 📍 이 예약만 바꾼 방문 장소
@@ -718,7 +725,7 @@ async function openBooking(id) {
           <div class="cb-btns">
             <button class="btn main" id="copyCust">📋 안내 메시지 복사 (보낸 걸로 기록)</button>
             <button class="btn sm" id="copyVo">예약확인증 링크만 복사</button>
-            <a class="btn sm" href="booking.html#${esc(b.customer_token)}" target="_blank" rel="noopener">예약확인증 보기</a>
+            <a class="btn sm" id="viewVo" href="${esc(bkUrl(b))}" target="_blank" rel="noopener">예약확인증 보기</a>
           </div>
         </div>
         ${typeof vcLine === "function" && vcLine(b) ? `<div class="box" id="vcBox"><h3>🙋 방문 확인</h3>${vcLine(b)}</div>` : ""}
@@ -783,6 +790,7 @@ async function openBooking(id) {
     $("stBtns").querySelectorAll("[data-st]").forEach(x => x.onclick = () => setStatus(x.dataset.st));
     $("shopMsg").textContent = shopMsg(b, msgLang);
     $("custMsg").textContent = custMsg(b);
+    if ($("viewVo")) $("viewVo").href = bkUrl(b);
     if ($("glSel")) { $("glSel").value = b.lang || "ko"; $("glNote").textContent = GUIDE_LANGS.includes(b.lang || "ko") ? "" : "영어로 안내됨 (이 언어 문구는 아직 없어요)"; }
     $("toldRow").hidden = !(typeof needTell === "function" && needTell(b));
     $("toldAt").textContent = typeof toldTxt === "function" ? toldTxt(b.id) || "문구를 보낸 뒤 눌러 주세요 (자동으로 보내지 않아요)" : "";
@@ -961,7 +969,7 @@ async function openBooking(id) {
   { const vb = $("vcBox"); if (vb && typeof vcCopy === "function") {   // 목록의 같은 버튼과 같은 동작 (같은 함수)
     const again = () => openBooking(b.id), on = (sel, fn) => { const x = vb.querySelector(sel); if (x) x.onclick = e => { e.stopPropagation(); fn(); }; };
     on("[data-vccp]", () => vcCopy(b)); on("[data-vcmk]", () => vcMark(b, again)); on("[data-vcch]", () => vcChat(b, again)); } }
-  $("copyVo").onclick = () => copy(siteUrl("booking.html?v=2#" + b.customer_token), "예약확인증 링크를 복사했어요");
+  $("copyVo").onclick = () => copy(bkUrl(b), "예약확인증 링크를 복사했어요");
   // 👥 사람마다 다른 메뉴 편집 (메뉴가 2종 이상인 예약은 처음부터 · 1종이면 버튼을 눌러 바꿔요)
   let EI = BKI.multi(b) ? BKI.rows(b).map(x => ({ ...x })) : null;
   let eiBusy = false;   // 다시 그리는 중에 blur → change 가 또 그리지 않게
@@ -2119,7 +2127,7 @@ async function bkSurvey0(b, shop) {
         ${b.survey_reminded_at ? `방문 전날 채팅 안내를 보냈어요 (${dt(b.survey_reminded_at)}).` : "방문 전날 낮에 채팅으로 자동 안내가 한 번 나가요."}</p>
         <button class="btn sm" type="button" id="svCopy">📋 작성 부탁 문구 복사 (카톡 · 잘로 등)</button>`;
       $("svCopy").onclick = () => {
-        const l = ["ko", "vi"].includes(b.lang) ? b.lang : b.lang ? "en" : "ko", link = `https://www.uncleday.com/booking.html?v=2#${b.customer_token}`;
+        const l = ["ko", "vi"].includes(b.lang) ? b.lang : b.lang ? "en" : "ko", link = bkUrl(b);
         copy({ ko: `[엉클데이] ${b.code} 예약 전에 가게가 미리 알고 싶어 하는 질문(알레르기 등)이 있어요. 짧게 답해 주시면 돼요 🙏\n${link}`,
                en: `[Uncle Day] Before your booking ${b.code}, the shop would like you to answer a few short questions (allergies, etc.). It only takes a few short answers 🙏\n${link}`,
                vi: `[Uncle Day] Trước lịch hẹn ${b.code}, cơ sở muốn bạn trả lời vài câu hỏi ngắn (dị ứng…). Chỉ cần trả lời vài câu ngắn 🙏\n${link}` }[l]);

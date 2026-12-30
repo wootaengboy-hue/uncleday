@@ -1212,6 +1212,13 @@ textarea.ed-ta:focus{overflow:auto}
 .loc-box summary { cursor: pointer; font-weight: 700; }
 .rk-sel{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.rk-sel select{padding:7px 8px;border:1px solid var(--line);border-radius:8px}.rk-list{display:grid;gap:6px;max-height:52vh;overflow:auto;margin:8px 0}.rk-row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.rk-row.pick{border-color:#E3C26A;background:#FFFBEE}.rk-n{width:26px;text-align:center;color:var(--muted,#5b6676)}.rk-nm{flex:1;min-width:0}.rk-nm small{display:block;color:var(--muted,#5b6676)}.rk-act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:640px){.rk-row{flex-wrap:wrap}.rk-act{width:100%;justify-content:flex-start}}
 .gl-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}.gl-row .gl-f{margin:0;min-width:150px}.gl-row .hint{flex:1 1 100%;margin:0}
+/* 예약 상세: 업체에 알리기 · 손님에게 안내 두 칸은 창 폭 안에서 반반 · 긴 링크 · 문구는 칸 안에서 줄바꿈 · 좁으면 위아래 */
+.two:has(#custBox){grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
+.two:has(#custBox)>.box{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.two:has(#custBox) .msg-prev,.two:has(#custBox) .hint{overflow-wrap:anywhere;max-width:100%}
+.two:has(#custBox) .btn-row,.two:has(#custBox) .cb-btns{flex-wrap:wrap;min-width:0}
+.two:has(#custBox) .btn,.two:has(#custBox) .udct{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:1100px){.two:has(#custBox){grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -1322,12 +1329,12 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-crm.js?v=20261231c"></script>
 <script src="admin-inq.js?v=20261231a"></script>
 <script src="bk-items.js?v=20261231a"></script>
-<script src="admin-resv.js?v=20261231s"></script>
+<script src="admin-resv.js?v=20261231t"></script>
 <script src="admin-sreq.js?v=20261231b"></script>
 <script src="admin-lsettle.js?v=20261231c"></script>
 <script src="admin-rank.js?v=20261231a"></script>
 <script src="admin-ai.js?v=20261231a"></script>
-<script src="admin-chat.js?v=20261231d"></script>
+<script src="admin-chat.js?v=20261231e"></script>
 <script src="admin-macro.js?v=20261229b"></script>
 <script src="admin-portal.js?v=20261227c"></script>
 <script src="admin-vi.js?v=20261203a"></script>
@@ -1335,7 +1342,7 @@ textarea.ed-ta:focus{overflow:auto}
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
 window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231c", "admin-translator": "20261231b", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261231p", "admin-atm": "20261224a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261231p", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
 </script>
-<script src="admin.js?v=20261231q"></script>
+<script src="admin.js?v=20261231r"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>
