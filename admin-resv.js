@@ -659,6 +659,41 @@ function rvPager(g) {
 const RESV_SEL = new Set();   // 예약관리에서 고른 줄 (p:손님id = 예약 전 손님 · b:예약id)
 const OK_SUB = ["ok", "okY", "okN"];   // 예약 확정 칩의 하위 필터
 let RESV_DRAW = 0;
+// 📅 희망 날짜 · 시간 · 인원 바로 입력 (예약번호 없는 줄 · universe183 wish_set) · 상태는 안 바뀌고 이력에 한 줄
+function wishInBox(p, done) {
+  if (document.querySelector(".wish-in-box")) return;
+  const l = p.l, sh = shopById(p.winShop || p.shop), hrs = sh && sh.open && sh.close ? { o: String(sh.open), c: String(sh.close) } : null;
+  const d = document.createElement("div"); d.className = "overlay center";
+  d.innerHTML = `<div class="modal wish-in-box" role="dialog" aria-label="희망 날짜 입력" style="width:min(420px,calc(100% - 32px))"><h2>📅 희망 날짜 입력</h2>
+    <p class="hint"><b>${esc(p.name || "(이름 없음)")}</b>${p.shop && sh ? " · " + esc(sh.name.ko) : ""} · 상태는 그대로예요</p>
+    <div class="three"><label class="f"><span>날짜 <em>*</em></span><input type="date" id="wiDate" value="${esc(l.wish_date || "")}"></label>
+    <label class="f"><span>시간 <small class="hint">(비워도 돼요)</small></span><input type="time" id="wiTime" value="${esc(l.wish_time || "")}"></label>
+    <label class="f"><span>인원 <small class="hint">(비워도 돼요)</small></span><input type="number" id="wiPpl" min="1" max="30" inputmode="numeric" value="${esc(String(l.wish_people || ""))}"></label></div>
+    <p class="hint" id="wiWarn" style="color:#B04700;min-height:1.2em" aria-live="polite"></p><p class="err" id="wiErr" role="alert"></p>
+    <div class="btn-row"><button type="button" class="btn" id="wiNo">닫기</button><button type="button" class="btn main" id="wiOk">저장</button></div></div>`;
+  document.body.appendChild(d);
+  const q = id => d.querySelector("#" + id), close = () => d.remove();
+  const mins = t => { const m = /^(\d{1,2}):(\d\d)/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
+  const warn = () => {   // 경고만 (막지 않아요)
+    const w = []; const dv = q("wiDate").value, tv = q("wiTime").value;
+    if (dv && dv < vnToday()) w.push("오늘 이전 날짜예요");
+    if (hrs && tv) { const t = mins(tv), o = mins(hrs.o), c0 = mins(hrs.c), c = c0 === 0 ? 1440 : c0; if (t != null && o != null && c != null && (t < o || t > c)) w.push(`영업시간(${hrs.o}~${hrs.c})을 벗어나요`); }
+    q("wiWarn").textContent = w.length ? "⚠ " + w.join(" · ") + " (저장은 돼요)" : "";
+  };
+  ["wiDate", "wiTime"].forEach(k => q(k).oninput = warn); warn();
+  q("wiNo").onclick = close; d.addEventListener("click", e => { if (e.target === d) close(); }); d.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  q("wiDate").focus();
+  q("wiOk").onclick = async () => {
+    const dv = q("wiDate").value, tv = q("wiTime").value, pv = q("wiPpl").value.trim();
+    if (!dv) { q("wiErr").textContent = "날짜를 골라 주세요."; return; }
+    if (pv && !(/^\d+$/.test(pv) && +pv >= 1 && +pv <= 30)) { q("wiErr").textContent = "인원은 1~30명으로 적어 주세요."; return; }
+    q("wiOk").disabled = true;
+    const r = await sb.rpc("wish_set", { p_log: l.id, p_date: dv, p_time: tv || null, p_people: pv ? +pv : null });
+    if (r.error) { q("wiOk").disabled = false; q("wiErr").textContent = /wish_set|schema cache|function/i.test(r.error.message || "") ? "저장하려면 supabase/universe183.sql 을 먼저 실행해 주세요." : (r.error.message || "저장하지 못했어요"); return; }
+    l.wish_date = dv; l.wish_time = tv || null; l.wish_people = pv ? +pv : null;
+    close(); toast("희망 날짜를 저장했어요 · " + wishDay(dv) + (tv ? " " + tv : "") + (pv ? " · " + pv + "명" : "")); if (done) await done();
+  };
+}
 async function drawResv(el) {
   const no = ++RESV_DRAW, stale = () => no !== RESV_DRAW || TAB !== "bk" || bkView !== "list";
   if (!el.querySelector(".rv-flt")) el.innerHTML = `<div class="empty">불러오는 중…</div>`;
@@ -808,7 +843,7 @@ async function drawResv(el) {
   const rowP = (p, i) => `<tr class="click rv-pend" data-pcard="${esc(p.l.customer_id)}">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? `<small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : `<span class="hint">-</span>`)}${td("손님", `<b>${esc(p.name || "(이름 없음)")}</b>${custTagSafe(p.l.customer_id)}${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
     ${td("메뉴", p.l.wish_menu ? `<span${wishItems(p.l).length ? ` title="${esc("👥 " + wishItemsTxt(p.l))}"` : ""}>${esc(p.l.wish_menu)}${wishItems(p.l).length > 1 ? " 👥" : ""}</span>` : `<span class="hint">-</span>`)}
-    ${td("희망 날짜", `${wishLine(p.l) || `<span class="chip today">날짜 입력 전</span><br><small class="hint">희망 날짜 미입력</small>`}${PRE_K.includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
+    ${td("희망 날짜", `${wishLine(p.l)}${p.l.wish_date ? ` <button type="button" class="btn sm wish-edit" data-wishin="${i}" aria-label="희망 날짜 고치기" title="희망 날짜 고치기">✎</button>` : `${wishLine(p.l) ? "<br>" : ""}<button type="button" class="chip today wish-in" data-wishin="${i}">날짜 입력 전 · 입력</button>${wishLine(p.l) ? "" : `<br><small class="hint">눌러서 날짜 · 시간 · 인원</small>`}`}${PRE_K.includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? " " + wishOpenChip(p.l, p.winShop) : ""}`)}
     ${td("상태", `${rsBadge(p.s.k)}${small(p.l.status === "booked" && ["ask", "reply", "await", "adj"].includes(p.s.k) ? "<b>예약함</b>" : "", p.s.note, rcTxt(p.rcI), p.l.thread_id || p.l.inquiry_id ? "문의 #" + inqNo(p.l.thread_id || p.l.inquiry_id) : "")}${p.hint24 ? `<br><small class="rc-end">⌛ 24시간 넘게 답이 없어요 · 문의 종료할까요?</small>` : ""}`)}
     ${td("", inTest ? "" : injectBtns(btns(p.s, `<button class="btn sm main" data-pok="${i}">✅ 예약 확정</button>`, cardBtn(`data-card="${esc(p.l.customer_id)}"`), "", p.l.customer_id), flBtns(p)))}</tr>`;
   const rowB = ({ b, s, rcI }) => {
@@ -994,6 +1029,7 @@ async function drawResv(el) {
     confirmBox("예약을 확정할까요?", async () => { try { await updBooking(b.id, { status: "confirmed" }, "예약 확정"); } catch (e) { return; } toast("예약을 확정했어요 · 📅 예약관리에서 업체에 알려 주세요"); drawCounts(); again(); },
       `${esc(b.customer_name || "")} · ${esc(shopName(b))} · ${dayKo(b.visit_date)} ${esc(b.visit_time || "")}<br>손님 사이트 채팅에 확정 안내가 바로 들어가요.`, "예약 확정", false);
   });
+  el.querySelectorAll("[data-wishin]").forEach(x => x.onclick = e => { e.stopPropagation(); const p = P[+x.dataset.wishin]; if (p) wishInBox(p, async () => { await loadCrm(); again(); }); });
   el.querySelectorAll("[data-pok]").forEach(x => x.onclick = () => {
     const p = P[+x.dataset.pok];
     if (!V97) return toast(RESV_NEED);
