@@ -1707,3 +1707,7 @@ body.city-open header.top { -webkit-backdrop-filter: none !important; backdrop-f
 .top-in.hd-4 > #cities.in-row .city-btn { max-width: 96px; }
 .top-in:has(> #cities.in-row) > #langs { margin-right: 0; }   /* 언어 선택 바로 옆에 붙이고, 남는 자리는 그 오른쪽에 */
 .top-in > #cities.in-row { margin-right: auto; }
+/* 📍 지역별 보기(머리글 첫 줄): 옆의 예약 조회 · 로그인 버튼과 같은 모양 (흰 바탕 · 테두리 없음) */
+header.top .top-in > #cities.in-row .city-btn { background: transparent !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; color: #1B2A49 !important; padding: 0 12px; }
+header.top .top-in > #cities.in-row .city-btn:is(:hover, :focus-visible, :active), header.top .top-in > #cities.in-row .city-btn[aria-expanded="true"] { background: #F3EAD6 !important; }
+header.top .top-in > #cities.in-row .city-btn:focus-visible { outline: 2px solid #1B2A49; outline-offset: 2px; }
