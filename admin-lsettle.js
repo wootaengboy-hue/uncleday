@@ -26,7 +26,7 @@
     return { wait: all.filter(b => !rec(b)).sort(by), pay: all.filter(b => +b.paid_amount > 0).sort(by), zero: all.filter(b => rec(b) && !(+b.paid_amount > 0)).sort(by) };
   }
 
-  const head = b => `<div class="each-main"><b>${esc(shopName(b))}</b> <span class="hint">${esc(b.code || "")}</span>${typeof preStart === "function" && preStart(b) ? ` <span class="ls-pre" title="입점일(${esc(startDateOf(b.shop_id))}) 전 방문">입점 전</span>` : ""}
+  const head = b => `<div class="each-main"><b>${esc(shopName(b))}</b> <span class="hint">${esc(b.code || "")}</span>${typeof preStart === "function" && preStart(b) ? ` <span class="ls-pre" title="계약일(${esc(startDateOf(b.shop_id))}) 전 방문">계약 전</span>` : ""}
     <small>${esc(b.visit_date || "")} 방문 · ${dayAgo(b.visit_date) ? dayAgo(b.visit_date) + "일 지남" : "오늘"}${b.menu_name ? " · " + esc(b.menu_name) : ""}${b.people ? " · " + (+b.people) + "명" : ""}</small></div>`;
 
   function waitRow(b) {
@@ -85,7 +85,7 @@
   }
 
 
-  // 📊 입점했다면 벌었을 수수료 (가상 · 분석용) — 입점일 전 방문만 · 화면에서만 계산 · 실제 매출 · 정산 · 대시보드 숫자에는 절대 안 섞여요
+  // 📊 계약했다면 벌었을 수수료 (가상 · 분석용) — 계약일 전 방문만 · 화면에서만 계산 · 실제 매출 · 정산 · 대시보드 숫자에는 절대 안 섞여요
   // 가상 수수료용 예상 금액 — 기록된 금액 → 예약에 저장된 가격(list_price) → 단가 × 인원 → 업체 메뉴판에서 메뉴 이름으로 찾기 → 기본 마사지로 가정
   // (예전에 0으로만 넣은 건은 '0원 칸 → 메뉴 가격으로 추정'이 켜져 있으면 메뉴 가격으로 봐요 · 새로 확인한 0원은 끄면 0원 그대로)
   const menuOf = id => { const s = typeof shopById === "function" ? shopById(id) : null; return s && Array.isArray(s.menu) ? s.menu.filter(m => +m.price > 0) : []; };
@@ -121,23 +121,23 @@
     const { groups, unrec, est } = virtData();
     if (!groups.length && !unrec) return "";
     const tot = groups.reduce((t, o) => ({ n: t.n + o.n, amt: t.amt + o.amt, virt: t.virt + o.virt, zero: t.zero + o.zero }), { n: 0, amt: 0, virt: 0, zero: 0 });
-    const realBy = {};   // 같은 업체 · 같은 달의 입점 후 실제(확정 · 예상 아님) 수수료
+    const realBy = {};   // 같은 업체 · 같은 달의 계약 후 실제(확정 · 예상 아님) 수수료
     BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && !preStart(b) && !(typeof isEst === "function" && isEst(b))).forEach(b => { const k = (b.shop_id || "-") + "|" + (b.visit_date || "").slice(0, 7); if (groups.some(o => o.shop + "|" + o.month === k)) realBy[k] = (realBy[k] || 0) + (+b.commission || 0); });
     const rtTxt = o => { const a = [...o.rts].sort((x, y) => x - y); return a.length === 1 ? a[0] + "%" : a[0] + "~" + a[a.length - 1] + "%"; };
-    // 월별 막대: 가상(보라 점선) vs 실제(입점 시기 · 예상 아닌 확정 수수료)
+    // 월별 막대: 가상(보라 점선) vs 실제(계약 시기 · 예상 아닌 확정 수수료)
     const mon = {}; groups.forEach(o => { mon[o.month] = mon[o.month] || { v: 0, r: 0 }; mon[o.month].v += o.virt; });
     BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && !(typeof preStart === "function" && preStart(b)) && !(typeof isEst === "function" && isEst(b))).forEach(b => { const m = (b.visit_date || "").slice(0, 7); if (mon[m]) mon[m].r += +b.commission || 0; });
     const ms = Object.keys(mon).sort().slice(-6), mx = Math.max(1, ...ms.map(m => Math.max(mon[m].v, mon[m].r)));
     const bar = (v, c) => `<div class="vr-bar ${c}" style="width:${Math.max(v ? 2 : 0, Math.round(v / mx * 100))}%"></div><small>${vnd(v)}</small>`;
-    return `<div class="vr-box" id="lsVirt"><h3 class="sec">📊 입점했다면 벌었을 수수료 <span class="vr-tag">가상(분석용)</span></h3>
-      <p class="hint">입점일 전 방문을 ‘입점했다면’ 기준으로 계산한 참고 숫자예요. 실제 정산 · 매출 · 대시보드에는 들어가지 않아요. 수수료율은 예약 → 업체 → 기본 수수료율 순서로 써요.</p>
+    return `<div class="vr-box" id="lsVirt"><h3 class="sec">📊 계약했다면 벌었을 수수료 <span class="vr-tag">가상(분석용)</span></h3>
+      <p class="hint">계약일 전 방문을 ‘계약했다면’ 기준으로 계산한 참고 숫자예요. 실제 정산 · 매출 · 대시보드에는 들어가지 않아요. 수수료율은 예약 → 업체 → 기본 수수료율 순서로 써요.</p>
       <div class="vr-sum"><b>${vnd(tot.virt)}</b><span>가상 수수료 합계 · ${tot.n}건 · 예상 결제 ${vnd(tot.amt)}</span></div>
       <p class="hint">예상 금액 근거: ${Object.entries(est).map(([k, n]) => `${esc(k)} ${n}건`).join(" · ")} <label class="vr-z"><input type="checkbox" id="lsZ2m" ${LS.z2m ? "checked" : ""}> 0원으로 적힌 건은 메뉴 가격으로 추정</label></p>
-      ${unrec ? `<p class="hint">가격을 알 수 없는(업체 메뉴판도 없는) 입점 전 방문 ${unrec}건은 빠져 있어요.</p>` : ""}
-      ${groups.length ? `<div class="tscroll"><table class="t vr-t"><thead><tr><th>업체 (입점일)</th><th>월</th><th class="num">건수</th><th class="num">예상 금액 합</th><th class="num">수수료율</th><th class="num">가상 수수료<br><small>입점 전</small></th><th class="num">실제 수수료<br><small>입점 후</small></th></tr></thead><tbody>
+      ${unrec ? `<p class="hint">가격을 알 수 없는(업체 메뉴판도 없는) 계약 전 방문 ${unrec}건은 빠져 있어요.</p>` : ""}
+      ${groups.length ? `<div class="tscroll"><table class="t vr-t"><thead><tr><th>업체 (계약일)</th><th>월</th><th class="num">건수</th><th class="num">예상 금액 합</th><th class="num">수수료율</th><th class="num">가상 수수료<br><small>계약 전</small></th><th class="num">실제 수수료<br><small>계약 후</small></th></tr></thead><tbody>
         ${groups.map(o => `<tr><td><b>${esc(o.name)}</b> <small class="hint">입점 ${esc(startDateOf(o.shop) || "")}</small><details class="vr-d"><summary>예약 ${o.n}건 보기</summary><ul>${o.list.map(x => `<li>${esc(x.b.visit_date || "")} · ${esc(x.b.code || "")} · ${esc(x.b.menu_name || "")} · ${vnd(x.amt)} × ${x.rt}% = ${vnd(x.v)} <span class="vr-src">${esc(x.src)}</span></li>`).join("")}</ul></details></td><td>${monthKo(o.month)}</td><td class="num">${o.n}</td><td class="num">${vnd(o.amt)}</td><td class="num">${rtTxt(o)}</td><td class="num"><b>${vnd(o.virt)}</b></td><td class="num vr-real">${realBy[o.shop + "|" + o.month] ? vnd(realBy[o.shop + "|" + o.month]) : "-"}</td></tr>`).join("")}
         <tr class="vr-total"><td colspan="2"><b>합계</b></td><td class="num">${tot.n}</td><td class="num">${vnd(tot.amt)}</td><td></td><td class="num"><b>${vnd(tot.virt)}</b></td><td class="num vr-real">${vnd(Object.values(realBy).reduce((a, v) => a + v, 0))}</td></tr></tbody></table></div>` : ""}
-      ${ms.length ? `<div class="vr-chart" aria-label="월별 가상 수수료와 실제 수수료"><div class="vr-leg"><i class="vr-bar v"></i>가상 <i class="vr-bar r"></i>실제(입점 후 확정)</div>${ms.map(m => `<div class="vr-m"><span>${monthKo(m)}</span><div>${bar(mon[m].v, "v")}${bar(mon[m].r, "r")}</div></div>`).join("")}</div>` : ""}</div>`;
+      ${ms.length ? `<div class="vr-chart" aria-label="월별 가상 수수료와 실제 수수료"><div class="vr-leg"><i class="vr-bar v"></i>가상 <i class="vr-bar r"></i>실제(계약 후 확정)</div>${ms.map(m => `<div class="vr-m"><span>${monthKo(m)}</span><div>${bar(mon[m].v, "v")}${bar(mon[m].r, "r")}</div></div>`).join("")}</div>` : ""}</div>`;
   }
 
   async function mount() {

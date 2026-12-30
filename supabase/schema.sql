@@ -21677,3 +21677,24 @@ revoke all on function public.booking_dup_check(uuid, uuid) from public, anon;
 grant execute on function public.booking_dup_check(uuid, uuid) to authenticated;
 
 -- universe187 (초안 · 실행 전): 입점일 기준 미입점 정산 · 예상 금액 취소 — 내용은 supabase/universe187.sql 참고
+
+-- universe188: 정산 기준일 = 계약일 (shop_start_date 다시 정의)
+create or replace function public.shop_start_date(p_shop text) returns date
+language plpgsql stable security definer set search_path = public as $$
+declare d date; s text;
+begin
+  if p_shop is null then return null; end if;
+  select nullif(contract ->> 'date', '') into s from shop_private where shop_id = p_shop;
+  if s ~ '^\d{4}-\d{2}-\d{2}$' then return s::date; end if;
+  select min((signed_at at time zone 'Asia/Ho_Chi_Minh')::date) into d from (
+    select signed_at from contracts where is_test = false and signed_at is not null and shop_id = p_shop
+    union all
+    select c.signed_at from contracts c join contract_shops cs on cs.contract_id = c.id
+      where c.is_test = false and c.signed_at is not null and cs.shop_id = p_shop) x;
+  if d is not null then return d; end if;
+  select left(contract ->> 'signedAt', 10) into s from shop_private where shop_id = p_shop;
+  if s ~ '^\d{4}-\d{2}-\d{2}$' then return s::date; end if;
+  return null;
+end $$;
+revoke all on function public.shop_start_date(text) from public, anon;
+grant execute on function public.shop_start_date(text) to authenticated;
