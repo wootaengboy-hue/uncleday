@@ -384,7 +384,7 @@ async function inqSetChat(th, first, bk, focus) {
     <div class="two"><label class="f"><span>손님 이름 · 닉네임</span><input id="isName" maxlength="100" value="${esc(n.name || "")}" placeholder="${esc(th.name || "채팅에 적힌 이름 없음")}"></label></div>
       ${ctFields("is", n.contact || "", ctPh(th.contact))}
     <div class="two"><label class="f"><span>결과</span><select id="isRes"><option value="">자동 (채팅 · 예약 기준)</option>${Object.entries(INQ_RES).map(([k, v]) => `<option value="${k}" ${n.result === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
-      <label class="f"><span>예약 번호 <small class="hint">(예약했으면)</small></span><input id="isCode" maxlength="40" value="${esc(n.booking_code || "")}" placeholder="UD-1127-1234"></label></div>
+      <label class="f"><span>예약 번호 <small class="hint">(예약했으면)</small> <button type="button" class="btn sm" data-bkl title="직원이 따로 만든 예약을 이 번호로 이 채팅 손님과 묶어요">🔗 연결</button></span><input id="isCode" maxlength="40" value="${esc(n.booking_code || "")}" placeholder="UD-1127-1234"></label></div>
     <div class="f"><span>물어본 것 <small class="hint">— 아무것도 안 고르면 채팅에서 자동 분류</small></span><div class="inq-tps">${INQ_TOPICS.map(([k, v]) => `<label><input type="checkbox" value="${k}" ${(n.topics || []).includes(k) ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></div>` : `<p class="err-text">상담 내용을 적으려면 먼저 supabase/universe89.sql 을 실행해 주세요.</p>`}
     <div class="f"><span>무슨 문의?</span><div class="inq-chs">${Object.entries(INQ_KIND).map(([k, v]) => `<label><input type="radio" name="isKind" value="${k}" ${(th.kind || "guest") === k ? "checked" : ""}><span>${v}</span></label>`).join("")}</div></div>
     <div class="f"><span>어느 업체 문의?</span>${spHtml(th.shop_id || "", auto ? "자동: " + inqShopNm(auto) + " (보던 화면 기준)" : "자동 (보던 화면 기준 · 지금은 모름)")}</div>
@@ -425,6 +425,7 @@ async function inqSetChat(th, first, bk, focus) {
     if (TAB === "chat" && typeof drawChat === "function") drawChat(); else crmRefresh();
   };
   d.querySelector("[data-yes]").onclick = () => doSave(false);
+  { const bl = d.querySelector("[data-bkl]"); if (bl) bl.onclick = () => { if (typeof bkLinkBox === "function") bkLinkBox(th, d.querySelector("#isCode").value.trim()); }; }
   const bkBtn = d.querySelector("[data-book]");
   if (bkBtn) bkBtn.onclick = () => inqBookGo({ d, btn: bkBtn, errBox: d.querySelector("#isBkErr"),
     collect: () => { const v = id => d.querySelector(id).value.trim(), s0 = getShop();

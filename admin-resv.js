@@ -659,6 +659,80 @@ function rvPager(g) {
 const RESV_SEL = new Set();   // 예약관리에서 고른 줄 (p:손님id = 예약 전 손님 · b:예약id)
 const OK_SUB = ["ok", "okY", "okN"];   // 예약 확정 칩의 하위 필터
 let RESV_DRAW = 0;
+/* ===== 🔗 채팅 손님과 따로 만든 예약을 예약번호로 연결 (universe186 · 관리자만) =====
+   예약의 손님을 채팅 손님으로 옮기고 문의 기록 결과를 '예약함'으로 · 예약 상태 · 날짜는 안 바꿔요 · 해제하면 원래대로 */
+const BKL_NEED = "먼저 supabase/universe186.sql 을 실행해 주세요";
+async function bkLinkBox(th, preset) {
+  if (!th || document.querySelector(".bkl-modal")) return;
+  const stName = s => (typeof ST_SHORT !== "undefined" && ST_SHORT[s]) || s || "";
+  const bkOf = code => { const c = String(code || "").trim().toUpperCase(); return c ? ([...(typeof BOOKINGS !== "undefined" ? BOOKINGS : []), ...(typeof TEST_BK !== "undefined" ? TEST_BK : [])].find(x => String(x.code || "").toUpperCase() === c) || null) : null; };
+  let guest = th.lang || "ko", cur = null, needSql = false;
+  try { const g = await sb.rpc("chat_guest_langs", { p_threads: [th.id] }); if (g && g.data && g.data[th.id]) guest = g.data[th.id]; } catch (e) {}
+  try { const r = await sb.from("booking_chat_links").select("*").eq("thread_id", th.id).eq("active", true).limit(1); if (r.error) needSql = true; else cur = (r.data || [])[0] || null; } catch (e) { needSql = true; }
+  const d = document.createElement("div"); d.className = "overlay center";
+  const lgN = l => (typeof LANG_KO !== "undefined" && LANG_KO[l]) || l;
+  const row = b => `<div class="bkl-pv"><b>${esc(b.code)}</b> · ${esc(shopName(b))} · ${esc(typeof dayKo === "function" ? dayKo(b.visit_date) : b.visit_date || "")} ${esc(b.visit_time || "")} · ${b.people || "-"}명 · <span class="chip">${esc(stName(b.status))}</span> · 안내 언어 ${esc(lgN(b.lang || "ko"))}</div>`;
+  d.innerHTML = `<div class="modal bkl-modal" style="width:min(520px,calc(100% - 32px))"><h2>🔗 예약 번호로 연결</h2>
+    <p class="hint">이 채팅 손님이 직원이 따로 만든 예약을 한 사람으로 묶어요. 예약 상태 · 날짜 · 시간은 바뀌지 않고, 해제하면 원래대로 돌아와요.<br>채팅 언어: <b>${esc(lgN(guest))}</b></p>
+    ${needSql ? `<p class="warn">${BKL_NEED}</p>` : ""}
+    <div id="blCur">${cur && bkOf((BOOKINGS.find(x => x.id === cur.booking_id) || {}).code) ? `<div class="box"><b>지금 연결된 예약</b>${row(BOOKINGS.find(x => x.id === cur.booking_id))}<button class="btn sm" data-unl>연결 해제</button></div>` : ""}</div>
+    <div class="two"><label class="f"><span>예약 번호</span><input id="blCode" maxlength="40" placeholder="UD-1230-0000" value="${esc(preset || "")}"></label><div style="align-self:end"><button class="btn" data-find>찾기</button></div></div>
+    <div id="blPv" class="hint"></div><div id="blMsg" role="status" class="hint"></div>
+    <div class="btns"><button class="btn" data-no>닫기</button><button class="btn main" data-go disabled>연결하기</button></div></div>`;
+  document.body.appendChild(d);
+  const $q = s => d.querySelector(s), pv = $q("#blPv"), msg = $q("#blMsg"), go = $q("[data-go]"); let found = null;
+  d.querySelector("[data-no]").onclick = () => d.remove();
+  const find = () => { found = bkOf($q("#blCode").value); go.disabled = !found || needSql; pv.innerHTML = found ? row(found) : ($q("#blCode").value.trim() ? "그 번호의 예약을 찾지 못했어요" : ""); };
+  $q("[data-find]").onclick = find; $q("#blCode").oninput = find; $q("#blCode").onkeydown = e => { if (e.key === "Enter") find(); };
+  if (preset) find();
+  const finish = async (r, b) => {
+    await (typeof loadCrm === "function" ? loadCrm() : 0); if (typeof INQ !== "undefined") INQ.rows = null;
+    if (typeof loadBookings === "function") { try { await loadBookings(); } catch (e) {} }
+    const diff = guest && (b.lang || "ko") !== guest && (typeof LANG_KO === "undefined" || LANG_KO[guest]);
+    msg.innerHTML = `✅ 연결했어요 · 이 예약은 이제 이 채팅 손님의 예약이에요.${diff ? `<br>예약 안내 언어는 <b>${esc(lgN(b.lang || "ko"))}</b>, 채팅은 <b>${esc(lgN(guest))}</b>예요. <button class="btn sm" data-lang>안내 언어를 ${esc(lgN(guest))}로 바꾸기</button>` : ""}`;
+    const lb = msg.querySelector("[data-lang]"); if (lb) lb.onclick = async () => { lb.disabled = true; try { await updBooking(b.id, { lang: guest }, "안내 언어"); lb.textContent = "✅ 바꿨어요"; } catch (e) { lb.disabled = false; } };
+    go.disabled = true; if (typeof crmRefresh === "function") crmRefresh();
+  };
+  const doLink = async force => {
+    go.disabled = true;
+    const r = await sb.rpc("booking_link_chat", { p_booking: found.id, p_thread: th.id, p_force: !!force });
+    if (r.error) { go.disabled = false; return dbErr(r.error, /booking_link_chat/.test(r.error.message || "") ? BKL_NEED : "연결"); }
+    const o = r.data || {};
+    if (o.conflict) {
+      go.disabled = false;
+      const why = [o.was_linked || o.other_thread ? "이미 다른 채팅 손님에 연결돼 있어요" : "", o.prev_name || o.prev_bookings || o.prev_logs ? `지금은 '${o.prev_name || "이름 없는 손님"}' 손님의 예약이에요 (그 손님의 다른 예약 ${o.prev_bookings || 0}건 · 기록 ${o.prev_logs || 0}건은 그대로 남아요)` : ""].filter(Boolean).join("<br>");
+      return confirmBox("이 예약을 이 채팅 손님으로 옮길까요?", () => doLink(true), why + "<br>옮긴 뒤에도 [연결 해제]로 되돌릴 수 있어요.", "옮기기", false);
+    }
+    if (o.already) { msg.textContent = "이미 이 채팅 손님과 연결돼 있어요"; return; }
+    toast("연결했어요"); finish(o, found);
+  };
+  go.onclick = () => { if (found) doLink(false); };
+  const un = $q("[data-unl]"); if (un) un.onclick = () => {
+    const bkx = BOOKINGS.find(x => x.id === cur.booking_id);
+    confirmBox("연결을 해제할까요?", async () => {
+      const r = await sb.rpc("booking_unlink_chat", { p_booking: cur.booking_id });
+      if (r.error) return dbErr(r.error, "연결 해제");
+      toast("연결을 해제했어요 · 원래 손님으로 돌아갔어요"); if (typeof loadBookings === "function") { try { await loadBookings(); } catch (e) {} } await (typeof loadCrm === "function" ? loadCrm() : 0); if (typeof INQ !== "undefined") INQ.rows = null; if (typeof crmRefresh === "function") crmRefresh(); d.remove();
+    }, `예약 ${esc(bkx ? bkx.code : "")} 이(가) 연결 전 손님과 채팅 · 문의 기록 상태로 돌아가요.`, "해제", false);
+  };
+}
+// 연결 없이 예약관리로 반영하려 할 때: 같은 손님이거나 연락처 없이 만든 최근 예약이 있으면 먼저 물어봐요 → 'link' | 'go' | 'no'
+async function bkDupAsk(threadId, inquiryId) {
+  let list = [];
+  try { const r = await sb.rpc("booking_dup_check", { p_thread: threadId || null, p_inquiry: inquiryId || null }); if (r && !r.error && Array.isArray(r.data)) list = r.data; } catch (e) {}
+  if (!list.length) return { a: "go" };
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "overlay center";
+    const li = list.map(x => `<li><b>${esc(x.code)}</b> · ${esc(x.shop_name || (shopById(x.shop_id) ? shopById(x.shop_id).name.ko : x.shop_id || ""))} · ${esc(x.visit_date || "날짜 없음")} ${esc(x.visit_time || "")} · ${esc((typeof ST_SHORT !== "undefined" && ST_SHORT[x.status]) || x.status)}${x.same ? ` <span class="chip">같은 손님</span>` : ` <span class="chip">연락처 없이 만든 예약</span>`}${threadId ? ` <button class="btn sm" data-lk="${esc(x.code)}">이 예약과 연결</button>` : ""}</li>`).join("");
+    d.innerHTML = `<div class="modal" style="width:min(520px,calc(100% - 32px))"><h2>⚠ 이미 있는 예약일 수 있어요</h2>
+      <p class="hint">같은 손님이거나 직원이 따로 만든 최근 예약이에요. 그대로 반영하면 같은 손님의 예약이 두 번 잡힐 수 있어요.</p><ul class="bkl-dup">${li}</ul>
+      <div class="btns"><button class="btn" data-no>취소</button><button class="btn" data-go>그래도 반영</button></div></div>`;
+    document.body.appendChild(d);
+    const end = v => { d.remove(); res(v); };
+    d.querySelector("[data-no]").onclick = () => end({ a: "no" }); d.querySelector("[data-go]").onclick = () => end({ a: "go" });
+    d.querySelectorAll("[data-lk]").forEach(b => b.onclick = () => end({ a: "link", code: b.dataset.lk }));
+  });
+}
 // 확정 전 줄에서 바로 '문의 정리' (상담 기록 · 문의 고치기 창을 그대로 써요) · 예약 상태는 안 바꿔요
 async function resvTidy(p, done) {
   const l = p.l; let ok = false;

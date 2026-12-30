@@ -500,6 +500,12 @@ function crmReflect({ threadId = null, inquiryId = null, name = "", after = null
   picks.forEach(x => x.onclick = async () => {
     picks.forEach(y => y.disabled = true);
     const st = x.dataset.st;
+    // 같은 손님의 예약이 이미 있거나 연락처 없이 만든 최근 예약이 있으면 먼저 물어봐요 (중복 예약 방지)
+    if ((st === "inquiry" || st === "booked") && typeof bkDupAsk === "function") {
+      const q = await bkDupAsk(threadId, inquiryId);
+      if (q.a === "no") { picks.forEach(y => y.disabled = false); return; }
+      if (q.a === "link" && th) { picks.forEach(y => y.disabled = false); d.remove(); return bkLinkBox(th, q.code); }
+    }
     const r = await sb.rpc("crm_reflect", { p_status: st, p_thread: threadId, p_booking: null, p_reason: null, ...(inquiryId ? { p_inquiry: inquiryId } : {}) });
     picks.forEach(y => y.disabled = false);
     if (r.error) return dbErr(r.error, /crm_reflect/.test(r.error.message || "") ? "반영 (supabase/universe96 · 97.sql 실행 필요)" : "반영");
