@@ -5,7 +5,7 @@
 - 손님은 엉클데이 사이트 채팅(한국어 · 영어 등 13개 언어 · 자동 번역)이나 카카오톡으로 상담하고, 엉클데이가 매장에 확인한 뒤 예약을 확정해요.
 - 엉클데이를 통해도 매장 가격 그대로예요. 손님이 엉클데이에 내는 추가 요금은 없고, 결제는 시술 후 매장에서 직접 해요.
 - 후기는 누구나 남길 수 있어요. 엉클데이가 확인한 뒤에 공개해요.
-- 등록 업체 1885곳 · 정보 업데이트 2026-12-29
+- 등록 업체 1885곳 · 정보 업데이트 2026-12-30
 
 ## 도시별 모아보기
 - [호치민 (Ho Chi Minh City) 256곳](https://www.uncleday.com/c/hcm/): 마사지 · 스파 · 뷰티 업체 목록과 자주 묻는 질문
@@ -2053,22 +2053,22 @@ Shop and city pages translated from Uncle Day's own data (shop names, descriptio
 - [다낭 네일 · 속눈썹 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-nail-21/): 업체 10곳 · 정보 확인 2026-12-29
 - [환전하고 들르기 좋은 다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-22/): 업체 10곳 · 정보 확인 2026-12-29
 - [다낭여행 마사지 편의 FAQ — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-guide-23/): 업체 10곳 · 정보 확인 2026-12-28
-- [다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-32/): 업체 10곳 · 정보 확인 2026-12-29
-- [관광 후 피로 풀기 좋은 다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-46/): 업체 10곳 · 정보 확인 2026-12-29
+- [다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-32/): 업체 10곳 · 정보 확인 2026-12-30
+- [관광 후 피로 풀기 좋은 다낭 스킨케어 · 피부관리 추천 — 실제 메뉴 가격 비교 (2026)](https://www.uncleday.com/blog/danang-facial-46/): 업체 10곳 · 정보 확인 2026-12-30
 - [남자 피지관리 중요성, 다낭 여행 전에 알아둘 점](https://www.uncleday.com/blog/danang-guide-47/): 업체 10곳 · 정보 확인 2026-12-28
 - [다낭 발 마사지 추천 — 가격 · 영업시간 · 위치 정리 (2026)](https://www.uncleday.com/blog/danang-foot-48/): 업체 10곳 · 정보 확인 2026-12-29
 - [다낭 한시장 근처 뷰티샵 추천 (피부 · 네일 · 헤어) — 가까운 순 · 실제 가격 정리 (2026)](https://www.uncleday.com/blog/danang-han-market-49/): 업체 10곳 · 정보 확인 2026-12-29
 - [다낭 승무원 추천샵 — NQ 스파 피부관리 가격·메뉴 총정리 (한시장 도보 11분, 2026)](https://www.uncleday.com/blog/danang-crew-nq-spa/): 업체 10곳 · 정보 확인 2026-12-28
 - [다낭 승무원 추천샵 — 티엔푹 마사지 & 스파 부항·쑥 훈증 테라피 가이드 (2026)](https://www.uncleday.com/blog/danang-crew-thien-phuc-cupping/): 업체 10곳 · 정보 확인 2026-12-28
 - [다낭 승무원 추천샵 — 바디 트루옌통 스파 시간대 할인·메뉴 가이드 (2026)](https://www.uncleday.com/blog/danang-crew-body-truyen-thong/): 업체 10곳 · 정보 확인 2026-12-28
-- [다낭 아우라 뷰티 피부관리 가격 총정리 — 엉클 인증업체 여드름·필링·제모 메뉴 (2026)](https://www.uncleday.com/blog/danang-facial-54/): 업체 10곳 · 정보 확인 2026-12-29
-- [다낭 소울 스킨 스파 가격 총정리 — 엉클 인증업체 기미·여드름 관리와 헤드스파 (2026)](https://www.uncleday.com/blog/danang-han-market-55/): 업체 10곳 · 정보 확인 2026-12-29
+- [다낭 아우라 뷰티 피부관리 가격 총정리 — 엉클 인증업체 여드름·필링·제모 메뉴 (2026)](https://www.uncleday.com/blog/danang-facial-54/): 업체 10곳 · 정보 확인 2026-12-30
+- [다낭 소울 스킨 스파 가격 총정리 — 엉클 인증업체 기미·여드름 관리와 헤드스파 (2026)](https://www.uncleday.com/blog/danang-han-market-55/): 업체 10곳 · 정보 확인 2026-12-30
 - [나트랑 엉클 인증업체 제이 스파·민안 스파 가격 비교 — 해피아워와 헤드스파 (2026)](https://www.uncleday.com/blog/nhatrang-massage-56/): 업체 10곳 · 정보 확인 2026-12-29
 - [나트랑 민안 양생샴푸 — 허브 헤드스파·마사지 15개 메뉴 실제 가격 총정리 (2026)](https://www.uncleday.com/blog/nhatrang-guide-57/): 업체 10곳 · 정보 확인 2026-12-29
-- [다낭 콜레니 뷰티 — 하이드라페이셜·피지 딥클렌징 8개 페이셜 메뉴 가격 총정리 (2026)](https://www.uncleday.com/blog/danang-facial-58/): 업체 10곳 · 정보 확인 2026-12-29
-- [나트랑 린다 스파 — 더말로지카·엑소좀·CO2 레이저 14개 스킨케어 가격 총정리 (2026)](https://www.uncleday.com/blog/nhatrang-facial-59/): 업체 10곳 · 정보 확인 2026-12-29
+- [다낭 콜레니 뷰티 — 하이드라페이셜·피지 딥클렌징 8개 페이셜 메뉴 가격 총정리 (2026)](https://www.uncleday.com/blog/danang-facial-58/): 업체 10곳 · 정보 확인 2026-12-30
+- [나트랑 린다 스파 — 더말로지카·엑소좀·CO2 레이저 14개 스킨케어 가격 총정리 (2026)](https://www.uncleday.com/blog/nhatrang-facial-59/): 업체 10곳 · 정보 확인 2026-12-30
 - [다낭 다한스파 마사지 가격 총정리 — 한국어 매니저·무료 픽업·짐 보관 되는 엉클 인증업체 (2026)](https://www.uncleday.com/blog/danang-massage-60/): 업체 10곳 · 정보 확인 2026-12-29
 - [다낭 참 스파 그랜드 가격 총정리 — 마사지 받으면 사우나 무료, 커플·가족룸 있는 엉클 인증업체 (2026)](https://www.uncleday.com/blog/danang-sauna-61/): 업체 10곳 · 정보 확인 2026-12-29
 - [하노이 라 메종 그랜드 스파 가격 총정리 — 올드쿼터 엉클 인증업체, 커플 패키지까지 (2026)](https://www.uncleday.com/blog/hanoi-massage-62/): 업체 10곳 · 정보 확인 2026-12-29
-- [다낭 순 스파 피부관리 가격 총정리 — 재예약 많은 엉클 인증업체, 화이트닝·CO2 디톡스 메뉴 (2026)](https://www.uncleday.com/blog/danang-facial-63/): 업체 10곳 · 정보 확인 2026-12-29
+- [다낭 순 스파 피부관리 가격 총정리 — 재예약 많은 엉클 인증업체, 화이트닝·CO2 디톡스 메뉴 (2026)](https://www.uncleday.com/blog/danang-facial-63/): 업체 10곳 · 정보 확인 2026-12-30
 - [다낭 한시장 쇼핑 후 마사지 어디로? 아지트 M vs 뷰스파(부산이발관) 가격·영업시간 비교 (2026)](https://www.uncleday.com/blog/danang-han-market-64/): 업체 10곳 · 정보 확인 2026-12-29
