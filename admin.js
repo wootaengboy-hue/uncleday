@@ -393,6 +393,11 @@ async function atmBadge() {
   try { const r = await sb.from("atm_reports").select("id", { count: "exact", head: true }).eq("status", "pending"); window.ATM_N = !r.error && r.count ? r.count : 0; } catch (e) { return; }
   drawCounts(); document.querySelectorAll(".rvseg-atm-n").forEach(x => { x.textContent = window.ATM_N || ""; });
 }
+// 예약 처리 담당 (universe189 · 칸이 없으면 안 보여요 · 관리자만)
+function handlerRow(b) {
+  if (IS_FIELD() || !("handler" in b) || typeof ADMINS === "undefined" || !ADMINS.length || typeof who !== "function") return "";
+  return `<label class="f" style="max-width:320px;margin-bottom:8px"><span>처리 담당 <small class="hint">예약을 처리한 직원</small></span><select id="eHandler"><option value="">미지정</option>${ADMINS.map(a => `<option value="${esc(a.email)}" ${a.email === b.handler ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select></label>`;
+}
 function drawCounts() {
   const n = BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length;
   $("cntCrm").textContent = "";
@@ -733,7 +738,7 @@ async function openBooking(id) {
         ${typeof vcLine === "function" && vcLine(b) ? `<div class="box" id="vcBox"><h3>🙋 방문 확인</h3>${vcLine(b)}</div>` : ""}
       </div>
 
-      <div class="box"><h3>예약 정보</h3>
+      <div class="box"><h3>예약 정보</h3>${handlerRow(b)}
         <div class="three">
           <label class="f"><span>업체</span><select id="eShop" data-ss>${shops.map(s => `<option value="${esc(s.id)}" ${s.id === b.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}${!shop ? `<option value="" selected>${esc(b.shop_name || "(없음)")}</option>` : ""}</select></label>
           <label class="f"><span>메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist></label>
@@ -772,6 +777,12 @@ async function openBooking(id) {
 
   const fillMenus = () => { const sid = $("eShop").value; if (isLiteShop(sid)) { hydrateShop(sid).then(fillMenus).catch(() => {}); return; } const s = shopById(sid); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; };
   fillMenus(); $("eShop").onchange = fillMenus;
+  if ($("eHandler")) $("eHandler").onchange = async e => {   // 예약 처리 담당 바로 저장 (이력 남김)
+    const sel = e.target, prev = b.handler || "";
+    const r = await sb.rpc("booking_set_handler", { p_booking: b.id, p_email: sel.value || null });
+    if (r.error || !(r.data && r.data.ok)) { sel.value = prev; dbErr(r.error || { message: "저장하지 못했어요" }, "예약 담당 바꾸기"); return; }
+    b.handler = sel.value || null; toast("예약 담당을 바꿨어요 ✅");
+  };
 
   function drawTop() {
     $("pSt").innerHTML = stBadge(b.status) + (typeof chgBadge === "function" ? chgBadge(b) : "");

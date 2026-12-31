@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe188** (다음은 universe189)
+- 마지막 번호: **universe189** (다음은 universe190)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **527**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **528**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -466,6 +466,7 @@
 335. **가상 수수료 예상 금액을 메뉴 가격으로 추정** (12/31 대표님 요청 · `admin-lsettle.js ?v=20261231e` · 화면 계산만 · DB 값 안 바꿈 · 334번 표를 바꿈): 근거 순서 기록 금액 > 0 → `list_price` → `unit_price × 인원` → 업체 메뉴판에서 메뉴 이름 일치 × 인원 → 기본 마사지 가정(60분에 가장 가까운 마사지) · 가격을 모르면 제외 · 예전에 0 으로 넣은 건은 체크 '0원으로 적힌 건은 메뉴 가격으로 추정'(기본 켜짐) · 표에 입점일 · 근거 배지 · 같은 업체 · 같은 달 입점 후 실제 수수료 열 · 시험 25개 통과
 336. **정산 기준일 = 계약일** `universe188` (12/31 대표님: 입점일이 아니라 계약일부터 돈을 받기 시작함 · 334 · 335번의 '입점일' 설명을 바꿈): 기준 = 계약 정보 `계약일`(`contract.date`) → 가장 이른 서명 계약일 → `signedAt` → 없음 · 방문일 < 계약일이면 미입점 시기('계약 전' 배지) · 새로 만들었던 `startDate` 칸은 없앰 · `universe188.sql` 은 `shop_start_date` 만 다시 만듦(universe187 뒤에 실행) · `admin.js ?v=20261231v` `admin-lsettle.js ?v=20261231f` `admin-shops.js ?v=20261231c`
 337. **업체 영업 확장 1단계: 독립 탭 · ATM 제보 이동** (12/31 대표님 '진행' · DB 변경 없음 · `admin.html` `admin.js ?v=20261231w` `admin-work.js ?v=20261231a` `admin-atm.js`): 상단 순서 포털 · 대시보드 · 채팅 · 고객 · 예약관리 · 정산 · **🤝 업체 영업(`sales`)** · 계약 · 낙서장 · 업체 · 검색어 · 후기 · 유니버스 · 업체 영업은 낙서장의 칸반을 그대로 꺼낸 것(같은 `leads` · `lead_logs` 표 · `drawWork()` 가 TAB 으로 `tab-sales` / `tab-work` 구분 · 두 탭이 같은 id 를 써서 안 보이는 쪽은 비움) · 낙서장은 할 일 보드 + 노트 · 배지는 `workTodos()` 합계 · 🏧 ATM 제보는 상단 버튼 없이 후기 탭 안 하위 칸(`rvSeg`) · 옛 주소 `#atm` 유지 · ATM 대기 숫자 `window.ATM_N` 은 후기 배지에 합침 · 현장 영업 = `FIELD_TABS` 에 `sales` · 설계 보고서의 2단계(자동 후보 · 담당자 · `bookings.handler` · 단계 6칸 대응) · 3단계(칸반 새 단계 · 상세 · 링크 · 요약)는 아직
+338. **업체 영업 2단계: 자동 후보 · 담당자 · 예약 처리 담당** `universe189` (12/31 대표님 '진행' · `admin.js ?v=20261231x` `admin-work.js ?v=20261231b` `admin-resv.js ?v=20261231w` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 후보 = 미입점(`settle_is_light`) 업체에 테스트 아닌 예약이 1건 이상이면 `leads` 에 업체당 1줄 자동 등록(`auto=true` · 단계 '후보 발굴' · 이미 그 업체 카드가 있으면 숫자만 갱신 · 문의만 있는 업체 · 계약 업체 제외) · 숫자 칸 `bk_count` `bk_people` `first_bk` `last_bk` · 담당자 = 가장 이른 문의 기록(`inquiries`) · 예약 이력(`customer_history`) 직원 → 없으면 첫 예약 처리 담당(`bookings.handler`) · `assignee_src` 가 inquiry · history · booking · manual(사람이 바꾸면 자동이 안 덮음) · 예약 담당 `handler` 는 직원이 만든 예약은 만든 사람 · 사이트 예약은 처음 확정한 사람 · 예약 상세 '처리 담당'에서 바꿈(`booking_set_handler` · 이력) · 트리거는 오류를 삼켜 예약 저장을 막지 않음 · 처음 채우기는 자동이 아님: 읽기 전용 미리보기 SQL(대화로 전달) 확인 뒤 `select public.lead_auto_backfill();` `select public.bookings_handler_backfill();` · 단계 6칸 이름 · 칸반 상세 · 링크 · 요약 · 현장 영업 서버 권한은 3단계
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
