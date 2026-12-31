@@ -1311,7 +1311,7 @@ function zeroInfo(s) {
   const post = bks.filter(b => start && b.visit_date && b.visit_date >= start);
   return { k: post.length ? "post" : "pre", n: bks.length || +s.booking_count || 0, post: post.length, bks: post };
 }
-const zeroSt = s => { const z = zeroInfo(s); return !z ? `<span class="st settled">입금 완료</span>` : z.k === "post" ? `<span class="ct-chip chk" title="입점일 이후 방문인데 금액을 안 적은 0원 줄이에요 · 실제 입금이 아니에요">⚠ 0원 · 입점 시기 금액 안 적음</span>` : `<span class="ct-chip virt" title="실제 입금이 아니라 예전에 0원으로 한꺼번에 처리한 줄이에요">예전 0원 처리 · 미입점(가상)</span>`; };
+const zeroSt = s => { const z = zeroInfo(s); return !z && preNoFee(s) ? `<span class="ct-chip virt" title="계약 전 업체라 실제 수수료는 ₫0이에요 · 아래 가상 수수료는 화면 예상이에요">미입점(가상) · 수수료 예상</span>` : !z ? `<span class="st settled">입금 완료</span>` : z.k === "post" ? `<span class="ct-chip chk" title="입점일 이후 방문인데 금액을 안 적은 0원 줄이에요 · 실제 입금이 아니에요">⚠ 0원 · 입점 시기 금액 안 적음</span>` : `<span class="ct-chip virt" title="실제 입금이 아니라 예전에 0원으로 한꺼번에 처리한 줄이에요">예전 0원 처리 · 미입점(가상)</span>`; };
 // ₫0 줄 아래 '예상' 표시 (화면 전용 · 실제 결제액 · 수수료 · DB 는 그대로 · 가상 합계에만 들어가요)
 const zx = s => {
   if (!zeroInfo(s) || typeof window.lsZeroEst !== "function") return "";
@@ -1332,11 +1332,14 @@ const voidWhy = s => {
   return canRestore(s) ? chip("chk", "되살릴 수 있어요", "버튼을 누르면 입금 완료로 되돌려요") : chip("pre", "예약이 바뀜", "예약의 결제액 · 수수료가 줄과 달라졌어요");
 };
 // 미입점(계약 전) 업체 줄의 가상 수수료 (수수료 ₫0 · 결제액 있음 · 화면 전용 · 정산 · 매출에는 안 들어가요)
+// 계약 전 업체인데 결제액만 있고 수수료는 ₫0인 입금 완료 줄 (실제 수수료가 아니라 예상으로 봐요)
+const preNoFee = s => s.status === "paid" && +s.total_paid > 0 && !+s.total_commission && typeof ctState === "function" && (ctState(s.shop_id) || {}).k === "pre";
 const zv = s => {
   if (s.status === "void" || !(+s.total_paid > 0) || +s.total_commission || typeof window.lsVirtOf !== "function" || typeof window.lsIsVirt !== "function") return "";
-  const bks = BOOKINGS.filter(b => b.settlement_id === s.id); if (!bks.length || !bks.every(b => window.lsIsVirt(b))) return "";
-  const v = window.lsVirtOf(bks); if (!v.n) return "";
-  const rt = typeof window.lsRateOf === "function" ? window.lsRateOf(bks[0]) : 0;
+  const bks = BOOKINGS.filter(b => b.settlement_id === s.id || (s.booking_id && b.id === s.booking_id)); let v, rt = typeof window.lsRateOf === "function" ? window.lsRateOf(bks[0] || { shop_id: s.shop_id }) : 0;
+  if (bks.length && bks.every(b => window.lsIsVirt(b))) { v = window.lsVirtOf(bks); if (!v.n) return ""; }
+  else if (!bks.length && preNoFee(s)) v = { virt: Math.round(+s.total_paid * rt / 100) };   // 예약이 연결 안 된 줄은 줄의 결제액으로 계산
+  else return "";
   return `<div class="zx sure" title="화면에서만 보여요 · 정산 · 매출에는 안 들어가요 · 미입점·가상 탭 숫자에 들어가요">가상 ${vnd(v.virt)}${rt ? ` · ${rt}% 가정` : ""}</div>`;
 };
 // ₫0 줄의 예상 수수료 (화면 전용 · 예상 금액 × 수수료율 · 실제 수수료 · DB 는 그대로)
