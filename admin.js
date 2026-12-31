@@ -396,7 +396,7 @@ async function atmBadge() {
 // 예약 처리 담당 (universe189 · 칸이 없으면 안 보여요 · 관리자만)
 function handlerRow(b) {
   if (IS_FIELD() || !("handler" in b) || typeof ADMINS === "undefined" || !ADMINS.length || typeof who !== "function") return "";
-  return `<label class="f" style="max-width:320px;margin-bottom:8px"><span>처리 담당 <small class="hint">예약을 처리한 직원</small></span><select id="eHandler"><option value="">미지정</option>${ADMINS.map(a => `<option value="${esc(a.email)}" ${a.email === b.handler ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select></label>`;
+  return `<label class="f"><span>처리 담당 <small class="hint">예약을 처리한 직원</small></span><select id="eHandler"><option value="">미지정</option>${ADMINS.map(a => `<option value="${esc(a.email)}" ${a.email === b.handler ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select></label>`;
 }
 function drawCounts() {
   const n = BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length;
@@ -738,10 +738,14 @@ async function openBooking(id) {
         ${typeof vcLine === "function" && vcLine(b) ? `<div class="box" id="vcBox"><h3>🙋 방문 확인</h3>${vcLine(b)}</div>` : ""}
       </div>
 
-      <div class="box"><h3>예약 정보</h3>${handlerRow(b)}
+      <div class="box"><h3>예약 정보</h3>
+        <div class="three" style="align-items:start">
+          ${handlerRow(b)}
+          <label class="f" id="eMenuTypedL"><span>예약 때 입력한 메뉴 <small class="hint">고객 기록에서 온 글 · 직접 고칠 수 있어요</small></span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist></label>
+        </div>
         <div class="three" style="align-items:start">
           <label class="f"><span>업체</span><select id="eShop" data-ss>${shops.map(s => `<option value="${esc(s.id)}" ${s.id === b.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}${!shop ? `<option value="" selected>${esc(b.shop_name || "(없음)")}</option>` : ""}</select></label>
-          <label class="f"><span>메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist><select id="eMenuPick" aria-label="메뉴 목록에서 고르기" style="margin-top:6px"></select><small id="eMenuHint" class="hint" style="display:block;margin-top:4px"></small></label>
+          <label class="f" id="eMenuPickL"><span>사이트 메뉴에서 고르기 <small class="hint">고르면 위 메뉴 · 시간 · 금액이 바뀌어요</small></span><select id="eMenuPick" aria-label="사이트 메뉴 목록에서 고르기"></select><small id="eMenuHint" class="hint" style="display:block;margin-top:4px"></small></label>
           <label class="f"><span>인원</span><input id="ePeople" type="number" min="1" max="30" value="${b.people}"></label>
         </div>
         <div id="eItems"></div>
@@ -997,7 +1001,7 @@ async function openBooking(id) {
     // 업체 메뉴판은 그 업체를 열 때 받아요(가벼운 불러오기) — 아직이면 받은 뒤 한 번 더 그려요 ([＋ 메뉴 추가]가 눌리게)
     if (sid0 && typeof isLiteShop === "function" && isLiteShop(sid0)) hydrateShop(sid0).then(() => { if ($("eShop") && $("eShop").value === sid0) eiDraw(); }).catch(() => {});
     const s = shopById(sid0), mm = s ? s.menu || [] : [];
-    $("eMenu").closest("label").hidden = !!EI; $("ePeople").disabled = !!EI;
+    $("eMenuTypedL").hidden = $("eMenuPickL").hidden = !!EI; $("ePeople").disabled = !!EI;
     if (!EI) { w.innerHTML = mm.length && b.status !== "settled" ? `<button type="button" class="btn sm" id="eiOn">👥 사람마다 다른 메뉴로 바꾸기</button>` : ""; if (w.firstChild) $("eiOn").onclick = () => { const r = BKI.rows(b)[0], m0 = ((shopById($("eShop").value) || {}).menu || []).find(y => y.name.ko === r.name); EI = [{ name: r.name, names: m0 ? m0.name : null, min: r.min, price: r.price, qty: Math.max(1, +$("ePeople").value || r.qty) }]; eiDraw(); }; return; }
     const tot = EI.reduce((a, x) => a + x.qty, 0); $("ePeople").value = tot;
     const sameM = (y, x) => y.name.ko === x.name && (+y.min || 0) === (+x.min || 0) && (y.price || null) === (x.price || null);
