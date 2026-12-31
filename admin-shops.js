@@ -1065,7 +1065,7 @@ const COLS = [
   ["rating", "평점"], ["reviews", "후기수"], ["menu", "메뉴"], ["review", "확인필요(;로 구분)"],
   ["feat.pickup", "픽업·송영(Y/N)"], ["feat.card", "카드결제(Y/N)"], ["feat.couple", "커플룸(Y/N)"], ["feat.shower", "샤워(Y/N)"], ["feat.kids", "어린이(Y/N)"], ["feat.pregnant", "임산부(Y/N)"],
   // 🔒 업체 연락처 — 계약 정보(shop_private)에만 저장돼요. 손님 화면 · 업체 공개 정보에는 절대 안 들어가요
-  ["ct.person", "담당자(관리자만)"], ["ct.phone", "전화·왓츠앱(관리자만)"], ["ct.zalo", "잘로(관리자만)"], ["ct.kakao", "카톡·기타메신저(관리자만)"], ["ct.instagram", "인스타그램(관리자만)"], ["ct.tiktok", "틱톡(관리자만)"], ["ct.whatsapp", "왓츠앱(관리자만)"], ["ct.line", "라인(관리자만)"], ["ct.wechat", "위챗(관리자만)"], ["ct.facebook", "페이스북(관리자만)"], ["ct.web", "홈페이지(관리자만)"], ["ct.kakao_id", "카톡아이디(관리자만)"], ["ct.email", "이메일(관리자만)"]
+  ["ct.date", "입점일 YYYY-MM-DD(관리자만)"], ["ct.person", "담당자(관리자만)"], ["ct.phone", "전화·왓츠앱(관리자만)"], ["ct.zalo", "잘로(관리자만)"], ["ct.kakao", "카톡·기타메신저(관리자만)"], ["ct.instagram", "인스타그램(관리자만)"], ["ct.tiktok", "틱톡(관리자만)"], ["ct.whatsapp", "왓츠앱(관리자만)"], ["ct.line", "라인(관리자만)"], ["ct.wechat", "위챗(관리자만)"], ["ct.facebook", "페이스북(관리자만)"], ["ct.web", "홈페이지(관리자만)"], ["ct.kakao_id", "카톡아이디(관리자만)"], ["ct.email", "이메일(관리자만)"]
 ];
 const isCt = k => /^ct\./.test(k);
 const CT_KEYS = ["kakao", "kakao_id", "whatsapp", "zalo", "line", "wechat", "instagram", "tiktok", "facebook", "web"];   // 열기 버튼이 만들어지는 연락 칸
@@ -1097,7 +1097,7 @@ function rowVals(s) {
     case "review": return (s.review || []).join(" ; ");
     case "feat.pickup": case "feat.card": case "feat.couple": case "feat.shower": case "feat.kids": case "feat.pregnant": { const v = (s.feat || {})[k.slice(5)]; return v === true ? "Y" : v === false ? "N" : ""; }
     case "menu": return (s.menu || []).map(menuCell).join(" ; ");
-    case "ct.person": case "ct.phone": case "ct.zalo": case "ct.kakao": case "ct.instagram": case "ct.tiktok": case "ct.whatsapp": case "ct.line": case "ct.wechat": case "ct.facebook": case "ct.web": case "ct.kakao_id": case "ct.email":
+    case "ct.date": case "ct.person": case "ct.phone": case "ct.zalo": case "ct.kakao": case "ct.instagram": case "ct.tiktok": case "ct.whatsapp": case "ct.line": case "ct.wechat": case "ct.facebook": case "ct.web": case "ct.kakao_id": case "ct.email":
       return ctOK() ? String((((PRIV[s.id] || {}).contract) || {})[k.slice(3)] || "") : "";
     default: { const [a, b] = k.split("."); const v = b ? (s[a] || {})[b] : s[a]; return v == null ? "" : String(v); }
   } })()]));
@@ -1199,7 +1199,7 @@ async function importCSV(file) {
   const seen = new Set();
   rows.slice(1).forEach((r, i) => {
     const line = i + 2, obj = {}; keys.forEach((k, j) => { if (k && (!isCt(k) || ctOK())) obj[k] = (r[j] ?? "").replace(/\r/g, ""); });
-    const ctOf = o => Object.fromEntries(Object.keys(o).filter(isCt).map(k => [k.slice(3), String(o[k]).trim() === "-" ? "" : String(o[k]).trim()]));
+    const ctOf = o => Object.fromEntries(Object.keys(o).filter(isCt).map(k => [k.slice(3), String(o[k]).trim() === "-" ? "" : String(o[k]).trim()]).filter(([k, v]) => { if (k === "date" && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) { errs.push(`${line}번째 줄: 입점일 "${v}" 은(는) YYYY-MM-DD 모양이어야 해요 (예: 2026-12-20) — 이 칸은 건너뛰어요.`); return false; } return true; }));
     let act = String(obj.action || "").trim().toUpperCase().slice(0, 1);
     const id = slug(obj.id || ""), orig = id && shops.find(x => x.id === id);
     if (!hasAction) act = orig ? "U" : "C";   // 예전 양식
