@@ -43,7 +43,7 @@
     const pre = bks.filter(b => (b.status === "visited" || b.status === "settled") && (typeof preStart !== "function" || preStart(b)));
     if (!pre.length) return "";
     const rate = l.rate != null && l.rate !== "" ? +l.rate : null, v = window.lsVirtOf(pre, rate);
-    return `<div class="vr-box" style="margin-top:10px"><b>📊 계약했다면 벌었을 수수료 <span class="vr-tag">가상(분석용)</span></b>
+    return `<div class="vr-box"><b>📊 계약했다면 벌었을 수수료 <span class="vr-tag">가상(분석용)</span></b>
       <div class="vr-sum"><b>${num(v.virt)}₫</b><span>${v.n}건 · 예상 결제 ${num(v.amt)}₫ · 수수료율 ${rate != null ? rate + "% (이 카드)" : "예약 · 업체 · 기본 순서"}${v.unk ? ` · 금액을 못 구한 ${v.unk}건 제외` : ""}</span></div>
       <small class="hint">실제 정산 · 매출에는 안 섞이는 참고 숫자예요.</small></div>`;
   }
@@ -55,24 +55,24 @@
     const bks = bkOf(l.shop_id), s = summary(l, bks), adm = isAdmin();
     const stName = typeof ST_SHORT !== "undefined" ? ST_SHORT : {};
     const est = b => { try { const e = window.lsEstAmt && window.lsEstAmt(b); return e && e.amt != null ? num(e.amt) + "₫" : "-"; } catch (x) { return "-"; } };
-    const list = adm && bks.length ? `<details><summary>예약 ${bks.length}건 보기</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>방문일</th><th>인원</th><th>메뉴</th><th>상태</th><th>예상 금액</th></tr></thead><tbody>${bks.slice().sort((a, b) => (b.visit_date || "").localeCompare(a.visit_date || "")).map(b => `<tr><td>${esc(b.visit_date || "")}</td><td>${+b.people || "-"}</td><td>${esc(b.menu_name || "-")}</td><td>${esc(stName[b.status] || b.status)}</td><td>${est(b)}</td></tr>`).join("")}</tbody></table></div></details>` : "";
-    box.innerHTML = `<h3>🗂 영업 자료 <small>${adm ? "관리자 · 영업" : "영업"}</small></h3>
-      <div class="sl-sum"><b>📅 예약 ${s.n}건 · ${s.p}명</b>${s.first ? `<span class="hint"> · ${esc(s.first)}${s.last && s.last !== s.first ? " ~ " + esc(s.last) : ""}</span>` : ""}${!l.shop_id ? `<div class="hint">사이트 업체와 연결되면 예약이 보여요</div>` : ""}</div>${list}
-      ${adm && l.shop_id && window.salesCt && window.salesCt(l.shop_id) ? (c => `<div class="sl-ct" style="margin-top:6px"><b>✍️ 전자서명 계약</b> ${{ signed: "서명 완료", opened: "업체가 열었지만 서명 전", sent: "링크 보냄 (서명 전)", expired: "링크 만료" }[c.s]}${c.at ? " · " + esc(String(c.at).slice(0, 10)) : ""}${c.s === "signed" && l.stage !== "live" ? ` <small class="hint">· 서명되면 카드가 입점으로 옮겨져요 (이 카드는 서명 전에 이미 있던 거라면 직접 옮겨 주세요)</small>` : ""}</div>`)(window.salesCt(l.shop_id)) : ""}
-      <div id="slInq"></div>
-      <div class="sl-links"><b>🔗 소개 자료 링크</b>${LINKS.map(([n, u], i) => `<div class="btn-row" style="align-items:center"><span style="flex:1;min-width:140px">${n}</span><a class="btn sm" href="${u}" target="_blank" rel="noopener noreferrer">열기</a><button class="btn sm" data-slc="${i}">복사</button></div>`).join("")}</div>
-      <div class="sl-pitch" style="margin-top:10px"><b>✉️ 업체에 보낼 요약 문구</b> <small class="hint">숫자만 · 손님 이름 · 연락처 없음</small>
-        <div class="btn-row"><select id="slLang" data-ss style="padding:7px;border:1px solid var(--line);border-radius:9px"><option value="vi">베트남어</option><option value="en">영어</option><option value="ko">한국어</option></select><button class="btn sm" id="slCopy">📋 문구 복사</button></div>
-        <textarea id="slTxt" rows="3" readonly style="width:100%;font-size:14px"></textarea></div>
-      ${virtHtml(l, bks)}
-      <div id="slCt" style="margin-top:10px"></div>`;
+    const rng = s.first ? `${esc(s.first)}${s.last && s.last !== s.first ? " ~ " + esc(s.last) : ""}` : "";
+    const list = adm && bks.length ? `<details class="sl-det"><summary>예약 ${bks.length}건 보기</summary><div class="sl-tw"><table class="sl-tbl"><thead><tr><th>방문일</th><th>인원</th><th>메뉴</th><th>상태</th><th>예상 금액</th></tr></thead><tbody>${bks.slice().sort((a, b) => (b.visit_date || "").localeCompare(a.visit_date || "")).map(b => `<tr><td>${esc(b.visit_date || "")}</td><td>${+b.people || "-"}명</td><td>${esc(b.menu_name || "-")}</td><td><span class="sl-pill">${esc(stName[b.status] || b.status)}</span></td><td class="r">${est(b)}</td></tr>`).join("")}</tbody></table></div></details>` : "";
+    const ctLine = adm && l.shop_id && window.salesCt && window.salesCt(l.shop_id) ? (c => `<div class="sl-ct"><b>✍️ 전자서명 계약</b><span class="sl-pill ${c.s === "signed" ? "ok" : c.s === "expired" ? "bad" : ""}">${{ signed: "서명 완료", opened: "업체가 열었지만 서명 전", sent: "링크 보냄 (서명 전)", expired: "링크 만료" }[c.s]}</span>${c.at ? `<span class="sl-mut">${esc(String(c.at).slice(0, 10))}</span>` : ""}${c.s === "signed" && l.stage !== "live" ? `<small class="hint">서명되면 카드가 입점으로 옮겨져요 · 이 카드는 서명 전에 이미 있던 거라면 직접 옮겨 주세요</small>` : ""}</div>`)(window.salesCt(l.shop_id)) : "";
+    box.innerHTML = `<div class="sl-head"><h3>🗂 영업 자료</h3><span class="sl-badge">${adm ? "관리자 · 영업" : "영업"}</span></div>
+      <div class="sl-card sl-top"><div class="sl-sum"><b>📅 예약 ${s.n}건 · ${s.p}명</b>${rng ? `<span class="sl-range">${rng}</span>` : ""}</div>${!l.shop_id ? `<div class="hint">사이트 업체와 연결되면 예약이 보여요</div>` : ""}${list}${ctLine}<div id="slInq"></div></div>
+      <div class="sl-card"><h4>🔗 소개 자료 링크</h4>${LINKS.map(([n, u], i) => `<div class="sl-link"><span class="sl-ic">${esc(n.split(" ")[0])}</span><span class="sl-ln">${esc(n.slice(n.indexOf(" ") + 1))}</span><a class="btn sm" href="${u}" target="_blank" rel="noopener noreferrer">열기</a><button class="btn sm" data-slc="${i}">복사</button></div>`).join("")}</div>
+      <div class="sl-card"><h4>✉️ 업체에 보낼 요약 문구 <small>숫자만 · 손님 이름 · 연락처 없음</small></h4>
+        <div class="sl-pr"><select id="slLang" data-ss><option value="vi">베트남어</option><option value="en">영어</option><option value="ko">한국어</option></select><button class="btn sm main" id="slCopy">📋 문구 복사</button></div>
+        <textarea id="slTxt" rows="4" readonly></textarea></div>
+      ${virtHtml(l, bks) ? `<div class="sl-card">${virtHtml(l, bks)}</div>` : ""}
+      <div id="slCt" class="sl-ctc"></div>`;
     const fill = () => { box.querySelector("#slTxt").value = pitch(box.querySelector("#slLang").value, l.name, s); };
     fill(); box.querySelector("#slLang").onchange = fill;
     box.querySelector("#slCopy").onclick = () => copy(box.querySelector("#slTxt").value, "문구를 복사했어요");
     box.querySelectorAll("[data-slc]").forEach(b => b.onclick = () => copy(LINKS[+b.dataset.slc][1], "링크를 복사했어요"));
     if (adm && l.shop_id) {
       const [ir, ch] = await Promise.all([inqRows(l.shop_id), contactHtml(l.shop_id)]); if (my !== SEQ) return;
-      if (ir) box.querySelector("#slInq").innerHTML = `<details style="margin-top:8px"><summary>💬 문의 이력 ${ir.length}건</summary><ul class="tl">${ir.map(x => `<li><b>${esc(String(x.created_at || "").slice(0, 10))}</b> ${esc(x.result || "")}${Array.isArray(x.topics) && x.topics.length ? " · " + esc(x.topics.join(", ")) : ""}</li>`).join("") || "<li>-</li>"}</ul></details>`;
+      if (ir) box.querySelector("#slInq").innerHTML = `<details class="sl-det"><summary>💬 문의 이력 ${ir.length}건</summary><ul class="sl-tl">${ir.map(x => `<li><b>${esc(String(x.created_at || "").slice(0, 10))}</b><span>${esc(x.result || "")}${Array.isArray(x.topics) && x.topics.length ? " · " + esc(x.topics.join(", ")) : ""}</span></li>`).join("") || "<li>-</li>"}</ul></details>`;
       box.querySelector("#slCt").innerHTML = ch;
     }
   }
