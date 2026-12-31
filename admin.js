@@ -1321,6 +1321,24 @@ const zx = s => {
     : e.kind === "assume" ? `<div class="zx assume" title="화면에서만 보여요 · 정산 · 매출에는 안 들어가요">가정 ${vnd(e.amt)} · ${esc(e.src)}</div>`
     : `<div class="zx none">금액 없음</div>`;
 };
+// 취소됨 줄 옆 설명 (화면 전용) · 되살릴 수 있는지와 같은 기준
+const voidWhy = s => {
+  if (s.status !== "void" || s.kind !== "each") return "";
+  const chip = (cls, tx, tt) => `<br><span class="ct-chip ${cls}" title="${esc(tt)}">${tx}</span>`;
+  if (/0원 처리 정정/.test(s.memo || "")) return chip("virt", "금액 확정으로 정정됨", "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요");
+  const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return chip("pre", "예약 확인 불가", "예약이 화면에 불러와지지 않았어요");
+  if (SETTLES.some(x => x.id !== s.id && x.booking_id === s.booking_id && x.status !== "void") || (b.settlement_id && b.settlement_id !== s.id)) return chip("ok", "✅ 이미 반영됨", "같은 예약이 다른 정산 줄로 이미 반영돼 있어요");
+  if (b.status === "cancelled") return chip("pre", "예약 취소됨", "예약 자체가 취소돼서 정산할 것이 없어요");
+  return canRestore(s) ? chip("chk", "되살릴 수 있어요", "버튼을 누르면 입금 완료로 되돌려요") : chip("pre", "예약이 바뀜", "예약의 결제액 · 수수료가 줄과 달라졌어요");
+};
+// 미입점(계약 전) 업체 줄의 가상 수수료 (수수료 ₫0 · 결제액 있음 · 화면 전용 · 정산 · 매출에는 안 들어가요)
+const zv = s => {
+  if (s.status === "void" || !(+s.total_paid > 0) || +s.total_commission || typeof window.lsVirtOf !== "function" || typeof window.lsIsVirt !== "function") return "";
+  const bks = BOOKINGS.filter(b => b.settlement_id === s.id); if (!bks.length || !bks.every(b => window.lsIsVirt(b))) return "";
+  const v = window.lsVirtOf(bks); if (!v.n) return "";
+  const rt = typeof window.lsRateOf === "function" ? window.lsRateOf(bks[0]) : 0;
+  return `<div class="zx sure" title="화면에서만 보여요 · 정산 · 매출에는 안 들어가요 · 미입점·가상 탭 숫자에 들어가요">가상 ${vnd(v.virt)}${rt ? ` · ${rt}% 가정` : ""}</div>`;
+};
 const code4 = b => String(b.code || "").slice(-4);
 const bkInfo = s => { if (s.kind !== "each") return ""; const b = BOOKINGS.find(x => x.settlement_id === s.id); return b ? `<br><span class="hint zbk" data-zbk="${b.id}" role="link" tabindex="0" title="예약 상세 열기">${esc(b.visit_date || "")} · ${esc(b.customer_name || "-")} · ${+b.people || 1}명 · ${esc(b.menu_name || "-")} · #${esc(code4(b))}</span>` : ""; };
 // 취소된 건별 줄을 되살릴 수 있나 (서버 settle_one_restore 와 같은 조건 · 예약을 못 찾으면 확인할 수 없으니 버튼을 숨김)
@@ -1387,8 +1405,8 @@ function drawSettle() {
     <h2 class="sec">정산서 <small>만든 순서</small></h2>
     ${SETTLES.length ? `<div class="tscroll"><table class="t"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
       ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
-        <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b></td>
-        <td>${s.status === "paid" ? `${zeroSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>` : `<span class="st requested">입금 대기</span>`}</td>
+        <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b>${zv(s)}</td>
+        <td>${s.status === "paid" ? `${zeroSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>${voidWhy(s)}` : `<span class="st requested">입금 대기</span>`}</td>
         <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (canRestore(s) ? `<button class="btn sm" data-erest="${s.id}">${Number(s.total_paid) || Number(s.total_commission) ? "↩ 입금 완료로 되살리기" : "↩ 0원 줄 되살리기"}</button>` : "")}</td></tr>`).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">아직 만든 정산서가 없어요.</div></div>`}
     <p class="hint" style="margin:14px 0 40px">순서: 방문 완료(금액 입력) → 월말에 <b>정산서 만들기</b> → 업체에 정산서 보내기 → 수수료가 들어오면 <b>입금 확인</b>. 정산서에 들어간 예약은 금액을 바꿀 수 없어요.</p>`;

@@ -292,7 +292,7 @@
   window.lsEstAmt = estAmt; window.lsLoadRate = loadRate;
   // 영업 카드용: 예약 묶음의 가상 수수료 (rate 를 주면 그 %로, 없으면 예약 → 업체 → 기본 순서)
   window.lsVirtOf = (bks, rate) => { let n = 0, nA = 0, amt = 0, virt = 0, sure = 0, unk = 0; (bks || []).forEach(b => { const e = estAmt(b); if (e.amt == null) { unk++; return; } const v = Math.round(e.amt * (rate != null ? rate : rateFor(b)) / 100); n++; amt += e.amt; virt += v; if (e.kind === "assume") nA++; else sure += v; }); return { n, nA, amt, virt, sure, unk }; };
-  window.lsIsVirt = isVirt; window.lsSM = SM;
+  window.lsIsVirt = isVirt; window.lsRateOf = rateFor; window.lsSM = SM;
   // 정산서 줄(예약 1건 이상)의 예상 금액 — 화면 표시용 (정산서 목록의 ₫0 줄 아래)
   window.lsZeroEst = st => { const bks = BOOKINGS.filter(b => b.settlement_id === st.id); if (!bks.length) return null;
     let amt = 0, kind = "sure", cur = false, src = ""; const es = bks.map(estAmt);
