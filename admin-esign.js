@@ -285,6 +285,7 @@ async function esLinkShow(o) {
     <label class="f"><span>안내 문구 언어</span><select id="esLg"><option value="vi">베트남어</option><option value="ko">한국어</option><option value="en">영어</option></select></label>
     <textarea class="es-msg" id="esM"></textarea>
     <div class="es-acts" style="margin-top:8px"><button class="btn main" id="esCM">📋 문구 복사 (링크 포함)</button><button class="btn" id="esZ">💬 잘로 열기</button><button class="btn" id="esW">🟢 왓츠앱 열기</button></div>
+    <div class="es-box" style="margin-top:10px"><label class="f"><span>✉️ 이메일로 보내기 (최대 3명 · 쉼표로 구분)</span><input id="esMl" type="text" inputmode="email" autocomplete="off" placeholder="name@example.com"></label><div class="es-acts" style="margin-top:6px"><button class="btn main" id="esMs">✉️ 이메일 보내기</button><span class="es-note" id="esMst">위 문구와 링크가 그대로 가요 · 누를 때만 보내요</span></div></div>
     <p class="es-note">잘로는 문구를 복사해 대화창을 열어요 (붙여넣기만 하면 돼요). 왓츠앱은 문구가 채워진 채로 열려요. 업체 연락처는 업체 정보의 계약 칸에 있는 것을 써요.</p>
     <div class="btns"><button class="btn main" data-no>닫기</button></div></div>`;
   document.body.appendChild(d);
@@ -297,6 +298,23 @@ async function esLinkShow(o) {
   d.querySelector("#esCM").onclick = () => copy(ta.value, "문구를 복사했어요 📋");
   d.querySelector("#esZ").onclick = () => { const u = esZalo(c.zalo); if (!u) { toast("잘로 번호가 없어요 · 업체 정보의 계약 칸에 적어 주세요"); return; } copy(ta.value, "문구를 복사했어요 📋 잘로 대화창에 붙여넣기만 하세요"); open(u); };
   d.querySelector("#esW").onclick = () => { const n = String(c.phone || "").replace(/[^\d]/g, ""); if (!n) { toast("왓츠앱 번호(전화)가 없어요 · 업체 정보의 계약 칸에 적어 주세요"); return; } open(`https://wa.me/${n}?text=${encodeURIComponent(ta.value)}`); };
+  const ml = d.querySelector("#esMl"), ms = d.querySelector("#esMs"), mst = d.querySelector("#esMst");
+  ml.value = String(c.email || "").split(/[,;\s]+/).filter(x => /@/.test(x)).slice(0, 3).join(", ");   // 계약 칸의 이메일 (화면에서만 읽어요)
+  ms.onclick = async () => {
+    const to = ml.value.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+    if (!to.length || to.length > 3 || to.some(x => !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(x))) { toast("받는 이메일을 확인해 주세요 (최대 3명)"); return; }
+    if (!confirm(`${to.length}명에게 이메일로 보낼까요?\n(${to.map(x => x.replace(/^(.).*(@.*)$/, "$1***$2")).join(", ")})`)) return;
+    ms.disabled = true; ms.textContent = "보내는 중…";
+    try {
+      const r = await sb.functions.invoke("contract-mail", { body: { to, lang: lg.value, name, text: ta.value, link, review: !!o.review } });
+      const j = r.data || {};
+      if (r.error || j.error) throw new Error(j.error || "함수를 못 불렀어요 · contract-mail 배포를 확인해 주세요");
+      if (j.dry) { mst.textContent = "메일 키가 아직 없어서 보내지 않았어요 (Supabase 비밀값 확인)"; toast("메일 설정이 없어서 보내지 않았어요"); }
+      else if (j.sent) { mst.textContent = `✅ ${j.sent}명에게 보냈어요${j.failed ? ` · ${j.failed}명 실패` : ""}`; toast("이메일을 보냈어요 ✉️"); }
+      else throw new Error("보내지 못했어요");
+    } catch (e) { mst.textContent = "⚠ " + (e.message || e); toast("이메일을 보내지 못했어요"); }
+    ms.disabled = false; ms.textContent = "✉️ 이메일 다시 보내기";
+  };
   d.querySelector("[data-no]").onclick = () => { d.remove(); if (typeof TAB !== "undefined" && TAB === "esign") drawEsign(); };
 }
 // 계약서 창에서 보여 줄 상태 한 줄 (이 업체의 가장 최근 전자서명 계약)
