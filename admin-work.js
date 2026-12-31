@@ -3,6 +3,16 @@ let TASKS = [], LEADS = [], ADMINS = [], CMT_N = {}, NOTES = null;
 const TASK_COLS = [["todo", "할 일"], ["doing", "진행 중"], ["done", "완료"]];
 const LEAD_COLS = [["found", "예약 확정", "예약이 확정된 업체"], ["contacted", "첫 컨택", "처음 연락함"], ["meeting", "서비스 설명", "소개·시뮬레이션 안내"],
   ["positive", "긍정", "관심 있다고 답함"], ["negotiating", "계약 진행", "수수료·계약 조율"], ["live", "입점", "사이트에 공개됨"], ["hold", "보류·거절", "나중에 다시"]];
+let CT_ST = {};     // shop_id → 전자서명 계약 상태 (관리자만 · 테스트 제외 · 가장 앞선 단계)
+window.salesCt = id => CT_ST[id] || null;
+function ctChip(shop) {
+  const c = CT_ST[shop]; if (!c) return "";
+  const d = x => x ? " " + String(x).slice(5, 10).replace("-", "/") : "";
+  return c.s === "signed" ? `<span class="chip" style="background:#d3f0dd;color:#116241" title="전자서명 계약 완료">✍️ 계약 서명${d(c.at)}</span>`
+    : c.s === "opened" ? `<span class="chip" style="background:#fdf0c8;color:#9a6700" title="업체가 계약서를 열었지만 아직 서명 전이에요">👀 계약서 열람</span>`
+    : c.s === "sent" ? `<span class="chip" title="계약서 링크를 보냈어요">📨 계약서 보냄${d(c.at)}</span>`
+    : `<span class="chip" title="계약서 링크가 만료됐어요 · 관리자 → 계약에서 다시 만들 수 있어요">⌛ 계약서 만료</span>`;
+}
 let LAST_CT = {};   // lead_id → 마지막 연락 기록 날짜 (통화·메시지·방문·메모)
 const PRI = [["0", "낮음"], ["1", "보통"], ["2", "높음"]];
 const LOGK = { call: "📞 통화", msg: "💬 메시지", visit: "🚶 방문", memo: "📝 메모" };
@@ -20,6 +30,18 @@ async function loadWork() {
     const lg = await fetchAll(() => sb.from("lead_logs").select("lead_id,at,kind").in("kind", ["call", "msg", "visit", "memo"]).order("at", { ascending: false }).order("id"));
     LAST_CT = {}; (lg.error ? [] : lg.data).forEach(x => { if (!LAST_CT[x.lead_id]) LAST_CT[x.lead_id] = x.at; });
   } catch (e) { LAST_CT = {}; }
+  CT_ST = {};
+  if (!(typeof IS_FIELD === "function" && IS_FIELD())) {   // 계약서 표는 관리자만 읽어요 (현장 영업은 요청도 안 보냄)
+    try {
+      const cr = await fetchAll(() => sb.from("contracts").select("shop_id,status,sent_at,expires_at,signed_at,is_test").eq("is_test", false).in("status", ["sent", "opened", "signed", "expired"]).order("created_at", { ascending: false }).order("id"));
+      const rank = { signed: 4, opened: 3, sent: 2, expired: 1 }, now = Date.now();
+      (cr.error ? [] : cr.data).forEach(c => {
+        const exp = (c.status === "sent" || c.status === "opened") && c.expires_at && new Date(c.expires_at).getTime() < now;
+        const s = exp ? "expired" : c.status, at = s === "signed" ? c.signed_at : c.sent_at;
+        if (!CT_ST[c.shop_id] || rank[s] > rank[CT_ST[c.shop_id].s]) CT_ST[c.shop_id] = { s, at };
+      });
+    } catch (e) { CT_ST = {}; }
+  }
   const c = await fetchAll(() => sb.from("comments").select("target_id").order("id"));
   CMT_N = {}; (c.error ? [] : c.data).forEach(x => CMT_N[x.target_id] = (CMT_N[x.target_id] || 0) + 1);
   return !t.error && !l.error;
@@ -291,7 +313,7 @@ function drawLeads() {
             <div class="kt">${esc(l.name)}</div>
             <div class="km">${esc([cityName(l.city), l.cat ? catName(l.cat) : ""].filter(x => x && x !== "-").join(" · "))}</div>
             ${l.next_action || l.next_date ? `<div class="km next">➡ ${esc(l.next_action || "다음 연락")} ${l.next_date ? `<b class="${late ? "lt" : ""}">${dayKo(l.next_date)}</b>` : ""}</div>` : ""}
-            <div class="kchips"><span class="chip">👤 ${esc(who(l.assignee))}</span>${l.assignee && l.assignee_src && l.assignee_src !== "manual" ? `<span class="chip" title="가장 먼저 기록을 남긴 직원으로 자동 지정됐어요 (바꿀 수 있어요)">${{ inquiry: "문의 기록", history: "예약 이력", booking: "첫 예약 처리" }[l.assignee_src] || "자동"}</span>` : ""}${l.bk_count ? `<span class="chip" title="엉클데이를 거쳐 확정된 예약 (확정 · 방문 완료 · 정산 · 테스트 제외)">📅 예약 ${+l.bk_count}건 · ${+l.bk_people || 0}명${l.last_bk ? " · 마지막 " + dayKo(l.last_bk) : ""}</span>` : ""}${l.auto ? `<span class="chip" title="미입점 업체의 예약이 확정돼 자동으로 등록됐어요">자동 등록</span>` : ""}${LAST_CT[l.id] ? `<span class="chip" title="마지막으로 연락 기록을 남긴 날">📞 마지막 컨택 ${dayKo(new Date(new Date(LAST_CT[l.id]).getTime() + 7 * 36e5).toISOString().slice(0, 10))}</span>` : ""}${l.rate ? `<span class="chip rate-chip">💯 ${+l.rate}%</span>` : ""}${l.shop_id ? `<span class="chip">🏪 등록됨</span>` : ""}${open ? `<span class="chip">✅ ${open}</span>` : ""}${CMT_N[l.id] ? `<span class="chip">💬 ${CMT_N[l.id]}</span>` : ""}</div></div>`;
+            <div class="kchips"><span class="chip">👤 ${esc(who(l.assignee))}</span>${l.assignee && l.assignee_src && l.assignee_src !== "manual" ? `<span class="chip" title="가장 먼저 기록을 남긴 직원으로 자동 지정됐어요 (바꿀 수 있어요)">${{ inquiry: "문의 기록", history: "예약 이력", booking: "첫 예약 처리" }[l.assignee_src] || "자동"}</span>` : ""}${l.bk_count ? `<span class="chip" title="엉클데이를 거쳐 확정된 예약 (확정 · 방문 완료 · 정산 · 테스트 제외)">📅 예약 ${+l.bk_count}건 · ${+l.bk_people || 0}명${l.last_bk ? " · 마지막 " + dayKo(l.last_bk) : ""}</span>` : ""}${l.auto ? `<span class="chip" title="미입점 업체의 예약이 확정돼 자동으로 등록됐어요">자동 등록</span>` : ""}${l.shop_id ? ctChip(l.shop_id) : ""}${LAST_CT[l.id] ? `<span class="chip" title="마지막으로 연락 기록을 남긴 날">📞 마지막 컨택 ${dayKo(new Date(new Date(LAST_CT[l.id]).getTime() + 7 * 36e5).toISOString().slice(0, 10))}</span>` : ""}${l.rate ? `<span class="chip rate-chip">💯 ${+l.rate}%</span>` : ""}${l.shop_id ? `<span class="chip">🏪 등록됨</span>` : ""}${open ? `<span class="chip">✅ ${open}</span>` : ""}${CMT_N[l.id] ? `<span class="chip">💬 ${CMT_N[l.id]}</span>` : ""}</div></div>`;
         }).join("") || `<div class="kempty">-</div>`}</div></div>`;
     }).join("");
   if ($("leadSeed")) $("leadSeed").onclick = async () => {
