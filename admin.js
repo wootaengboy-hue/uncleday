@@ -1334,7 +1334,7 @@ const voidWhy = s => {
   if (s.status !== "void" || s.kind !== "each") return "";
   const chip = (cls, tx, tt) => `<br><span class="ct-chip ${cls}" title="${esc(tt)}">${tx}</span>`;
   if (/0원 처리 정정/.test(s.memo || "")) {
-    const c = corrOf(s), st = !c ? "" : c.bb.status === "settled" ? "입금 완료" : c.virt ? "계약 전 방문 → 가상 수익으로 반영 (건별 정산 아님)" : c.bb.status === "visited" ? "입금 대기 (건별 정산)" : esc(c.bb.status);
+    const c = corrOf(s), st = !c ? "" : c.virt ? (c.bb.status === "settled" ? "계약 전 방문 → 가상 수익 (위 줄이 입금 완료로 기록돼 있어요)" : "계약 전 방문 → 가상 수익으로 반영 (건별 정산 아님)") : c.bb.status === "settled" ? "입금 완료" : c.bb.status === "visited" ? "입금 대기 (건별 정산)" : esc(c.bb.status);
     return chip("pre", "금액 확정으로 정정됨", "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요 · 확정한 금액은 예약에 저장돼 있어요") + (st ? `<div class="zx ${c.virt ? "sure" : ""}" style="text-align:left;white-space:normal">${st}</div>` : "");
   }
   const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return chip("pre", "예약 확인 불가", "예약이 화면에 불러와지지 않았어요");
@@ -1344,13 +1344,19 @@ const voidWhy = s => {
 };
 // 미입점(계약 전) 업체 줄의 가상 수수료 (수수료 ₫0 · 결제액 있음 · 화면 전용 · 정산 · 매출에는 안 들어가요)
 // 지금은 계약된 업체인데 이 줄은 입점일 전에 방문한 건 → 가상 처리 대상이라는 구분 태그 (화면 전용)
-const preVisitTag = s => {
+const preVisitOf = s => {   // 계약한 업체인데 이 줄은 입점일 전에 방문한 건이면 입점일(YYYY-MM-DD), 아니면 ""
   if (s.status === "void" || typeof ctState !== "function" || (ctState(s.shop_id) || {}).k !== "ok") return "";
   const st = startDateOf(s.shop_id); if (!st) return "";
   const bks = BOOKINGS.filter(b => b.settlement_id === s.id || (s.booking_id && b.id === s.booking_id));
   const pre = bks.length ? bks.some(b => b.visit_date && b.visit_date < st) : (s.month && s.month < st.slice(0, 7));
-  return pre ? ` <span class="ct-chip virt" title="입점일(${esc(st)}) 전에 방문한 건이라 가상 정산으로 넘어가요">계약 전 방문</span>` : "";
+  return pre ? st : "";
 };
+const preVisitTag = s => {
+  const st = preVisitOf(s);
+  return st ? ` <span class="ct-chip virt" title="입점일(${esc(st)}) 전에 방문한 건이라 가상 정산으로 넘어가요">계약 전 방문</span>` : "";
+};
+// 입금 완료로 기록돼 있지만 입점일 전 방문이라 실제 수수료로 보면 안 되는 줄 (상태 칸 표시 · 화면 전용)
+const preVisitSt = s => { const st = s.status === "paid" ? preVisitOf(s) : ""; return st ? `<br><span class="ct-chip virt" title="입금 완료로 기록돼 있지만 입점일(${esc(st)}) 전에 방문한 건이에요 · 실제 수수료가 아니라 가상 수익으로 봐야 해요 · [입금 취소]를 누르면 가상 쪽으로 돌아가요">가상 처리 대상 · 계약 전 방문</span>` : ""; };
 // 계약 전 업체인데 결제액만 있고 수수료는 ₫0인 입금 완료 줄 (실제 수수료가 아니라 예상으로 봐요)
 const preNoFee = s => s.status === "paid" && +s.total_paid > 0 && !+s.total_commission && typeof ctState === "function" && (ctState(s.shop_id) || {}).k === "pre";
 const zv = s => {
@@ -1434,7 +1440,7 @@ function drawSettle() {
     ${SETTLES.length ? `<div class="tscroll"><table class="t st-tbl"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
       ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}${preVisitTag(s)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
         <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}${corrPaid(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b>${zv(s)}${zf(s)}${corrFee(s)}</td>
-        <td>${s.status === "paid" ? `${zeroSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>${voidWhy(s)}` : `<span class="st requested">입금 대기</span>`}</td>
+        <td>${s.status === "paid" ? `${zeroSt(s)}${preVisitSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>${voidWhy(s)}` : `<span class="st requested">입금 대기</span>`}</td>
         <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (canRestore(s) ? `<button class="btn sm" data-erest="${s.id}">${Number(s.total_paid) || Number(s.total_commission) ? "↩ 입금 완료로 되살리기" : "↩ 0원 줄 되살리기"}</button>` : "")}</td></tr>`).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">아직 만든 정산서가 없어요.</div></div>`}
     <p class="hint" style="margin:14px 0 40px">순서: 방문 완료(금액 입력) → 월말에 <b>정산서 만들기</b> → 업체에 정산서 보내기 → 수수료가 들어오면 <b>입금 확인</b>. 정산서에 들어간 예약은 금액을 바꿀 수 없어요.</p>`;
