@@ -112,7 +112,7 @@
     const ms = menuOf(b.shop_id);
     const nm = String(b.menu_name || "").replace(/\s*외\s*\d+종.*$/, "").trim().toLowerCase();
     const hit = nm && ms.find(m => [m.name && m.name.ko, m.name && m.name.en, m.name && m.name.vi].some(x => x && String(x).trim().toLowerCase() === nm));
-    if (hit) return { amt: +hit.price * ppl, src: "메뉴 추정 · 현재 가격표", kind: "sure", rank: 3 };
+    if (hit) return { amt: +hit.price * ppl, src: "메뉴 추정 · 현재 가격표", kind: "sure", rank: 3, cur: true };
     if (isMs(b.shop_id)) { const base = baseMenuOf(b.shop_id); if (base) return { amt: +base.price * ppl, src: "가정 · 기준 메뉴 " + nmOf(base), kind: "assume", rank: 4 }; }
     return { amt: null, src: "금액 없음", kind: "none", rank: 5 };
   }
@@ -177,13 +177,19 @@
       groups.map(o => grp("v|" + o.shop, `<span class="g-n"><b>${esc(o.name)}</b>${typeof cgTagS === "function" ? cgTagS(o.shop) : ""}<small class="hint">${startDateOf(o.shop) ? "입점 " + esc(startDateOf(o.shop)) : "입점일 없음"}</small></span><span class="g-v">${o.n}건</span><span class="g-v">확실 ${vnd(o.sure)}</span><span class="g-v vr-as">${o.nA ? "가정 " + vnd(o.assume) : "가정 -"}</span><span class="g-v"><b>${vnd(o.vSure)}</b>${o.nA ? ` <span class="vr-as">~ ${vnd(o.vSure + o.vAssume)}</span>` : ""}</span><span class="g-v">${o.none ? `금액 없음 ${o.none}건` : ""}</span>`,
         o.list.slice().sort((x, y) => (x.b.visit_date || "").localeCompare(y.b.visit_date || "")).map(x => bRow(x.b, x.e.amt == null ? `<span class="vr-src no">금액 없음</span>` : `${vnd(x.e.amt)} <small class="${srcCls(x.e)}">${esc(x.e.src)}</small>${old0(x.b) ? ` <small class="vr-src">예전 0원</small>` : ""}`, (x.e.amt == null ? "-" : vnd(x.v)) + ` <button class="btn sm" data-vset="${x.b.id}">금액 수정</button>${LS.virt[x.b.id] != null ? ` <button class="btn sm" data-vclr="${x.b.id}">↩</button>` : ""}`)).join(""))).join("");
   }
+  // 입점 시기 · 금액 안 적음: 계산한 예상 금액(③ 메뉴 추정만)을 미리 채워 보여 주고, 직원이 확인한 뒤 [이 금액으로 저장]을 눌러야 확정돼요 (자동 확정 없음 · ④ 가정은 채우지 않아요)
+  function fixRow(b) {
+    const e = estAmt(b), rt = rateFor(b), pre = e.kind === "sure" && e.amt > 0 ? e.amt : "";
+    const hint = e.kind === "sure" ? `예상 ${vnd(e.amt)} · ${esc(e.src)}${e.cur ? " ※ 예약에 저장된 가격이 없어 지금 가격표로 계산했어요 · 예약 당시 가격과 다를 수 있어요" : ""}` : e.kind === "assume" ? `가정 ${vnd(e.amt)} (${esc(e.src)}) · 가정은 채우지 않았어요 — 실제 금액을 확인해서 넣어 주세요` : "가격을 알 수 없어요 — 실제 금액을 확인해서 넣어 주세요";
+    return `<div class="sm-fix" data-fixb="${b.id}"><label>실제 결제 금액 ₫<input class="fx-amt" inputmode="numeric" value="${pre === "" ? "" : fmt(pre)}" placeholder="금액 입력"></label><label>수수료율 %<input class="fx-rt" inputmode="decimal" value="${rt || ""}" placeholder="%"></label><button class="btn sm main" data-fixsave="${b.id}">이 금액으로 저장</button><small class="hint">${hint}${b.status === "settled" ? " · 저장하면 예전 0원 줄은 ‘취소됨’으로 남고 예약이 ‘건별 정산’ 입금 대기로 돌아와요" : ""}</small><small class="ls-err" role="alert"></small></div>`;
+  }
   function chkTab(parts) {
     const cs = shops.map(sh => ({ sh, st: stOf(sh.id) })).filter(x => x.st && x.st.k === "check");
     const n = cs.length + parts.noamt.length + parts.chk.length;
     if (!n) return `<div class="todo"><div class="empty">확인할 것이 없어요 👍</div></div>`;
     return `<p class="hint">자동으로 정산 · 가상 어느 쪽에도 넣지 않은 것들이에요. 확인하고 입점일 · 수수료율 · 금액을 채우면 자리를 찾아가요.</p>` +
       (cs.length ? `<div class="sm-box"><b>⚠ ‘계약됨’ 표시가 있는데 수수료율이 미정이거나 입점일이 없는 업체 ${cs.length}곳</b><ul>${cs.map(x => `<li>${esc(x.sh.name.ko)} <span class="hint">${esc(x.st.why)}</span></li>`).join("")}</ul><small class="hint">업체 편집 → 💼 계약·정산에서 입점일과 수수료율을 확인해 주세요 (계약 전이었을 수 있어요).</small></div>` : "") +
-      (parts.noamt.length ? `<div class="sm-box"><b>입점 시기 · 금액 안 적음 ${parts.noamt.length}건</b> <span class="hint">(예전 0원 처리 포함 · 가상으로 넘기지 않아요 · 줄을 눌러 예약에서 금액을 확인해 주세요)</span>${rowsHead}${parts.noamt.sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || "")).map(b => bRow(b, `<span class="vr-src as">금액 안 적음</span>`, "-")).join("")}</div>` : "") +
+      (parts.noamt.length ? `<div class="sm-box"><b>입점 시기 · 금액 안 적음 ${parts.noamt.length}건</b> <span class="hint">(예전 0원 처리 포함 · 가상으로 넘기지 않아요 · 줄을 눌러 예약에서 금액을 확인해 주세요)</span>${rowsHead}${parts.noamt.sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || "")).map(b => bRow(b, `<span class="vr-src as">금액 안 적음</span>`, "-") + fixRow(b)).join("")}</div>` : "") +
       (parts.chk.length ? `<div class="sm-box"><b>⚠ 확인 필요 업체의 방문 ${parts.chk.length}건</b> <span class="hint">(이 달)</span>${rowsHead}${parts.chk.map(b => bRow(b, noAmt(b) ? `<span class="vr-src as">금액 안 적음</span>` : vnd(b.paid_amount), noAmt(b) ? "-" : vnd(b.commission))).join("")}</div>` : "");
   }
   function summaryHtml() {
@@ -267,6 +273,18 @@
         const r = await sb.rpc("virtual_set", { p_booking: b.id, p_amount: Math.round(v), p_memo: null });
         if (r.error || !(r.data && r.data.ok)) { dbErr(r.error || { message: r.data && r.data.reason === "forbidden" ? "관리자만 쓸 수 있어요" : "저장하지 못했어요 (universe192 를 먼저 실행해야 해요)" }, "가상 금액 저장"); return; }
         LS.virt[b.id] = Math.round(v); mount(); toast("가상 계산용 금액을 저장했어요"); return; }
+      if (t.dataset.fixsave) { const b = BOOKINGS.find(x => x.id === t.dataset.fixsave), row = t.closest(".sm-fix"); if (!b || !row) return;
+        const amt = num(row.querySelector(".fx-amt").value), rt = num(row.querySelector(".fx-rt").value), er = row.querySelector(".ls-err");
+        if (!(isFinite(amt) && amt > 0)) { er.textContent = "실제 결제 금액을 넣어 주세요 (0원이면 정산서 줄을 그대로 두면 돼요)"; row.querySelector(".fx-amt").focus(); return; }
+        if (!(isFinite(rt) && rt > 0 && rt <= 100)) { er.textContent = "수수료율을 1~100 사이로 넣어 주세요 (업체 편집 → 계약에 수수료율이 없어요)"; row.querySelector(".fx-rt").focus(); return; }
+        er.textContent = "";
+        const run = async () => {
+          if (b.status === "settled") { const r = await sb.rpc("zero_confirm", { p_booking: b.id, p_amount: Math.round(amt), p_rate: rt, p_memo: null });
+            if (r.error || !(r.data && r.data.ok)) { const rs = r.data && r.data.reason; dbErr(r.error || { message: rs === "not_zero_row" ? "예전 0원 줄이 아니에요 (이미 바뀌었거나 금액이 있어요)" : rs === "forbidden" ? "관리자만 쓸 수 있어요" : "저장하지 못했어요 (universe193 를 먼저 실행해야 해요)" }, "금액 확정"); return; } }
+          else { const r = await sb.from("bookings").update({ paid_amount: Math.round(amt), commission_rate: rt, amount_basis: null }).eq("id", b.id).eq("status", "visited"); if (r.error) { dbErr(r.error, "금액 저장"); return; } }
+          await after(`${vnd(Math.round(amt))} 로 저장했어요 · 건별 정산에서 입금을 확인해 주세요 ✅`);
+        };
+        confirmBox(`${shopName(b)} · ${b.code} 결제 ${vnd(Math.round(amt))} · 수수료 ${rt}% = ${vnd(Math.round(amt * rt / 100))} 으로 저장할까요?`, run, b.status === "settled" ? "예전 0원 '입금 완료' 줄은 '취소됨'으로 남고, 예약은 '방문 완료'로 돌아가 건별 정산에 입금 대기로 나타나요. 돈이 들어오면 그때 입금 확인을 눌러요." : "저장하면 건별 정산에 입금 대기로 나타나요. 돈이 들어오면 그때 입금 확인을 눌러요.", "이 금액으로 저장", false); return; }
       if (t.dataset.vclr) { const r = await sb.rpc("virtual_clear", { p_booking: t.dataset.vclr }); if (r.error || !(r.data && r.data.ok)) { dbErr(r.error || { message: "되돌리지 못했어요" }, "가상 금액 되돌리기"); return; } delete LS.virt[t.dataset.vclr]; mount(); toast("자동 계산으로 되돌렸어요"); return; }
     };
   }
@@ -275,4 +293,10 @@
   // 영업 카드용: 예약 묶음의 가상 수수료 (rate 를 주면 그 %로, 없으면 예약 → 업체 → 기본 순서)
   window.lsVirtOf = (bks, rate) => { let n = 0, nA = 0, amt = 0, virt = 0, sure = 0, unk = 0; (bks || []).forEach(b => { const e = estAmt(b); if (e.amt == null) { unk++; return; } const v = Math.round(e.amt * (rate != null ? rate : rateFor(b)) / 100); n++; amt += e.amt; virt += v; if (e.kind === "assume") nA++; else sure += v; }); return { n, nA, amt, virt, sure, unk }; };
   window.lsIsVirt = isVirt; window.lsSM = SM;
+  // 정산서 줄(예약 1건 이상)의 예상 금액 — 화면 표시용 (정산서 목록의 ₫0 줄 아래)
+  window.lsZeroEst = st => { const bks = BOOKINGS.filter(b => b.settlement_id === st.id); if (!bks.length) return null;
+    let amt = 0, kind = "sure", cur = false, src = ""; const es = bks.map(estAmt);
+    if (es.some(e => e.kind === "none")) return { amt: null, kind: "none", src: "금액 없음" };
+    es.forEach(e => { amt += e.amt; if (e.kind === "assume") kind = "assume"; if (e.cur) cur = true; });
+    src = bks.length === 1 ? es[0].src : "예약 " + bks.length + "건 합계"; return { amt, kind, src, cur }; };
 })();
