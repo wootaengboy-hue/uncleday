@@ -195,4 +195,7 @@
     };
   }
   window.lsMount = mount;
+  window.lsEstAmt = estAmt; window.lsLoadRate = loadRate;
+  // 영업 카드용: 예약 묶음의 가상 수수료 (rate 를 주면 그 %로, 없으면 예약 → 업체 → 기본 순서)
+  window.lsVirtOf = (bks, rate) => { let n = 0, amt = 0, virt = 0, unk = 0; (bks || []).forEach(b => { const e = estAmt(b); if (e.amt == null) { unk++; return; } n++; amt += e.amt; virt += Math.round(e.amt * (rate != null ? rate : rateFor(b)) / 100); }); return { n, amt, virt, unk }; };
 })();
