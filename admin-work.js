@@ -96,12 +96,15 @@ function pills(sel, colors) {
 const leadById = id => LEADS.find(l => l.id === id);
 
 // 대시보드 '할 일'에 쓰는 숫자
+// 🔕 알림 · 숫자에서 뺄 종류 (target_type) — 한 곳에서 관리해요. 업체 영업 'lead' 는 종 알림 · 낙서장 숫자 · 포털 할 일에 안 올려요
+//    (DB 의 settings.notify_hidden_types 와 같은 목록 · 업체 영업을 다른 메뉴로 옮겨도 그대로 적용돼요 · 이미 쌓인 알림은 지우지 않고 화면에서만 숨겨요)
+const NOTI_HIDE_TYPES = ["lead"];
 function workTodos() {
   const t = vnToday();
   return [
     ["myTask", "✅", "오늘까지 해야 할 내 일", TASKS.filter(x => x.status !== "done" && x.assignee === ME.email && x.due && x.due <= t).length, () => { workView = "tasks"; workWho = "me"; showTab("work"); }],
     ["refMe", "👥", "나를 참조한 진행 중인 일", TASKS.filter(x => x.status !== "done" && watching(x, ME.email)).length, () => { workView = "tasks"; workWho = "ref"; showTab("work"); }],
-    ["leadLate", "🤝", "다음 연락일이 지난 영업 업체", LEADS.filter(l => !["live", "hold"].includes(l.stage) && l.next_date && l.next_date < t).length, () => { workView = "leads"; workWho = "all"; showTab("work"); }]
+    ...(NOTI_HIDE_TYPES.includes("lead") ? [] : [["leadLate", "🤝", "다음 연락일이 지난 영업 업체", LEADS.filter(l => !["live", "hold"].includes(l.stage) && l.next_date && l.next_date < t).length, () => { workView = "leads"; workWho = "all"; showTab("work"); }]])
   ];
 }
 
@@ -649,10 +652,10 @@ async function commentBox(host, type, id, opts = {}) {
 let NOTIS = [], notiSeen = null;
 const NK = { mention: ["📣", "나를 언급했어요"], assign: ["👤", "담당자로 지정했어요"], ref: ["👥", "참조로 넣었어요"], comment: ["💬", "댓글을 달았어요"], done: ["✅", "완료했어요"] };
 async function loadNotis(firstTime) {
-  const r = await sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(60);
+  const r = await sb.from("notifications").select("*").not("target_type", "in", `(${NOTI_HIDE_TYPES.join(",")})`).order("created_at", { ascending: false }).limit(60);
   if (r.error) return;
   const before = new Set(NOTIS.map(n => n.id));
-  NOTIS = r.data; $("bell").hidden = false;
+  NOTIS = r.data.filter(n => !NOTI_HIDE_TYPES.includes(n.target_type)); $("bell").hidden = false;
   const unread = NOTIS.filter(n => !n.read_at);
   $("cntBell").textContent = unread.length || "";
   if (!firstTime) unread.filter(n => !before.has(n.id)).slice(0, 3).forEach(n => toast(`${NK[n.kind] ? NK[n.kind][0] : "🔔"} ${who((n.actor || "").replace(/^관리자 /, ""))}님이 ${NK[n.kind] ? NK[n.kind][1] : "알림"}: ${n.title || ""}`, 5000));
@@ -666,7 +669,7 @@ function drawNotis() {
       <b>${esc(n.title || (n.target_type === "lead" ? "영업 업체" : "할 일"))}</b>
       <div>${esc(who((n.actor || "").replace(/^관리자 /, "")))}님이 ${txt}</div>${n.body && (n.kind === "mention" || n.kind === "comment") ? `<p>${esc(cmtPlain(n.body))}</p>` : ""}<time>${dt(n.created_at)}</time></div><span class="dot"></span></div>`;
   }).join("") || `<div class="empty" style="padding:24px">알림이 없어요</div>`);
-  $("notiAll").onclick = async e => { e.stopPropagation(); await sb.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null); await loadNotis(true); drawNotis(); };
+  $("notiAll").onclick = async e => { e.stopPropagation(); await sb.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null).not("target_type", "in", `(${NOTI_HIDE_TYPES.join(",")})`); await loadNotis(true); drawNotis(); };
   box.querySelectorAll("[data-n]").forEach(el => el.onclick = async () => {
     const n = NOTIS.find(x => x.id === el.dataset.n);
     box.hidden = true;
