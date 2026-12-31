@@ -5,7 +5,7 @@
 drawCommon();
 const hbox = $("hbox");
 let HS = null;   // { t, list }
-const CAT_IC = { massage: "💆", spa: "🧖", nail: "💅", hair: "💇", skin: "✨", derma: "🩺", dental: "🦷", lash: "👁️", waxing: "🪒", package: "🎁" };
+const CAT_IC = { massage: "💆", spa: "🧖", nail: "💅", hair: "💇", barber: "💈", skin: "✨", derma: "🩺", dental: "🦷", lash: "👁️", waxing: "🪒", package: "🎁" };
 const hMn = (x, l) => { const n = x.mn; return (n && typeof n === "object" ? n[l] || n.en || n.ko : "") || x.menu || ""; };
 const hShop = (x, l) => { const n = x.shop; return n && typeof n === "object" ? n[l] || n.en || n.ko || "" : n || ""; };
 const hNote = (x, l) => !x.pub ? "" : (x.lang && x.lang === l) ? x.pub : (x.tr && x.tr[l]) || x.pub;

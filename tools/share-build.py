@@ -132,7 +132,7 @@ def TRACK():
             "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-cta]');if(a)udHit(a.getAttribute('data-cta'))})})()</script>")
 # 업체 페이지 틀: shop.html 을 그대로 가져와서 업체별 제목·설명·구조화 데이터·본문을 채워요 (검색엔진용)
 TPL = open("shop.html", encoding="utf-8").read()
-SCHEMA_TYPE = {"massage": "DaySpa", "spa": "DaySpa", "skin": "BeautySalon", "hair": "HairSalon", "nail": "NailSalon",
+SCHEMA_TYPE = {"massage": "DaySpa", "spa": "DaySpa", "skin": "BeautySalon", "hair": "HairSalon", "barber": "HairSalon", "nail": "NailSalon",
                "derma": "MedicalClinic", "surgery": "MedicalClinic", "dental": "Dentist", "body": "HealthAndBeautyBusiness"}
 DAYS_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 DAYS_KO = ["일", "월", "화", "수", "목", "금", "토"]
@@ -172,12 +172,12 @@ def aka_names(x, shown, extras, L):
 
 # ---- GEO 기초: AI · 검색엔진이 그대로 인용하기 좋은 '사실 문장'을 만들어요 (우리가 확인한 정보만) ----
 SUB_KO = {"massage": "마사지", "spa": "스파 · 바디케어", "skin": "피부관리", "derma": "피부과 시술", "surgery": "성형 · 윤곽", "nail": "네일 · 속눈썹",
-          "hair": "헤어", "body": "제모 · 체형", "dental": "치과", "package": "패키지"}
+          "hair": "헤어", "barber": "이발관", "body": "제모 · 체형", "dental": "치과", "package": "패키지"}
 SUB_EN = {"massage": "massage shop", "spa": "spa", "skin": "skin care salon", "derma": "dermatology clinic", "surgery": "cosmetic surgery clinic",
-          "nail": "nail & lash salon", "hair": "hair salon", "body": "body care salon", "dental": "dental clinic", "package": "beauty package"}
+          "nail": "nail & lash salon", "hair": "hair salon", "barber": "barber shop", "body": "body care salon", "dental": "dental clinic", "package": "beauty package"}
 BUILT = __import__("datetime").date.today().isoformat()
 NOUN_KO = {"massage": "마사지 숍", "spa": "스파", "skin": "피부관리 숍", "derma": "피부과", "surgery": "성형외과", "nail": "네일 · 속눈썹 숍",
-           "hair": "헤어 숍", "body": "바디케어 숍", "dental": "치과", "package": "뷰티 패키지 업체"}
+           "hair": "헤어 숍", "barber": "이발관", "body": "바디케어 숍", "dental": "치과", "package": "뷰티 패키지 업체"}
 def iye(w):  # 받침 있으면 '이에요', 없으면 '예요'
     c = w[-1]; return "이에요" if "가" <= c <= "힣" and (ord(c) - 0xAC00) % 28 else "예요"
 def checked(shop): return (shop.get("_updated") or BUILT)[:10]
@@ -345,7 +345,7 @@ def _rk(x):   # 🏅 노출 순서 (data.rank · 작은 숫자가 위 · 비우�
     try:
         v = float(x.get("rank")); return v if v == v and abs(v) != float("inf") else 1e9
     except (TypeError, ValueError): return 1e9
-_CATW = {"skin": 0, "derma": 1, "surgery": 2, "dental": 3, "nail": 4, "hair": 5, "body": 6, "package": 7}   # 첫 화면의 분야 순서와 같아요 (app.js CAT_ORDER)
+_CATW = {"skin": 0, "derma": 1, "surgery": 2, "dental": 3, "nail": 4, "hair": 5, "barber": 5.5, "body": 6, "package": 7}   # 첫 화면의 분야 순서와 같아요 (app.js CAT_ORDER)
 def tier_key(x):   # 강추 → 인증 → 노출 순서(분야 순서 → 숫자) → (같으면 DB 순서)
     r = _rk(x); ranked = 0 if r < 1e9 else 1
     return (not x.get("pick"), r if x.get("pick") else 0, not x.get("best"), ranked, _CATW.get(x.get("cat"), 0) if not ranked else 0, r)
@@ -508,7 +508,7 @@ h3{font-size:16px;margin:16px 0 4px}.muted{color:var(--sub);font-size:13px}.kind
 # ---- 영어판: en/c/<도시>/ · en/c/<도시>/guide/ (외국인 여행객용) ----
 def ename(x): return lang(x.get("name"), "en") or tx(x.get("name"))
 def ecity(cid): return CITY_EN.get(cid, lang(cities.get(cid, {}).get("name"), "en"))
-SUB_EN2 = {"massage": "Massage", "spa": "Spa & body care", "skin": "Skin care", "derma": "Dermatology", "surgery": "Cosmetic surgery", "nail": "Nails & lashes", "hair": "Hair", "body": "Body care", "dental": "Dental", "package": "Package"}
+SUB_EN2 = {"massage": "Massage", "spa": "Spa & body care", "skin": "Skin care", "derma": "Dermatology", "surgery": "Cosmetic surgery", "nail": "Nails & lashes", "hair": "Hair", "barber": "Barber", "body": "Body care", "dental": "Dental", "package": "Package"}
 def vnd(n): return f"{n:,} VND"
 def en_facts(x):
     pr = mprices(x) or prices(x); tags = [lang(t, "en") for t in (x.get("tags") or []) if lang(t, "en")]

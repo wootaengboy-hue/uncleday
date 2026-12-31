@@ -2168,7 +2168,7 @@ async function bkVisitNote(b) {
     if (x.error) return dbErr(x.error, "시술 기록"); toast("시술 기록을 저장했어요"); bkVisitNote(b);
   };
 }
-const SV_BARE_CATS = [["massage", "마사지"], ["spa", "스파"], ["body", "바디케어"], ["skin", "피부관리"], ["derma", "피부과"], ["surgery", "성형외과"], ["dental", "치과"], ["nail", "네일"], ["hair", "헤어"], ["package", "기타 (기본 질문)"]];
+const SV_BARE_CATS = [["massage", "마사지"], ["spa", "스파"], ["body", "바디케어"], ["skin", "피부관리"], ["derma", "피부과"], ["surgery", "성형외과"], ["dental", "치과"], ["nail", "네일"], ["hair", "헤어"], ["barber", "이발관"], ["package", "기타 (기본 질문)"]];
 // 등록하지 않은 업체 예약: 📋 방문 전 질문을 예약마다 켜고 끔 (bookings.survey · universe124)
 async function bkSurvey(b, shop) {
   const bare = !shop;

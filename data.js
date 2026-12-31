@@ -85,6 +85,8 @@ const CATEGORY_DETAIL = [
       { ko: "안면거상", en: "Facelift", vi: "Căng da mặt" } ] },
   { id: "hair", icon: "💇", name: { ko: "헤어", en: "Hair", vi: "Tóc" }, sub: [
       { ko: "커트·펌·염색", en: "Cut / Perm / Color", vi: "Cắt / Uốn / Nhuộm" }, { ko: "두피 케어", en: "Scalp care", vi: "Chăm sóc da đầu" } ] },
+  { id: "barber", icon: "💈", name: { ko: "이발관", en: "Barber", vi: "Cắt tóc nam", ja: "理髪店", zh: "理发店", "zh-TW": "理髮店", ru: "Барбершоп", fr: "Barbier", de: "Barbier", es: "Barbería", hi: "नाई", th: "ร้านตัดผมชาย", id: "Pangkas rambut" }, sub: [
+      { ko: "남성 커트", en: "Men's haircut", vi: "Cắt tóc nam" }, { ko: "면도", en: "Shave", vi: "Cạo mặt" } ] },
   { id: "nail", icon: "💅", name: { ko: "네일·속눈썹", en: "Nail & Lash", vi: "Nail & Mi" }, sub: [
       { ko: "네일 아트", en: "Nail art", vi: "Vẽ móng" }, { ko: "속눈썹 연장", en: "Lash extension", vi: "Nối mi" },
       { ko: "반영구 눈썹", en: "Brow tattoo", vi: "Phun mày" } ] },
@@ -188,7 +190,7 @@ const FAQ = [
 const CATEGORIES = [
   { id: "beauty", icon: "✨", name: { ko: "Skin & Beauty", en: "Skin & Beauty", vi: "Skin & Beauty" },
     desc: { ko: "피부관리 · 피부과 · 헤어 · 네일 등", en: "Skincare · Clinics · Hair · Nails", vi: "Chăm sóc da · Da liễu · Tóc · Nail" },
-    members: ["skin", "derma", "surgery", "hair", "nail", "body", "dental", "package"] },
+    members: ["skin", "derma", "surgery", "hair", "barber", "nail", "body", "dental", "package"] },
   { id: "spabody", icon: "💆", name: { ko: "Spa & Body", en: "Spa & Body", vi: "Spa & Body" },
     desc: { ko: "마사지 · 스파 · 바디케어", en: "Massage · Spa · Body care", vi: "Massage · Spa · Chăm sóc cơ thể" },
     members: ["massage", "spa"] }

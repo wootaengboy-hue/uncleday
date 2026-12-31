@@ -319,7 +319,7 @@
 
   // ---- 📒 손님 시술 내역 · 이번 시술 기록 (universe42) ----
   const HIST = {}, HIST_TX = {};
-  const CAT_IC = { massage: "💆", spa: "🧖", nail: "💅", hair: "💇", skin: "✨", derma: "🩺", dental: "🦷", lash: "👁️", waxing: "🪒", package: "🎁" };
+  const CAT_IC = { massage: "💆", spa: "🧖", nail: "💅", hair: "💇", barber: "💈", skin: "✨", derma: "🩺", dental: "🦷", lash: "👁️", waxing: "🪒", package: "🎁" };
   const mnOf = x => { const n = x.mn; return n && typeof n === "object" ? n[LANGS[li()]] || n.vi || n.ko || n.en || x.menu : x.menu; };
   const dShort = d => d ? String(d).slice(8, 10) + "/" + String(d).slice(5, 7) + "/" + String(d).slice(2, 4) : "";
   function histHtml(b) {
