@@ -78,6 +78,11 @@ function atPicker(input, onPick, opts = {}) {
 }
 const dueTag = d => { if (!d) return ""; const t = vnToday(); const cls = d < t ? "late" : d === t ? "today" : ""; return `<span class="chip ${cls}">📅 ${dayKo(d)}${d < t ? " 지남" : d === t ? " 오늘" : ""}</span>`; };
 const watching = (x, e) => Array.isArray(x.watchers) && x.watchers.includes(e);
+// 🤝 업체 영업 전용 담당 필터 (할 일 보드와 따로 · 이 브라우저에 기억 · 현장 영업은 처음부터 '내 담당')
+let leadWho = (() => { try { const v = localStorage.getItem("ud_lead_who"); if (v) return v; } catch (e) {} return typeof IS_FIELD === "function" && IS_FIELD() ? "me" : "all"; })();
+const leadOk = l => leadWho === "all" || (leadWho === "me" ? (l.assignee || "").toLowerCase() === (ME.email || "").toLowerCase() : leadWho === "none" ? !l.assignee : l.assignee === leadWho);
+const salesWho = () => `<div class="seg" id="lwSeg"><button data-lw="all" class="${leadWho === "all" ? "on" : ""}">전체</button><button data-lw="me" class="${leadWho === "me" ? "on" : ""}">👤 내 담당</button></div>
+  <select id="lwSel" aria-label="담당자 고르기" style="padding:7px;border:1px solid var(--line);border-radius:9px"><option value="">다른 담당자…</option><option value="none" ${leadWho === "none" ? "selected" : ""}>담당 없음</option>${ADMINS.filter(a => a.email !== ME.email).map(a => `<option value="${esc(a.email)}" ${leadWho === a.email ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select>`;
 const whoOk = x => workWho === "all" || (workWho === "me" ? x.assignee === ME.email || watching(x, ME.email) : workWho === "ref" ? watching(x, ME.email) : workWho === "none" ? !x.assignee : x.assignee === workWho || watching(x, workWho));
 const adminOpts = (sel, blank = "미지정") => `<option value="">${blank}</option>` + ADMINS.map(a => `<option value="${esc(a.email)}" ${a.email === sel ? "selected" : ""}>${esc(who(a.email))}${a.email === ME.email ? " (나)" : ""}</option>`).join("");
 // 고르기 칸을 노션처럼 색깔 버튼으로 (원래 칸은 숨겨 두고 값만 맞춰요)
@@ -111,7 +116,7 @@ function drawWork() {
   $(sales ? "tab-sales" : "tab-work").innerHTML = `
     <div class="work-top">
       ${sales ? `<h2 class="sec" style="margin:0">🤝 업체 영업</h2>` : `<div class="seg"><button data-v="tasks" class="${workView === "tasks" ? "on" : ""}">✅ 할 일 보드</button><button data-v="notes">📓 노트</button></div>`}
-      <select id="wWho"><option value="all">담당자 전체</option><option value="me" ${workWho === "me" ? "selected" : ""}>내 것 (담당+참조)</option><option value="ref" ${workWho === "ref" ? "selected" : ""}>나를 참조한 것</option><option value="none" ${workWho === "none" ? "selected" : ""}>미지정</option>${ADMINS.filter(a => a.email !== ME.email).map(a => `<option value="${esc(a.email)}" ${workWho === a.email ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select>
+      ${sales ? salesWho() : ""}<select id="wWho" ${sales ? "hidden" : ""}><option value="all">담당자 전체</option><option value="me" ${workWho === "me" ? "selected" : ""}>내 것 (담당+참조)</option><option value="ref" ${workWho === "ref" ? "selected" : ""}>나를 참조한 것</option><option value="none" ${workWho === "none" ? "selected" : ""}>미지정</option>${ADMINS.filter(a => a.email !== ME.email).map(a => `<option value="${esc(a.email)}" ${workWho === a.email ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select>
       <span class="grow"></span>
       ${workView === "leads" ? `<button class="btn main" id="leadNew">＋ 영업 업체 추가</button>` : `<button class="btn main" id="taskNew">＋ 할 일</button>`}
     </div>
@@ -121,6 +126,9 @@ function drawWork() {
   $("tab-work").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { workView = b.dataset.v; drawWork(); });
   if ($("nickGo")) $("nickGo").onclick = () => showTab("acc");
   $("wWho").onchange = e => { workWho = e.target.value; drawWork(); };
+  const setLw = v => { leadWho = v; try { localStorage.setItem("ud_lead_who", v); } catch (e) {} drawWork(); };
+  if ($("lwSeg")) $("lwSeg").querySelectorAll("[data-lw]").forEach(b => b.onclick = () => setLw(b.dataset.lw));
+  if ($("lwSel")) $("lwSel").onchange = e => { if (e.target.value) setLw(e.target.value); };
   if ($("taskNew")) $("taskNew").onclick = () => editTask(null, { assignee: ME.email });
   if ($("leadNew")) $("leadNew").onclick = () => newLead();
   workView === "tasks" ? drawTasks() : drawLeads();
@@ -304,7 +312,7 @@ function drawLeads() {
   const notIn = shops.filter(s => !shopIdsInLeads.has(s.id));
   $("kb").innerHTML = (LEADS.length ? "" : `<div class="notice info" style="grid-column:1/-1;margin:0"><span class="grow">영업 보드가 비어 있어요. 이미 사이트에 등록된 업체 ${notIn.length}곳을 계약 상태에 맞춰 불러올까요? (수수료율이 있고 입점 확인된 곳 → 입점 완료, 나머지 → 후보 발굴)</span><button class="btn main sm" id="leadSeed">불러오기</button></div>`) +
     LEAD_COLS.map(([k, n, sub]) => {
-      const list = LEADS.filter(l => (l.stage === k || (k === "negotiating" && l.stage === "signed")) && whoOk(l)).sort((a, b) => ordKey(a) - ordKey(b));
+      const list = LEADS.filter(l => (l.stage === k || (k === "negotiating" && l.stage === "signed")) && leadOk(l)).sort((a, b) => ordKey(a) - ordKey(b));
       return `<div class="kcol" data-col="${k}"><div class="khead"><b>${n}</b><span class="kn">${list.length}</span><small>${sub}</small></div>
         <div class="kcards">${list.map(l => {
           const late = !["live", "hold"].includes(l.stage) && l.next_date && l.next_date < t;
