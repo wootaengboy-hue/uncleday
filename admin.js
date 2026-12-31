@@ -1332,6 +1332,14 @@ const voidWhy = s => {
   return canRestore(s) ? chip("chk", "되살릴 수 있어요", "버튼을 누르면 입금 완료로 되돌려요") : chip("pre", "예약이 바뀜", "예약의 결제액 · 수수료가 줄과 달라졌어요");
 };
 // 미입점(계약 전) 업체 줄의 가상 수수료 (수수료 ₫0 · 결제액 있음 · 화면 전용 · 정산 · 매출에는 안 들어가요)
+// 지금은 계약된 업체인데 이 줄은 입점일 전에 방문한 건 → 가상 처리 대상이라는 구분 태그 (화면 전용)
+const preVisitTag = s => {
+  if (s.status === "void" || typeof ctState !== "function" || (ctState(s.shop_id) || {}).k !== "ok") return "";
+  const st = startDateOf(s.shop_id); if (!st) return "";
+  const bks = BOOKINGS.filter(b => b.settlement_id === s.id || (s.booking_id && b.id === s.booking_id));
+  const pre = bks.length ? bks.some(b => b.visit_date && b.visit_date < st) : (s.month && s.month < st.slice(0, 7));
+  return pre ? ` <span class="ct-chip virt" title="입점일(${esc(st)}) 전에 방문한 건이라 가상 정산으로 넘어가요">계약 전 방문</span>` : "";
+};
 // 계약 전 업체인데 결제액만 있고 수수료는 ₫0인 입금 완료 줄 (실제 수수료가 아니라 예상으로 봐요)
 const preNoFee = s => s.status === "paid" && +s.total_paid > 0 && !+s.total_commission && typeof ctState === "function" && (ctState(s.shop_id) || {}).k === "pre";
 const zv = s => {
@@ -1412,8 +1420,8 @@ function drawSettle() {
     </details>
 
     <h2 class="sec">정산서 <small>만든 순서</small></h2>
-    ${SETTLES.length ? `<div class="tscroll"><table class="t"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
-      ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
+    ${SETTLES.length ? `<div class="tscroll"><table class="t st-tbl"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
+      ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}${preVisitTag(s)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
         <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b>${zv(s)}${zf(s)}</td>
         <td>${s.status === "paid" ? `${zeroSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>${voidWhy(s)}` : `<span class="st requested">입금 대기</span>`}</td>
         <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (canRestore(s) ? `<button class="btn sm" data-erest="${s.id}">${Number(s.total_paid) || Number(s.total_commission) ? "↩ 입금 완료로 되살리기" : "↩ 0원 줄 되살리기"}</button>` : "")}</td></tr>`).join("")}
