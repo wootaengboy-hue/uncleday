@@ -649,10 +649,14 @@ async function commentBox(host, type, id, opts = {}) {
 }
 
 /* ---------- 알림 ---------- */
-let NOTIS = [], notiSeen = null;
+let NOTIS = [], NOTIS_DONE = null, notiSeen = null, NOTI_DONE_OK = true;   // NOTI_DONE_OK: universe196(done_at 칸) 실행 전에는 false
 const NK = { mention: ["📣", "나를 언급했어요"], assign: ["👤", "담당자로 지정했어요"], ref: ["👥", "참조로 넣었어요"], comment: ["💬", "댓글을 달았어요"], done: ["✅", "완료했어요"] };
+const notiHide = () => `(${NOTI_HIDE_TYPES.join(",")})`;
 async function loadNotis(firstTime) {
-  const r = await sb.from("notifications").select("*").not("target_type", "in", `(${NOTI_HIDE_TYPES.join(",")})`).order("created_at", { ascending: false }).limit(60);
+  let q = sb.from("notifications").select("*").not("target_type", "in", notiHide());
+  if (NOTI_DONE_OK) q = q.is("done_at", null);   // 완료된 알림은 기본 목록 · 숫자에서 빠져요 (읽음과는 따로예요)
+  let r = await q.order("created_at", { ascending: false }).limit(60);
+  if (r.error && NOTI_DONE_OK) { NOTI_DONE_OK = false; r = await sb.from("notifications").select("*").not("target_type", "in", notiHide()).order("created_at", { ascending: false }).limit(60); }
   if (r.error) return;
   const before = new Set(NOTIS.map(n => n.id));
   NOTIS = r.data.filter(n => !NOTI_HIDE_TYPES.includes(n.target_type)); $("bell").hidden = false;
@@ -661,23 +665,44 @@ async function loadNotis(firstTime) {
   if (!firstTime) unread.filter(n => !before.has(n.id)).slice(0, 3).forEach(n => toast(`${NK[n.kind] ? NK[n.kind][0] : "🔔"} ${who((n.actor || "").replace(/^관리자 /, ""))}님이 ${NK[n.kind] ? NK[n.kind][1] : "알림"}: ${n.title || ""}`, 5000));
   if (!$("noti").hidden) drawNotis();
 }
-function drawNotis() {
-  const box = $("noti");
-  box.innerHTML = `<div class="noti-h"><b>알림</b><button id="notiAll">모두 읽음</button></div>` + (NOTIS.map(n => {
-    const [ic, txt] = NK[n.kind] || ["🔔", ""];
-    return `<div class="ni ${n.read_at ? "" : "unread"}" data-n="${n.id}"><span class="ic">${ic}</span><div class="tx">
+const niHtml = (n, done) => {
+  const [ic, txt] = NK[n.kind] || ["🔔", ""];
+  return `<div class="ni ${n.read_at || done ? "" : "unread"}" data-n="${n.id}"><span class="ic">${ic}</span><div class="tx">
       <b>${esc(n.title || (n.target_type === "lead" ? "영업 업체" : "할 일"))}</b>
-      <div>${esc(who((n.actor || "").replace(/^관리자 /, "")))}님이 ${txt}</div>${n.body && (n.kind === "mention" || n.kind === "comment") ? `<p>${esc(cmtPlain(n.body))}</p>` : ""}<time>${dt(n.created_at)}</time></div><span class="dot"></span></div>`;
-  }).join("") || `<div class="empty" style="padding:24px">알림이 없어요</div>`);
-  $("notiAll").onclick = async e => { e.stopPropagation(); await sb.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null).not("target_type", "in", `(${NOTI_HIDE_TYPES.join(",")})`); await loadNotis(true); drawNotis(); };
+      <div>${esc(who((n.actor || "").replace(/^관리자 /, "")))}님이 ${txt}</div>${n.body && (n.kind === "mention" || n.kind === "comment") ? `<p>${esc(cmtPlain(n.body))}</p>` : ""}<time>${dt(n.created_at)}</time></div>${done || !NOTI_DONE_OK ? "" : `<button class="ni-done" data-nd="${n.id}" title="완료 처리 (목록에서 빼요)">✓ 완료</button>`}<span class="dot"></span></div>`;
+};
+async function loadNotisDone() {
+  const since = new Date(Date.now() - 7 * 864e5).toISOString();
+  const r = await sb.from("notifications").select("*").not("target_type", "in", notiHide()).not("done_at", "is", null).gte("done_at", since).order("done_at", { ascending: false }).limit(40);
+  NOTIS_DONE = r.error ? [] : r.data.filter(n => !NOTI_HIDE_TYPES.includes(n.target_type));
+  const host = $("notiDoneBody"); if (host) { host.innerHTML = NOTIS_DONE.map(n => niHtml(n, true)).join("") || `<div class="empty" style="padding:14px">최근 7일 안에 완료된 알림이 없어요</div>`; bindNotis(host); }
+}
+async function notiDone(ids) {   // 완료 = 보기에서만 빼요 (삭제 아님)
+  if (!ids.length) return;
+  const r = await sb.from("notifications").update({ done_at: new Date().toISOString(), done_src: "manual" }).in("id", ids);
+  if (r.error) { toast("완료 처리에 실패했어요"); return; }
+  NOTIS_DONE = null; await loadNotis(true); drawNotis();
+}
+function bindNotis(box) {
+  box.querySelectorAll("[data-nd]").forEach(bt => bt.onclick = e => { e.stopPropagation(); notiDone([bt.dataset.nd]); });
   box.querySelectorAll("[data-n]").forEach(el => el.onclick = async () => {
-    const n = NOTIS.find(x => x.id === el.dataset.n);
-    box.hidden = true;
+    const n = NOTIS.find(x => x.id === el.dataset.n) || (NOTIS_DONE || []).find(x => x.id === el.dataset.n); if (!n) return;
+    $("noti").hidden = true;
     if (!n.read_at) { await sb.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", n.id); n.read_at = new Date().toISOString(); $("cntBell").textContent = NOTIS.filter(x => !x.read_at).length || ""; }
     await loadWork();
     if (n.target_type === "task") { if (!TASKS.find(t => t.id === n.target_id)) { toast("지워진 할 일이에요"); return; } workView = "tasks"; showTab("work"); editTask(n.target_id); }
     else { if (!leadById(n.target_id)) { toast("지워진 영업 카드예요"); return; } showTab("sales"); openLead(n.target_id); }
   });
+}
+function drawNotis() {
+  const box = $("noti");
+  const wasOpen = !!(box.querySelector("#notiDone") || {}).open;
+  box.innerHTML = `<div class="noti-h"><b>알림</b><span><button id="notiAll">모두 읽음</button>${NOTI_DONE_OK ? `<button id="notiAllDone" title="지금 목록의 알림을 모두 완료 처리 (삭제 아님)">모두 완료</button>` : ""}</span></div>` + (NOTIS.map(n => niHtml(n, false)).join("") || `<div class="empty" style="padding:24px">알림이 없어요</div>`)
+    + (NOTI_DONE_OK ? `<details id="notiDone" class="noti-dn"${wasOpen ? " open" : ""}><summary>완료된 알림 보기 <small>최근 7일</small></summary><div id="notiDoneBody"></div></details>` : "");
+  $("notiAll").onclick = async e => { e.stopPropagation(); await sb.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null).not("target_type", "in", notiHide()); await loadNotis(true); drawNotis(); };
+  const ad = $("notiAllDone"); if (ad) ad.onclick = e => { e.stopPropagation(); notiDone(NOTIS.map(n => n.id)); };
+  const dn = $("notiDone"); if (dn) { dn.ontoggle = () => { if (dn.open) loadNotisDone(); }; if (dn.open) loadNotisDone(); }
+  bindNotis(box);
 }
 function initNotis() {
   $("bell").onclick = e => { e.stopPropagation(); const b = $("noti"); b.hidden = !b.hidden; if (!b.hidden) drawNotis(); };
