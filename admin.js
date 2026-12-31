@@ -741,7 +741,7 @@ async function openBooking(id) {
       <div class="box"><h3>예약 정보</h3>${handlerRow(b)}
         <div class="three" style="align-items:start">
           <label class="f"><span>업체</span><select id="eShop" data-ss>${shops.map(s => `<option value="${esc(s.id)}" ${s.id === b.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}${!shop ? `<option value="" selected>${esc(b.shop_name || "(없음)")}</option>` : ""}</select></label>
-          <label class="f"><span>메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist><select id="eMenuPick" aria-label="메뉴 목록에서 고르기" style="margin-top:6px"></select></label>
+          <label class="f"><span>메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist><select id="eMenuPick" aria-label="메뉴 목록에서 고르기" style="margin-top:6px"></select><small id="eMenuHint" class="hint" style="display:block;margin-top:4px"></small></label>
           <label class="f"><span>인원</span><input id="ePeople" type="number" min="1" max="30" value="${b.people}"></label>
         </div>
         <div id="eItems"></div>
@@ -776,7 +776,9 @@ async function openBooking(id) {
   $("ov").onclick = e => { if (e.target.id === "ov") close(); };
 
   let PICKED = null;   // 목록에서 고른 메뉴 (같은 이름에 시간 · 가격이 다른 메뉴가 있어서 객체째 기억해요)
-  const fillMenus = () => { PICKED = null; const sid = $("eShop").value; if (isLiteShop(sid)) { hydrateShop(sid).then(fillMenus).catch(() => {}); return; } const s = shopById(sid); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; const pk = $("eMenuPick"); pk.hidden = !s || !s.menu.length; pk.innerHTML = `<option value="">목록에서 메뉴 고르기</option>` + (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : ""); pk.onchange = () => { const m = s && s.menu[+pk.value]; if (m) { $("eMenu").value = m.name.ko; PICKED = m; } pk.value = ""; }; };
+  const fillMenus = () => { PICKED = null; const sid = $("eShop").value; if (isLiteShop(sid)) { hydrateShop(sid).then(fillMenus).catch(() => {}); return; } const s = shopById(sid); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; const pk = $("eMenuPick"); pk.hidden = !s || !s.menu.length; pk.innerHTML = `<option value="">목록에서 메뉴 고르기</option>` + (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : ""); const cur0 = s ? s.menu.findIndex(m => m.name.ko === (b.menu_name || "") && (+m.min || 0) === (+b.menu_min || 0) && (m.price || null) === (b.unit_price || null)) : -1; if (cur0 >= 0) pk.value = String(cur0);   // 지금 예약의 메뉴(시간 · 가격까지 같은 것)를 골라 둔 채로 보여 줘요
+  const hint = () => { const m = s && pk.value !== "" ? s.menu[+pk.value] : null; $("eMenuHint").textContent = m ? `선택됨: ${m.name.ko}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"} → [정보 저장]을 누르면 시간 · 금액이 바뀌어요` : ""; };
+  pk.onchange = () => { const m = s && s.menu[+pk.value]; if (m) { $("eMenu").value = m.name.ko; PICKED = m; } hint(); }; $("eMenu").oninput = () => { if (PICKED && PICKED.name.ko !== $("eMenu").value.trim()) { PICKED = null; pk.value = ""; hint(); } }; if (cur0 < 0) hint(); };
   fillMenus(); $("eShop").onchange = fillMenus;
   if ($("eHandler")) $("eHandler").onchange = async e => {   // 예약 처리 담당 바로 저장 (이력 남김)
     const sel = e.target, prev = b.handler || "";
