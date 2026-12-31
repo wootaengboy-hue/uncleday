@@ -40,11 +40,11 @@
   }
   function virtHtml(l, bks) {
     if (!isAdmin() || !bks.length || !window.lsVirtOf) return "";
-    const pre = bks.filter(b => (b.status === "visited" || b.status === "settled") && (typeof preStart !== "function" || preStart(b)));
+    const pre = bks.filter(b => (b.status === "visited" || b.status === "settled") && (window.lsIsVirt ? window.lsIsVirt(b) : (typeof preStart !== "function" || preStart(b))));
     if (!pre.length) return "";
     const rate = l.rate != null && l.rate !== "" ? +l.rate : null, v = window.lsVirtOf(pre, rate);
     return `<div class="vr-box"><b>📊 계약했다면 벌었을 수수료 <span class="vr-tag">가상(분석용)</span></b>
-      <div class="vr-sum"><b>${num(v.virt)}₫</b><span>${v.n}건 · 예상 결제 ${num(v.amt)}₫ · 수수료율 ${rate != null ? rate + "% (이 카드)" : "예약 · 업체 · 기본 순서"}${v.unk ? ` · 금액을 못 구한 ${v.unk}건 제외` : ""}</span></div>
+      <div class="vr-sum"><b>${v.nA ? num(v.sure) + "₫ ~ " + num(v.virt) + "₫" : num(v.virt) + "₫"}</b><span>${v.n}건${v.nA ? ` (가정 ${v.nA}건 포함 · 확실한 것만 ~ 가정 포함)` : ""} · 수수료율 ${rate != null ? rate + "% (이 카드)" : "예약 · 업체 · 기본 순서"}${v.unk ? ` · 금액 없음 ${v.unk}건 제외` : ""}</span></div>
       <small class="hint">실제 정산 · 매출에는 안 섞이는 참고 숫자예요.</small></div>`;
   }
 
