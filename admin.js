@@ -741,7 +741,7 @@ async function openBooking(id) {
       <div class="box"><h3>예약 정보</h3>${handlerRow(b)}
         <div class="three">
           <label class="f"><span>업체</span><select id="eShop" data-ss>${shops.map(s => `<option value="${esc(s.id)}" ${s.id === b.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}${!shop ? `<option value="" selected>${esc(b.shop_name || "(없음)")}</option>` : ""}</select></label>
-          <label class="f"><span>메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist></label>
+          <label class="f"><span>메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist><select id="eMenuPick" aria-label="메뉴 목록에서 고르기" style="margin-top:6px"></select></label>
           <label class="f"><span>인원</span><input id="ePeople" type="number" min="1" max="30" value="${b.people}"></label>
         </div>
         <div id="eItems"></div>
@@ -775,10 +775,8 @@ async function openBooking(id) {
   $("pCancel").onclick = close;
   $("ov").onclick = e => { if (e.target.id === "ov") close(); };
 
-  const fillMenus = () => { const sid = $("eShop").value; if (isLiteShop(sid)) { hydrateShop(sid).then(fillMenus).catch(() => {}); return; } const s = shopById(sid); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; };
+  const fillMenus = () => { const sid = $("eShop").value; if (isLiteShop(sid)) { hydrateShop(sid).then(fillMenus).catch(() => {}); return; } const s = shopById(sid); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; const pk = $("eMenuPick"); pk.hidden = !s || !s.menu.length; pk.innerHTML = `<option value="">▾ 목록에서 메뉴 고르기</option>` + (s ? s.menu.map((m, i) => `<option value="${i}">${esc(m.name.ko)}${+m.min > 0 ? " · " + (+m.min) + "분" : ""} · ${m.price ? vnd(m.price) : "가격 상담"}</option>`).join("") : ""); pk.onchange = () => { const m = s && s.menu[+pk.value]; if (m) $("eMenu").value = m.name.ko; pk.value = ""; }; };
   fillMenus(); $("eShop").onchange = fillMenus;
-  // 메뉴 칸: 이미 글자가 있으면 브라우저가 그 글자와 맞는 메뉴만 보여 줘서 다른 메뉴를 고를 수 없었어요 → 칸을 누르면 비워서 전체 목록을 보여 주고, 아무것도 안 고르면 원래 글자로 되돌려요
-  { const mi = $("eMenu"); mi.placeholder = "눌러서 메뉴 고르기 (직접 입력도 돼요)"; mi.onfocus = () => { mi.dataset.prev = mi.value; mi.value = ""; }; mi.onblur = () => { if (!mi.value.trim() && mi.dataset.prev != null) mi.value = mi.dataset.prev; delete mi.dataset.prev; }; }
   if ($("eHandler")) $("eHandler").onchange = async e => {   // 예약 처리 담당 바로 저장 (이력 남김)
     const sel = e.target, prev = b.handler || "";
     const r = await sb.rpc("booking_set_handler", { p_booking: b.id, p_email: sel.value || null });
