@@ -1321,16 +1321,21 @@ const zx = s => {
     : e.kind === "assume" ? `<div class="zx assume" title="화면에서만 보여요 · 정산 · 매출에는 안 들어가요">가정 ${vnd(e.amt)} · ${esc(e.src)}</div>`
     : `<div class="zx none">금액 없음</div>`;
 };
+// 0원 정정으로 취소된 줄의 확정 금액 · 수수료 (예약에 저장된 값 · 결제액 · 수수료 칸에 보여 줘요)
+const corrOf = s => {
+  if (s.status !== "void" || s.kind !== "each" || !/0원 처리 정정/.test(s.memo || "")) return null;
+  const bb = BOOKINGS.find(y => y.id === s.booking_id); if (!bb || !(+bb.paid_amount > 0)) return null;
+  return { bb, amt: +bb.paid_amount, fee: +bb.commission || 0, virt: typeof window.lsIsVirt === "function" ? window.lsIsVirt(bb) : preStart(bb) };
+};
+const corrPaid = s => { const c = corrOf(s); return c ? `<div class="zx ${c.virt ? "sure" : ""}">확정 ${vnd(c.amt)}</div>` : ""; };
+const corrFee = s => { const c = corrOf(s); if (!c || !c.fee) return ""; const rt = Math.round(c.fee / c.amt * 1000) / 10; return `<div class="zx ${c.virt ? "sure" : ""}">${c.virt ? "가상" : "확정"} ${vnd(c.fee)} · ${rt}%</div>`; };
 // 취소됨 줄 옆 설명 (화면 전용) · 되살릴 수 있는지와 같은 기준
 const voidWhy = s => {
   if (s.status !== "void" || s.kind !== "each") return "";
   const chip = (cls, tx, tt) => `<br><span class="ct-chip ${cls}" title="${esc(tt)}">${tx}</span>`;
   if (/0원 처리 정정/.test(s.memo || "")) {
-    const bb = BOOKINGS.find(y => y.id === s.booking_id), amt = bb && +bb.paid_amount > 0 ? bb.paid_amount : 0;
-    const virt = !!bb && (typeof window.lsIsVirt === "function" ? window.lsIsVirt(bb) : preStart(bb));
-    const st = !bb ? "" : bb.status === "settled" ? "입금 완료" : virt ? "계약 전 방문 → 가상 수익으로 반영 (건별 정산 아님)" : bb.status === "visited" ? "입금 대기 (건별 정산)" : esc(bb.status);
-    const to = amt ? `<div class="zx ${virt ? "sure" : ""}" style="text-align:left;white-space:normal">확정 ${vnd(amt)}${bb.commission ? ` · 수수료 ${vnd(bb.commission)}${virt ? " (가정)" : ""}` : ""}<br>${st}</div>` : "";
-    return chip("pre", "금액 확정으로 정정됨", "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요 · 확정한 금액은 예약에 저장돼 있어요") + to;
+    const c = corrOf(s), st = !c ? "" : c.bb.status === "settled" ? "입금 완료" : c.virt ? "계약 전 방문 → 가상 수익으로 반영 (건별 정산 아님)" : c.bb.status === "visited" ? "입금 대기 (건별 정산)" : esc(c.bb.status);
+    return chip("pre", "금액 확정으로 정정됨", "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요 · 확정한 금액은 예약에 저장돼 있어요") + (st ? `<div class="zx ${c.virt ? "sure" : ""}" style="text-align:left;white-space:normal">${st}</div>` : "");
   }
   const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return chip("pre", "예약 확인 불가", "예약이 화면에 불러와지지 않았어요");
   if (SETTLES.some(x => x.id !== s.id && x.booking_id === s.booking_id && x.status !== "void") || (b.settlement_id && b.settlement_id !== s.id)) return chip("ok", "✅ 이미 반영됨", "같은 예약이 다른 정산 줄로 이미 반영돼 있어요");
@@ -1428,7 +1433,7 @@ function drawSettle() {
     <h2 class="sec">정산서 <small>만든 순서</small></h2>
     ${SETTLES.length ? `<div class="tscroll"><table class="t st-tbl"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
       ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}${preVisitTag(s)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
-        <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b>${zv(s)}${zf(s)}</td>
+        <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}${corrPaid(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b>${zv(s)}${zf(s)}${corrFee(s)}</td>
         <td>${s.status === "paid" ? `${zeroSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>${voidWhy(s)}` : `<span class="st requested">입금 대기</span>`}</td>
         <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (canRestore(s) ? `<button class="btn sm" data-erest="${s.id}">${Number(s.total_paid) || Number(s.total_commission) ? "↩ 입금 완료로 되살리기" : "↩ 0원 줄 되살리기"}</button>` : "")}</td></tr>`).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">아직 만든 정산서가 없어요.</div></div>`}
