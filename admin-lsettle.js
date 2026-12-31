@@ -298,5 +298,7 @@
     let amt = 0, kind = "sure", cur = false, src = ""; const es = bks.map(estAmt);
     if (es.some(e => e.kind === "none")) return { amt: null, kind: "none", src: "금액 없음" };
     es.forEach(e => { amt += e.amt; if (e.kind === "assume") kind = "assume"; if (e.cur) cur = true; });
-    src = bks.length === 1 ? es[0].src : "예약 " + bks.length + "건 합계"; return { amt, kind, src, cur }; };
+    src = bks.length === 1 ? es[0].src : "예약 " + bks.length + "건 합계";
+    const rts = bks.map(rateFor), fee = bks.reduce((t, b, i) => t + Math.round(es[i].amt * rts[i] / 100), 0);   // 가상 · 예상 수수료 (예약 → 업체 → 기본 수수료율)
+    return { amt, kind, src, cur, fee, rate: rts.every(r => r === rts[0]) ? rts[0] : null }; };
 })();

@@ -1339,8 +1339,14 @@ const zv = s => {
   const rt = typeof window.lsRateOf === "function" ? window.lsRateOf(bks[0]) : 0;
   return `<div class="zx sure" title="화면에서만 보여요 · 정산 · 매출에는 안 들어가요 · 미입점·가상 탭 숫자에 들어가요">가상 ${vnd(v.virt)}${rt ? ` · ${rt}% 가정` : ""}</div>`;
 };
+// ₫0 줄의 예상 수수료 (화면 전용 · 예상 금액 × 수수료율 · 실제 수수료 · DB 는 그대로)
+const zf = s => {
+  if (!zeroInfo(s) || typeof window.lsZeroEst !== "function") return "";
+  const e = window.lsZeroEst(s); if (!e || e.amt == null || e.fee == null) return "";
+  return `<div class="zx ${e.kind === "assume" ? "assume" : "sure"}" title="화면에서만 보여요 · 정산 · 매출에는 안 들어가요 · 수수료율은 예약 → 업체 → 기본 순서예요">${e.kind === "assume" ? "가정" : "예상"} ${vnd(e.fee)}${e.rate ? ` · ${e.rate}%` : ""}</div>`;
+};
 const code4 = b => String(b.code || "").slice(-4);
-const bkInfo = s => { if (s.kind !== "each") return ""; const b = BOOKINGS.find(x => x.settlement_id === s.id); return b ? `<br><span class="hint zbk" data-zbk="${b.id}" role="link" tabindex="0" title="예약 상세 열기">${esc(b.visit_date || "")} · ${esc(b.customer_name || "-")} · ${+b.people || 1}명 · ${esc(b.menu_name || "-")} · #${esc(code4(b))}</span>` : ""; };
+const bkInfo = s => { if (s.kind !== "each") return ""; const b = BOOKINGS.find(x => x.settlement_id === s.id) || (s.booking_id ? BOOKINGS.find(x => x.id === s.booking_id) : null); return b ? `<br><span class="hint zbk" data-zbk="${b.id}" role="link" tabindex="0" title="예약 상세 열기">${esc(b.visit_date || "")} · ${esc(b.customer_name || "-")} · ${+b.people || 1}명 · ${esc(b.menu_name || "-")} · #${esc(code4(b))}</span>` : ""; };
 // 취소된 건별 줄을 되살릴 수 있나 (서버 settle_one_restore 와 같은 조건 · 예약을 못 찾으면 확인할 수 없으니 버튼을 숨김)
 const canRestore = s => {
   if (s.kind !== "each" || s.status !== "void" || /0원 처리 정정/.test(s.memo || "")) return false;
@@ -1405,7 +1411,7 @@ function drawSettle() {
     <h2 class="sec">정산서 <small>만든 순서</small></h2>
     ${SETTLES.length ? `<div class="tscroll"><table class="t"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
       ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
-        <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b>${zv(s)}</td>
+        <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b>${zv(s)}${zf(s)}</td>
         <td>${s.status === "paid" ? `${zeroSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>${voidWhy(s)}` : `<span class="st requested">입금 대기</span>`}</td>
         <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (canRestore(s) ? `<button class="btn sm" data-erest="${s.id}">${Number(s.total_paid) || Number(s.total_commission) ? "↩ 입금 완료로 되살리기" : "↩ 0원 줄 되살리기"}</button>` : "")}</td></tr>`).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">아직 만든 정산서가 없어요.</div></div>`}
