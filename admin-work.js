@@ -1,7 +1,7 @@
 /* 엉클데이 관리자 — 업무: 할 일 보드, 업체 영업 진행 */
 let TASKS = [], LEADS = [], ADMINS = [], CMT_N = {}, NOTES = null;
 const TASK_COLS = [["todo", "할 일"], ["doing", "진행 중"], ["done", "완료"]];
-const LEAD_COLS = [["found", "예약 발생", "예약이 생긴 업체"], ["contacted", "첫 컨택", "처음 연락함"], ["meeting", "서비스 설명", "소개·시뮬레이션 안내"],
+const LEAD_COLS = [["found", "예약 확정", "예약이 확정된 업체"], ["contacted", "첫 컨택", "처음 연락함"], ["meeting", "서비스 설명", "소개·시뮬레이션 안내"],
   ["positive", "긍정", "관심 있다고 답함"], ["negotiating", "계약 진행", "수수료·계약 조율"], ["live", "입점", "사이트에 공개됨"], ["hold", "보류·거절", "나중에 다시"]];
 let LAST_CT = {};   // lead_id → 마지막 연락 기록 날짜 (통화·메시지·방문·메모)
 const PRI = [["0", "낮음"], ["1", "보통"], ["2", "높음"]];
@@ -291,7 +291,7 @@ function drawLeads() {
             <div class="kt">${esc(l.name)}</div>
             <div class="km">${esc([cityName(l.city), l.cat ? catName(l.cat) : ""].filter(x => x && x !== "-").join(" · "))}</div>
             ${l.next_action || l.next_date ? `<div class="km next">➡ ${esc(l.next_action || "다음 연락")} ${l.next_date ? `<b class="${late ? "lt" : ""}">${dayKo(l.next_date)}</b>` : ""}</div>` : ""}
-            <div class="kchips"><span class="chip">👤 ${esc(who(l.assignee))}</span>${l.assignee && l.assignee_src && l.assignee_src !== "manual" ? `<span class="chip" title="가장 먼저 기록을 남긴 직원으로 자동 지정됐어요 (바꿀 수 있어요)">${{ inquiry: "문의 기록", history: "예약 이력", booking: "첫 예약 처리" }[l.assignee_src] || "자동"}</span>` : ""}${l.bk_count ? `<span class="chip" title="엉클데이를 거친 예약 (테스트 제외)">📅 예약 ${+l.bk_count}건 · ${+l.bk_people || 0}명${l.last_bk ? " · 마지막 " + dayKo(l.last_bk) : ""}</span>` : ""}${l.auto ? `<span class="chip" title="미입점 업체에 예약이 생겨 자동으로 등록됐어요">자동 등록</span>` : ""}${LAST_CT[l.id] ? `<span class="chip" title="마지막으로 연락 기록을 남긴 날">📞 마지막 컨택 ${dayKo(new Date(new Date(LAST_CT[l.id]).getTime() + 7 * 36e5).toISOString().slice(0, 10))}</span>` : ""}${l.rate ? `<span class="chip rate-chip">💯 ${+l.rate}%</span>` : ""}${l.shop_id ? `<span class="chip">🏪 등록됨</span>` : ""}${open ? `<span class="chip">✅ ${open}</span>` : ""}${CMT_N[l.id] ? `<span class="chip">💬 ${CMT_N[l.id]}</span>` : ""}</div></div>`;
+            <div class="kchips"><span class="chip">👤 ${esc(who(l.assignee))}</span>${l.assignee && l.assignee_src && l.assignee_src !== "manual" ? `<span class="chip" title="가장 먼저 기록을 남긴 직원으로 자동 지정됐어요 (바꿀 수 있어요)">${{ inquiry: "문의 기록", history: "예약 이력", booking: "첫 예약 처리" }[l.assignee_src] || "자동"}</span>` : ""}${l.bk_count ? `<span class="chip" title="엉클데이를 거쳐 확정된 예약 (확정 · 방문 완료 · 정산 · 테스트 제외)">📅 예약 ${+l.bk_count}건 · ${+l.bk_people || 0}명${l.last_bk ? " · 마지막 " + dayKo(l.last_bk) : ""}</span>` : ""}${l.auto ? `<span class="chip" title="미입점 업체의 예약이 확정돼 자동으로 등록됐어요">자동 등록</span>` : ""}${LAST_CT[l.id] ? `<span class="chip" title="마지막으로 연락 기록을 남긴 날">📞 마지막 컨택 ${dayKo(new Date(new Date(LAST_CT[l.id]).getTime() + 7 * 36e5).toISOString().slice(0, 10))}</span>` : ""}${l.rate ? `<span class="chip rate-chip">💯 ${+l.rate}%</span>` : ""}${l.shop_id ? `<span class="chip">🏪 등록됨</span>` : ""}${open ? `<span class="chip">✅ ${open}</span>` : ""}${CMT_N[l.id] ? `<span class="chip">💬 ${CMT_N[l.id]}</span>` : ""}</div></div>`;
         }).join("") || `<div class="kempty">-</div>`}</div></div>`;
     }).join("");
   if ($("leadSeed")) $("leadSeed").onclick = async () => {

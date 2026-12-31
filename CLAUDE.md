@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe190** (다음은 universe191)
+- 마지막 번호: **universe191** (다음은 universe192)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **529**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **530**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -468,6 +468,7 @@
 337. **업체 영업 확장 1단계: 독립 탭 · ATM 제보 이동** (12/31 대표님 '진행' · DB 변경 없음 · `admin.html` `admin.js ?v=20261231w` `admin-work.js ?v=20261231a` `admin-atm.js`): 상단 순서 포털 · 대시보드 · 채팅 · 고객 · 예약관리 · 정산 · **🤝 업체 영업(`sales`)** · 계약 · 낙서장 · 업체 · 검색어 · 후기 · 유니버스 · 업체 영업은 낙서장의 칸반을 그대로 꺼낸 것(같은 `leads` · `lead_logs` 표 · `drawWork()` 가 TAB 으로 `tab-sales` / `tab-work` 구분 · 두 탭이 같은 id 를 써서 안 보이는 쪽은 비움) · 낙서장은 할 일 보드 + 노트 · 배지는 `workTodos()` 합계 · 🏧 ATM 제보는 상단 버튼 없이 후기 탭 안 하위 칸(`rvSeg`) · 옛 주소 `#atm` 유지 · ATM 대기 숫자 `window.ATM_N` 은 후기 배지에 합침 · 현장 영업 = `FIELD_TABS` 에 `sales` · 설계 보고서의 2단계(자동 후보 · 담당자 · `bookings.handler` · 단계 6칸 대응) · 3단계(칸반 새 단계 · 상세 · 링크 · 요약)는 아직
 338. **업체 영업 2단계: 자동 후보 · 담당자 · 예약 처리 담당** `universe189` (12/31 대표님 '진행' · `admin.js ?v=20261231x` `admin-work.js ?v=20261231b` `admin-resv.js ?v=20261231w` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 후보 = 미입점(`settle_is_light`) 업체에 테스트 아닌 예약이 1건 이상이면 `leads` 에 업체당 1줄 자동 등록(`auto=true` · 단계 '후보 발굴' · 이미 그 업체 카드가 있으면 숫자만 갱신 · 문의만 있는 업체 · 계약 업체 제외) · 숫자 칸 `bk_count` `bk_people` `first_bk` `last_bk` · 담당자 = 가장 이른 문의 기록(`inquiries`) · 예약 이력(`customer_history`) 직원 → 없으면 첫 예약 처리 담당(`bookings.handler`) · `assignee_src` 가 inquiry · history · booking · manual(사람이 바꾸면 자동이 안 덮음) · 예약 담당 `handler` 는 직원이 만든 예약은 만든 사람 · 사이트 예약은 처음 확정한 사람 · 예약 상세 '처리 담당'에서 바꿈(`booking_set_handler` · 이력) · 트리거는 오류를 삼켜 예약 저장을 막지 않음 · 처음 채우기는 자동이 아님: 읽기 전용 미리보기 SQL(대화로 전달) 확인 뒤 `select public.lead_auto_backfill();` `select public.bookings_handler_backfill();` · 단계 6칸 이름 · 칸반 상세 · 링크 · 요약 · 현장 영업 서버 권한은 3단계
 339. **업체 영업 3단계** `universe190` (12/31 대표님 요청 · `admin-work.js ?v=20261231c` · 새 파일 `admin-sales.js ?v=20261231a` · `admin-lsettle.js ?v=20261231g` · ① 칸반 단계 7칸 = 예약 발생(found) · 첫 컨택(contacted) · 서비스 설명(meeting) · 긍정(positive · 새 값) · 계약 진행(negotiating · 옛 signed 카드도 이 칸) · 입점(live) · 보류·거절(hold) · DB 값은 그대로 두고 화면 이름만 바꿈 ② 카드에 '📞 마지막 컨택 날짜'(lead_logs 통화·메시지·방문·메모 중 가장 나중 것) · 담당 · 예약 건수 · 마지막 예약일 · 다음 할 일 ③ 카드 상세 '🗂 영업 자료' 상자: 예약 요약(건수 · 인원 · 기간 · 예약 목록 · 예상 금액) · 문의 이력(날짜 · 결과 · 주제만 · 손님 이름 없음) · 소개 링크 3종(사장님 소개 · 시뮬레이션 · 잘로 안내 · 열기 · 복사) · 업체에 보낼 요약 문구(베트남어 · 영어 · 한국어 · 숫자만) · 가상 수수료(카드의 수수료율 우선 · 관리자만) · 업체 연락 열기 버튼(관리자만 · noopener noreferrer) · 현장 영업은 카드에 저장된 예약 숫자만 ④ universe190: leads_stage_check 에 positive · 현장 영업은 내 담당 카드와 그 기록만(lead_mine · lead_log_mine · 관리자는 전부) · 계약이 서명되면(contracts.status signed · 테스트 제외) 그 업체 카드를 입점으로(lead_sync_live · 보류는 그대로 · 실패해도 서명은 막지 않음) · 백업 settings.backup_u190 · 되돌리기 주석 ⑤ 시험: PGlite 10개(두 번 실행 · 단계 · 현장 영업 범위 · 관리자 전부 · 서명 → 입점 · 테스트 계약 제외 · 보류 유지) · 영업 상자 화면 42개(관리자/현장 × 390/1440 · 링크 · 문구 · 가상 수수료 · 넘침 · 오류 없음) · 탭 12개 · ⚠ 실제 관리자 화면은 로그인이 필요해 가짜 데이터로만 확인 · universe190 실행은 대표님 확인 필요 · 실행 전에 올리면 단계 '긍정'으로 옮길 때 오류가 나요
+340. **업체 영업 자동 등록 = 예약 확정 이상** `universe191` (12/31 대표님 요청 · 업체 영업 자동 등록 기준 변경 · universe191 · admin-work.js ?v=20261231f: 전 = 예약이 1건이라도 생기면(접수 · 취소 포함) 카드 자동 등록 → 후 = 예약이 확정 · 방문 완료 · 정산 완료가 된 미입점 업체만 (카드의 예약 건수 · 인원 · 날짜도 같은 기준 · 테스트 제외) · 칸 이름 '예약 발생' → '예약 확정' (DB 값 found 그대로) · lead_auto_sync 다시 정의(백업 settings.backup_u191) · 이미 만들어진 카드는 안 지움: select lead_auto_prune(true) 로 지워질 수를 먼저 보고 lead_auto_prune(false) 로 지움 (자동 등록 · 단계 예약 확정(found) · 사람이 담당 안 바꿈 · 확정 이상 예약 0건 · 할 일 · 댓글 · 연락 기록 · 다음 할 일 없는 카드만 · 지운 카드는 settings.backup_u191_leads 에 보관) · 시험 PGlite 15개 통과 · universe191 실행은 대표님 확인 필요)
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
