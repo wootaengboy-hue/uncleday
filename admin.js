@@ -826,17 +826,25 @@ async function openBooking(id) {
     await logEvent(b.id, "sent_to_shop", { lang: msgLang, change: b.change_count || 0 }); drawTop(); loadEvents();
   }
   // 손님 안내는 기본으로 사이트 채팅에 들어가요 (확정·시간 변경은 상태가 바뀌는 순간 자동). 카톡·문자는 '같이 보내기'로 골라요
-  let via = "site", bkThread = null;
-  sb.from("chat_threads").select("id,guest_seen_at,last_at,last_from").eq("booking_id", b.id).maybeSingle().then(r => { if (!r.error) { bkThread = r.data; if ($("nextBox")) drawNext(); } });
+  let via = "site", bkThread = null, guestChat = null;   // guestChat: 손님이 사이트 채팅에 직접 글을 쓴 적이 있나 (null = 확인 중)
+  // 카톡 · 전화로 받은 예약 + 손님이 사이트 채팅에 글을 쓴 적 없음 → 사이트 채팅에는 아무것도 남기지 않고 복사해서 카톡으로 보내요 (universe194 와 같은 규칙)
+  const kakaoOnly = () => !!b.source && b.source !== "web" && guestChat !== true;
+  if (kakaoOnly()) via = "kakao";
+  sb.from("chat_threads").select("id,guest_seen_at,last_at,last_from").eq("booking_id", b.id).maybeSingle().then(async r => {
+    if (!r.error) { bkThread = r.data; guestChat = false;
+      if (r.data) { const g = await sb.from("chat_messages").select("id").eq("thread_id", r.data.id).eq("sender", "guest").limit(1); guestChat = !g.error && !!(g.data && g.data.length); }
+      if (!kakaoOnly() && via === "kakao" && b.source !== "web") { /* 손님이 채팅에 글을 쓴 적 있음 → 사이트 채팅 안내 가능 */ via = "site"; }
+      if ($("nextBox")) drawNext(); } });
   const seenTxt = () => !bkThread ? "<small>(아직 채팅 기록 없음)</small>" : bkThread.guest_seen_at && bkThread.guest_seen_at >= bkThread.last_at ? "<small class='ok'>✓ 손님이 최신 안내를 봤어요</small>" : `<small>(손님이 아직 안 봤어요${bkThread.guest_seen_at ? ` · 마지막으로 본 때 ${esc(dt(bkThread.guest_seen_at))}` : ""})</small>`;
   const viaHtml = () => `<div class="via"><span>손님 안내</span>
-      <label><input type="radio" name="via" value="site" ${via === "site" ? "checked" : ""}> 💬 사이트 채팅만 ${seenTxt()}</label>
+      ${kakaoOnly() ? "" : `<label><input type="radio" name="via" value="site" ${via === "site" ? "checked" : ""}> 💬 사이트 채팅만 ${seenTxt()}</label>`}
       <label><input type="radio" name="via" value="kakao" ${via === "kakao" ? "checked" : ""}> + 카톡 채널</label>
       <label><input type="radio" name="via" value="sms" ${via === "sms" ? "checked" : ""} ${phoneOf(b) ? "" : "disabled"}> + 📱 문자 ${phoneOf(b) ? `<small>${esc(phoneOf(b))}</small>` : "<small>(전화번호 없음)</small>"}</label></div>
-      <p class="hint" style="margin:4px 0 0">사이트 채팅에는 항상 남아요. 손님이 한동안 안 보면 카톡이나 문자로 한 번 더 알려 주세요.</p>`;
+      <p class="hint" style="margin:4px 0 0">${kakaoOnly() ? "카톡 · 전화로 받은 예약이라 사이트 채팅에는 남기지 않아요. 문구를 복사해서 카톡으로 보내 주세요." : "사이트 채팅에는 항상 남아요. 손님이 한동안 안 보면 카톡이나 문자로 한 번 더 알려 주세요."}</p>`;
   // auto = 상태가 바뀌면서 채팅에 이미 자동 안내가 들어간 경우 (확정·시간 변경)
   async function sendTo(text, label, auto) {
-    if (!auto) await sb.rpc("chat_booking_reply", { bid: b.id, body: text }).then(r => r.error && console.warn(r.error));
+    if (kakaoOnly() && via === "site") via = "kakao";
+    if (!auto && !kakaoOnly()) await sb.rpc("chat_booking_reply", { bid: b.id, body: text }).then(r => r.error && console.warn(r.error));
     if (via === "site") { toast(`💬 ${label}를 사이트 채팅에 남겼어요`); return; }
     if (via === "sms" && phoneOf(b)) {
       await copy(text, `${label}를 복사했어요. 문자 앱이 열리면 내용을 확인하고 보내세요.`);
@@ -872,7 +880,7 @@ async function openBooking(id) {
     }
     // ⭐ 후기 안내: 방문한 뒤에는 언제든 채팅에 보내거나 문구만 복사할 수 있어요
     const after = st === "visited" || st === "settled" || (st === "confirmed" && visitEnd(b) && Date.now() > visitEnd(b));
-    const rvTools = () => `<pre class="msg-prev">${esc(followMsg(b))}</pre><div class="btn-row"><button class="btn main" data-nx="follow">💌 채팅에 보내고 복사</button><button class="btn" data-nx="followCopy">📋 문구만 복사</button></div>`;
+    const rvTools = () => `<pre class="msg-prev">${esc(followMsg(b))}</pre><div class="btn-row"><button class="btn main" data-nx="follow">${kakaoOnly() ? "💌 복사하고 카톡 열기" : "💌 채팅에 보내고 복사"}</button><button class="btn" data-nx="followCopy">📋 문구만 복사</button></div>`;
     const vdone = st === "confirmed" && cva(b) && visitEnd(b) && Date.now() > visitEnd(b);   // 손님이 방문을 확인했고 방문 시간이 지난 확정 예약
     const lightBk = !!b.shop_id && typeof lightOf === "function" && lightOf(b.shop_id, b.visit_date) === true;
     if (vdone) {
