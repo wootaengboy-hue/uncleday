@@ -777,6 +777,8 @@ async function openBooking(id) {
 
   const fillMenus = () => { const sid = $("eShop").value; if (isLiteShop(sid)) { hydrateShop(sid).then(fillMenus).catch(() => {}); return; } const s = shopById(sid); $("eMenuList").innerHTML = s ? s.menu.map(m => `<option value="${esc(m.name.ko)}">`).join("") : ""; };
   fillMenus(); $("eShop").onchange = fillMenus;
+  // 메뉴 칸: 이미 글자가 있으면 브라우저가 그 글자와 맞는 메뉴만 보여 줘서 다른 메뉴를 고를 수 없었어요 → 칸을 누르면 비워서 전체 목록을 보여 주고, 아무것도 안 고르면 원래 글자로 되돌려요
+  { const mi = $("eMenu"); mi.placeholder = "눌러서 메뉴 고르기 (직접 입력도 돼요)"; mi.onfocus = () => { mi.dataset.prev = mi.value; mi.value = ""; }; mi.onblur = () => { if (!mi.value.trim() && mi.dataset.prev != null) mi.value = mi.dataset.prev; delete mi.dataset.prev; }; }
   if ($("eHandler")) $("eHandler").onchange = async e => {   // 예약 처리 담당 바로 저장 (이력 남김)
     const sel = e.target, prev = b.handler || "";
     const r = await sb.rpc("booking_set_handler", { p_booking: b.id, p_email: sel.value || null });
