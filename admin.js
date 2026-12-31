@@ -9,7 +9,7 @@ let ME = { email: "", id: "" };
 // 👷 권한: full = 관리자 전부 · field = 현장 영업 직원 (업체 정보 · 가격 · 사진 · 영업 보드 · 링크 · 매뉴얼만) — universe27
 let ROLE = "full";
 const IS_FIELD = () => ROLE === "field";
-const FIELD_TABS = ["home", "shops", "work", "chat"];   // 11/20: 현장 영업도 💬 채팅 (universe36)
+const FIELD_TABS = ["home", "shops", "sales", "chat"];   // 11/20: 현장 영업도 💬 채팅 (universe36)
 let BOOKINGS = []; window.BOOKINGS = BOOKINGS;
 let SETTLES = [], RVS = [];
 const ST = {
@@ -289,9 +289,9 @@ let WORK_AT = Date.now();
 function staleWork() {
   if (BG_BUSY || IS_FIELD() || Date.now() - WORK_AT < 300000) return;
   WORK_AT = Date.now();
-  loadWork().then(() => { const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select"); if (TAB === "work" && !typing && !document.querySelector(".overlay")) drawWork(); else drawCounts(); }).catch(() => {});
+  loadWork().then(() => { const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select"); if ((TAB === "work" || TAB === "sales") && !typing && !document.querySelector(".overlay")) drawWork(); else drawCounts(); }).catch(() => {});
 }
-const BG_TABS = ["dash", "work", "bk", "chat", "crm", "settle", "rv"];
+const BG_TABS = ["dash", "work", "sales", "bk", "chat", "crm", "settle", "rv", "atm"];
 function loadRest() {
   BG_BUSY = true;
   BG = (async () => {
@@ -336,7 +336,7 @@ window.addEventListener("popstate", () => {
   try { if (t === "home") { PORTAL.view = v || "home"; if (TAB !== "home") showTab("home"); else portalGo(PORTAL.view, true); } else if (t === "chat" && v) { showTab("chat"); if (CHAT_CUR !== v) openThread(v).then(() => $("tab-chat").scrollIntoView({ block: "start" })); } else if (TABS_ALL.includes(t)) { if (t === "chat") CHAT_CUR = null; if (t === "crm" && typeof crmView !== "undefined") crmView = ["cust", "trash"].includes(v) ? v : "inq"; showTab(t); } }
   finally { NAV_QUIET = false; }
 });
-const TABS_ALL = ["home", "dash", "work", "bk", "chat", "crm", "settle", "esign", "atm", "shops", "syn", "rv", "uni", "acc"];
+const TABS_ALL = ["home", "dash", "work", "sales", "bk", "chat", "crm", "settle", "esign", "atm", "shops", "syn", "rv", "uni", "acc"];
 /* ===== 탭 · 앱 스크립트 처음 열 때 불러오기 (admin.html 의 UD_V 에 파일별 버전) =====
    - 파일은 한 번만 붙여요 (같은 파일을 두 번 붙이면 'already declared' 오류가 나요)
    - 한 묶음 안의 파일은 적힌 순서대로 실행돼요 (예전 admin.html 순서와 같게)
@@ -375,28 +375,30 @@ const udEnsure = n => UD_LAZY.ensure(n).catch(e => { toast("기능을 불러오�
 // 업체 편집 화면은 계약서 · 사장님 계정 · 검수 · 가격 기능이 필요해서, 처음 열 때 그것들을 먼저 불러와요
 { const _oe = openEditor; openEditor = function (...a) { if (UD_LAZY.ready("shopsx")) return _oe.apply(this, a); udEnsure("shopsx").then(() => _oe.apply(this, a)).catch(() => {}); }; }
 function showTab(t) {
+  if (IS_FIELD() && t === "work") t = "sales";   // 현장 영업은 업체 영업만
   if (IS_FIELD() && !FIELD_TABS.includes(t)) t = "home";
   TAB = t;
-  document.querySelectorAll("#tabs button, #accBtn").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("#tabs button, #accBtn").forEach(b => b.classList.toggle("on", b.dataset.tab === (t === "atm" ? "rv" : t)));   // ATM 제보는 후기 탭 안
   document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== t);
   navSync();
   const lazyDraw = (g, fn) => () => { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; udEnsure(g).then(() => { if (TAB === t) fn(); }).catch(() => {}); };
-  if (t === "home" || t === "work") staleWork();
+  if (t === "home" || t === "work" || t === "sales") staleWork();
   if (BG_BUSY && BG_TABS.includes(t)) { const box = $("tab-" + t); if (box && !box.innerHTML.trim()) box.innerHTML = `<div class="empty">불러오는 중…</div>`; BG.then(() => { if (TAB === t) showTab(t); }); drawCounts(); return; }
-  ({ home: drawPortal, dash: drawDash, work: drawWork, bk: drawBookings, chat: drawChat, crm: drawCrm, settle: drawSettle, shops: drawList, syn: lazyDraw("syn", () => drawSyn()), atm: lazyDraw("atm", () => drawAtm()), esign: lazyDraw("esign", () => drawEsign()), rv: drawReviews, uni: lazyDraw("uni", () => drawUniverse()), acc: drawAccount })[t]();
+  ({ home: drawPortal, dash: drawDash, work: drawWork, sales: drawWork, bk: drawBookings, chat: drawChat, crm: drawCrm, settle: drawSettle, shops: drawList, syn: lazyDraw("syn", () => drawSyn()), atm: lazyDraw("atm", () => drawAtm()), esign: lazyDraw("esign", () => drawEsign()), rv: drawReviews, uni: lazyDraw("uni", () => drawUniverse()), acc: drawAccount })[t]();
   drawCounts();
 }
 // 🏧 ATM 제보 대기 숫자 (탭 숫자 · 파일은 탭을 열 때 불러오고, 숫자만 먼저 가볍게 물어봐요 · 현장 영업 계정 제외 · 표가 없으면 조용히 멈춰요)
 async function atmBadge() {
-  const b = $("cntAtm"); if (!b || IS_FIELD()) return;
-  try { const r = await sb.from("atm_reports").select("id", { count: "exact", head: true }).eq("status", "pending"); b.textContent = !r.error && r.count ? r.count : ""; } catch (e) {}
+  if (IS_FIELD()) return;
+  try { const r = await sb.from("atm_reports").select("id", { count: "exact", head: true }).eq("status", "pending"); window.ATM_N = !r.error && r.count ? r.count : 0; } catch (e) { return; }
+  drawCounts(); document.querySelectorAll(".rvseg-atm-n").forEach(x => { x.textContent = window.ATM_N || ""; });
 }
 function drawCounts() {
   const n = BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length;
   $("cntCrm").textContent = "";
   $("cntBk").textContent = n + (typeof cancelReqs === "function" ? cancelReqs().length : 0) || "";   // 확정 전 새 예약 + 취소 요청 → 예약관리
   const r = RVS.filter(x => x.status === "pending").length;
-  $("cntRv").textContent = r || "";
+  $("cntRv").textContent = (r + (window.ATM_N || 0)) || "";   // 후기 대기 + ATM 제보 대기
   document.title = (n ? `(${n}) ` : "") + "[관리자] 엉클데이";
   const w = workTodos().reduce((t, x) => t + x[3], 0); $("cntWork").textContent = w || "";
   const c = typeof chatCount === "function" ? chatCount() : 0;
@@ -1466,6 +1468,12 @@ async function shopReport(shopId, m) {
 }
 
 /* ===== 후기 ===== */
+// ⭐ 후기 · 🏧 ATM 제보 (ATM 제보는 후기 탭 안의 하위 칸 · 옛 주소 #atm 도 그대로 열려요)
+function rvSeg(on) {
+  if (IS_FIELD()) return "";
+  return `<div class="seg rv-seg" style="margin-bottom:10px"><button type="button" data-rvv="rv" class="${on === "rv" ? "on" : ""}">⭐ 후기</button><button type="button" data-rvv="atm" class="${on === "atm" ? "on" : ""}">🏧 ATM 제보 <span class="cnt rvseg-atm-n">${window.ATM_N || ""}</span></button></div>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".rv-seg [data-rvv]"); if (b) showTab(b.dataset.rvv); });
 function drawReviews() {
   const pend = RVS.filter(r => r.status === "pending"), done = RVS.filter(r => r.status !== "pending").slice(0, 30);
   const card = r => { const b = r.booking_id && BOOKINGS.find(x => x.id === r.booking_id); const s = shopById(r.shop_id);
@@ -1476,7 +1484,7 @@ function drawReviews() {
       ${r.status === "pending" ? `<div class="btn-row"><button class="btn sm main" data-ok="${r.id}">게시</button><button class="btn sm danger" data-no="${r.id}">반려</button></div>`
         : `<div class="hint">${r.status === "approved" ? "✅ 게시됨" : "반려됨"} · ${dt(r.decided_at)}</div>${r.status === "rejected" ? `<div class="btn-row" style="margin-top:6px"><button class="btn sm main" data-ok="${r.id}">게시</button><button class="btn sm" data-back="${r.id}">대기로 되돌리기</button></div>` : ""}`}
       ${r.booking_id ? "" : `<div style="margin-top:6px"><button class="btn sm" data-rvlink="${r.id}">🔗 예약 연결</button></div>`}</div>`; };
-  $("tab-rv").innerHTML = `<h2 class="sec">게시 대기 <small>${pend.length}개</small></h2>
+  $("tab-rv").innerHTML = `${rvSeg("rv")}<h2 class="sec">게시 대기 <small>${pend.length}개</small></h2>
     <div style="display:grid;gap:10px">${pend.map(card).join("") || `<div class="todo"><div class="empty">새로 들어온 후기가 없어요.</div></div>`}</div>
     <h2 class="sec">처리한 후기 <small>최근 30개</small></h2><div style="display:grid;gap:10px;margin-bottom:40px">${done.map(card).join("") || `<div class="todo"><div class="empty">아직 없어요.</div></div>`}</div>`;
   $("tab-rv").querySelectorAll("[data-ok]").forEach(x => x.onclick = async () => {
@@ -1846,7 +1854,7 @@ function openTaskImport(f, data, note) {
     const r = await sb.from("tasks").insert(rows); if (r.error) return dbErr(r.error, "할 일 넣기");
     await markImport(f.id); d.remove(); if (note) note.remove();
     toast(`할 일 ${rows.length}개를 넣었어요 ✅`);
-    if (typeof loadWork === "function") { await loadWork(); if (TAB === "work") drawWork(); else if (TAB === "dash") drawDash(); }
+    if (typeof loadWork === "function") { await loadWork(); if (TAB === "work" || TAB === "sales") drawWork(); else if (TAB === "dash") drawDash(); }
   };
 }
 async function importsDone() {
@@ -2012,13 +2020,13 @@ async function afterLogin(session) {
       const jobs = [];
       if (!same) { jobs.push(loadBookings(), loadReviews()); if (evId != null) LIVE_SIG = { ev: evId, rv: rvN, at: Date.now() }; }
       if (TAB === "dash") jobs.push(loadStats(vnMonth(), true));
-      if ((TAB === "home" || TAB === "work") && Date.now() - WORK_AT > 300000) { jobs.push(loadWork()); WORK_AT = Date.now(); }   // 할 일 · 리드 · 메모 전체는 5분에 한 번
+      if ((TAB === "home" || TAB === "work" || TAB === "sales") && Date.now() - WORK_AT > 300000) { jobs.push(loadWork()); WORK_AT = Date.now(); }   // 할 일 · 리드 · 메모 전체는 5분에 한 번
       try { await Promise.all(jobs); if (!same) await loadTold(); } catch (e) { return; }
       if (!jobs.length) return;
       if (BOOKINGS.length > before) toast(`🔔 새 예약 ${BOOKINGS.length - before}건이 들어왔어요`, 5000);
       if (RVS.length > rvBefore) toast(`⭐ 새 후기가 들어왔어요`, 4000);
       const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest("#app input, #app textarea, #app select");
-      if (["dash", "bk", "rv", "work"].includes(TAB) && !typing && !document.querySelector(".overlay")) showTab(TAB); else drawCounts();
+      if (["dash", "bk", "rv", "work", "sales"].includes(TAB) && !typing && !document.querySelector(".overlay")) showTab(TAB); else drawCounts();
     } finally { liveBusy = false; }
   };
   setInterval(refreshLive, 60000);

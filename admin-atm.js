@@ -50,7 +50,7 @@ async function drawAtm() {
   const cnt = s => AT.rows.filter(r => r.status === s).length, mis = atMismatch();
   const list = AT.rows.filter(r => r.status === AT.st);
   const misKey = new Set(mis.map(m => m.atm + "|" + m.card));
-  box.innerHTML = `<div class="box"><h3>🏧 ATM 제보 <small class="hint">손님이 '이 ATM에서 써 봤어요'로 남긴 제보 · 승인된 것만 손님 화면에 숫자로 보여요</small></h3>
+  box.innerHTML = `${typeof rvSeg === "function" ? rvSeg("atm") : ""}<div class="box"><h3>🏧 ATM 제보 <small class="hint">손님이 '이 ATM에서 써 봤어요'로 남긴 제보 · 승인된 것만 손님 화면에 숫자로 보여요</small></h3>
     <p class="at-note">표의 판정(엉클데이 조사)은 제보로 바뀌지 않아요. 제보는 참고 숫자이고, 표와 어긋나면 아래에 알려 드려요. 이름 · 연락처는 받지 않아요.</p>
     ${AT.err ? `<p class="at-warn">${esc(AT.err)}</p>` : ""}
     ${mis.length ? `<div class="box" style="background:#fff4e5"><b class="at-warn">⚠ 표와 어긋난 제보 ${mis.length}건</b> · 승인된 제보 3건 이상이 표와 반대예요. 표를 다시 확인해 보세요.

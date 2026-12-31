@@ -74,13 +74,16 @@ function workTodos() {
 }
 
 function drawWork() {
-  if (typeof IS_FIELD === "function" && IS_FIELD()) workView = "leads";   // 현장 영업 직원: 업체 영업 보드만
+  const sales = TAB === "sales";   // 🤝 업체 영업은 독립 탭 (낙서장에서 꺼냄 · 같은 leads 표)
+  if (sales || (typeof IS_FIELD === "function" && IS_FIELD())) workView = "leads";   // 현장 영업 직원: 업체 영업 보드만
+  else if (workView === "leads") workView = "tasks";
+  { const other = $(sales ? "tab-work" : "tab-sales"); if (other) other.innerHTML = ""; }   // 두 탭이 같은 칸 id(kb · wWho …)를 쓰므로 안 보이는 쪽은 비워요
   const t = vnToday();
   if (workView === "guide") { workView = "tasks"; if (typeof PORTAL !== "undefined") PORTAL.guide = true; showTab("home"); return; }
   if (workView === "notes") return drawNotes();
-  $("tab-work").innerHTML = `
+  $(sales ? "tab-sales" : "tab-work").innerHTML = `
     <div class="work-top">
-      <div class="seg"><button data-v="tasks" class="${workView === "tasks" ? "on" : ""}">✅ 할 일 보드</button><button data-v="leads" class="${workView === "leads" ? "on" : ""}">🤝 업체 영업</button><button data-v="notes">📓 노트</button></div>
+      ${sales ? `<h2 class="sec" style="margin:0">🤝 업체 영업</h2>` : `<div class="seg"><button data-v="tasks" class="${workView === "tasks" ? "on" : ""}">✅ 할 일 보드</button><button data-v="notes">📓 노트</button></div>`}
       <select id="wWho"><option value="all">담당자 전체</option><option value="me" ${workWho === "me" ? "selected" : ""}>내 것 (담당+참조)</option><option value="ref" ${workWho === "ref" ? "selected" : ""}>나를 참조한 것</option><option value="none" ${workWho === "none" ? "selected" : ""}>미지정</option>${ADMINS.filter(a => a.email !== ME.email).map(a => `<option value="${esc(a.email)}" ${workWho === a.email ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select>
       <span class="grow"></span>
       ${workView === "leads" ? `<button class="btn main" id="leadNew">＋ 영업 업체 추가</button>` : `<button class="btn main" id="taskNew">＋ 할 일</button>`}
@@ -192,7 +195,7 @@ function editTask(id, preset = {}) {
   atPicker(refIn, a => { if (!refs.includes(a.email) && a.email !== d.querySelector("#tWho").value) refs = [...refs, a.email]; refIn.value = ""; drawRefs(); refIn.focus(); },
     { whole: true, skip: a => refs.includes(a.email) || a.email === d.querySelector("#tWho").value });
   d.querySelector("#tWho").onchange = () => { refs = refs.filter(v => v !== d.querySelector("#tWho").value); drawRefs(); };
-  d.querySelector("[data-no]").onclick = () => { d.remove(); if (TAB === "work") drawWork(); if (preset._after) preset._after(); };
+  d.querySelector("[data-no]").onclick = () => { d.remove(); if (TAB === "work" || TAB === "sales") drawWork(); if (preset._after) preset._after(); };
   // 동시 작성 대비: 연 시점의 내용(base)과 저장 직전 최신본을 비교해서 '내가 바꾼 칸'만 저장
   let base = id ? { ...x } : null;
   const FIELDS = ["title", "memo", "status", "due", "priority", "assignee", "shop_id", "lead_id", "watchers"];
@@ -244,16 +247,16 @@ function editTask(id, preset = {}) {
         }
         const i = TASKS.findIndex(y => y.id === id); if (i >= 0) TASKS[i] = r; base = { ...r };
         if (merged) {   // 상대가 바꾼 내용을 화면에 반영하려고 다시 열어요
-          d.remove(); if (TAB === "work") drawWork(); drawCounts(); editTask(id, { _after: preset._after });
+          d.remove(); if (TAB === "work" || TAB === "sales") drawWork(); drawCounts(); editTask(id, { _after: preset._after });
           toast(Object.keys(patch).length ? "다른 분이 고친 내용과 합쳐서 저장했어요 ✅" : "다른 분이 고친 최신 내용으로 새로 불러왔어요", 4000); return true;
         }
         if (!Object.keys(patch).length) { if (!silent) toast("바뀐 내용이 없어요"); if (window.overlaySnap) d._snap = overlaySnap(d); return true; }
       }
       else {
         const r = await q(sb.from("tasks").insert(row).select().single()); TASKS.unshift(r);
-        d.remove(); if (TAB === "work") drawWork(); drawCounts(); editTask(r.id, { _after: preset._after }); toast("저장했어요 · 이제 댓글을 달 수 있어요"); return true;
+        d.remove(); if (TAB === "work" || TAB === "sales") drawWork(); drawCounts(); editTask(r.id, { _after: preset._after }); toast("저장했어요 · 이제 댓글을 달 수 있어요"); return true;
       }
-      if (TAB === "work") drawWork(); drawCounts();
+      if (TAB === "work" || TAB === "sales") drawWork(); drawCounts();
       if (window.overlaySnap) d._snap = overlaySnap(d);   // 저장한 상태를 기준으로 (닫을 때 다시 묻지 않게)
       if (!silent) toast("저장했어요 ✅");
       return true;
@@ -355,7 +358,7 @@ async function openLead(id) {
           <input id="logIn" placeholder="예: 매니저와 통화, 다음 주 화요일 방문 약속" style="flex:1;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:9px"><button class="btn" id="logAdd">남기기</button></div>
         <ul class="tl" id="lLog"><li>불러오는 중…</li></ul></div>
     </div></div></div>`;
-  const close = () => { $("layer").innerHTML = ""; if (TAB === "work") drawWork(); };
+  const close = () => { $("layer").innerHTML = ""; if (TAB === "work" || TAB === "sales") drawWork(); };
   $("pCancel").onclick = close; $("ov").onclick = e => { if (e.target.id === "ov") close(); };
   const led = richEditor($("lMemo"), l.memo || "");
   if (!(typeof IS_FIELD === "function" && IS_FIELD())) { commentBox($("lCmt"), "lead", l.id); fileBox($("lFiles"), "lead", l.id); }
@@ -629,7 +632,7 @@ function drawNotis() {
     if (!n.read_at) { await sb.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", n.id); n.read_at = new Date().toISOString(); $("cntBell").textContent = NOTIS.filter(x => !x.read_at).length || ""; }
     await loadWork();
     if (n.target_type === "task") { if (!TASKS.find(t => t.id === n.target_id)) { toast("지워진 할 일이에요"); return; } workView = "tasks"; showTab("work"); editTask(n.target_id); }
-    else { if (!leadById(n.target_id)) { toast("지워진 영업 카드예요"); return; } workView = "leads"; showTab("work"); openLead(n.target_id); }
+    else { if (!leadById(n.target_id)) { toast("지워진 영업 카드예요"); return; } showTab("sales"); openLead(n.target_id); }
   });
 }
 function initNotis() {
@@ -646,7 +649,7 @@ const noteFolders = () => [...new Set((NOTES || []).map(n => n.folder).filter(Bo
 const noteMine = n => String(n.owner || "").toLowerCase() === String(ME.email || "").toLowerCase();
 function drawNotes() {
   const host = $("tab-work");
-  const seg = `<div class="seg"><button data-v="tasks">✅ 할 일 보드</button><button data-v="leads">🤝 업체 영업</button><button data-v="notes" class="on">📓 노트</button></div>`;
+  const seg = `<div class="seg"><button data-v="tasks">✅ 할 일 보드</button><button data-v="notes" class="on">📓 노트</button></div>`;
   if (NOTES == null) {
     host.innerHTML = `<div class="work-top">${seg}</div><div class="uni-err" style="margin-top:12px">노트를 쓰려면 Supabase 에서 <b>supabase/universe12.sql</b> 을 한 번 실행해 주세요.</div>`;
     host.querySelectorAll("[data-v]").forEach(b => b.onclick = () => noteLeave(() => { workView = b.dataset.v; drawWork(); })); return;

@@ -741,7 +741,7 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 .pt-main>.pt-sec[data-pv]:not([data-pv="home"]){margin-top:8px}
 /* 👷 현장 영업 직원 (universe27) — 허락된 화면만 */
 .field-only{display:none}.role-field .field-only{display:block}
-.role-field #tabs button:not([data-tab="home"]):not([data-tab="shops"]):not([data-tab="work"]):not([data-tab="chat"]){display:none}.role-field #chatGreetBtn{display:none!important}
+.role-field #tabs button:not([data-tab="home"]):not([data-tab="shops"]):not([data-tab="sales"]):not([data-tab="chat"]){display:none}.role-field #chatGreetBtn{display:none!important}
 .role-field #catImgBtn,.role-field #ctTplBtn,.role-field #csvBtn,.role-field #tplBtn,.role-field #expBtn,.role-field #gpBulk,.role-field #shopNotices,.role-field #fSt option[value="norate"]{display:none!important}
 .role-field .box.contract,.role-field #pSw,.role-field #bSw,.role-field #vSw,.role-field #delBtn,.role-field #dupBtn,.role-field .box.rv-box{display:none!important}
 .role-field .work-top .seg button:not([data-v="leads"]),.role-field .nick-nudge,.role-field #lDel,.role-field label:has(#lRate),.role-field .box:has(#lTasks),.role-field .box:has(#lFiles),.role-field .box:has(#lCmt){display:none!important}
@@ -1262,8 +1262,8 @@ textarea.ed-ta:focus{overflow:auto}
   <button data-tab="crm">👥 고객<span class="cnt" id="cntCrm"></span></button>
   <button data-tab="bk">📅 예약관리<span class="cnt" id="cntBk"></span></button>
   <button data-tab="settle">💰 정산</button>
+  <button data-tab="sales">🤝 업체 영업</button>
   <button data-tab="esign">✍️ 계약</button>
-  <button data-tab="atm">🏧 ATM 제보<span class="cnt" id="cntAtm"></span></button>
   <button data-tab="work">📝 낙서장<span class="cnt" id="cntWork"></span></button>
   <button data-tab="shops">🏪 업체 <span class="hint" id="shopCount"></span></button>
   <button data-tab="syn">🔎 검색어</button>
@@ -1279,6 +1279,7 @@ textarea.ed-ta:focus{overflow:auto}
   <section id="tab-home" data-pane="home"></section>
   <section id="tab-dash" data-pane="dash" hidden></section>
   <section id="tab-work" data-pane="work" hidden></section>
+  <section id="tab-sales" data-pane="sales" hidden></section>
   <section id="tab-bk" data-pane="bk" hidden></section>
   <section id="tab-chat" data-pane="chat" hidden></section>
   <section id="tab-crm" data-pane="crm" hidden></section>
@@ -1349,7 +1350,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-shops.js?v=20261231c"></script>
 <script src="admin-editor.js?v=20261216a"></script>
 <script src="admin-shopsel.js?v=20261225a"></script>
-<script src="admin-work.js?v=20261228a"></script>
+<script src="admin-work.js?v=20261231a"></script>
 <script src="admin-crm.js?v=20261231d"></script>
 <script src="admin-inq.js?v=20261231d"></script>
 <script src="bk-items.js?v=20261231a"></script>
@@ -1364,9 +1365,9 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-vi.js?v=20261203a"></script>
 <script>/* 탭 · 앱 스크립트는 처음 열 때 불러와요 (admin.js UD_LAZY). 이 파일을 고치면 아래 버전도 함께 올리기 */
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
-window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231c", "admin-translator": "20261231b", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261231p", "admin-atm": "20261224a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261231p", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
+window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20261231c", "admin-translator": "20261231b", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261231p", "admin-atm": "20261231a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20261223d", "admin-seo": "20261231p", "admin-payback": "20261119a", "admin-i18n": "20261226a", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
 </script>
-<script src="admin.js?v=20261231v"></script>
+<script src="admin.js?v=20261231w"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>

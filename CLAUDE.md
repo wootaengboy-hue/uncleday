@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **526**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **527**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -465,6 +465,7 @@
 334. **미입점 정산: 0원 기록 · 입점일 기준 입점 전/후 · 가상 수수료** `universe187`(초안 · 실행 전) (12/31 대표님 요청 · `admin.js ?v=20261231u` `admin-lsettle.js ?v=20261231d` `admin-shops.js ?v=20261231b` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): ① 0원: 비어 있으면 막고 0 은 기록(서버 `settle_light_confirm` 은 원래 0 을 받음) · 0원 건은 입금 확인 없이 기록만 · '0원 확인' 구역 · 잘못 넣은 예상은 [예상 취소](`settle_light_unconfirm` · 예상 기록만) · 기본 수수료율 행이 없으면 0 이 되던 버그 수정 ② 입점일 = 계약 정보 `startDate` → 가장 이른 서명 계약일(베트남 날짜) → `signedAt` → 없음 · `lightOf(id, date)` · 방문일 < 입점일이면 미입점 시기('입점 전' 배지 · 정산서 만들기에서 빠짐) · 입점일 없는 계약 업체는 전부 입점 시기 ③ '입점했다면 벌었을 수수료(가상 · 분석용)' 표(미입점 정산 맨 아래 · 보라 점선 · 월별 가상 vs 실제 막대 · 화면 계산만 · 실제 정산 · 대시보드에 안 섞임 · 수수료율 예약 → 업체 → 기본) ④ `supabase/universe187.sql`: `shop_start_date` · `settle_is_light(text,date)` · `settle_is_light(b.shop_id)` 쓰는 함수 문장 바꾸기(DO 블록) · `create_settlement` 입점 전 제외 · 백업 `settings.backup_u187` · ⚠ 로컬 DB 시험 못 함 · 함수 문장 바꾸기가 실제 정의와 맞는지 실행 전 확인 필요 · 시험(테스트 데이터) 22개 통과
 335. **가상 수수료 예상 금액을 메뉴 가격으로 추정** (12/31 대표님 요청 · `admin-lsettle.js ?v=20261231e` · 화면 계산만 · DB 값 안 바꿈 · 334번 표를 바꿈): 근거 순서 기록 금액 > 0 → `list_price` → `unit_price × 인원` → 업체 메뉴판에서 메뉴 이름 일치 × 인원 → 기본 마사지 가정(60분에 가장 가까운 마사지) · 가격을 모르면 제외 · 예전에 0 으로 넣은 건은 체크 '0원으로 적힌 건은 메뉴 가격으로 추정'(기본 켜짐) · 표에 입점일 · 근거 배지 · 같은 업체 · 같은 달 입점 후 실제 수수료 열 · 시험 25개 통과
 336. **정산 기준일 = 계약일** `universe188` (12/31 대표님: 입점일이 아니라 계약일부터 돈을 받기 시작함 · 334 · 335번의 '입점일' 설명을 바꿈): 기준 = 계약 정보 `계약일`(`contract.date`) → 가장 이른 서명 계약일 → `signedAt` → 없음 · 방문일 < 계약일이면 미입점 시기('계약 전' 배지) · 새로 만들었던 `startDate` 칸은 없앰 · `universe188.sql` 은 `shop_start_date` 만 다시 만듦(universe187 뒤에 실행) · `admin.js ?v=20261231v` `admin-lsettle.js ?v=20261231f` `admin-shops.js ?v=20261231c`
+337. **업체 영업 확장 1단계: 독립 탭 · ATM 제보 이동** (12/31 대표님 '진행' · DB 변경 없음 · `admin.html` `admin.js ?v=20261231w` `admin-work.js ?v=20261231a` `admin-atm.js`): 상단 순서 포털 · 대시보드 · 채팅 · 고객 · 예약관리 · 정산 · **🤝 업체 영업(`sales`)** · 계약 · 낙서장 · 업체 · 검색어 · 후기 · 유니버스 · 업체 영업은 낙서장의 칸반을 그대로 꺼낸 것(같은 `leads` · `lead_logs` 표 · `drawWork()` 가 TAB 으로 `tab-sales` / `tab-work` 구분 · 두 탭이 같은 id 를 써서 안 보이는 쪽은 비움) · 낙서장은 할 일 보드 + 노트 · 배지는 `workTodos()` 합계 · 🏧 ATM 제보는 상단 버튼 없이 후기 탭 안 하위 칸(`rvSeg`) · 옛 주소 `#atm` 유지 · ATM 대기 숫자 `window.ATM_N` 은 후기 배지에 합침 · 현장 영업 = `FIELD_TABS` 에 `sales` · 설계 보고서의 2단계(자동 후보 · 담당자 · `bookings.handler` · 단계 6칸 대응) · 3단계(칸반 새 단계 · 상세 · 링크 · 요약)는 아직
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
