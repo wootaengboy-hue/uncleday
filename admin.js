@@ -1323,10 +1323,10 @@ const zx = s => {
 };
 const code4 = b => String(b.code || "").slice(-4);
 const bkInfo = s => { if (s.kind !== "each") return ""; const b = BOOKINGS.find(x => x.settlement_id === s.id); return b ? `<br><span class="hint zbk" data-zbk="${b.id}" role="link" tabindex="0" title="예약 상세 열기">${esc(b.visit_date || "")} · ${esc(b.customer_name || "-")} · ${+b.people || 1}명 · ${esc(b.menu_name || "-")} · #${esc(code4(b))}</span>` : ""; };
-// 취소된 건별 줄을 되살릴 수 있나 (서버 settle_one_restore 와 같은 조건 · 예약이 아직 안 불러와졌으면 버튼은 보여 주고 서버가 거절)
+// 취소된 건별 줄을 되살릴 수 있나 (서버 settle_one_restore 와 같은 조건 · 예약을 못 찾으면 확인할 수 없으니 버튼을 숨김)
 const canRestore = s => {
   if (s.kind !== "each" || s.status !== "void" || /0원 처리 정정/.test(s.memo || "")) return false;
-  const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return !!s.booking_id;
+  const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return false;
   return b.status === "visited" && !b.settlement_id && Number(b.paid_amount || 0) === Number(s.total_paid || 0) && Number(b.commission || 0) === Number(s.total_commission || 0)
     && !SETTLES.some(x => x.id !== s.id && x.booking_id === s.booking_id && x.status !== "void");
 };
