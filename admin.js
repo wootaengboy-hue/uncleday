@@ -1325,7 +1325,11 @@ const zx = s => {
 const voidWhy = s => {
   if (s.status !== "void" || s.kind !== "each") return "";
   const chip = (cls, tx, tt) => `<br><span class="ct-chip ${cls}" title="${esc(tt)}">${tx}</span>`;
-  if (/0원 처리 정정/.test(s.memo || "")) return chip("virt", "금액 확정으로 정정됨", "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요");
+  if (/0원 처리 정정/.test(s.memo || "")) {
+    const bb = BOOKINGS.find(y => y.id === s.booking_id), amt = bb && +bb.paid_amount > 0 ? bb.paid_amount : 0;
+    const to = amt ? ` → ${vnd(amt)}${bb.commission ? ` · 수수료 ${vnd(bb.commission)}` : ""} · ${bb.status === "settled" ? "입금 완료" : bb.status === "visited" ? "입금 대기(건별 정산)" : esc(bb.status)}` : "";
+    return chip("virt", "금액 확정으로 정정됨" + to, "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요 · 확정한 금액은 예약에 저장돼 있어요");
+  }
   const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return chip("pre", "예약 확인 불가", "예약이 화면에 불러와지지 않았어요");
   if (SETTLES.some(x => x.id !== s.id && x.booking_id === s.booking_id && x.status !== "void") || (b.settlement_id && b.settlement_id !== s.id)) return chip("ok", "✅ 이미 반영됨", "같은 예약이 다른 정산 줄로 이미 반영돼 있어요");
   if (b.status === "cancelled") return chip("pre", "예약 취소됨", "예약 자체가 취소돼서 정산할 것이 없어요");
