@@ -22195,13 +22195,13 @@ select (select value from public.settings where key = 'notify_hidden_types') as 
 
 
 -- ===== universe195 =====
--- universe195 — 취소된 '0원 입금 완료' 줄 되살리기 (정산서 · 관리자 전용)
+-- universe195 — 취소된 건별 입금 완료 줄 되살리기 (0원 줄 · 금액 있는 줄 모두) (정산서 · 관리자 전용)
 -- 배경: [0원 처리 되돌리기]를 잘못 눌러 '취소됨'이 된 0원 줄을 화면에서 다시 '입금 완료 ₫0'으로 되돌려요.
 -- 하는 일 (한 번에, 중간에 실패하면 전부 취소):
---   1) 취소된 건별 정산 줄(결제액 0 · 수수료 0)을 '입금 완료'로 되돌려요 (입금일은 만든 날 그대로)
+--   1) 취소된 건별 정산 줄을 '입금 완료'로 되돌려요 (입금일은 정산서를 만든 날)
 --   2) 그 예약을 다시 '정산 완료'로 바꾸고 정산서에 연결해요
 --   3) 예약 이력(booking_events)에 'settle_restored' 한 줄 남겨요
--- 거절하는 경우: 금액이 있는 줄 · 월 묶음 정산서 · '0원 처리 정정'으로 취소한 줄 · 예약이 이미 다른 정산서에 들어갔거나 금액이 입력된 경우
+-- 거절하는 경우: 월 묶음 정산서 · '0원 처리 정정'으로 취소한 줄 · 예약이 이미 다른 정산서에 들어갔거나 예약의 결제액 · 수수료가 정산서 줄과 달라진 경우
 -- 연락처 · 개인정보 없음 · 두 번 실행해도 같아요 (함수만 만들어요 · 함수를 쓸 때만 해당 줄이 바뀌어요)
 create or replace function public.settle_one_restore(p_id uuid)
 returns jsonb language plpgsql security definer set search_path = public as $$
@@ -22211,12 +22211,12 @@ begin
   select * into s from public.settlements where id = p_id for update;
   if not found or s.kind is distinct from 'each' then return jsonb_build_object('ok', false, 'reason', 'not_each'); end if;
   if s.status <> 'void' then return jsonb_build_object('ok', false, 'reason', 'not_void'); end if;
-  if coalesce(s.total_paid, 0) <> 0 or coalesce(s.total_commission, 0) <> 0 then return jsonb_build_object('ok', false, 'reason', 'not_zero'); end if;
   if coalesce(s.memo, '') like '%0원 처리 정정%' then return jsonb_build_object('ok', false, 'reason', 'corrected'); end if;
   if s.booking_id is null then return jsonb_build_object('ok', false, 'reason', 'no_booking'); end if;
   select * into b from public.bookings where id = s.booking_id for update;
   if not found then return jsonb_build_object('ok', false, 'reason', 'no_booking'); end if;
-  if b.status <> 'visited' or b.settlement_id is not null or coalesce(b.paid_amount, 0) <> 0 then
+  if b.status <> 'visited' or b.settlement_id is not null or coalesce(b.paid_amount, 0) <> coalesce(s.total_paid, 0)
+     or coalesce(b.commission, 0) <> coalesce(s.total_commission, 0) then
     return jsonb_build_object('ok', false, 'reason', 'booking_changed');
   end if;
   if exists (select 1 from public.settlements x where x.booking_id = b.id and x.status <> 'void' and x.id <> s.id) then
