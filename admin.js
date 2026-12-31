@@ -1327,8 +1327,10 @@ const voidWhy = s => {
   const chip = (cls, tx, tt) => `<br><span class="ct-chip ${cls}" title="${esc(tt)}">${tx}</span>`;
   if (/0원 처리 정정/.test(s.memo || "")) {
     const bb = BOOKINGS.find(y => y.id === s.booking_id), amt = bb && +bb.paid_amount > 0 ? bb.paid_amount : 0;
-    const to = amt ? ` → ${vnd(amt)}${bb.commission ? ` · 수수료 ${vnd(bb.commission)}` : ""} · ${bb.status === "settled" ? "입금 완료" : bb.status === "visited" ? "입금 대기(건별 정산)" : esc(bb.status)}` : "";
-    return chip("virt", "금액 확정으로 정정됨" + to, "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요 · 확정한 금액은 예약에 저장돼 있어요");
+    const virt = !!bb && (typeof window.lsIsVirt === "function" ? window.lsIsVirt(bb) : preStart(bb));
+    const st = !bb ? "" : bb.status === "settled" ? "입금 완료" : virt ? "계약 전 방문 → 가상 수익으로 반영 (건별 정산 아님)" : bb.status === "visited" ? "입금 대기 (건별 정산)" : esc(bb.status);
+    const to = amt ? `<div class="zx ${virt ? "sure" : ""}" style="text-align:left;white-space:normal">확정 ${vnd(amt)}${bb.commission ? ` · 수수료 ${vnd(bb.commission)}${virt ? " (가정)" : ""}` : ""}<br>${st}</div>` : "";
+    return chip("pre", "금액 확정으로 정정됨", "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요 · 확정한 금액은 예약에 저장돼 있어요") + to;
   }
   const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return chip("pre", "예약 확인 불가", "예약이 화면에 불러와지지 않았어요");
   if (SETTLES.some(x => x.id !== s.id && x.booking_id === s.booking_id && x.status !== "void") || (b.settlement_id && b.settlement_id !== s.id)) return chip("ok", "✅ 이미 반영됨", "같은 예약이 다른 정산 줄로 이미 반영돼 있어요");
