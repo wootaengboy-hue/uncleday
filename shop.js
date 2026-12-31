@@ -316,7 +316,7 @@ if (!shop) {
     <div class="head">
       <div class="chips"><span class="tag cat-tag">${cat ? cat.icon + " " + tx(cat.name) : ""}</span>
         <span class="tag">📍 ${shopCity(shop)}</span>
-        ${shop.rating ? `<span class="tag">⭐ ${shop.rating} (${shop.reviews})</span>` : ""}
+        ${rateChips(shop)}
         ${openBadge(shop)}${pmBadge(shop)}${ocBadge(shop)}${ptsBadge(shop)}<span id="spdBadge"></span>
         <button type="button" class="tag share-btn" id="shareBtn">🔗 ${ui("shareBtn")}</button></div>
       <h1>${tx(shop.name)}${isPick(shop) ? ` ${pickBadge(shop)}` : ""}${shop.best ? ` <span class="best-badge"><i>✦</i>${ui("certBadge")}<i>✦</i></span>` : ""}</h1>

@@ -1546,7 +1546,7 @@ function drawReviews() {
     const ns = clone(s);
     const dupRv = (ns.userReviews || []).some(v => v.text === r.body.trim() && v.stars === r.stars);   // 지난번에 업체에는 들어갔는데 상태 저장만 실패한 경우 두 번 넣지 않아요
     ns.userReviews = dupRv ? (ns.userReviews || []) : [{ stars: r.stars, name: (r.name || "").trim() || "손님", date: r.visit_month || r.created_at.slice(0, 7), menu: r.menu || "", text: r.body.trim(), ...(r.booking_id ? { verified: true } : {}) }, ...(ns.userReviews || [])];
-    ns.rating = Math.round(ns.userReviews.reduce((t, v) => t + v.stars, 0) / ns.userReviews.length * 10) / 10; ns.reviews = ns.userReviews.length;
+    // 구글 평점 · 후기 수(rating · reviews)는 그대로 두어요 — 엉클데이 후기는 userReviews 에서 따로 계산해 보여요
     try {
       if (!dupRv) { await dbSaveShop(ns); shops[shops.indexOf(s)] = ns; }
       const up = await q(sb.from("reviews").update({ status: "approved", decided_at: new Date().toISOString() }).eq("id", r.id).select("id"));

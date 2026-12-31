@@ -507,7 +507,7 @@ Object.entries({
 
 // ✍️ 화면 문구 다듬기 (12/20 · 대표님 요청): 직역 느낌 · 말투(존댓말)를 고친 문구를 언어별로 덮어써요.
 // 고친 키는 UI_FIXED 에도 넣어 저장해 둔 AI 번역이 덮지 않아요 · 새로 고칠 때도 refineUI("언어", { 키: "문구" }) 한 줄이면 돼요.
-const UI_PIN = ["ridePaste", "mMore", "visitNote", "askNote2", "phSoon", "footAbout", "footBlog", "footBlogSub", "richInfo", "richInfoD"];   // 그동안 UI_FIXED 에 없던 직접 번역 키
+const UI_PIN = ["rvSrcG", "rvSrcU", "rvSrcUs", "ridePaste", "mMore", "visitNote", "askNote2", "phSoon", "footAbout", "footBlog", "footBlogSub", "richInfo", "richInfoD"];   // 그동안 UI_FIXED 에 없던 직접 번역 키
 function refineUI(l, o) { const U = UI[l] || (UI[l] = {}), F = UI_FIXED[l] || (UI_FIXED[l] = {}); Object.assign(U, o); UI_PIN.forEach(k => { if (U[k]) F[k] = U[k]; }); Object.assign(F, o); }
 // 일본어 · 바뀐 문구 10개
 refineUI("ja", {
@@ -916,3 +916,17 @@ refineUI("es", {"bookOffNote": "La reserva en este local se confirma tras hablar
 refineUI("hi", {"bookOffNote": "इस दुकान की बुकिंग हमसे बात करने के बाद पक्की होती है।"});
 refineUI("th", {"bookOffNote": "ร้านนี้ยืนยันการจองหลังจากพูดคุยกับเรา"});
 refineUI("id", {"bookOffNote": "Reservasi di tempat ini dikonfirmasi setelah berkonsultasi dengan kami."});
+// ⭐ 별점 출처 표시 (구글 · 엉클데이 후기는 따로 보여 줘요 · 13개 언어)
+refineUI("ko", {"rvSrcG": "구글", "rvSrcU": "엉클데이 후기", "rvSrcUs": "엉클"});
+refineUI("en", {"rvSrcG": "Google", "rvSrcU": "Uncle Day reviews", "rvSrcUs": "Uncle"});
+refineUI("vi", {"rvSrcG": "Google", "rvSrcU": "Đánh giá Uncle Day", "rvSrcUs": "Uncle"});
+refineUI("ja", {"rvSrcG": "Google", "rvSrcU": "Uncle Day のレビュー", "rvSrcUs": "Uncle"});
+refineUI("zh", {"rvSrcG": "谷歌", "rvSrcU": "Uncle Day 评价", "rvSrcUs": "Uncle"});
+refineUI("zh-TW", {"rvSrcG": "Google", "rvSrcU": "Uncle Day 評價", "rvSrcUs": "Uncle"});
+refineUI("ru", {"rvSrcG": "Google", "rvSrcU": "Отзывы Uncle Day", "rvSrcUs": "Uncle"});
+refineUI("fr", {"rvSrcG": "Google", "rvSrcU": "Avis Uncle Day", "rvSrcUs": "Uncle"});
+refineUI("de", {"rvSrcG": "Google", "rvSrcU": "Uncle Day Bewertungen", "rvSrcUs": "Uncle"});
+refineUI("es", {"rvSrcG": "Google", "rvSrcU": "Reseñas de Uncle Day", "rvSrcUs": "Uncle"});
+refineUI("hi", {"rvSrcG": "Google", "rvSrcU": "Uncle Day समीक्षाएँ", "rvSrcUs": "Uncle"});
+refineUI("th", {"rvSrcG": "Google", "rvSrcU": "รีวิว Uncle Day", "rvSrcUs": "Uncle"});
+refineUI("id", {"rvSrcG": "Google", "rvSrcU": "Ulasan Uncle Day", "rvSrcUs": "Uncle"});

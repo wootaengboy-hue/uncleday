@@ -535,8 +535,8 @@ function openEditor(id, preset, opts = {}) {
         <div class="f"><span>응대 가능 언어</span><div class="checks">${STAFF.map(([k, v]) => `<label><input type="checkbox" data-lang="${k}" ${s.staffLangs.includes(k) ? "checked" : ""}>${v}</label>`).join("")}</div></div>
         <div class="f"><span>지원 항목 <small class="hint">모름은 그대로 두세요 · 확인된 것만 '있음' · '없음'으로 · 손님 화면에는 아직 안 보여요</small></span><div class="checks feat-row">${FEATS.map(([k, v]) => `<label>${v} <select data-feat="${k}"><option value="">모름</option><option value="1" ${(s.feat || {})[k] === true ? "selected" : ""}>있음</option><option value="0" ${(s.feat || {})[k] === false ? "selected" : ""}>없음</option></select></label>`).join("")}</div></div>
         <div class="two">
-          <label class="f"><span>평점 (0~5, 없으면 0)</span><input type="number" step="0.1" min="0" max="5" data-k="rating" value="${s.rating || 0}"></label>
-          <label class="f"><span>후기 수</span><input type="number" min="0" data-k="reviews" value="${s.reviews || 0}"></label>
+          <label class="f"><span>구글 평점 (0~5, 없으면 0)</span><input type="number" step="0.1" min="0" max="5" data-k="rating" value="${s.rating || 0}"></label>
+          <label class="f"><span>구글 후기 수</span><input type="number" min="0" data-k="reviews" value="${s.reviews || 0}"></label>
         </div>
       </div>
 
@@ -939,10 +939,7 @@ function openEditor(id, preset, opts = {}) {
       if (!s.promos.length) delete s.promos;
     }
     s.userReviews = s.userReviews.filter(r => (r.text || "").trim()).map(r => ({ ...r, name: (r.name || "").trim() || "손님", text: r.text.trim() }));
-    if (s.userReviews.length) {
-      s.rating = Math.round(s.userReviews.reduce((t, r) => t + r.stars, 0) / s.userReviews.length * 10) / 10;
-      s.reviews = s.userReviews.length;
-    } else delete s.userReviews;
+    if (!s.userReviews.length) delete s.userReviews;   // 구글 평점 · 후기 수는 엉클 후기로 덮어쓰지 않아요
     if (!s.name.en) s.name.en = s.name.ko; if (!s.name.ko) s.name.ko = s.name.en;
     if (!(pv.commission_rate > 0) && !isNew && !rateOf(orig.id)) toast("수수료율이 비어 있어요. 정해지면 꼭 넣어 주세요.", 3500);
     const oldId = orig ? orig.id : null;

@@ -315,6 +315,22 @@ const catImg = id => (typeof CAT_IMGS !== "undefined" && CAT_IMGS[id]) || "";
 // 손님이 쓴 글을 화면에 안전하게 넣기
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+// ⭐ 별점은 두 가지를 따로 보여 줘요 (합치거나 평균 내지 않아요)
+//  · 구글: shop.rating · shop.reviews (관리자가 적어 둔 값 · 구글 후기 글 · 사진은 저장하지 않아요)
+//  · 엉클데이 후기: shop.userReviews 에서 그때그때 계산 (저장하지 않아요)
+//  예전에는 후기를 게시할 때 shop.rating · reviews 를 엉클 후기 평균으로 덮어써서 구글 숫자가 사라졌어요 → 이제 덮어쓰지 않아요
+//  (이미 덮어써진 업체는 값이 엉클 후기 평균과 똑같아서 구글 숫자로 보지 않아요)
+const uStat = s => { const a = ((s && s.userReviews) || []).map(r => +r.stars).filter(v => v > 0); return a.length ? { n: a.length, avg: Math.round(a.reduce((t, v) => t + v, 0) / a.length * 10) / 10 } : null; };
+const gStat = s => { const r = +(s && s.rating) || 0, n = +(s && s.reviews) || 0; if (!(r > 0)) return null; const u = uStat(s); return u && u.avg === Math.round(r * 10) / 10 && u.n === n ? null : { r, n }; };
+// 카드용 별점 줄: 구글 먼저 · 엉클데이 후기는 짧게 (둘 다 없으면 아무것도 안 보여요)
+const cardRate = s => {
+  const g = gStat(s), u = uStat(s); if (!g && !u) return "";
+  const line = (avg, n, src) => `<div class="rate"><span class="rate-stars">${stars(Math.round(avg))}</span><b>${(+avg).toFixed(1)}</b><small>(${(+n).toLocaleString()})</small><i class="rsrc">${src}</i></div>`;
+  return g ? line(g.r, g.n, esc(ui("rvSrcG"))) + (u ? `<div class="rate rate-u"><small>${esc(ui("rvSrcUs"))} ★ ${u.avg.toFixed(1)} (${u.n})</small></div>` : "") : line(u.avg, u.n, "") + `<div class="rate rate-u"><small>${esc(ui("rvSrcU"))}</small></div>`;
+};
+// 업체 페이지 칩: 구글 ★ 4.8 (123) · 엉클데이 후기 ★ 5.0 (1)
+const rateChips = s => { const g = gStat(s), u = uStat(s);
+  return (g ? `<span class="tag">${esc(ui("rvSrcG"))} ★ ${g.r.toFixed(1)} (${g.n.toLocaleString()})</span>` : "") + (u ? `<span class="tag">${esc(ui("rvSrcU"))} ★ ${u.avg.toFixed(1)} (${u.n})</span>` : ""); };
 const reviewDate = d => d ? d.replace(/^(\d{4})-(\d{2}).*/, lang === "ko" ? "$1년 $2월" : "$2/$1") : "";
 
 /* 사진이 없는 업체: 카테고리 대표 이미지 + 업체 이름 카드 (여러 장이면 업체마다 돌아가며) */

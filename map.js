@@ -87,7 +87,7 @@ const UDMAP = (() => {
         ${s.best ? `<span class="mc-cert">✦ ${esc(ui("certBadge"))}</span>` : ""}
         <div class="mc-line"><div class="meta">${hasAddr(s) || cityFirst ? `${cityFirst ? `${esc(shopCity(s))} · ${dist}${esc(tx(cat.name))}` : `${dist}${esc(tx(cat.name))} · ${esc(shopCity(s))}`}${s.geoApprox ? ` · <small>${esc(ui("mapApprox"))}</small>` : ""}` : `${esc(shopCity(s))} · ${esc(tx(cat.name))}`}</div>
           ${cardPrice(s)}</div>
-        ${s.rating ? `<div class="rate"><span class="rate-stars">${stars(Math.round(s.rating))}</span><b>${(+s.rating).toFixed(1)}</b><small>(${+s.reviews || 0})</small></div>` : ""}
+        ${cardRate(s)}
       </div>${ARROW}</a>`;
   }
 
