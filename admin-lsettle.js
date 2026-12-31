@@ -23,7 +23,7 @@
     const all = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && lightOf(b.shop_id, b.visit_date) === true && !open.has(b.id) && !pay.has(b.id));
     const by = (x, y) => (x.visit_date || "").localeCompare(y.visit_date || "");
     const rec = b => b.paid_amount != null && b.paid_amount !== "";   // 비어 있음(null)과 0원은 달라요
-    return { wait: all.filter(b => !rec(b)).sort(by), pay: all.filter(b => +b.paid_amount > 0).sort(by), zero: all.filter(b => rec(b) && !(+b.paid_amount > 0)).sort(by) };
+    return { wait: all.filter(b => !rec(b)).sort(by), pay: all.filter(b => +b.paid_amount > 0 && !(typeof preStart === "function" && preStart(b))).sort(by), zero: all.filter(b => rec(b) && !(+b.paid_amount > 0)).sort(by) };
   }
 
   const head = b => `<div class="each-main"><b>${esc(shopName(b))}</b> <span class="hint">${esc(b.code || "")}</span>${typeof preStart === "function" && preStart(b) ? ` <span class="ls-pre" title="계약일(${esc(startDateOf(b.shop_id))}) 전 방문">계약 전</span>` : ""}
@@ -142,7 +142,7 @@
     return { groups: Object.values(g).sort((x, y) => y.month.localeCompare(x.month) || x.name.localeCompare(y.name)), tot };
   }
   // ===== 정산 요약 (3단계): 월 선택 + 한 줄 요약 + 카드 3개 + 탭 3개 [입점 업체 / 미입점 · 가상 / 확인 필요] · 건별 줄은 업체 줄을 눌러 펼쳐요 · 화면에서만 계산해요 =====
-  const SM = { tab: "real", open: new Set(), all: false };   // all: 정산 요약을 전체 기간으로 보기
+  const SM = { tab: "real", open: new Set(), all: false, month: null };   // all: 정산 요약을 전체 기간으로 보기
   const mOf = b => (b.visit_date || "").slice(0, 7);
   const noAmt = b => b.paid_amount == null || b.paid_amount === "" || (+b.paid_amount === 0 && !(typeof isEst === "function" && isEst(b)));   // 입점 시기인데 금액을 안 적은 건 (예전 0원 처리 포함)
   const stOf = id => (typeof ctState === "function" ? ctState(id) : null);
@@ -193,7 +193,7 @@
       (parts.chk.length ? `<div class="sm-box"><b>⚠ 확인 필요 업체의 방문 ${parts.chk.length}건</b> <span class="hint">(이 달)</span>${rowsHead}${parts.chk.map(b => bRow(b, noAmt(b) ? `<span class="vr-src as">금액 안 적음</span>` : vnd(b.paid_amount), noAmt(b) ? "-" : vnd(b.commission))).join("")}</div>` : "");
   }
   function summaryHtml() {
-    const cur = typeof setMonth === "string" && setMonth ? setMonth : (typeof vnMonth === "function" ? vnMonth() : "");
+    const cur = SM.month || (typeof vnMonth === "function" ? vnMonth() : "");   // 요약은 정산서 월과 따로 · 처음에는 이번 달
     const m = SM.all ? "" : cur;   // "" = 전체 기간
     const months = [...new Set([cur, ...BOOKINGS.map(mOf).filter(Boolean)])].sort().reverse();
     const parts = monthParts(m), vd = virtData(m).tot;
@@ -243,7 +243,7 @@
     box.onkeydown = e => { const rw = e.target.closest && e.target.closest("[data-sbk]"); if (rw && (e.key === "Enter" || e.key === " ") && e.target === rw) { e.preventDefault(); openBooking(rw.dataset.sbk); } };
     box.onchange = e => {
       const t = e.target;
-      if (t.id === "stlMonth") { if (t.value === "all") SM.all = true; else { SM.all = false; setMonth = t.value; } drawSettle(); return; }
+      if (t.id === "stlMonth") { if (t.value === "all") SM.all = true; else { SM.all = false; SM.month = t.value; } mount(); return; }
       if (t.dataset.lsck) { t.checked ? LS.sel.add(t.dataset.lsck) : LS.sel.delete(t.dataset.lsck); refreshBar(box); }
       if (t.id === "lsAll") { box.querySelectorAll("[data-lsck]").forEach(c => { c.checked = t.checked; t.checked ? LS.sel.add(c.dataset.lsck) : LS.sel.delete(c.dataset.lsck); }); refreshBar(box); }
       if (t.id === "lsPaid") LS.paid = t.checked;
