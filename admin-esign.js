@@ -308,8 +308,9 @@ async function esLinkShow(o) {
     ms.disabled = true; ms.textContent = "보내는 중…";
     try {
       const r = await sb.functions.invoke("contract-mail", { body: { to, lang: lg.value, name, text: ta.value, link, review: !!o.review } });
-      const j = r.data || {};
-      if (r.error || j.error) throw new Error(j.error || "함수를 못 불렀어요 · contract-mail 배포를 확인해 주세요");
+      let j = r.data || {}, code = 0;
+      if (r.error) { const cx = r.error.context; code = cx && cx.status || 0; if (cx && typeof cx.json === "function") { try { j = await cx.json(); } catch (e) { /* 본문 없음 */ } } }
+      if (r.error || j.error) throw new Error(j.error || (code === 404 ? "contract-mail 함수가 아직 배포되지 않았어요 (Supabase → Edge Functions)" : code === 401 ? "로그인이 만료됐어요 · 관리자 페이지를 새로고침해 주세요" : code === 403 ? "관리자 계정만 보낼 수 있어요" : code >= 500 ? "서버 오류예요 (Supabase → Edge Functions → contract-mail → Logs 를 확인해 주세요)" : "함수를 못 불렀어요 · " + (r.error.message || "contract-mail 배포를 확인해 주세요")));
       if (j.dry) { mst.textContent = "메일 키가 아직 없어서 보내지 않았어요 (Supabase 비밀값 확인)"; toast("메일 설정이 없어서 보내지 않았어요"); }
       else if (j.sent) { mst.textContent = `✅ ${j.sent}명에게 보냈어요${j.failed ? ` · ${j.failed}명 실패` : ""}`; toast("이메일을 보냈어요 ✉️"); }
       else throw new Error("보내지 못했어요");
