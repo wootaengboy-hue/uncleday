@@ -22222,7 +22222,7 @@ begin
   if exists (select 1 from public.settlements x where x.booking_id = b.id and x.status <> 'void' and x.id <> s.id) then
     return jsonb_build_object('ok', false, 'reason', 'booking_changed');
   end if;
-  update public.settlements set status = 'paid', paid_at = s.created_at where id = s.id;
+  update public.settlements set status = 'paid', paid_at = s.billed_at where id = s.id;
   update public.bookings set settlement_id = s.id, status = 'settled' where id = b.id;
   insert into public.booking_events (booking_id, actor, action, detail)
   values (b.id, coalesce(public.actor_name(), 'admin'), 'settle_restored', jsonb_build_object('settlement', s.id));
