@@ -1323,6 +1323,13 @@ const zx = s => {
 };
 const code4 = b => String(b.code || "").slice(-4);
 const bkInfo = s => { if (s.kind !== "each") return ""; const b = BOOKINGS.find(x => x.settlement_id === s.id); return b ? `<br><span class="hint zbk" data-zbk="${b.id}" role="link" tabindex="0" title="예약 상세 열기">${esc(b.visit_date || "")} · ${esc(b.customer_name || "-")} · ${+b.people || 1}명 · ${esc(b.menu_name || "-")} · #${esc(code4(b))}</span>` : ""; };
+// 취소된 건별 줄을 되살릴 수 있나 (서버 settle_one_restore 와 같은 조건 · 예약이 아직 안 불러와졌으면 버튼은 보여 주고 서버가 거절)
+const canRestore = s => {
+  if (s.kind !== "each" || s.status !== "void" || /0원 처리 정정/.test(s.memo || "")) return false;
+  const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return !!s.booking_id;
+  return b.status === "visited" && !b.settlement_id && Number(b.paid_amount || 0) === Number(s.total_paid || 0) && Number(b.commission || 0) === Number(s.total_commission || 0)
+    && !SETTLES.some(x => x.id !== s.id && x.booking_id === s.booking_id && x.status !== "void");
+};
 const undoLbl = s => zeroInfo(s) ? "0원 처리 되돌리기" : "입금 취소";
 let CG_SETTLE_ASKED = false;
 function drawSettle() {
@@ -1382,7 +1389,7 @@ function drawSettle() {
       ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
         <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b></td>
         <td>${s.status === "paid" ? `${zeroSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>` : `<span class="st requested">입금 대기</span>`}</td>
-        <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (s.kind === "each" && !/0원 처리 정정/.test(s.memo || "") ? `<button class="btn sm" data-erest="${s.id}">${Number(s.total_paid) || Number(s.total_commission) ? "↩ 입금 완료로 되살리기" : "↩ 0원 줄 되살리기"}</button>` : "")}</td></tr>`).join("")}
+        <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (canRestore(s) ? `<button class="btn sm" data-erest="${s.id}">${Number(s.total_paid) || Number(s.total_commission) ? "↩ 입금 완료로 되살리기" : "↩ 0원 줄 되살리기"}</button>` : "")}</td></tr>`).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">아직 만든 정산서가 없어요.</div></div>`}
     <p class="hint" style="margin:14px 0 40px">순서: 방문 완료(금액 입력) → 월말에 <b>정산서 만들기</b> → 업체에 정산서 보내기 → 수수료가 들어오면 <b>입금 확인</b>. 정산서에 들어간 예약은 금액을 바꿀 수 없어요.</p>`;
   $("setMonth").onchange = e => { setMonth = e.target.value; drawSettle(); };
