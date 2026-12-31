@@ -1382,7 +1382,7 @@ function drawSettle() {
       ${SETTLES.map(s => `<tr style="${s.status === "void" ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
         <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}${zx(s)}</td><td class="num"><b>${vnd(s.total_commission)}</b></td>
         <td>${s.status === "paid" ? `${zeroSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>` : `<span class="st requested">입금 대기</span>`}</td>
-        <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : ""}</td></tr>`).join("")}
+        <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (s.kind === "each" && !Number(s.total_paid) && !Number(s.total_commission) && !/0원 처리 정정/.test(s.memo || "") ? `<button class="btn sm" data-erest="${s.id}">↩ 0원 줄 되살리기</button>` : "")}</td></tr>`).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">아직 만든 정산서가 없어요.</div></div>`}
     <p class="hint" style="margin:14px 0 40px">순서: 방문 완료(금액 입력) → 월말에 <b>정산서 만들기</b> → 업체에 정산서 보내기 → 수수료가 들어오면 <b>입금 확인</b>. 정산서에 들어간 예약은 금액을 바꿀 수 없어요.</p>`;
   $("setMonth").onchange = e => { setMonth = e.target.value; drawSettle(); };
@@ -1406,6 +1406,12 @@ function drawSettle() {
   $("tab-settle").querySelectorAll("[data-eundo]").forEach(x => x.onclick = () => { const st = SETTLES.find(y => y.id === x.dataset.eundo), zr = st && zeroInfo(st);
     confirmBox(zr ? "예전 0원 처리를 되돌릴까요?" : "건별 입금 확인을 취소할까요?", () => rpcThen("settle_one_undo", { p_id: x.dataset.eundo }, "입금 전으로 되돌렸어요. 예약은 다시 '방문 완료'예요."),
       zr ? "실제 입금이 아니라 예전에 0원으로 처리해 둔 기록이에요. 되돌리면 예약이 '방문 완료'로 돌아가 '건별 정산'에 다시 나타나고, 이 줄은 '취소됨'으로 남아요. 금액을 아는 건은 '확인 필요' 탭에서 ‘이 금액으로 저장’을 쓰는 게 더 편해요." : "기록은 '취소됨'으로 남아요.", zr ? "0원 처리 되돌리기" : "되돌리기"); });
+  $("tab-settle").querySelectorAll("[data-erest]").forEach(x => x.onclick = () => confirmBox("취소된 0원 줄을 되살릴까요?", async () => {
+    const r = await sb.rpc("settle_one_restore", { p_id: x.dataset.erest });
+    if (r.error) { dbErr(r.error, "0원 줄 되살리기"); return; }
+    if (!r.data || !r.data.ok) { toast("되살리지 못했어요 (" + ({ corrected: "금액 확정으로 정정한 줄", booking_changed: "예약이 이미 바뀜", not_zero: "금액이 있는 줄", forbidden: "권한 없음" }[r.data && r.data.reason] || (r.data && r.data.reason) || "알 수 없음") + ")"); return; }
+    await Promise.all([loadSettles(), loadBookings()]); drawSettle(); toast("0원 줄을 되살렸어요 ✅ 예약은 '정산 완료'예요.");
+  }, "이 줄이 다시 '입금 완료 ₫0'으로 돌아가고 예약이 정산서에 연결돼요. 금액을 넣으려면 되살린 뒤 '확인 필요' 탭에서 [금액 확정]을 쓰세요.", "되살리기", false));
   $("tab-settle").querySelectorAll("[data-void]").forEach(x => x.onclick = () => confirmBox("이 정산서를 취소할까요?", () => rpcThen("settlement_void", { p_id: x.dataset.void }, "정산서를 취소했어요. 예약은 다시 '정산할 내역'으로 돌아가요."), "취소 기록은 남아요.", "정산서 취소"));
   $("tab-settle").querySelectorAll("[data-zbk]").forEach(x => x.onclick = () => openBooking(x.dataset.zbk));
   if (window.sreqMount) sreqMount();   // 📝 업체 금액 확인 (admin-sreq.js)
