@@ -241,6 +241,7 @@ async function esCreate(ctx) {
     ${old ? `<p class="es-note">⚠ 이 업체에 아직 서명 안 된 계약(v${old.version})이 있어요. 새로 만들면 <b>예전 링크는 취소</b>돼요.</p>` : ""}
     ${signedBefore ? `<p class="es-note">이 업체는 이미 서명한 계약이 있어요. 새 계약은 새 버전으로 따로 쌓여요.</p>` : ""}
     <div class="ct-grid"><label class="f"><span>링크 사용 기간</span><select id="esD"><option value="7">7일</option><option value="14" selected>14일</option><option value="30">30일</option></select></label></div>
+    <p class="es-note">✉️ 이메일 · 💬 잘로 · 🟢 왓츠앱으로 보내는 버튼은 [링크 만들기]를 누른 <b>다음 창</b>에 나와요 (링크는 만든 직후 그 창에서만 보여서요).</p>
     <label class="ck-row"><input type="checkbox" id="esTs"><span>🧪 테스트 계약 (정산 · 알림에 안 섞여요)</span></label>
     <div class="btns"><button class="btn" data-no>닫기</button><button class="btn main" data-yes ${sig && sig.image ? "" : "disabled"}>링크 만들기</button></div></div>`;
   document.body.appendChild(d);
