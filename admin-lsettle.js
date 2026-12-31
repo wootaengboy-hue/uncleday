@@ -126,8 +126,8 @@
   };
   // 예전에 0원으로 한꺼번에 정산 처리된 줄 (금액 0 · 예상으로 기록한 게 아님)
   const old0 = b => b.status === "settled" && b.paid_amount != null && +b.paid_amount === 0 && !(typeof isEst === "function" && isEst(b));
-  function virtData() {
-    const all = BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && isVirt(b));
+  function virtData(m) {
+    const all = BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && isVirt(b) && (!m || (b.visit_date || "").slice(0, 7) === m));
     const g = {}, tot = { n: 0, none: 0, nA: 0, sure: 0, assume: 0, vSure: 0, vAssume: 0, old0: 0, o0s: 0, o0a: 0, o0n: 0 };
     all.forEach(b => {
       const e = estAmt(b), k = (b.shop_id || "-") + "|" + (b.visit_date || "").slice(0, 7), rt = rateFor(b);
@@ -141,26 +141,65 @@
     });
     return { groups: Object.values(g).sort((x, y) => y.month.localeCompare(x.month) || x.name.localeCompare(y.name)), tot };
   }
-  function virtHtml() {
-    const { groups, tot } = virtData();
-    if (!groups.length) return "";
-    const realBy = {};   // 같은 업체 · 같은 달의 입점 시기 실제(확정 · 예상 아님) 수수료
-    BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && !isVirt(b) && !(typeof isEst === "function" && isEst(b))).forEach(b => { const k = (b.shop_id || "-") + "|" + (b.visit_date || "").slice(0, 7); if (groups.some(o => o.shop + "|" + o.month === k)) realBy[k] = (realBy[k] || 0) + (+b.commission || 0); });
-    const rtTxt = o => { const a = [...o.rts].sort((x, y) => x - y); return a.length === 1 ? a[0] + "%" : a[0] + "~" + a[a.length - 1] + "%"; };
-    const mon = {}; groups.forEach(o => { mon[o.month] = mon[o.month] || { v: 0, a: 0, r: 0 }; mon[o.month].v += o.vSure; mon[o.month].a += o.vAssume; });
-    BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && !isVirt(b) && !(typeof isEst === "function" && isEst(b))).forEach(b => { const m = (b.visit_date || "").slice(0, 7); if (mon[m]) mon[m].r += +b.commission || 0; });
-    const ms = Object.keys(mon).sort().slice(-6), mx = Math.max(1, ...ms.map(m => Math.max(mon[m].v + mon[m].a, mon[m].r)));
-    const bar = (v, c) => `<div class="vr-bar ${c}" style="width:${Math.max(v ? 2 : 0, Math.round(v / mx * 100))}%"></div><small>${vnd(v)}</small>`;
+  // ===== 정산 요약 (3단계): 월 선택 + 한 줄 요약 + 카드 3개 + 탭 3개 [입점 업체 / 미입점 · 가상 / 확인 필요] · 건별 줄은 업체 줄을 눌러 펼쳐요 · 화면에서만 계산해요 =====
+  const SM = { tab: "real", open: new Set() };
+  const mOf = b => (b.visit_date || "").slice(0, 7);
+  const noAmt = b => b.paid_amount == null || b.paid_amount === "" || (+b.paid_amount === 0 && !(typeof isEst === "function" && isEst(b)));   // 입점 시기인데 금액을 안 적은 건 (예전 0원 처리 포함)
+  const stOf = id => (typeof ctState === "function" ? ctState(id) : null);
+  function monthParts(m) {
+    const all = BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && b.shop_id && mOf(b) === m);
+    const chk = all.filter(b => { const st = stOf(b.shop_id); return st && st.k === "check"; });
+    const virt = all.filter(b => isVirt(b)), rest = all.filter(b => !chk.includes(b) && !virt.includes(b));
+    return { all, chk, virt, real: rest.filter(b => !noAmt(b)), noamt: rest.filter(noAmt) };
+  }
+  const code4 = b => String(b.code || "").slice(-4);
+  function bRow(b, amt, fee) {   // 건별 줄: 방문일 · 시간 · 업체 · 손님 · 인원 · 메뉴 · 예약번호 뒷자리 · 금액(출처) · 수수료
+    return `<div class="sm-r" data-sbk="${b.id}" tabindex="0" role="link" aria-label="예약 상세 열기"><span class="c-d"><b>${esc((b.visit_date || "").slice(5))}</b> <small>${esc((b.visit_time || "").slice(0, 5))}</small></span><span class="c-s">${esc(shopName(b))}</span><span class="c-g">${esc(b.customer_name || "-")}</span><span class="c-p">${+b.people || 1}명</span><span class="c-m">${esc(b.menu_name || "-")}</span><span class="c-c">#${esc(code4(b))}</span><span class="c-a">${amt}</span><span class="c-f">${fee}</span></div>`;
+  }
+  const rowsHead = `<div class="sm-h"><span class="c-d">방문일</span><span class="c-s">업체</span><span class="c-g">손님</span><span class="c-p">인원</span><span class="c-m">메뉴</span><span class="c-c">예약</span><span class="c-a">금액 · 출처</span><span class="c-f">수수료</span></div>`;
+  const grp = (key, head, rows) => { const o = SM.open.has(key); return `<div class="sm-grp${o ? " open" : ""}"><button class="sm-gh" data-sg="${esc(key)}" aria-expanded="${o}">${head}<i aria-hidden="true">${o ? "▾" : "▸"}</i></button>${o ? `<div class="sm-rows">${rowsHead}${rows}</div>` : ""}</div>`; };
+  function realTab(list) {
+    if (!list.length) return `<div class="todo"><div class="empty">이 달 입점 시기 방문(금액 입력됨)이 없어요.</div></div>`;
+    const by = {}; list.forEach(b => (by[b.shop_id] = by[b.shop_id] || []).push(b));
+    return Object.entries(by).sort((x, y) => shopName(x[1][0]).localeCompare(shopName(y[1][0]))).map(([id, arr]) => {
+      const paid = arr.reduce((t, b) => t + (+b.paid_amount || 0), 0), fee = arr.reduce((t, b) => t + (+b.commission || 0), 0), rt = (typeof rateOf === "function" ? +rateOf(id) || 0 : 0);
+      const sets = arr.filter(b => b.status === "settled").length, bil = arr.filter(b => b.settlement_id && b.status !== "settled").length;
+      const st = sets === arr.length ? `<span class="st settled">입금 완료</span>` : bil ? `<span class="st requested">입금 대기</span>` : sets ? `<span class="st requested">일부 입금</span>` : `<span class="st visited">정산 전</span>`;
+      return grp("r|" + id, `<span class="g-n"><b>${esc(shopName(arr[0]))}</b>${typeof cgTagS === "function" ? cgTagS(id) : ""}</span><span class="g-v">${arr.length}건</span><span class="g-v">매출 ${vnd(paid)}</span><span class="g-v">${rt ? rt + "%" : "율 미정"}</span><span class="g-v"><b>${vnd(fee)}</b></span><span class="g-v">${st}</span>`,
+        arr.sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || "")).map(b => bRow(b, `${vnd(b.paid_amount)} <small class="vr-src">${typeof isEst === "function" && isEst(b) ? "기록 예상" : "확인됨"}</small>`, vnd(b.commission))).join(""));
+    }).join("");
+  }
+  function virtTab(m) {
+    const { groups, tot } = virtData(m);
+    if (!groups.length) return `<div class="todo"><div class="empty">이 달 미입점 시기 방문이 없어요.</div></div>`;
     const srcCls = e => e.kind === "assume" ? "vr-src as" : e.kind === "none" ? "vr-src no" : "vr-src";
-    return `<div class="vr-box" id="lsVirt"><h3 class="sec">📊 입점했다면 벌었을 수수료 <span class="vr-tag">가상(분석용)</span></h3>
-      <p class="hint">미입점 시기 방문을 ‘입점했다면’ 기준으로 계산한 참고 숫자예요. 실제 정산 · 매출 · 대시보드에는 들어가지 않아요. 수수료율은 예약 → 업체 → 기본 수수료율 순서로 써요.</p>
-      <div class="vr-sum"><b>${vnd(tot.vSure)} ~ ${vnd(tot.vSure + tot.vAssume)}</b><span>확실한 것만 ~ 가정 포함 · 방문 완료 ${tot.n}건</span></div>
-      <p class="hint">확실(확인됨 · 기록 예상 · 메뉴 추정) ${tot.n - tot.nA - tot.none}건 · <span class="vr-as">가정 ${tot.nA}건</span> · 금액 없음 ${tot.none}건 (합계에 안 넣어요)${tot.old0 ? ` · <b>예전 0원 처리 ${tot.old0}건 · 자동 계산됨</b> (확실 ${tot.o0s} · 가정 ${tot.o0a} · 금액 없음 ${tot.o0n})` : ""}</p>
-      <p class="hint">금액을 정하는 순서: ① 확인됨 → ② 기록 예상 → ③ 메뉴 추정 → ④ 가정(마사지 · 스파 업체만 · 기준 메뉴 가격 × 인원) → ⑤ 금액 없음. 실제 결제 금액을 아는 건은 예약 줄의 <b>금액 수정</b>으로 고칠 수 있어요 (정산서 · 예약 금액은 안 바뀌어요).</p>
-      <div class="tscroll"><table class="t vr-t"><thead><tr><th>업체 (입점일)</th><th>월</th><th class="num">건수</th><th class="num">확실 금액</th><th class="num">가정 금액</th><th class="num">수수료율</th><th class="num">가상 수수료<br><small>확실 ~ 가정 포함</small></th><th class="num">금액 없음</th><th class="num">실제 수수료<br><small>입점 후</small></th></tr></thead><tbody>
-        ${groups.map(o => `<tr><td><b>${esc(o.name)}</b>${typeof cgTagS === "function" ? cgTagS(o.shop) : ""} <small class="hint">${startDateOf(o.shop) ? "입점 " + esc(startDateOf(o.shop)) : "입점일 없음"}</small><details class="vr-d"><summary>예약 ${o.n}건 보기</summary><ul>${o.list.map(x => `<li>${esc(x.b.visit_date || "")} · ${esc(x.b.code || "")} · ${esc(x.b.menu_name || "")}${x.b.people ? " · " + (+x.b.people) + "명" : ""} · ${x.e.amt == null ? "금액 없음" : `${vnd(x.e.amt)} × ${x.rt}% = ${vnd(x.v)}`} <span class="${srcCls(x.e)}">${esc(x.e.src)}</span>${old0(x.b) ? ` <span class="vr-src">예전 0원 처리</span>` : ""} <button class="btn sm" data-vset="${x.b.id}">금액 수정</button>${LS.virt[x.b.id] != null ? ` <button class="btn sm" data-vclr="${x.b.id}">↩ 되돌리기</button>` : ""}</li>`).join("")}</ul></details></td><td>${monthKo(o.month)}</td><td class="num">${o.n}</td><td class="num">${vnd(o.sure)}</td><td class="num vr-as">${o.nA ? vnd(o.assume) + `<br><small>${o.nA}건</small>` : "-"}</td><td class="num">${rtTxt(o)}</td><td class="num"><b>${vnd(o.vSure)}</b>${o.nA ? `<br><span class="vr-as">~ ${vnd(o.vSure + o.vAssume)}</span>` : ""}</td><td class="num">${o.none || "-"}</td><td class="num vr-real">${realBy[o.shop + "|" + o.month] ? vnd(realBy[o.shop + "|" + o.month]) : "-"}</td></tr>`).join("")}
-        <tr class="vr-total"><td colspan="2"><b>합계</b></td><td class="num">${tot.n}</td><td class="num">${vnd(tot.sure)}</td><td class="num vr-as">${vnd(tot.assume)}</td><td></td><td class="num"><b>${vnd(tot.vSure)}</b><br><span class="vr-as">~ ${vnd(tot.vSure + tot.vAssume)}</span></td><td class="num">${tot.none}</td><td class="num vr-real">${vnd(Object.values(realBy).reduce((a, v) => a + v, 0))}</td></tr></tbody></table></div>
-      ${ms.length ? `<div class="vr-chart" aria-label="월별 가상 수수료와 실제 수수료"><div class="vr-leg"><i class="vr-bar v"></i>가상(확실) <i class="vr-bar a"></i>가정 추가 <i class="vr-bar r"></i>실제(입점 후 확정)</div>${ms.map(m => `<div class="vr-m"><span>${monthKo(m)}</span><div>${bar(mon[m].v, "v")}${bar(mon[m].a, "a")}${bar(mon[m].r, "r")}</div></div>`).join("")}</div>` : ""}</div>`;
+    return `<p class="hint">미입점 시기 방문을 ‘입점했다면’ 기준으로 계산한 참고 숫자예요 (가상 · 분석용). 수수료율은 예약 → 업체 → 기본 수수료율 순서예요.${tot.old0 ? ` <b>예전 0원 처리 ${tot.old0}건 · 자동 계산됨</b> (확실 ${tot.o0s} · 가정 ${tot.o0a} · 금액 없음 ${tot.o0n}) — 실제 금액을 아는 건 줄 끝 [금액 수정]으로 고쳐요.` : ""}</p>` +
+      groups.map(o => grp("v|" + o.shop, `<span class="g-n"><b>${esc(o.name)}</b>${typeof cgTagS === "function" ? cgTagS(o.shop) : ""}<small class="hint">${startDateOf(o.shop) ? "입점 " + esc(startDateOf(o.shop)) : "입점일 없음"}</small></span><span class="g-v">${o.n}건</span><span class="g-v">확실 ${vnd(o.sure)}</span><span class="g-v vr-as">${o.nA ? "가정 " + vnd(o.assume) : "가정 -"}</span><span class="g-v"><b>${vnd(o.vSure)}</b>${o.nA ? ` <span class="vr-as">~ ${vnd(o.vSure + o.vAssume)}</span>` : ""}</span><span class="g-v">${o.none ? `금액 없음 ${o.none}건` : ""}</span>`,
+        o.list.slice().sort((x, y) => (x.b.visit_date || "").localeCompare(y.b.visit_date || "")).map(x => bRow(x.b, x.e.amt == null ? `<span class="vr-src no">금액 없음</span>` : `${vnd(x.e.amt)} <small class="${srcCls(x.e)}">${esc(x.e.src)}</small>${old0(x.b) ? ` <small class="vr-src">예전 0원</small>` : ""}`, (x.e.amt == null ? "-" : vnd(x.v)) + ` <button class="btn sm" data-vset="${x.b.id}">금액 수정</button>${LS.virt[x.b.id] != null ? ` <button class="btn sm" data-vclr="${x.b.id}">↩</button>` : ""}`)).join(""))).join("");
+  }
+  function chkTab(parts) {
+    const cs = shops.map(sh => ({ sh, st: stOf(sh.id) })).filter(x => x.st && x.st.k === "check");
+    const n = cs.length + parts.noamt.length + parts.chk.length;
+    if (!n) return `<div class="todo"><div class="empty">확인할 것이 없어요 👍</div></div>`;
+    return `<p class="hint">자동으로 정산 · 가상 어느 쪽에도 넣지 않은 것들이에요. 확인하고 입점일 · 수수료율 · 금액을 채우면 자리를 찾아가요.</p>` +
+      (cs.length ? `<div class="sm-box"><b>⚠ ‘계약됨’ 표시가 있는데 수수료율이 미정이거나 입점일이 없는 업체 ${cs.length}곳</b><ul>${cs.map(x => `<li>${esc(x.sh.name.ko)} <span class="hint">${esc(x.st.why)}</span></li>`).join("")}</ul><small class="hint">업체 편집 → 💼 계약·정산에서 입점일과 수수료율을 확인해 주세요 (계약 전이었을 수 있어요).</small></div>` : "") +
+      (parts.noamt.length ? `<div class="sm-box"><b>입점 시기 · 금액 안 적음 ${parts.noamt.length}건</b> <span class="hint">(예전 0원 처리 포함 · 가상으로 넘기지 않아요 · 줄을 눌러 예약에서 금액을 확인해 주세요)</span>${rowsHead}${parts.noamt.sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || "")).map(b => bRow(b, `<span class="vr-src as">금액 안 적음</span>`, "-")).join("")}</div>` : "") +
+      (parts.chk.length ? `<div class="sm-box"><b>⚠ 확인 필요 업체의 방문 ${parts.chk.length}건</b> <span class="hint">(이 달)</span>${rowsHead}${parts.chk.map(b => bRow(b, noAmt(b) ? `<span class="vr-src as">금액 안 적음</span>` : vnd(b.paid_amount), noAmt(b) ? "-" : vnd(b.commission))).join("")}</div>` : "");
+  }
+  function summaryHtml() {
+    const m = typeof setMonth === "string" && setMonth ? setMonth : (typeof vnMonth === "function" ? vnMonth() : "");
+    const months = [...new Set([m, ...BOOKINGS.map(mOf).filter(Boolean)])].sort().reverse();
+    const parts = monthParts(m), vd = virtData(m).tot;
+    const realFee = parts.real.reduce((t, b) => t + (+b.commission || 0), 0), lo = vd.vSure, hi = vd.vSure + vd.vAssume;
+    const nChk = shops.filter(sh => { const st = stOf(sh.id); return st && st.k === "check"; }).length + parts.noamt.length + parts.chk.length;
+    const tabBtn = (k, t, n) => `<button class="sm-tab${SM.tab === k ? " on" : ""}" data-stab="${k}" role="tab" aria-selected="${SM.tab === k}">${t}${n != null ? ` <em>${n}</em>` : ""}</button>`;
+    return `<div class="stl" id="stlSum"><div class="stl-top"><h2 class="sec">💰 정산 요약</h2><select class="month-pick" id="stlMonth" aria-label="월 선택">${months.map(x => `<option value="${x}" ${x === m ? "selected" : ""}>${monthKo(x)}</option>`).join("")}</select></div>
+      <p class="stl-line">방문 완료 <b>${parts.all.length}건</b> · 실제 수수료 <b>${vnd(realFee)}</b> · 입점했다면 추가로 <b class="vr-pp">${vnd(lo)}${hi > lo ? " ~ " + vnd(hi) : ""}</b> · 금액 없음 <b>${vd.none + parts.noamt.length}건</b></p>
+      <div class="stl-cards"><div class="stl-c real"><small>실제 수수료 <em>입점 시기</em></small><b>${vnd(realFee)}</b><span>${parts.real.length}건</span></div>
+        <div class="stl-c virt"><small>가상 수수료 <em>미입점 시기 · 분석용</em></small><b>${vnd(lo)}${hi > lo ? `<span class="vr-as"> ~ ${vnd(hi)}</span>` : ""}</b><span>${vd.n}건${vd.nA ? ` · 가정 ${vd.nA}건` : ""}${vd.none ? ` · 금액 없음 ${vd.none}건` : ""}</span></div>
+        <div class="stl-c all"><small>합계 <em>전부 입점했다면</em></small><b>${vnd(realFee + lo)}${hi > lo ? ` ~ ${vnd(realFee + hi)}` : ""}</b><span>실제 + 가상 · 정산 · 매출에는 안 들어가요</span></div></div>
+      <div class="sm-tabs" role="tablist">${tabBtn("real", "입점 업체", parts.real.length)}${tabBtn("virt", "미입점 · 가상", vd.n + vd.none)}${tabBtn("chk", "⚠ 확인 필요", nChk)}</div>
+      <div class="sm-body">${SM.tab === "virt" ? virtTab(m) : SM.tab === "chk" ? chkTab(parts) : realTab(parts.real)}</div></div>`;
   }
   async function loadVirt() {
     try { const r = await fetchAll(() => sb.from("settle_virtual").select("booking_id,amount").order("booking_id")); LS.virt = {}; (r.data || r || []).forEach(x => { if (x && x.booking_id) LS.virt[x.booking_id] = +x.amount; }); LS.virtOk = !(r && r.error); } catch (e) { LS.virtOk = false; }
@@ -175,7 +214,7 @@
     if (!document.body.contains(box)) return;
     const { wait, pay, zero } = rows(), openL = (window.sreqOpenList ? window.sreqOpenList() : []).filter(r => lightOf(r.shop_id) === true && r.state === "requested" && r.shop_amount == null);
     LS.sel = new Set([...LS.sel].filter(id => wait.some(b => b.id === id)));
-    box.innerHTML = `<h2 class="sec">🧾 미입점 정산 (예상) <small>계약서 서명이 없는 업체 · 업체 확인 전이라 예상 금액으로 기록해요 · 기록 대기 ${wait.length}건 · 수수료 입금 대기 ${pay.length}건${zero.length ? ` · 0원 확인 ${zero.length}건` : ""}</small></h2>
+    box.innerHTML = `${summaryHtml()}<h2 class="sec">🧾 미입점 정산 (예상) <small>계약서 서명이 없는 업체 · 업체 확인 전이라 예상 금액으로 기록해요 · 기록 대기 ${wait.length}건 · 수수료 입금 대기 ${pay.length}건${zero.length ? ` · 0원 확인 ${zero.length}건` : ""}</small></h2>
       <div class="ls-top"><label>기본 수수료율 <input id="lsRate" inputmode="decimal" value="${LS.rate}" style="width:64px"> %</label><button class="btn sm" id="lsRateSave">저장</button>
         <span class="hint">예약에 수수료율이 없고 업체에도 없을 때 쓰는 값이에요 (업체별 수수료율이 있으면 그게 먼저예요)</span></div>
       ${openL.length ? `<div class="notice warn" style="margin:8px 0"><span class="grow">미입점 업체인데 <b>업체 금액 요청이 열려 있는 건 ${openL.length}건</b> 있어요 (업체가 아직 금액을 안 넣은 건). 간편 목록으로 옮기면 그 요청은 닫혀요 (예약 상태는 그대로 · 이력 남음).</span><button class="btn sm" id="lsAdopt">간편 목록으로 옮기기</button></div>` : ""}
@@ -184,19 +223,23 @@
         <div class="each-list">${wait.map(waitRow).join("")}</div>` : `<div class="todo"><div class="empty">기록을 기다리는 미입점 방문 완료 예약이 없어요.</div></div>`}
       ${pay.length ? `<h3 class="sec" style="margin-top:14px">수수료 입금 대기 (예상) <small>예상 금액으로 기록했고 수수료 입금을 기다려요 · 입금을 확인하면 정식 금액이 돼요</small></h3><div class="each-list">${pay.map(payRow).join("")}</div>` : ""}
       ${zero.length ? `<h3 class="sec" style="margin-top:14px">0원 확인 <small>실제 결제가 0원이라고 확인한 건 · 수수료 ₫0 · 입금 확인은 필요 없어요 · 잘못 넣었으면 ‘예상 취소’</small></h3><div class="each-list">${zero.map(zeroRow).join("")}</div>` : ""}
-      ${virtHtml()}
       <p class="hint" style="margin:6px 0 20px">미입점 업체에는 금액 요청 · 재알림이 가지 않아요. 예상으로 기록하면 건별 정산과 같은 방식(수수료 = 금액 × 수수료율)으로 계산하되, 대시보드 · 정산에는 ‘추정’으로 따로 보여요. 계약서에 서명하면 그때부터 일반 방식(업체 금액 확인)이 돼요.</p>`;
     box.querySelectorAll(".ls-row[data-exp]").forEach(r => { calc(r); });
     refreshBar(box);
     box.oninput = e => { const r = e.target.closest(".ls-row[data-exp]"); if (r && /ls-amt|ls-rt/.test(e.target.className)) { calc(r); const er = r.querySelector(".ls-err"); if (er) er.textContent = ""; r.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid")); } };
+    box.onkeydown = e => { const rw = e.target.closest && e.target.closest("[data-sbk]"); if (rw && (e.key === "Enter" || e.key === " ") && e.target === rw) { e.preventDefault(); openBooking(rw.dataset.sbk); } };
     box.onchange = e => {
       const t = e.target;
+      if (t.id === "stlMonth") { setMonth = t.value; drawSettle(); return; }
       if (t.dataset.lsck) { t.checked ? LS.sel.add(t.dataset.lsck) : LS.sel.delete(t.dataset.lsck); refreshBar(box); }
       if (t.id === "lsAll") { box.querySelectorAll("[data-lsck]").forEach(c => { c.checked = t.checked; t.checked ? LS.sel.add(c.dataset.lsck) : LS.sel.delete(c.dataset.lsck); }); refreshBar(box); }
       if (t.id === "lsPaid") LS.paid = t.checked;
     };
     box.onclick = async e => {
+      const rw = e.target.closest("[data-sbk]"); if (rw && !e.target.closest("button")) { openBooking(rw.dataset.sbk); return; }
       const t = e.target.closest("button"); if (!t) return;
+      if (t.dataset.stab) { SM.tab = t.dataset.stab; mount(); return; }
+      if (t.dataset.sg) { SM.open.has(t.dataset.sg) ? SM.open.delete(t.dataset.sg) : SM.open.add(t.dataset.sg); mount(); return; }
       if (t.id === "lsRateSave") { const v = num(box.querySelector("#lsRate").value); if (!(v >= 0 && v <= 100)) { toast("0~100 사이로 넣어 주세요"); return; }
         const r = await sb.from("settings").upsert({ key: "default_commission_rate", value: v }); if (r.error) { dbErr(r.error, "기본 수수료율 저장"); return; } LS.rate = v; toast("기본 수수료율을 저장했어요"); mount(); return; }
       if (t.id === "lsAdopt") { confirmBox(`업체 금액 요청 ${openL.length}건을 닫고 간편 목록으로 옮길까요?`, async () => { const r = await sb.rpc("settle_light_adopt_open"); if (r.error) { dbErr(r.error, "옮기기"); return; } if (window.sreqMount) { /* 요청 표 새로 */ await window.sreqLoad(); } await after(`${r.data}건을 간편 목록으로 옮겼어요`); }, "업체가 이미 금액을 보낸 요청은 건드리지 않아요. 예약 상태는 그대로예요.", "옮기기", false); return; }
@@ -231,5 +274,5 @@
   window.lsEstAmt = estAmt; window.lsLoadRate = loadRate;
   // 영업 카드용: 예약 묶음의 가상 수수료 (rate 를 주면 그 %로, 없으면 예약 → 업체 → 기본 순서)
   window.lsVirtOf = (bks, rate) => { let n = 0, nA = 0, amt = 0, virt = 0, sure = 0, unk = 0; (bks || []).forEach(b => { const e = estAmt(b); if (e.amt == null) { unk++; return; } const v = Math.round(e.amt * (rate != null ? rate : rateFor(b)) / 100); n++; amt += e.amt; virt += v; if (e.kind === "assume") nA++; else sure += v; }); return { n, nA, amt, virt, sure, unk }; };
-  window.lsIsVirt = isVirt;
+  window.lsIsVirt = isVirt; window.lsSM = SM;
 })();

@@ -1332,18 +1332,7 @@ function drawSettle() {
   // '입점일 ○○ · 이 달 예약 중 입점 시기 N건 / 미입점 시기 M건'
   const stSplit = id => { const sd = id !== "-" ? startDateOf(id) : null; if (!sd) return ""; const m = BOOKINGS.filter(b => b.shop_id === id && b.status === "visited" && (b.visit_date || "").startsWith(setMonth)); const n1 = m.filter(b => b.visit_date >= sd).length; return `<br><span class="hint">입점일 ${esc(sd)} · 이 달 입점 시기 ${n1}건 / 미입점 시기 ${m.length - n1}건</span>`; };
   const ago = d => d ? Math.max(0, Math.round((new Date(vnToday()) - new Date(d)) / 864e5)) : 0;
-  // ⚠ 확인 필요 업체 · 예전 0원 줄 분류 (1단계 · 화면에서만 계산)
-  const chkShops = shops.map(sh => ({ sh, st: ctState(sh.id) })).filter(x => x.st && x.st.k === "check");
-  const zeros = SETTLES.filter(s => s.status === "paid" && zeroInfo(s)), zPre = zeros.filter(s => zeroInfo(s).k === "pre"), zPost = zeros.filter(s => zeroInfo(s).k === "post");
-  const sumBox = (chkShops.length || zeros.length) ? `<details class="notice warn ct-sum" ${chkShops.length || zPost.length ? "open" : ""}><summary><b>확인 필요 ${chkShops.length + zPost.length}건</b>${zeros.length ? ` · 예전 0원 처리 ${zeros.length}건 (미입점 · 가상 ${zPre.length}건 · 입점 시기 금액 안 적음 ${zPost.length}건)` : ""}</summary>
-      ${chkShops.length ? `<div class="ct-sum-b"><b>⚠ 계약됨 표시가 있는데 수수료율이 미정이거나 입점일이 없는 업체 ${chkShops.length}곳</b> <span class="hint">(계약 전이었을 수 있어요 · 업체 편집 → 계약 칸에서 입점일과 수수료율을 확인해 주세요)</span>
-        <ul>${chkShops.map(x => `<li>${esc(x.sh.name.ko)} <span class="hint">${esc(x.st.why)}</span></li>`).join("")}</ul></div>` : ""}
-      ${zPost.length ? `<div class="ct-sum-b"><b>⚠ 입점일 이후 방문인데 0원으로 들어간 줄 ${zPost.length}건</b> <span class="hint">(실제 금액을 아는 건 예약 상세에서 확인해 주세요 · 가상으로 넘기지 않아요)</span>
-        <ul>${zPost.map(s => `<li>${esc(s.shop_name || s.shop_id || "")} <span class="hint">입점 시기 ${zeroInfo(s).post}건 · ${esc(String(s.month || ""))}</span> ${zeroInfo(s).bks.slice(0, 1).map(b => `<button class="btn sm" data-zbk="${b.id}">예약 보기</button>`).join("")}</li>`).join("")}</ul></div>` : ""}
-      ${zPre.length ? `<div class="ct-sum-b"><b>예전 0원 처리 ${zPre.length}건 · 미입점(가상)</b> <span class="hint">입점일 전 방문이거나 입점일이 없는 업체의 줄이에요. 실제 입금이 아니라서 아래 표에서 '입금 완료' 대신 보라색으로 보여요 (줄 · 금액은 그대로 · 가상 금액 계산은 다음 단계에서 붙어요)</span></div>` : ""}
-    </details>` : "";
   $("tab-settle").innerHTML = `
-    ${sumBox}
     <h2 class="sec">💰 건별 정산 <small>손님 1건마다 수수료 입금 확인 · 처음 시작한 가게는 이렇게 해요</small></h2>
     ${each.length ? `<div class="each-list">
       ${each.map(b => { const d = ago(b.visit_date), late = d > 7;
@@ -1370,10 +1359,11 @@ function drawSettle() {
           <td class="num"><button class="btn sm" data-list="${esc(id)}">내역</button> <button class="btn sm main" data-mk="${esc(id)}" ${miss || id === "-" ? "disabled" : ""}>정산서 만들기</button></td></tr>`; }).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">${monthKo(setMonth)}에 정산할 방문 완료 예약이 없어요.</div></div>`}
 
-    <h2 class="sec">업체별 받을 수수료 <small>지금까지 전체</small></h2>
+    <details class="owe-det"><summary><b>업체별 받을 수수료</b> <small class="hint">지금까지 전체 · 펼쳐서 보기</small></summary>
     ${Object.keys(owe).length ? `<div class="tscroll"><table class="t"><thead><tr><th>업체</th><th class="num">정산서 만들기 전</th><th class="num">청구함 · 입금 전</th><th class="num">합계</th></tr></thead><tbody>
       ${Object.entries(owe).map(([id, o]) => `<tr><td>${esc(shopName({ shop_id: id === "-" ? null : id, shop_name: "(업체 없음)" }))}</td><td class="num">${vnd(o.unb)}</td><td class="num">${vnd(o.bil)}</td><td class="num"><b>${vnd(o.unb + o.bil)}</b></td></tr>`).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">받을 수수료가 없어요.</div></div>`}
+    </details>
 
     <h2 class="sec">정산서 <small>만든 순서</small></h2>
     ${SETTLES.length ? `<div class="tscroll"><table class="t"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
