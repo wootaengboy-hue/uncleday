@@ -128,6 +128,27 @@ function copyText(text) {
   } catch (err) {}
   return ok;
 }
+/* 📋 '한눈에 보기' 주소 칸: 누르면 현지어(베트남어) 주소만 복사 · 아래쪽에 작은 안내 */
+function localAddr(shop) {
+  const a = (shop && shop.address) || {};
+  const v = [a.vi, a.en, a.ko].find(x => x && String(x).trim() && !/확인 중|to be confirmed|đang xác nhận/i.test(x)) || "";
+  return String(v).replace(/\s*[(（][^)）]*[가-힣][^)）]*[)）]/g, "").replace(/\s+/g, " ").trim();   // '(호치민 안칸)' 같은 한국어 설명 괄호는 빼요
+}
+let addrToastT = 0;
+function addrToast(msg, ms) {
+  let el = document.getElementById("addrToast");
+  if (!el) { el = document.createElement("div"); el.id = "addrToast"; el.className = "addr-toast"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite"); document.body.appendChild(el); }
+  clearTimeout(addrToastT); el.classList.remove("on"); el.textContent = "";
+  setTimeout(() => { el.textContent = msg; el.classList.add("on"); }, 30);   // 비웠다가 다시 써야 화면 읽기 프로그램이 다시 읽어요
+  addrToastT = setTimeout(() => el.classList.remove("on"), ms || 2000);
+}
+function copyAddr(text) {
+  const done = ok => addrToast(ok ? ui("addrCopied") : ui("addrCopyFail"), ok ? 2000 : 3500);
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), () => done(copyText(text)));
+  else done(copyText(text));
+}
+document.addEventListener("click", e => { const f = e.target.closest(".addr-copy"); if (f && f.dataset.addr) copyAddr(f.dataset.addr); });
+document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const f = e.target.closest && e.target.closest(".addr-copy"); if (f && f.dataset.addr) { e.preventDefault(); copyAddr(f.dataset.addr); } });
 document.addEventListener("click", e => {
   const a = e.target.closest("a.kakao-link"); if (!a || a.id === "bkKakao" || (a.hasAttribute("data-chat") && typeof CHAT !== "undefined" && CHAT)) return;
   const m = (window.SHOP_ID && [0, window.SHOP_ID]) || location.hash.match(/^#\/shop\/(.+)$/) || (/shop\.html$/.test(location.pathname) && [0, location.hash.slice(1)]);
@@ -299,7 +320,7 @@ if (!shop) {
     [ui("staffLangs"), shop.staffLangs.length > 0], [ui("chkConsent"), shop.verified !== false]
   ];
   const facts = [
-    ["📍", ui("address"), addrOk ? tx(shop.address) : ui("tbd"), addrOk],
+    ["📍", ui("address"), addrOk ? tx(shop.address) : ui("tbd"), addrOk, addrOk ? localAddr(shop) : ""],
     ["💰", ui("price"), hasPrice ? priceRange(shop) : ui("consultPrice"), hasPrice],
     ["🕒", ui("hours"), shop.open ? `${hoursText}<br><small>${ui("closedDays")}: ${closedText}</small>${lastBookTxt}` : ui("tbd"), !!shop.open],
     ["🗣️", ui("staffLangs"), staff, shop.staffLangs.length > 0]
@@ -327,7 +348,7 @@ if (!shop) {
 
     <div id="ovSec"${facts.some(f => f[3]) ? "" : " hidden"}><h2>${ui("overview")}</h2>
     <div class="facts">${facts.map(f => `
-      <div class="fact"${f[3] ? "" : " hidden"}><span class="fi">${f[0]}</span><div><small>${f[1]}</small><b>${f[3] ? f[2] : ""}</b></div></div>`).join("")}
+      <div class="fact${f[4] ? " addr-copy" : ""}"${f[4] ? ` role="button" tabindex="0" data-addr="${esc(f[4])}" aria-label="${esc(ui("addrCopy"))}: ${esc(String(f[2]).replace(/<[^>]*>/g, ""))}" title="${esc(ui("addrCopy"))}"` : ""}${f[3] ? "" : " hidden"}><span class="fi">${f[0]}</span><div><small>${f[1]}</small><b>${f[3] ? f[2] : ""}</b></div>${f[4] ? `<span class="ac-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></span>` : ""}</div>`).join("")}
     </div></div>
     ${tx(shop.desc) && String(tx(shop.desc)).trim() ? `<h2>${ui("about")}</h2><p>${tx(shop.desc)}</p>` : ""}
     ${akaLine(shop)}

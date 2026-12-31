@@ -930,3 +930,20 @@ refineUI("es", {"rvSrcG": "Google", "rvSrcU": "Reseñas de Uncle Day", "rvSrcUs"
 refineUI("hi", {"rvSrcG": "Google", "rvSrcU": "Uncle Day समीक्षाएँ", "rvSrcUs": "Uncle"});
 refineUI("th", {"rvSrcG": "Google", "rvSrcU": "รีวิว Uncle Day", "rvSrcUs": "Uncle"});
 refineUI("id", {"rvSrcG": "Google", "rvSrcU": "Ulasan Uncle Day", "rvSrcUs": "Uncle"});
+
+// 📋 주소 칸 복사 (업체 상세 '한눈에 보기') · 12/31 · 13개 언어
+Object.entries({
+  "ko": { addrCopy: "주소 복사", addrCopied: "주소를 복사했어요", addrCopyFail: "복사하지 못했어요. 주소를 길게 눌러 복사해 주세요" },
+  "en": { addrCopy: "Copy address", addrCopied: "Address copied", addrCopyFail: "Couldn't copy. Press and hold the address to copy it." },
+  "vi": { addrCopy: "Sao chép địa chỉ", addrCopied: "Đã sao chép địa chỉ", addrCopyFail: "Không sao chép được. Hãy nhấn giữ địa chỉ để sao chép." },
+  "ja": { addrCopy: "住所をコピー", addrCopied: "住所をコピーしました", addrCopyFail: "コピーできませんでした。住所を長押ししてコピーしてください" },
+  "zh": { addrCopy: "复制地址", addrCopied: "已复制地址", addrCopyFail: "复制失败，请长按地址进行复制" },
+  "zh-TW": { addrCopy: "複製地址", addrCopied: "已複製地址", addrCopyFail: "複製失敗，請長按地址進行複製" },
+  "ru": { addrCopy: "Скопировать адрес", addrCopied: "Адрес скопирован", addrCopyFail: "Не удалось скопировать. Зажмите адрес, чтобы скопировать его." },
+  "fr": { addrCopy: "Copier l’adresse", addrCopied: "Adresse copiée", addrCopyFail: "Copie impossible. Maintenez l’adresse appuyée pour la copier." },
+  "de": { addrCopy: "Adresse kopieren", addrCopied: "Adresse kopiert", addrCopyFail: "Kopieren nicht möglich. Halten Sie die Adresse gedrückt, um sie zu kopieren." },
+  "es": { addrCopy: "Copiar dirección", addrCopied: "Dirección copiada", addrCopyFail: "No se pudo copiar. Mantenga pulsada la dirección para copiarla." },
+  "hi": { addrCopy: "पता कॉपी करें", addrCopied: "पता कॉपी हो गया", addrCopyFail: "कॉपी नहीं हो सका। पते को देर तक दबाकर कॉपी करें।" },
+  "th": { addrCopy: "คัดลอกที่อยู่", addrCopied: "คัดลอกที่อยู่แล้ว", addrCopyFail: "คัดลอกไม่สำเร็จ กดที่อยู่ค้างไว้เพื่อคัดลอก" },
+  "id": { addrCopy: "Salin alamat", addrCopied: "Alamat disalin", addrCopyFail: "Gagal menyalin. Tekan lama alamat untuk menyalinnya." },
+}).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
