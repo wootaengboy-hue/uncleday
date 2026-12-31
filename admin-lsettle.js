@@ -142,12 +142,12 @@
     return { groups: Object.values(g).sort((x, y) => y.month.localeCompare(x.month) || x.name.localeCompare(y.name)), tot };
   }
   // ===== 정산 요약 (3단계): 월 선택 + 한 줄 요약 + 카드 3개 + 탭 3개 [입점 업체 / 미입점 · 가상 / 확인 필요] · 건별 줄은 업체 줄을 눌러 펼쳐요 · 화면에서만 계산해요 =====
-  const SM = { tab: "real", open: new Set() };
+  const SM = { tab: "real", open: new Set(), all: false };   // all: 정산 요약을 전체 기간으로 보기
   const mOf = b => (b.visit_date || "").slice(0, 7);
   const noAmt = b => b.paid_amount == null || b.paid_amount === "" || (+b.paid_amount === 0 && !(typeof isEst === "function" && isEst(b)));   // 입점 시기인데 금액을 안 적은 건 (예전 0원 처리 포함)
   const stOf = id => (typeof ctState === "function" ? ctState(id) : null);
   function monthParts(m) {
-    const all = BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && b.shop_id && mOf(b) === m);
+    const all = BOOKINGS.filter(b => (b.status === "visited" || b.status === "settled") && b.shop_id && (!m || mOf(b) === m));
     const chk = all.filter(b => { const st = stOf(b.shop_id); return st && st.k === "check"; });
     const virt = all.filter(b => isVirt(b)), rest = all.filter(b => !chk.includes(b) && !virt.includes(b));
     return { all, chk, virt, real: rest.filter(b => !noAmt(b)), noamt: rest.filter(noAmt) };
@@ -193,17 +193,24 @@
       (parts.chk.length ? `<div class="sm-box"><b>⚠ 확인 필요 업체의 방문 ${parts.chk.length}건</b> <span class="hint">(이 달)</span>${rowsHead}${parts.chk.map(b => bRow(b, noAmt(b) ? `<span class="vr-src as">금액 안 적음</span>` : vnd(b.paid_amount), noAmt(b) ? "-" : vnd(b.commission))).join("")}</div>` : "");
   }
   function summaryHtml() {
-    const m = typeof setMonth === "string" && setMonth ? setMonth : (typeof vnMonth === "function" ? vnMonth() : "");
-    const months = [...new Set([m, ...BOOKINGS.map(mOf).filter(Boolean)])].sort().reverse();
+    const cur = typeof setMonth === "string" && setMonth ? setMonth : (typeof vnMonth === "function" ? vnMonth() : "");
+    const m = SM.all ? "" : cur;   // "" = 전체 기간
+    const months = [...new Set([cur, ...BOOKINGS.map(mOf).filter(Boolean)])].sort().reverse();
     const parts = monthParts(m), vd = virtData(m).tot;
     const realFee = parts.real.reduce((t, b) => t + (+b.commission || 0), 0), lo = vd.vSure, hi = vd.vSure + vd.vAssume;
+    const realPaid = parts.real.filter(b => b.status === "settled").reduce((t, b) => t + (+b.commission || 0), 0), nPaid = parts.real.filter(b => b.status === "settled").length;
+    // 입점 시기인데 금액을 아직 안 적은 건 — 예상 금액 × 수수료율로 미리 세어 봐요 (확정 전 · 화면 전용 · 확실 / 가정 분리)
+    const est = { n: 0, nA: 0, none: 0, sure: 0, assume: 0 };
+    parts.noamt.forEach(b => { const e = estAmt(b); if (e.amt == null || !(e.amt > 0)) { est.none++; return; } const v = Math.round(e.amt * rateFor(b) / 100); if (e.kind === "assume") { est.nA++; est.assume += v; } else { est.n++; est.sure += v; } });
+    const eLo = est.sure, eHi = est.sure + est.assume;
     const nChk = shops.filter(sh => { const st = stOf(sh.id); return st && st.k === "check"; }).length + parts.noamt.length + parts.chk.length;
     const tabBtn = (k, t, n) => `<button class="sm-tab${SM.tab === k ? " on" : ""}" data-stab="${k}" role="tab" aria-selected="${SM.tab === k}">${t}${n != null ? ` <em>${n}</em>` : ""}</button>`;
-    return `<div class="stl" id="stlSum"><div class="stl-top"><h2 class="sec">💰 정산 요약</h2><select class="month-pick" id="stlMonth" aria-label="월 선택">${months.map(x => `<option value="${x}" ${x === m ? "selected" : ""}>${monthKo(x)}</option>`).join("")}</select></div>
-      <p class="stl-line">방문 완료 <b>${parts.all.length}건</b> · 실제 수수료 <b>${vnd(realFee)}</b> · 입점했다면 추가로 <b class="vr-pp">${vnd(lo)}${hi > lo ? " ~ " + vnd(hi) : ""}</b> · 금액 없음 <b>${vd.none + parts.noamt.length}건</b></p>
-      <div class="stl-cards"><div class="stl-c real"><small>실제 수수료 <em>입점 시기</em></small><b>${vnd(realFee)}</b><span>${parts.real.length}건</span></div>
+    return `<div class="stl" id="stlSum"><div class="stl-top"><h2 class="sec">💰 정산 요약</h2><select class="month-pick" id="stlMonth" aria-label="월 선택"><option value="all" ${SM.all ? "selected" : ""}>전체 기간</option>${months.map(x => `<option value="${x}" ${!SM.all && x === cur ? "selected" : ""}>${monthKo(x)}</option>`).join("")}</select></div>
+      <p class="stl-line">방문 완료 <b>${parts.all.length}건</b> · 실제 수수료 <b>${vnd(realFee)}</b> · 금액 미확정 예상 <b class="vr-es">${vnd(eLo)}${eHi > eLo ? " ~ " + vnd(eHi) : ""}</b> · 입점했다면 추가로 <b class="vr-pp">${vnd(lo)}${hi > lo ? " ~ " + vnd(hi) : ""}</b> · 금액 없음 <b>${vd.none + parts.noamt.length}건</b></p>
+      <div class="stl-cards"><div class="stl-c real"><small>실제 수수료 <em>입점 시기</em></small><b>${vnd(realFee)}</b><span>${parts.real.length}건 · 입금 완료 ${nPaid}건 ${vnd(realPaid)}</span></div>
+        <div class="stl-c est"><small>예상 수수료 <em>입점 시기 · 금액 미확정</em></small><b>${vnd(eLo)}${eHi > eLo ? `<span class="vr-as"> ~ ${vnd(eHi)}</span>` : ""}</b><span>${est.n + est.nA}건${est.nA ? ` · 가정 ${est.nA}건` : ""}${est.none ? ` · 금액 없음 ${est.none}건` : ""} · ⚠ 확인 필요 탭에서 금액을 확정하면 실제로 바뀌어요</span></div>
         <div class="stl-c virt"><small>가상 수수료 <em>미입점 시기 · 분석용</em></small><b>${vnd(lo)}${hi > lo ? `<span class="vr-as"> ~ ${vnd(hi)}</span>` : ""}</b><span>${vd.n}건${vd.nA ? ` · 가정 ${vd.nA}건` : ""}${vd.none ? ` · 금액 없음 ${vd.none}건` : ""}</span></div>
-        <div class="stl-c all"><small>합계 <em>전부 입점했다면</em></small><b>${vnd(realFee + lo)}${hi > lo ? ` ~ ${vnd(realFee + hi)}` : ""}</b><span>실제 + 가상 · 정산 · 매출에는 안 들어가요</span></div></div>
+        <div class="stl-c all"><small>합계 <em>전부 입점했다면</em></small><b>${vnd(realFee + eLo + lo)}${eHi + hi > eLo + lo ? ` ~ ${vnd(realFee + eHi + hi)}` : ""}</b><span>실제 + 예상 + 가상 · 정산 · 매출에는 안 들어가요</span></div></div>
       <div class="sm-tabs" role="tablist">${tabBtn("real", "입점 업체", parts.real.length)}${tabBtn("virt", "미입점 · 가상", vd.n + vd.none)}${tabBtn("chk", "⚠ 확인 필요", nChk)}</div>
       <div class="sm-body">${SM.tab === "virt" ? virtTab(m) : SM.tab === "chk" ? chkTab(parts) : realTab(parts.real)}</div></div>`;
   }
@@ -236,7 +243,7 @@
     box.onkeydown = e => { const rw = e.target.closest && e.target.closest("[data-sbk]"); if (rw && (e.key === "Enter" || e.key === " ") && e.target === rw) { e.preventDefault(); openBooking(rw.dataset.sbk); } };
     box.onchange = e => {
       const t = e.target;
-      if (t.id === "stlMonth") { setMonth = t.value; drawSettle(); return; }
+      if (t.id === "stlMonth") { if (t.value === "all") SM.all = true; else { SM.all = false; setMonth = t.value; } drawSettle(); return; }
       if (t.dataset.lsck) { t.checked ? LS.sel.add(t.dataset.lsck) : LS.sel.delete(t.dataset.lsck); refreshBar(box); }
       if (t.id === "lsAll") { box.querySelectorAll("[data-lsck]").forEach(c => { c.checked = t.checked; t.checked ? LS.sel.add(c.dataset.lsck) : LS.sel.delete(c.dataset.lsck); }); refreshBar(box); }
       if (t.id === "lsPaid") LS.paid = t.checked;
