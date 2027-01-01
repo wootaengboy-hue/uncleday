@@ -5,7 +5,9 @@
  *  - 원문이 바뀐 것만 다시 번역해요 (src_hash 비교) → 업체 정보를 고친 뒤 [빠진 번역 모두 만들기]만 누르면 돼요
  *  - 한국어 · 영어 · 베트남어는 직접 번역한 그대로 (여기서 안 건드려요)
  */
-const I18N_ADM = { rows: null, err: "", busy: false, stop: false, log: [], done: 0, total: 0, src: null, plan: null, halt: "", calls: 0, conc: 4, cap: 60 };
+const I18N_ADM = { rows: null, err: "", busy: false, stop: false, log: [], done: 0, total: 0, src: null, plan: null, halt: "", calls: 0, conc: 4, cap: 60, scope: "pub" };
+// 번역 범위: cert = 엉클 인증 업체(best)만 · pub = 공개 업체 전체(기본) · all = 비공개 · 초안 · 미입점 포함
+const I18N_SCOPES = [["cert", "엉클 인증 업체만"], ["pub", "공개 업체 전체"], ["all", "비공개 · 초안 · 미입점 포함"]];
 const I18N_TARGETS = () => (typeof LANGS !== "undefined" ? LANGS : []).map(l => l.id).filter(id => !["ko", "en", "vi"].includes(id));
 const i18nHash = o => { const s = JSON.stringify(o); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + "-" + s.length; };
 // { ko, en, vi … } 처럼 언어별 글자 묶음인지
@@ -33,12 +35,12 @@ async function i18nSources() {
   const roots = { SITE, CITIES, CATEGORY_DETAIL, CATEGORIES, PLACES, STEPS, FAQ, ...(typeof SURVEY_Q !== "undefined" ? { SURVEY_Q } : {}) };   // 📋 방문 전 질문 기본 문구도
   for (const [name, root] of Object.entries(roots)) if (root) i18nWalk(root, name, site);
   ["SITE.rates"].forEach(p => Object.keys(site).filter(k => k.startsWith(p)).forEach(k => delete site[k]));
-  // 업체: 게시된 업체의 공개 정보만 (비공개 메모 · 계약 정보는 안 보내요)
-  const r = await fetchAll(() => sb.from("shops").select("id,data,published").eq("published", true).order("id"));
+  // 업체: 공개 정보만 (비공개 메모 · 계약 정보는 안 보내요) · 비공개도 함께 읽어 두고 어디까지 보낼지는 범위(scope)로 골라요 — 기본은 공개 업체만
+  const r = await fetchAll(() => sb.from("shops").select("id,data,published").order("id"));
   if (r.error) throw r.error;
-  const shops = {};
-  (r.data || []).forEach(x => { const o = {}; i18nWalk(x.data || {}, "", o); if (Object.keys(o).length) shops[x.id] = o; });
-  return { ui, site, shops };
+  const shops = {}, meta = {};
+  (r.data || []).forEach(x => { const o = {}; i18nWalk(x.data || {}, "", o); if (Object.keys(o).length) { shops[x.id] = o; meta[x.id] = { pub: x.published === true, best: !!(x.data && x.data.best) }; } });
+  return { ui, site, shops, meta };
 }
 async function i18nLoad() {
   // 업체가 100곳을 넘으면 표가 1,000줄을 넘어요 → 한 번에 읽으면 뒤쪽 번역이 '없음'으로 보여 같은 번역을 또 보내요 (1/2 비용 급증 원인) — 끝까지 나눠 받아요
@@ -49,15 +51,22 @@ async function i18nLoad() {
   i18nDraw();
 }
 // 해야 할 일 목록: [{ lang, key, items, hash, kind }]
-function i18nJobs(onlyLang) {
+// 범위에 드는 업체 id (meta 가 없는 옛 원문은 모두 공개로 봐요)
+function i18nShopIds(scope) {
   const S = I18N_ADM.src; if (!S) return [];
+  const m = S.meta || {};
+  return Object.keys(S.shops).filter(id => { const x = m[id] || { pub: true, best: false }; return scope === "all" ? true : scope === "cert" ? x.pub && x.best : x.pub; });
+}
+function i18nJobs(onlyLang, scope) {
+  const S = I18N_ADM.src; if (!S) return [];
+  const ids = i18nShopIds(scope || "pub");
   const have = {}; (I18N_ADM.rows || []).forEach(r => have[r.key + "|" + r.lang] = r.src_hash);
   const jobs = [];
   for (const lang of I18N_TARGETS()) {
     if (onlyLang && lang !== onlyLang) continue;
     const add = (key, kind, items) => { const hash = i18nHash(items); if (have[key + "|" + lang] !== hash) jobs.push({ lang, key, kind, items, hash }); };
     add("ui", "ui", S.ui); add("site", "site", S.site);
-    for (const [id, items] of Object.entries(S.shops)) add("shop:" + id, "shop", items);
+    for (const id of ids) add("shop:" + id, "shop", S.shops[id]);
   }
   return jobs;
 }
@@ -65,7 +74,7 @@ function i18nStatus() {
   const S = I18N_ADM.src, have = {}; (I18N_ADM.rows || []).forEach(r => have[r.key + "|" + r.lang] = r.src_hash);
   return I18N_TARGETS().map(lang => {
     const st = (key, items) => !have[key + "|" + lang] ? "none" : have[key + "|" + lang] === i18nHash(items) ? "ok" : "old";
-    const shopIds = S ? Object.keys(S.shops) : [];
+    const shopIds = S ? i18nShopIds("pub") : [];
     return { lang, ui: S ? st("ui", S.ui) : "?", site: S ? st("site", S.site) : "?",
       shopsOk: shopIds.filter(id => st("shop:" + id, S.shops[id]) === "ok").length, shops: shopIds.length };
   });
@@ -142,10 +151,12 @@ async function i18nPreflight(holder) {
   if (t.data !== true) throw new Error("다른 창에서 번역이 돌아가는 중이에요 · 끝난 뒤(또는 3분 뒤) 다시 눌러 주세요");
 }
 // 계획(미리보기): 항목 수 · 호출 수 (호출 수는 위쪽 어림 — 이미 저장된 항목은 시작할 때 빼서 실제로는 더 적어요)
-function i18nPlan(onlyLang) {
-  const jobs = i18nJobs(onlyLang); let items = 0, calls = 0; const langs = new Set();
-  jobs.forEach(j => { const n = Object.keys(j.items).length; items += n; calls += Math.ceil(n / I18N_CHUNK); langs.add(j.lang); });
-  return { jobs, items, calls, langs: langs.size, onlyLang: onlyLang || "" };
+function i18nPlan(onlyLang, scope) {
+  scope = scope || I18N_ADM.scope || "pub";
+  const jobs = i18nJobs(onlyLang, scope); let items = 0, calls = 0; const langs = new Set(), shopSet = new Set();
+  jobs.forEach(j => { const n = Object.keys(j.items).length; items += n; calls += Math.ceil(n / I18N_CHUNK); langs.add(j.lang); if (j.kind === "shop") shopSet.add(j.key); });
+  const counts = Object.fromEntries(I18N_SCOPES.map(([k]) => [k, i18nShopIds(k).length]));   // 범위별 업체 수 (번역할 글이 있는 업체)
+  return { jobs, items, calls, langs: langs.size, onlyLang: onlyLang || "", scope, counts, shops: shopSet.size };
 }
 async function i18nRun() {
   const A = I18N_ADM, plan = A.plan; if (A.busy || !plan) return;
@@ -184,13 +195,15 @@ function i18nDraw() {
   if (I18N_ADM.err === "setup") { el.innerHTML = `<div class="uni-err">다국어 번역을 쓰려면 Supabase SQL 편집기에서 <b>supabase/universe33.sql</b> 을 한 번 실행하고, Edge Function <b>i18n-tr</b> 을 만들어 주세요.</div>`; return; }
   const LN = Object.fromEntries((typeof LANGS !== "undefined" ? LANGS : []).map(l => [l.id, l]));
   const chip = s => s === "ok" ? `<span class="uni-chip ok">✓ 최신</span>` : s === "old" ? `<span class="uni-chip warn">바뀜</span>` : s === "none" ? `<span class="uni-chip">없음</span>` : "-";
-  const S = I18N_ADM.src, jobs = S ? i18nJobs() : [];
+  const S = I18N_ADM.src, jobs = S ? i18nJobs() : [];   // 버튼의 숫자는 기본 범위(공개 업체 전체) 기준
   el.innerHTML = `${I18N_ADM.err ? `<div class="uni-err">${esc(I18N_ADM.err)}</div>` : ""}
     <p class="hint">한국어 · 영어 · 베트남어는 직접 번역한 그대로예요. 아래 10개 언어는 AI로 번역해서 손님 사이트 위쪽 🌐 언어 목록에 나와요. 번역이 없는 글은 영어로 보여요.<br>
-      원문: 화면 문구 <b>${S ? Object.keys(S.ui).length : "?"}</b>개 · 사이트 글 <b>${S ? Object.keys(S.site).length : "?"}</b>개 · 게시된 업체 <b>${S ? Object.keys(S.shops).length : "?"}</b>곳 — 업체 정보를 고치면 그 업체만 '바뀜'이 돼요.</p>
+      원문: 화면 문구 <b>${S ? Object.keys(S.ui).length : "?"}</b>개 · 사이트 글 <b>${S ? Object.keys(S.site).length : "?"}</b>개 · 게시된 업체 <b>${S ? i18nShopIds("pub").length : "?"}</b>곳 — 업체 정보를 고치면 그 업체만 '바뀜'이 돼요.</p>
     <div class="i18n-act">
       ${I18N_ADM.busy ? `<div class="i18n-prog"><b>번역 중… ${I18N_ADM.done} / ${I18N_ADM.total}</b><i><em style="width:${Math.round(I18N_ADM.done / Math.max(1, I18N_ADM.total) * 100)}%"></em></i></div><button class="btn sm" data-i18n="stop">멈추기</button>`
-        : I18N_ADM.plan ? `<div class="i18n-plan"><b>번역할 항목 ${I18N_ADM.plan.items}개 × 언어 ${I18N_ADM.plan.langs}개</b> · 호출 최대 약 ${I18N_ADM.plan.calls}번${I18N_ADM.plan.onlyLang ? ` (${esc(I18N_ADM.plan.onlyLang)} 만)` : ""}
+        : I18N_ADM.plan ? `<div class="i18n-plan"><div class="i18n-scope"><b>번역할 업체 범위</b>${I18N_SCOPES.map(([k, t]) => `<label style="display:block;margin:4px 0"><input type="radio" name="i18nScope" data-i18n="scope" value="${k}" ${I18N_ADM.plan.scope === k ? "checked" : ""}> ${t} · <b>${I18N_ADM.plan.counts[k]}</b>곳${k === "pub" ? " (기본)" : ""}</label>`).join("")}
+            ${I18N_ADM.plan.scope === "all" ? `<div class="uni-err">비공개 업체는 손님에게 보이지 않아요. 공개하기 전이라면 번역은 나중에 해도 돼요 · 호출이 크게 늘 수 있어요.</div>` : ""}</div>
+            <b>번역할 항목 ${I18N_ADM.plan.items}개 × 언어 ${I18N_ADM.plan.langs}개</b> · 업체 ${I18N_ADM.plan.shops}곳 · 호출 최대 약 ${I18N_ADM.plan.calls}번${I18N_ADM.plan.onlyLang ? ` (${esc(I18N_ADM.plan.onlyLang)} 만)` : ""}
             <div class="hint">한 번에 최대 <select data-i18n="cap">${I18N_CAPS.map(n => `<option value="${n}" ${n === I18N_ADM.cap ? "selected" : ""}>${n}</option>`).join("")}</select>번까지만 해요 · 다 못 하면 다시 눌러 이어서 해요 · 이미 저장된 항목은 빼고 보내서 실제로는 더 적을 수 있어요</div>
             <button class="btn main" data-i18n="go">시작</button> <button class="btn sm" data-i18n="cancel">취소</button></div>`
         : `<button class="btn main" data-i18n="all" ${jobs.length ? "" : "disabled"}>🌐 빠진 번역 모두 만들기 (${jobs.length}묶음)</button><button class="btn sm" data-i18n="reload">↻ 다시 확인</button>`}
@@ -201,11 +214,12 @@ function i18nDraw() {
       ${i18nStatus().map(s => `<div><span>${LN[s.lang] ? langFlag(LN[s.lang]) + " " + esc(LN[s.lang].label) : s.lang}</span><span>${chip(s.ui)}</span><span>${chip(s.site)}</span>
         <span><b>${s.shopsOk}</b> / ${s.shops}</span><span>${I18N_ADM.busy ? "" : `<button class="btn sm" data-i18nl="${s.lang}">이 언어만</button> <a class="btn sm" href="/?lang=${s.lang}" target="_blank" rel="noopener">보기 ↗</a>`}</span></div>`).join("")}</div>
     ${I18N_ADM.log.length ? `<details class="i18n-log" open><summary>실패 ${I18N_ADM.log.length}개</summary>${I18N_ADM.log.slice(0, 30).map(x => `<div>${esc(x)}</div>`).join("")}</details>` : ""}`;
-  el.querySelectorAll('[data-i18n="all"]').forEach(b => b.onclick = () => { I18N_ADM.halt = ""; I18N_ADM.plan = i18nPlan(); i18nDraw(); });
+  el.querySelectorAll('[data-i18n="all"]').forEach(b => b.onclick = () => { I18N_ADM.halt = ""; I18N_ADM.scope = "pub"; I18N_ADM.plan = i18nPlan("", "pub"); i18nDraw(); });
+  el.querySelectorAll('input[data-i18n="scope"]').forEach(b => b.onchange = () => { I18N_ADM.scope = b.value; I18N_ADM.plan = i18nPlan(I18N_ADM.plan.onlyLang, b.value); i18nDraw(); });   // 범위를 바꾸면 숫자도 바뀌어요
   el.querySelectorAll('[data-i18n="go"]').forEach(b => b.onclick = () => i18nRun());
   el.querySelectorAll('[data-i18n="cancel"]').forEach(b => b.onclick = () => { I18N_ADM.plan = null; i18nDraw(); });
   el.querySelectorAll('select[data-i18n="cap"]').forEach(b => b.onchange = () => { I18N_ADM.cap = +b.value || 60; });
   el.querySelectorAll('[data-i18n="stop"]').forEach(b => b.onclick = () => { I18N_ADM.stop = true; toast("지금 하던 것까지만 하고 멈춰요"); });
   el.querySelectorAll('[data-i18n="reload"]').forEach(b => b.onclick = () => { I18N_ADM.rows = null; I18N_ADM.src = null; i18nDraw(); });
-  el.querySelectorAll("[data-i18nl]").forEach(b => b.onclick = () => { I18N_ADM.halt = ""; I18N_ADM.plan = i18nPlan(b.dataset.i18nl); i18nDraw(); });
+  el.querySelectorAll("[data-i18nl]").forEach(b => b.onclick = () => { I18N_ADM.halt = ""; I18N_ADM.scope = "pub"; I18N_ADM.plan = i18nPlan(b.dataset.i18nl, "pub"); i18nDraw(); });
 }
