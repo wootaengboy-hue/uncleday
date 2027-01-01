@@ -134,6 +134,16 @@ function localAddr(shop) {
   const v = [a.vi, a.en, a.ko].find(x => x && String(x).trim() && !/확인 중|to be confirmed|đang xác nhận/i.test(x)) || "";
   return String(v).replace(/\s*[(（][^)）]*[가-힣][^)）]*[)）]/g, "").replace(/\s+/g, " ").trim();   // '(호치민 안칸)' 같은 한국어 설명 괄호는 빼요
 }
+// 📲 연락받을 앱 목록 (예약 폼) · label = 저장할 때 앞에 붙는 이름 · tel = 전화번호 앱 · 예시 글은 가짜 값
+const CT_APPS = [
+  { k: "kakao", label: "KakaoTalk", n: l => l === "ko" ? "카카오톡" : "KakaoTalk", ph: () => "kakao ID" },
+  { k: "whatsapp", label: "WhatsApp", tel: true, n: l => l === "ko" ? "왓츠앱" : "WhatsApp", ph: () => "+82 10 1234 5678" },
+  { k: "line", label: "LINE", n: l => l === "ko" ? "라인" : "LINE", ph: () => "LINE ID" },
+  { k: "wechat", label: "WeChat", n: l => l === "ko" ? "위챗" : l === "zh" || l === "zh-TW" ? "微信 WeChat" : "WeChat", ph: () => "WeChat ID" },
+  { k: "telegram", label: "Telegram", n: l => l === "ko" ? "텔레그램" : "Telegram", ph: l => l === "ko" ? "@아이디" : "@username" },
+  { k: "zalo", label: "Zalo", tel: true, n: l => l === "ko" ? "잘로" : "Zalo", ph: () => "+84 90 123 4567" },
+  { k: "messenger", label: "Messenger", n: l => l === "ko" ? "페이스북 메신저" : "Facebook Messenger", ph: l => l === "ko" ? "https://facebook.com/프로필" : "https://facebook.com/your.profile" },
+];
 let addrToastT = 0;
 function addrToast(msg, ms) {
   let el = document.getElementById("addrToast");
@@ -425,7 +435,15 @@ if (!shop) {
       <div class="ppl-row"><span>${ui("fPeople")}</span><div class="ppl"><button type="button" id="pplM" aria-label="-">−</button><b id="pplN">1</b><button type="button" id="pplP" aria-label="+">＋</button></div><input type="hidden" name="people" id="fPeople" value="1"></div>
       <div class="pp-mix" id="ppMix" hidden><button type="button" class="pp-tg" id="ppTg"></button><div class="pp-rows" id="ppRows" hidden></div></div>
       <label>${ui("fName")}<input name="name" required></label>
-      <label>${ui("fContact")}<input name="contact" required></label>
+      <div class="ct-app" id="ctApp">
+        <label for="fCtApp">${ui("fApp")} <em>*</em></label>
+        <div class="ct-app-row">
+          <select name="contact_app" id="fCtApp" aria-required="true"><option value="">${ui("fAppPick")}</option>${CT_APPS.map(a => `<option value="${a.k}">${a.n(lang)}</option>`).join("")}</select>
+          <input name="contact_val" id="fCtVal" maxlength="66" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(ui("fApp"))}" disabled>
+        </div>
+        <small class="ct-err" id="ctErr" role="alert" aria-live="polite" hidden></small>
+        <input type="hidden" name="contact" id="fCt">
+      </div>
       <label>${ui("fNote")}<textarea name="note" rows="3"></textarea></label>
       <label>${ui("fCoupon")}<input name="coupon" maxlength="20" autocomplete="off" style="text-transform:uppercase" placeholder="UD……"></label>
       <label class="mk-ok"><input type="checkbox" name="marketing" value="1"><span>${ui("fMarketing")}</span></label>
@@ -715,11 +733,28 @@ ${f.text}
 
   // 로그인한 손님이면 이름 칸을 미리 채워요
   // 로그인한 손님: 이름과 (있으면) 이메일을 예약 폼에 미리 채워요. 손님이 바꿀 수 있어요
-  if (typeof ACCT !== "undefined") ACCT.onUser(u => { if (!u) return; const n = form.querySelector('[name="name"]'), c = form.querySelector('[name="contact"]');
-    if (n && !n.value) n.value = ACCT.name(); if (c && !c.value && u.email) c.value = u.email; });
+  if (typeof ACCT !== "undefined") ACCT.onUser(u => { if (!u) return; const n = form.querySelector('[name="name"]');
+    if (n && !n.value) n.value = ACCT.name(); });
+  // 📲 연락받을 앱 1가지 (필수) · 고른 앱 + 아이디/번호를 contact 한 칸에 '앱이름: 값' 으로 저장해요 (예전 연락처 칸과 같은 자리 · 서버가 같은 손님을 묶는 규칙은 universe199)
+  const ctApp = $("fCtApp"), ctVal = $("fCtVal"), ctErr = $("ctErr"), ctBox = $("ctApp");
+  const ctSet = msg => { ctBox.classList.toggle("bad", !!msg); ctErr.hidden = !msg; ctErr.textContent = msg || ""; if (msg) { ctApp.setAttribute("aria-invalid", "true"); ctVal.setAttribute("aria-invalid", "true"); } else { ctApp.removeAttribute("aria-invalid"); ctVal.removeAttribute("aria-invalid"); } };
+  ctApp.onchange = () => { const a = CT_APPS.find(x => x.k === ctApp.value); ctVal.disabled = !a; ctVal.placeholder = a ? a.ph(lang, ui) : ""; ctVal.inputMode = a && a.tel ? "tel" : a && a.k === "messenger" ? "url" : "text"; ctVal.value = ""; ctSet(""); if (a) ctVal.focus({ preventScroll: true }); };
+  ctVal.oninput = () => { if (ctBox.classList.contains("bad")) ctSet(""); };
+  const ctCheck = () => {   // 너무 까다롭지 않게 · 틀리면 어떻게 고치는지 알려 줘요
+    const a = CT_APPS.find(x => x.k === ctApp.value); if (!a) return { err: ui("errAppPick"), el: ctApp };
+    let v = ctVal.value.trim(); if (!v) return { err: ui("errAppEmpty"), el: ctVal };
+    if (a.tel) { v = v.replace(/[\s().\-]/g, ""); if (/^00/.test(v)) v = "+" + v.slice(2); if (!/^\+?\d{7,15}$/.test(v)) return { err: ui("errPhone"), el: ctVal }; }
+    else if (a.k === "telegram") { v = v.replace(/^@+/, ""); if (!/^[A-Za-z0-9_]{5,32}$/.test(v)) return { err: ui("errTg"), el: ctVal }; v = "@" + v; }
+    else if (a.k === "messenger") { if (/^(www\.)?(facebook\.com|fb\.com|m\.me)\//i.test(v)) v = "https://" + v; if (!/^https:\/\/[^\s]+\.[^\s]+$/i.test(v)) return { err: ui("errLink"), el: ctVal }; }
+    else if (/\s/.test(v)) return { err: ui("errSpace"), el: ctVal };
+    return { val: a.label + ": " + v, shown: v };
+  };
   form.onsubmit = async e => {
     e.preventDefault();
     if (!fDate.value || !fTime.value) { alertBox(ui("pickDTFirst")); $("bkPanel").hidden = false; $("bkSum").classList.add("open"); drawCal(); drawSlots(); $("bkSum").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const ck = ctCheck();
+    if (ck.err) { ctSet(ck.err); ctBox.scrollIntoView({ behavior: "smooth", block: "center" }); ck.el.focus({ preventScroll: true }); return; }
+    ctSet(""); ctVal.value = ck.shown; $("fCt").value = ck.val;
     const f = Object.fromEntries(new FormData(form));
     const m = shop.menu[f.menu], its = menuItems();
     // 운영자(한국어)가 읽는 메시지
@@ -745,6 +780,7 @@ ${f.text}
         const done = $("done"); done.hidden = false;
         done.innerHTML = `<h2>✅ ${ui("kAllDone")}</h2>
           <p class="bk-code"><small>${ui("vCode")}</small><b>${esc(r.code)}</b></p>
+          <p class="ct-note">📲 ${ui("appNote")}</p>
           <div class="kstep ok"><b>💬 ${ui("chLive")}</b><p>${ui("chLiveDesc")}</p>
             <button class="btn big-btn" type="button" id="bkChat">💬 ${ui("chOpen")}</button></div>
           <a class="btn" href="${link}">${ui("bkVoucher")}</a>`;

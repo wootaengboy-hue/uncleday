@@ -1762,3 +1762,16 @@ header.top .top-in > #cities.in-row .city-btn:focus-visible { outline: 2px solid
   .top-in .lang-btn .lg-flag { font-size: 18px; }
   #cities .city-menu { max-width: none; }
 }
+
+/* 📲 예약 폼: 연락받을 앱 1가지 (필수) */
+.ct-app { display: grid; gap: 6px; }
+.ct-app > label { display: block; font-size: 14px; font-weight: 700; }
+.ct-app > label em { font-style: normal; color: #B3261E; }
+.ct-app-row { display: grid; grid-template-columns: minmax(130px, 38%) minmax(0, 1fr); gap: 8px; }
+.ct-app-row select, .ct-app-row input { height: 48px; min-height: 44px; font-size: 16px; box-sizing: border-box; width: 100%; min-width: 0; }
+.ct-app-row input::placeholder { color: #A3A9B3; opacity: 1; }
+.ct-app-row input:disabled { background: #F4F5F7; }
+.ct-app.bad select, .ct-app.bad input:not([type="hidden"]) { border-color: #B3261E; box-shadow: 0 0 0 1px #B3261E; }
+.ct-err { color: #B3261E; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.ct-note { margin: 6px 0 10px; font-size: 14px; color: #3B4656; }
+@media (max-width: 520px) { .ct-app-row { grid-template-columns: 1fr; } }

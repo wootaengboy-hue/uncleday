@@ -59,7 +59,7 @@ const CRM_TAGS = ["VIP", "재방문", "가족", "커플", "친구·단체", "출
 const DONE_ST = ["visited", "settled"];
 const daysAgo = d => d ? Math.floor((Date.now() - new Date(d)) / 864e5) : null;
 // 손님이 한 칸에 "전화 / 카톡 ID / 이메일"을 같이 적은 연락처를 종류별로 나눠 보여요 (저장된 글자는 그대로 · 화면에서만 나눔)
-const ctSplit = t => { const o = { phone: [], email: [], id: [] }; String(t || "").split(/[\/,;|\n]+/).map(x => x.trim()).filter(x => x && !/^(none|null|undefined|-|없음|x|n\/a)$/i.test(x)).forEach(x => { if (/@/.test(x)) o.email.push(x); else if (/^\+?[\d\s().-]{8,}$/.test(x)) o.phone.push(x); else o.id.push(x); }); return o; };
+const ctSplit = t => { const o = { phone: [], email: [], id: [] }, keep = []; String(t || "").replace(/https?:\/\/[^\s,;|]+/gi, u => "\u0001" + (keep.push(u) - 1) + "\u0001").split(/[\/,;|\n]+/).map(x => x.trim().replace(/\u0001(\d+)\u0001/g, (_, i) => keep[+i])).filter(x => x && !/^(none|null|undefined|-|없음|x|n\/a)$/i.test(x)).forEach(x => { if (/@/.test(x)) o.email.push(x); else if (/^\+?[\d\s().-]{8,}$/.test(x)) o.phone.push(x); else o.id.push(x); }); return o; };
 // 연락처 입력칸 세 개(전화 · 카톡 ID · 이메일) · 저장할 때는 예전처럼 한 글자열 "전화/ID/이메일" (DB 변경 없음)
 const ctFields = (p, v, ph) => { const o = ctSplit(v), a = x => esc(x.join(" / ")); ph = ph || {}; return `<div class="ct-3">
   <label class="f"><span>📞 전화 · 왓츠앱</span><input id="${p}Ph" inputmode="tel" autocomplete="off" value="${a(o.phone)}" placeholder="${esc(ph.ph || "+82 10 1234 5678")}"></label>
