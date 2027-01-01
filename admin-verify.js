@@ -445,7 +445,7 @@ async function vfCall(url, shopName) {
   const r = await fetch(`${SUPA.url}/functions/v1/shop-extract`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPA.key, Authorization: "Bearer " + (session && session.access_token) },
     body: JSON.stringify({ url, shop: shopName || "" }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || (r.status === 404 ? "Edge Function 'shop-extract' 을 먼저 배포해 주세요" : "error " + r.status));
+  if (!r.ok || j.ok === false) throw aiErr(j, r.status, r.status === 404 ? "Edge Function 'shop-extract' 을 먼저 배포해 주세요" : "error " + r.status);
   return j;
 }
 // 새로 가져온 게 비어 있으면 예전에 모은 걸 지우지 않아요 (메뉴 0개 · 영업시간 없음 → 예전 것 유지)
@@ -460,19 +460,34 @@ function vfMerge(prev, n) {
 }
 const vfCrawled = (j, url) => ({ hours: j.hours, address: j.address, phone: j.phone, menu: j.menu || [], features: j.features || [], deals: j.deals || [], about: j.about || null, note: j.note || "", src: j.src || [url] });
 // 📥 한꺼번에: 링크 있는 업체를 차례로 가져와요 (멈추기 가능)
+// 시작 전에 곳 수와 호출 수를 보여 주고 [시작]을 눌러야 해요 · 한 번에 VF_BULK_CAP 곳까지만 (남은 곳은 다시 눌러 이어서) · 한도 · 키 오류는 바로 멈춰요
+const VF_BULK_CAP = 30;
 async function vfBulk(f) {
-  const S = (typeof shops !== "undefined" ? shops : []).filter(s => { const x = vfSrc(s.id); return x.web && (f === "all" || (f === "todo" && x.review !== "done") || (f === "new" && !x.crawled)); });
-  if (!S.length) return toast("가져올 업체가 없어요 (홈페이지 링크가 있는 업체만 돼요)");
+  const all = (typeof shops !== "undefined" ? shops : []).filter(s => { const x = vfSrc(s.id); return x.web && (f === "all" || (f === "todo" && x.review !== "done") || (f === "new" && !x.crawled)); });
+  if (!all.length) return toast("가져올 업체가 없어요 (홈페이지 링크가 있는 업체만 돼요)");
+  const S = all.slice(0, VF_BULK_CAP);
+  confirmBox(`링크 있는 업체 ${all.length}곳 중 ${S.length}곳을 가져와요`, () => vfBulkRun(S, all.length), `업체마다 AI 호출이 1번(사진을 못 읽으면 2번)이에요 · 호출 ${S.length}~${S.length * 2}번${all.length > S.length ? ` · 한 번에 ${VF_BULK_CAP}곳까지만 해요 (남은 ${all.length - S.length}곳은 다시 눌러 이어서)` : ""} · 한도 · 키 오류가 나면 바로 멈춰요`, "시작", false);
+}
+async function vfBulkRun(S, totalAll) {
+  const holder = "vf-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+  const lk = await sb.rpc("ai_lock_take", { p_name: "shop-extract", p_holder: holder, p_ttl: 180 });   // 첫 유료 호출 전에 확인
+  if (lk.error) return toast(/function|42883|PGRST202/i.test((lk.error.message || "") + (lk.error.code || "")) ? "먼저 Supabase SQL 편집기에서 universe203.sql 을 실행해 주세요" : "실행 표시를 잡지 못했어요: " + lk.error.message, 6000);
+  if (lk.data !== true) return toast("다른 창에서 업체 정보를 가져오는 중이에요 · 끝난 뒤(또는 3분 뒤) 다시 눌러 주세요", 6000);
   VF.bulk = { n: 0, t: S.length, ok: 0, bad: [] }; vfDraw();
-  for (const s of S) {
-    if (VF.bulk.stop) break;
-    try { const x = vfSrc(s.id), j = await vfCall(x.web, vfName(s));
-      await vfSave(s.id, { crawled: vfMerge(x.crawled || {}, vfCrawled(j, x.web)), crawled_at: new Date().toISOString(), review: x.review === "done" ? "done" : "todo" }); VF.bulk.ok++; }
-    catch (e) { VF.bulk.bad.push(vfName(s)); if (/배포/.test(e.message)) { toast(e.message, 6000); break; } }
-    VF.bulk.n++; vfDraw();
-  }
+  const beat = setInterval(() => sb.rpc("ai_lock_beat", { p_name: "shop-extract", p_holder: holder }), 60000);
+  let halt = "";
+  try {
+    for (const s of S) {
+      if (VF.bulk.stop) break;
+      try { const x = vfSrc(s.id), j = await vfCall(x.web, vfName(s));
+        await vfSave(s.id, { crawled: vfMerge(x.crawled || {}, vfCrawled(j, x.web)), crawled_at: new Date().toISOString(), review: x.review === "done" ? "done" : "todo" }); VF.bulk.ok++; }
+      catch (e) { VF.bulk.bad.push(vfName(s)); if (aiStopCode(e.code) || /배포/.test(e.message)) { halt = e.message; break; } }
+      VF.bulk.n++; vfDraw();
+    }
+  } finally { clearInterval(beat); await sb.rpc("ai_lock_release", { p_name: "shop-extract", p_holder: holder }); }
   const b = VF.bulk; delete VF.bulk; vfDraw();
-  toast(`${b.ok}곳 가져왔어요${b.bad.length ? ` · 실패 ${b.bad.length}곳 (${b.bad.slice(0, 4).join(", ")}${b.bad.length > 4 ? " …" : ""})` : ""} · 업체를 펼쳐 '다른 점'을 확인해 주세요`, 7000);
+  if (halt) return toast(`멈췄어요 · ${halt} (${b.ok}곳은 가져왔어요)`, 9000);
+  toast(`${b.ok}곳 가져왔어요${b.bad.length ? ` · 실패 ${b.bad.length}곳 (${b.bad.slice(0, 4).join(", ")}${b.bad.length > 4 ? " …" : ""})` : ""}${totalAll > S.length ? ` · 남은 ${totalAll - S.length}곳은 다시 눌러 이어서 해 주세요` : ""} · 업체를 펼쳐 '다른 점'을 확인해 주세요`, 7000);
 }
 // ＋ 링크로 새 업체: 가져온 내용으로 '숨김' 업체를 만들어요 (손님에게 안 보임 → 검수 · 사진 · 공개는 사람이)
 async function vfNewShop(url, city, cat) {
@@ -504,7 +519,7 @@ async function vfExtract(s, url, isImg) {
     const r = await fetch(`${SUPA.url}/functions/v1/shop-extract`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPA.key, Authorization: "Bearer " + (session && session.access_token) },
       body: JSON.stringify({ url, shop: vfName(s) }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || (r.status === 404 ? "Edge Function 'shop-extract' 을 먼저 배포해 주세요" : "error " + r.status));
+    if (!r.ok || j.ok === false) throw aiErr(j, r.status, r.status === 404 ? "Edge Function 'shop-extract' 을 먼저 배포해 주세요" : "error " + r.status);
     const prev = vfSrc(s.id).crawled || {};
     // 가격표 사진에서 가져오면 메뉴만 더하고, 페이지에서 가져오면 새로 바꿔요
     // 가격표 사진: 같은 메뉴(이름 · 시간)가 이미 있으면 빈 칸(설명 · 분류 · 팁 · 가격)만 채우고, 없으면 더해요

@@ -5,7 +5,7 @@
  *  - 원문이 바뀐 것만 다시 번역해요 (src_hash 비교) → 업체 정보를 고친 뒤 [빠진 번역 모두 만들기]만 누르면 돼요
  *  - 한국어 · 영어 · 베트남어는 직접 번역한 그대로 (여기서 안 건드려요)
  */
-const I18N_ADM = { rows: null, err: "", busy: false, stop: false, log: [], done: 0, total: 0, src: null };
+const I18N_ADM = { rows: null, err: "", busy: false, stop: false, log: [], done: 0, total: 0, src: null, plan: null, halt: "", calls: 0, conc: 4, cap: 60 };
 const I18N_TARGETS = () => (typeof LANGS !== "undefined" ? LANGS : []).map(l => l.id).filter(id => !["ko", "en", "vi"].includes(id));
 const i18nHash = o => { const s = JSON.stringify(o); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + "-" + s.length; };
 // { ko, en, vi … } 처럼 언어별 글자 묶음인지
@@ -74,32 +74,106 @@ async function i18nCall(lang, kind, items) {
   const { data: { session } } = await sb.auth.getSession();
   const r = await fetch(`${SUPA.url}/functions/v1/i18n-tr`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPA.key, Authorization: "Bearer " + (session ? session.access_token : SUPA.key) }, body: JSON.stringify({ lang, kind, items }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error(j.error || ("번역 실패 " + r.status));
+  if (!r.ok || j.error || j.ok === false) throw aiErr(j, r.status, "번역 실패 " + r.status);
   return j;
 }
-// 한 묶음(ui · site · 업체 하나)을 100개씩 나눠 번역 → 다 되면 저장
-async function i18nRunJob(job) {
-  const keys = Object.keys(job.items), tr = {}; let model = "";
-  for (let i = 0; i < keys.length; i += 60) {
-    if (I18N_ADM.stop) throw new Error("멈춤");
-    const part = {}; keys.slice(i, i + 60).forEach(k => part[k] = job.items[k]);
-    const r = await i18nCall(job.lang, job.kind, part); Object.assign(tr, r.items || {}); model = r.model || model;
-  }
-  if (Object.keys(tr).length < keys.length * 0.9) throw new Error(`번역이 덜 왔어요 (${Object.keys(tr).length}/${keys.length})`);
-  const w = await sb.from("i18n_tr").upsert({ key: job.key, lang: job.lang, tr, src_hash: job.hash, model, updated_at: new Date().toISOString() });
-  if (w.error) throw w.error;
+/* ===== 번역 실행 (비용 안전장치) =====
+ *  - 시작 전에 '번역할 항목 · 호출 수'를 보여 주고 [시작]을 눌러야 해요 · 한 번에 정한 호출 수(기본 60)까지만 하고 다시 누르면 이어서 해요
+ *  - 40개 조각마다 바로 저장해요 (i18n_tr_merge) → 중간에 멈춰도 끝난 조각은 다시 보내지 않아요
+ *  - 새 항목 · 바뀐 항목만 보내요 · 다 끝나지 않은 묶음은 '최신'으로 표시하지 않아요 (빠진 항목은 다음에 다시)
+ *  - 한도 · 키 오류는 바로 멈추고, 혼잡 · 속도 제한은 잠깐 쉬었다 몇 번만 다시 해요
+ *  - 실행 중 표시(ai_lock)는 DB 에 있어서 탭을 두 개 열어도 한 번에 하나만 돌아요 (신호가 3분 끊기면 저절로 풀려요) */
+const I18N_CHUNK = 40, I18N_CAPS = [60, 150, 400], I18N_WAIT = [5000, 15000, 30000];
+const i18nSleep = ms => new Promise(r => setTimeout(r, ms));
+// 이미 저장된 줄(tr · item_hash)을 보고 이번에 보낼 항목만 고르기 — 옛 줄(item_hash 없음)은 '있는 항목은 그대로 최신'으로 봐요 (업체는 원문이 바뀌었으면 통째로)
+function i18nNeedKeys(job, ex) {
+  const keys = Object.keys(job.items);
+  if (!ex) return keys;
+  const tr = ex.tr || {}, ih = ex.item_hash || null;
+  if (job.kind === "shop" && !ih) return keys;
+  return keys.filter(k => !(k in tr) || (ih && ih[k] && ih[k] !== i18nHash(job.items[k])));
 }
-async function i18nRun(onlyLang) {
-  if (I18N_ADM.busy) return;
-  const jobs = i18nJobs(onlyLang); if (!jobs.length) { toast("빠진 번역이 없어요 ✅"); return; }
-  Object.assign(I18N_ADM, { busy: true, stop: false, done: 0, total: jobs.length, log: [] }); i18nDraw();
-  const q = jobs.slice(); let fails = 0;
-  const worker = async () => { while (q.length && !I18N_ADM.stop) { const j = q.shift();
-    try { await i18nRunJob(j); } catch (e) { fails++; I18N_ADM.log.unshift(`✖ ${j.lang} · ${j.key}: ${e.message}`); }
-    I18N_ADM.done++; i18nDraw(); } };
-  await Promise.all([worker(), worker(), worker(), worker()]);   // 4개씩 동시에
-  I18N_ADM.busy = false; await i18nLoad();
-  toast(I18N_ADM.stop ? "멈췄어요" : fails ? `끝났어요 · 실패 ${fails}개 (다시 누르면 실패한 것만 해요)` : "🌐 번역을 모두 만들었어요 ✅");
+// 호출 한 번 (세는 곳은 여기 하나 · await 앞에서 세어 일꾼들이 같이 써요 · 다시 시도도 포함)
+async function i18nCounted(lang, kind, part) {
+  const A = I18N_ADM;
+  if (A.calls >= A.cap) { const e = new Error(`이번에는 ${A.cap}번까지만 했어요 · 다시 눌러 이어서 해 주세요`); e.code = "cap"; throw e; }
+  A.calls++;
+  return i18nCall(lang, kind, part);
+}
+async function i18nCallRetry(lang, kind, part) {
+  for (let t = 0; ; t++) {
+    if (I18N_ADM.stop) throw Object.assign(new Error("멈춤"), { code: "stop" });
+    try { return await i18nCounted(lang, kind, part); }
+    catch (e) {
+      if (e.code === "rate") I18N_ADM.conc = Math.max(1, Math.floor(I18N_ADM.conc / 2));   // 429 는 동시에 보내는 수를 반으로
+      if ((e.code === "rate" || e.code === "busy") && t < I18N_WAIT.length) { await i18nSleep(I18N_WAIT[t]); continue; }
+      throw e;
+    }
+  }
+}
+// 한 묶음(ui · site · 업체 하나): 필요한 항목만 40개씩 → 조각마다 저장 → 빠진 게 없을 때만 최신 표시
+async function i18nRunJob(job) {
+  const ex = (await sb.from("i18n_tr").select("tr,item_hash").eq("key", job.key).eq("lang", job.lang).maybeSingle()).data || null;
+  const need = i18nNeedKeys(job, ex), got = new Set();
+  const all = Object.keys(job.items), chunks = Math.ceil(need.length / I18N_CHUNK);
+  const finish = async (hash) => { const w = await sb.rpc("i18n_tr_merge", { p_key: job.key, p_lang: job.lang, p_tr: {}, p_ih: {}, p_hash: hash, p_model: null }); if (w.error) throw w.error; };
+  for (let c = 0; c < chunks; c++) {
+    const ks = need.slice(c * I18N_CHUNK, (c + 1) * I18N_CHUNK), part = {}; ks.forEach(k => part[k] = job.items[k]);
+    const r = await i18nCallRetry(job.lang, job.kind, part);
+    const trs = {}, ihs = {};
+    for (const k of ks) { const v = (r.items || {})[k]; if (v != null && v !== "") { trs[k] = v; ihs[k] = i18nHash(job.items[k]); got.add(k); } }   // 서버가 주는 missing 숫자는 믿지 않고 항목으로 직접 확인해요
+    const last = c === chunks - 1, doneAll = last && got.size === need.length;
+    if (Object.keys(trs).length || doneAll) {
+      const w = await sb.rpc("i18n_tr_merge", { p_key: job.key, p_lang: job.lang, p_tr: trs, p_ih: ihs, p_hash: doneAll ? job.hash : null, p_model: r.model || null });
+      if (w.error) throw w.error;
+    }
+  }
+  if (!need.length) { await finish(job.hash); return; }   // 이미 다 번역돼 있던 묶음(해시만 옛 방식) — 표시만 맞춰요
+  if (got.size < need.length) throw new Error(`번역이 덜 왔어요 (${got.size}/${need.length}) · 온 것은 저장했어요 · 다시 누르면 빠진 것만 해요`);
+}
+// 시작 전 준비: 새 SQL(universe203)이 있는지 확인하고 '실행 중' 표시를 잡아요 — 첫 유료 호출 전에
+async function i18nPreflight(holder) {
+  const col = await sb.from("i18n_tr").select("item_hash").limit(1);
+  if (col.error) throw new Error("먼저 Supabase SQL 편집기에서 universe203.sql 을 실행해 주세요 (번역 이어서 하기용 칸이 없어요)");
+  const t = await sb.rpc("ai_lock_take", { p_name: "i18n", p_holder: holder, p_ttl: 180 });
+  if (t.error) throw new Error(/function|42883|PGRST202/i.test((t.error.message || "") + (t.error.code || "")) ? "먼저 Supabase SQL 편집기에서 universe203.sql 을 실행해 주세요" : ("실행 표시를 잡지 못했어요: " + t.error.message));
+  if (t.data !== true) throw new Error("다른 창에서 번역이 돌아가는 중이에요 · 끝난 뒤(또는 3분 뒤) 다시 눌러 주세요");
+}
+// 계획(미리보기): 항목 수 · 호출 수 (호출 수는 위쪽 어림 — 이미 저장된 항목은 시작할 때 빼서 실제로는 더 적어요)
+function i18nPlan(onlyLang) {
+  const jobs = i18nJobs(onlyLang); let items = 0, calls = 0; const langs = new Set();
+  jobs.forEach(j => { const n = Object.keys(j.items).length; items += n; calls += Math.ceil(n / I18N_CHUNK); langs.add(j.lang); });
+  return { jobs, items, calls, langs: langs.size, onlyLang: onlyLang || "" };
+}
+async function i18nRun() {
+  const A = I18N_ADM, plan = A.plan; if (A.busy || !plan) return;
+  const holder = "i18n-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+  A.busy = true; A.stop = false; A.halt = ""; A.log = []; A.calls = 0; A.conc = 4; A.done = 0; A.total = plan.jobs.length; A.plan = null; i18nDraw();
+  let beat = null;
+  try { await i18nPreflight(holder); }
+  catch (e) { A.busy = false; A.halt = e.message; i18nDraw(); return; }
+  beat = setInterval(async () => { const r = await sb.rpc("ai_lock_beat", { p_name: "i18n", p_holder: holder }); if (r.data === false) { A.stop = true; A.halt = "다른 창이 번역을 이어받았어요 · 여기서는 멈춰요"; } }, 60000);
+  const q = plan.jobs.slice(); let fails = 0, capHit = false, sameFail = 0;
+  const worker = async idx => {
+    while (q.length && !A.stop && idx < A.conc) {
+      const j = q.shift();
+      try { await i18nRunJob(j); sameFail = 0; }
+      catch (e) {
+        if (e.code === "stop") { q.unshift(j); break; }
+        if (e.code === "cap") { capHit = true; A.stop = true; q.unshift(j); break; }
+        fails++; A.log.unshift(`✖ ${j.lang} · ${j.key}: ${e.message}`);
+        if (aiStopCode(e.code)) { A.halt = e.message; A.stop = true; }
+        else if (e.code === "other" && ++sameFail >= 3) { A.halt = "같은 오류가 세 번 나서 멈췄어요 · " + e.message; A.stop = true; }
+      }
+      A.done++; i18nDraw();
+    }
+  };
+  await Promise.all([0, 1, 2, 3].map(worker));   // 처음엔 4개씩 동시에 (429 가 나면 줄어요)
+  clearInterval(beat);
+  await sb.rpc("ai_lock_release", { p_name: "i18n", p_holder: holder });
+  A.busy = false; await i18nLoad();
+  const left = i18nJobs().length;
+  toast(A.halt ? "번역이 멈췄어요 · 위쪽 안내를 확인해 주세요" : capHit ? `이번에는 ${A.cap}번까지 했어요 · 남은 ${left}묶음은 다시 눌러 이어서 해 주세요` : A.stop ? "멈췄어요" : fails ? `끝났어요 · 실패 ${fails}개 (다시 누르면 빠진 것만 해요)` : "🌐 번역을 모두 만들었어요 ✅", 6000);
 }
 function i18nPending() { try { return I18N_ADM.src ? i18nJobs().length : 0; } catch (e) { return 0; } }
 function i18nDraw() {
@@ -114,15 +188,22 @@ function i18nDraw() {
       원문: 화면 문구 <b>${S ? Object.keys(S.ui).length : "?"}</b>개 · 사이트 글 <b>${S ? Object.keys(S.site).length : "?"}</b>개 · 게시된 업체 <b>${S ? Object.keys(S.shops).length : "?"}</b>곳 — 업체 정보를 고치면 그 업체만 '바뀜'이 돼요.</p>
     <div class="i18n-act">
       ${I18N_ADM.busy ? `<div class="i18n-prog"><b>번역 중… ${I18N_ADM.done} / ${I18N_ADM.total}</b><i><em style="width:${Math.round(I18N_ADM.done / Math.max(1, I18N_ADM.total) * 100)}%"></em></i></div><button class="btn sm" data-i18n="stop">멈추기</button>`
+        : I18N_ADM.plan ? `<div class="i18n-plan"><b>번역할 항목 ${I18N_ADM.plan.items}개 × 언어 ${I18N_ADM.plan.langs}개</b> · 호출 최대 약 ${I18N_ADM.plan.calls}번${I18N_ADM.plan.onlyLang ? ` (${esc(I18N_ADM.plan.onlyLang)} 만)` : ""}
+            <div class="hint">한 번에 최대 <select data-i18n="cap">${I18N_CAPS.map(n => `<option value="${n}" ${n === I18N_ADM.cap ? "selected" : ""}>${n}</option>`).join("")}</select>번까지만 해요 · 다 못 하면 다시 눌러 이어서 해요 · 이미 저장된 항목은 빼고 보내서 실제로는 더 적을 수 있어요</div>
+            <button class="btn main" data-i18n="go">시작</button> <button class="btn sm" data-i18n="cancel">취소</button></div>`
         : `<button class="btn main" data-i18n="all" ${jobs.length ? "" : "disabled"}>🌐 빠진 번역 모두 만들기 (${jobs.length}묶음)</button><button class="btn sm" data-i18n="reload">↻ 다시 확인</button>`}
     </div>
-    <p class="hint">처음 한 번은 10개 언어 전부라 15~30분쯤 걸려요 (창을 열어 두세요). 비용은 Claude API 기준 대략 몇 달러 이하예요. 그다음부터는 바뀐 것만 해요.</p>
+    ${I18N_ADM.halt ? `<div class="uni-err">${esc(I18N_ADM.halt)}</div>` : ""}
+    <p class="hint">[시작]을 누르기 전에 번역할 항목 수와 호출 수를 보여 드려요. 한 번에 정한 호출 수까지만 하고, 다시 누르면 이어서 해요. 끝난 조각은 바로 저장돼서 다시 보내지 않아요.</p>
     <div class="i18n-tbl"><div class="th"><span>언어</span><span>화면 문구</span><span>사이트 글</span><span>업체</span><span></span></div>
       ${i18nStatus().map(s => `<div><span>${LN[s.lang] ? langFlag(LN[s.lang]) + " " + esc(LN[s.lang].label) : s.lang}</span><span>${chip(s.ui)}</span><span>${chip(s.site)}</span>
         <span><b>${s.shopsOk}</b> / ${s.shops}</span><span>${I18N_ADM.busy ? "" : `<button class="btn sm" data-i18nl="${s.lang}">이 언어만</button> <a class="btn sm" href="/?lang=${s.lang}" target="_blank" rel="noopener">보기 ↗</a>`}</span></div>`).join("")}</div>
     ${I18N_ADM.log.length ? `<details class="i18n-log" open><summary>실패 ${I18N_ADM.log.length}개</summary>${I18N_ADM.log.slice(0, 30).map(x => `<div>${esc(x)}</div>`).join("")}</details>` : ""}`;
-  el.querySelectorAll('[data-i18n="all"]').forEach(b => b.onclick = () => i18nRun());
+  el.querySelectorAll('[data-i18n="all"]').forEach(b => b.onclick = () => { I18N_ADM.halt = ""; I18N_ADM.plan = i18nPlan(); i18nDraw(); });
+  el.querySelectorAll('[data-i18n="go"]').forEach(b => b.onclick = () => i18nRun());
+  el.querySelectorAll('[data-i18n="cancel"]').forEach(b => b.onclick = () => { I18N_ADM.plan = null; i18nDraw(); });
+  el.querySelectorAll('select[data-i18n="cap"]').forEach(b => b.onchange = () => { I18N_ADM.cap = +b.value || 60; });
   el.querySelectorAll('[data-i18n="stop"]').forEach(b => b.onclick = () => { I18N_ADM.stop = true; toast("지금 하던 것까지만 하고 멈춰요"); });
   el.querySelectorAll('[data-i18n="reload"]').forEach(b => b.onclick = () => { I18N_ADM.rows = null; I18N_ADM.src = null; i18nDraw(); });
-  el.querySelectorAll("[data-i18nl]").forEach(b => b.onclick = () => i18nRun(b.dataset.i18nl));
+  el.querySelectorAll("[data-i18nl]").forEach(b => b.onclick = () => { I18N_ADM.halt = ""; I18N_ADM.plan = i18nPlan(b.dataset.i18nl); i18nDraw(); });
 }
