@@ -269,6 +269,24 @@ document.addEventListener("pointerout", e => { if (e.pointerType !== "mouse") re
 document.addEventListener("focusin", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); });
 document.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".day-col"); if (c) dayTipShow(c); else document.querySelectorAll(".day-chart").forEach(dayTipHide); });
 const statSum = (m, kind, shop, day) => (STATS[m] || []).filter(r => r.kind === kind && (shop === undefined || r.shop_id === shop) && (!day || r.day === day)).reduce((t, r) => t + r.n, 0);
+// AI 함수(i18n-tr · chat-tr · shop-extract · blog-ai)의 실패 답을 쉬운 한국어 오류로: { ok:false, code, message_ko } · code = api_limit | api_key | rate | busy | other
+// 아직 예전 함수가 올라가 있으면 { error } 만 와요 → 그대로 쓰되 code 는 비어 있어요
+function aiErr(j, status, fb) { const e = new Error((j && (j.message_ko || j.error)) || fb || ("실패 " + status)); e.code = (j && j.code) || ""; return e; }
+// 🚨 위쪽 안내: 24시간 안에 AI 한도 · 키 오류가 있었고 그 뒤로 성공한 호출이 없으면 보여요 (ai_fail · universe203 — 표가 없으면 아무것도 안 해요)
+let aiBanOff = false;
+async function aiBanner() {
+  if (aiBanOff) return;
+  const since = new Date(Date.now() - 864e5).toISOString();
+  const f = await sb.from("ai_fail").select("at,code,fn").in("code", ["api_limit", "api_key"]).gte("at", since).order("at", { ascending: false }).limit(1);
+  if (f.error) { aiBanOff = true; return; }
+  const old = document.getElementById("aiFailBanner"), row = (f.data || [])[0];
+  if (!row) { if (old) old.remove(); return; }
+  const u = await sb.from("ai_usage").select("at").gt("at", row.at).limit(1);   // 그 뒤에 한 번이라도 성공했으면 풀린 거예요
+  if (!u.error && (u.data || []).length) { if (old) old.remove(); return; }
+  const when = new Date(row.at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  notice("warn", `<span class="grow">⚠️ <b>${row.code === "api_key" ? "AI 키 문제로" : "AI 한도 문제로"} 번역 · 정보 가져오기가 멈춰 있어요</b> · 마지막 실패 ${esc(when)} (한국 시간) · 💳 AI 사용량에서 잔액 · 한도를 확인해 주세요</span>`, "aiFailBanner");
+}
+const aiStopCode = c => c === "api_limit" || c === "api_key";   // 다시 보내도 똑같이 실패하는 종류 — 바로 멈춰요
 // Supabase 는 한 번에 1,000줄까지만 줘요 → 1,000줄씩 이어 받아 전체를 가져와요 (정렬 기준은 꼭 고유 값으로: 줄이 겹치거나 빠지지 않게)
 async function fetchAll(mk, size = 1000) {
   const out = [];
@@ -1689,6 +1707,7 @@ const SLACK_EVS = [["booking", "📅 새 예약", "사이트·카톡으로 들�
   ["chat", "💬 사이트 채팅", "손님이 사이트·예약확인증 채팅으로 보낸 메시지 — 하나도 빠짐없이 · 그 손님 대화로 바로 가는 링크 포함 (universe29)"],
   ["seo", "📨 검색 문의 · 입점 신청", "미입점 가게 페이지에서 손님 예약 문의 · 사장님 입점 신청 (연락처는 포털에서만)"],
   ["contract", "✍️ 계약 서명", "업체가 계약서 링크를 열거나 서명했을 때 알려 줘요 (업체 이름 · 계약 내용 없이 알림만) · 채널을 따로 만들면 여기에 주소를 넣어요"],
+  ["ai_error", "⚠️ AI 오류", "AI 사용 한도 · 키 문제로 번역 · 정보 가져오기가 멈췄을 때 (같은 종류는 6시간에 한 번만) · 채널을 따로 만들면 여기에 주소를 넣어요 (universe203)"],
   ["reminder", "⏰ 예약 알림", "확정된 예약의 방문 2시간 전 알림(고객 안내용) + 업체별 예약 오픈 알림(관리자 예약용)을 보내요 · 채널을 따로 만들면 여기에 주소를 넣어요"],
   ["settle", "💰 정산 알림", "업체 금액 확인 요청 · 금액 확인 필요 · 수수료 입금 안내 · 업체 입금 알림 등 정산 관련 알림만 따로 받아요 · 채널을 따로 만들면 여기에 주소를 넣어요 (비우면 기본 채널)"],
   ["zalo", "📨 잘로 발송", "업체에 Zalo 로 자동 발송이 실패했을 때(@channel) · 예약 확정 발송 · Zalo 연결이 꺼졌을 때 · 하루 한 번 발송 요약 · 채널을 따로 만들면 여기에 주소를 넣어요 (비우면 예약 알림 칸 또는 기본 채널) · 정산 안내 발송은 정산 알림으로 가요"]];
@@ -2173,7 +2192,7 @@ async function afterLogin(session) {
     if (r.error) { remOff = true; return; }
     if (r.data > 0 && typeof loadRem === "function") { await loadRem(); if (TAB === "bk" && !document.querySelector(".overlay")) showTab(TAB); }
   };
-  if (!IS_FIELD()) { setTimeout(remTick, 4000); setInterval(remTick, 60000); }
+  if (!IS_FIELD()) { setTimeout(remTick, 4000); setInterval(remTick, 60000); setTimeout(aiBanner, 7000); setInterval(aiBanner, 300000); }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden || Date.now() - lastLive <= 30000) return;
     refreshLive();

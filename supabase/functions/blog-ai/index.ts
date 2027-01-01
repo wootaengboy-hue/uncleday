@@ -41,6 +41,52 @@ async function logUse(fn: string, model: string, u: any, ref = "") {
   } catch (_) { /* 기록 실패는 무시 */ }
 }
 
+// ═══ AI 오류 분류 · 기록 — chat-tr · i18n-tr · blog-ai · shop-extract 네 파일이 같은 블록이에요 (고치면 네 곳 모두) ═══
+//  Anthropic 원문 메시지는 화면으로 보내지 않고 서버 로그(console.error)에만 남겨요 · 화면에는 code + 쉬운 한국어 한 줄만
+type AiCode = "api_limit" | "api_key" | "rate" | "busy" | "other";
+const AI_MSG: Record<AiCode, string> = {
+  api_limit: "AI 사용 한도에 도달해서 멈춰 있어요. 한도나 잔액을 확인해 주세요",
+  api_key: "AI 연결 키에 문제가 있어요. 키 설정을 확인해 주세요",
+  rate: "AI 요청이 한꺼번에 몰려 잠시 막혔어요. 잠시 뒤 다시 눌러 주세요",
+  busy: "AI 서버가 붐벼서 답을 받지 못했어요. 잠시 뒤 다시 눌러 주세요",
+  other: "AI 호출이 잘 안 됐어요. 다시 눌러 주세요",
+};
+// 한도 · 잔액 부족은 400 · 402 · 429 로 올 수 있어서 상태 번호만 보지 않고 종류 · 세부 코드 · 메시지를 먼저 봐요 (docs: errors · rate-limits)
+function aiClassify(status: number, j: any): AiCode {
+  const e = (j && j.error) || {}, type = String(e.type || ""), msg = String(e.message || ""), det = JSON.stringify((j && j.details) || e.details || "");
+  if (status === 402 || type === "billing_error" || /spend_limit|usage_limit/i.test(det) ||
+      /credit balance|usage limits?|spend(ing)? limit|billing|insufficient|out of credits|quota/i.test(msg)) return "api_limit";
+  if (status === 401 || status === 403 || type === "authentication_error" || type === "permission_error") return "api_key";
+  if (status === 429 || type === "rate_limit_error") return "rate";
+  if (status === 0 || status === 529 || status === 500 || status === 502 || status === 503 || status === 504 || type === "overloaded_error" || type === "api_error" || type === "timeout_error") return "busy";
+  return "other";
+}
+// 실패 한 줄 기록 (ai_fail · universe203) + 한도 · 키 문제는 DB 가 6시간에 한 번 슬랙으로 알려요 — 기록이 안 돼도 본 기능엔 영향 없어요
+async function aiFailLog(fn: string, code: AiCode, calls = 1) {
+  try {
+    const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", base = Deno.env.get("SUPABASE_URL") || "";
+    if (!k || !base) return;
+    const h: Record<string, string> = { apikey: k, "Content-Type": "application/json" };
+    if (k.startsWith("eyJ")) h.Authorization = "Bearer " + k;
+    await fetch(base + "/rest/v1/rpc/ai_fail_log", { method: "POST", headers: h, body: JSON.stringify({ p_fn: fn, p_code: code, p_msg: AI_MSG[code], p_calls: calls }) });
+  } catch (_) { /* 무시 */ }
+}
+// Anthropic 호출 (네트워크 오류도 status 0 으로 돌려줘요)
+async function aiCall(body: unknown): Promise<{ r: { ok: boolean; status: number }; j: any }> {
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(body) });
+    return { r: { ok: r.ok, status: r.status }, j: await r.json().catch(() => ({})) };
+  } catch (_) { return { r: { ok: false, status: 0 }, j: {} }; }
+}
+// 실패 응답: { ok:false, code, message_ko } (+ 예전 화면을 위해 error 에도 같은 한국어) · 원문은 로그에만
+async function aiFailRes(fn: string, status: number, j: any, out: (b: unknown, s?: number) => Response, calls = 1) {
+  const code = aiClassify(status, j);
+  console.error(`[ai-fail] ${fn} status=${status} type=${String(j?.error?.type || "")} msg=${String(j?.error?.message || "").slice(0, 300)}`);
+  await aiFailLog(fn, code, calls);
+  return out({ ok: false, code, message_ko: AI_MSG[code], error: AI_MSG[code] }, 502);
+}
+// ═══ /AI 오류 분류 · 기록 ═══
+
 Deno.serve(async (req) => {
   const h = { ...cors(req.headers.get("origin")), "Content-Type": "application/json" };
   const out = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: h });
@@ -56,20 +102,19 @@ Deno.serve(async (req) => {
   if (!kw) return out({ error: "검색어가 비어 있어요" }, 400);
   const ctx = [`검색어: ${kw}`, b.city ? `도시: ${String(b.city).slice(0, 30)}` : "", b.place ? `장소: ${String(b.place).slice(0, 40)}` : "", b.what ? `연결할 업종: ${String(b.what).slice(0, 40)}` : ""].filter(Boolean).join("\n");
 
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 4000, system: SYSTEM, messages: [{ role: "user", content: ctx }] }),
-  });
-  const j = await r.json().catch(() => ({}));
+  const { r, j } = await aiCall({ model: MODEL, max_tokens: 4000, system: SYSTEM, messages: [{ role: "user", content: ctx }] });
   if (r.ok) await logUse("blog-ai", MODEL, j.usage, kw);
-  if (!r.ok) return out({ error: "AI 호출 실패: " + ((j.error && j.error.message) || r.status) }, 502);
+  if (!r.ok) return await aiFailRes("blog-ai", r.status, j, out);
   const text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
   const m = text.match(/\{[\s\S]*\}/);
   try {
     const d = JSON.parse(m ? m[0] : text);
     const clip = (s: unknown, n: number) => String(s || "").slice(0, n);
-    return out({ title: clip(d.title, 80), intro: clip(d.intro, 400), body: clip(d.body, 6000),
+    return out({ ok: true, title: clip(d.title, 80), intro: clip(d.intro, 400), body: clip(d.body, 6000),
       faq: (Array.isArray(d.faq) ? d.faq : []).slice(0, 5).map((x: any) => ({ q: clip(x.q, 160), a: clip(x.a, 600) })), model: MODEL });
-  } catch (_) { return out({ error: "AI 답을 읽지 못했어요. 한 번 더 눌러 주세요" }, 502); }
+  } catch (_) {   // 읽지 못함 (토큰은 위에서 기록됨) — 원문은 서버 로그에만
+    console.error(`[ai-fail] blog-ai unreadable head=${text.slice(0, 160).replace(/\s+/g, " ")}`);
+    await aiFailLog("blog-ai", "other", 1);
+    return out({ ok: false, code: "other", message_ko: AI_MSG.other, error: AI_MSG.other }, 502);
+  }
 });

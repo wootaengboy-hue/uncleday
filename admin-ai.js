@@ -25,14 +25,16 @@ const aiTok = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round
 async function aiLoad() {
   AI.busy = true;
   const since = new Date(Date.now() - 62 * 864e5).toISOString();
-  const [b, u, p] = await Promise.all([
+  const [b, u, p, fl] = await Promise.all([
     sb.from("ai_balance").select("*").order("at", { ascending: false }).limit(10),
     fetchAll(() => sb.from("ai_usage").select("*").gte("at", since).order("at", { ascending: false }).order("id")),   // 서버는 1,000줄까지만 줘서 1,000줄씩 이어 받아요
-    sb.from("settings").select("value").eq("key", "ai_prices").maybeSingle()]);
+    sb.from("settings").select("value").eq("key", "ai_prices").maybeSingle(),
+    sb.from("ai_fail").select("at,fn,code,msg,calls").order("at", { ascending: false }).limit(5)]);   // universe203 — 표가 없으면 빈 목록
   AI.busy = false;
   const bad = [b.error, u.error].find(Boolean);
   if (bad) { AI.err = /ai_usage|ai_balance|42P01|PGRST20|schema cache/.test((bad.message || "") + (bad.code || "")) ? "setup" : bad.message; AI.rows = []; AI.bal = []; }
   else { AI.err = ""; AI.bal = b.data || []; AI.rows = u.data || []; AI.price = (p && p.data && p.data.value) || {}; }
+  AI.fails = (fl && !fl.error && fl.data) || [];
   // 마지막 잔액 기록이 62일보다 예전이면 그 뒤 사용분을 따로 더 불러와요
   const last = AI.bal && AI.bal[0];
   if (last && last.at < since) { const r = await fetchAll(() => sb.from("ai_usage").select("*").gte("at", last.at).lt("at", since).order("at").order("id")); if (!r.error) AI.older = r.data || []; }
@@ -70,6 +72,7 @@ function aiDraw() {
     <div class="ai-days">${days.map(x => `<div title="${x.d} · ${aiUsd(x.v)}"><i style="height:${Math.max(2, Math.round(x.v / dmax * 70))}px" class="${x.d === today ? "t" : ""}"></i><small>${+x.d.slice(8)}</small></div>`).join("")}</div>
     <h4>🧩 기능별 (이번 달)</h4>
     ${byFn.length ? `<table class="ai-t"><tr><th>기능</th><th>호출</th><th>읽은 양</th><th>쓴 양</th><th>금액</th></tr>${byFn.map(x => `<tr><td>${esc(AI_FN[x.f] || x.f)}</td><td>${x.n}</td><td>${x.f === "console-past" ? "—" : aiTok(x.i)}</td><td>${x.f === "console-past" ? "—" : aiTok(x.o)}</td><td><b>${aiUsd(x.c)}</b> <small>${aiWon(x.c)}</small></td></tr>`).join("")}</table>` : `<p class="hint">이번 달 기록이 아직 없어요 · Edge Function 을 최신 코드로 다시 배포하면 그 뒤부터 쌓여요</p>`}
+    ${(AI.fails || []).length ? `<h4>⚠️ 최근 실패 <span class="hint">AI 호출이 막힌 기록 (원문 메시지는 저장하지 않아요)</span></h4>${AI.fails.map(x => `<div class="ai-hist">${esc(aiAt(x.at))} · <b>${esc(AI_FN[x.fn] || x.fn)}</b> · ${esc(x.msg || x.code)}${x.calls > 1 ? ` · ${x.calls}번` : ""}</div>`).join("")}` : ""}
     <h4>🕘 최근 호출 30개</h4>
     <div class="ai-recent">${R.slice(0, 30).map(r => `<div><span>${esc(aiAt(r.at))}</span><span class="fn">${esc(r.fn === "console-past" ? "📊 콘솔 기록" : AI_FN[r.fn] || r.fn)}</span><span class="ref">${esc(r.ref || "")}</span><span>${r.usd != null ? "토큰 정보 없음" : `${aiTok(r.input_tokens + r.cache_read + r.cache_write)} → ${aiTok(r.output_tokens)}`}</span><b>${aiUsd(aiCost(r))}</b></div>`).join("") || `<p class="hint">기록이 없어요</p>`}</div>
     ${unknown.length ? `<div class="uni-err">단가를 모르는 모델이 있어요: ${unknown.map(esc).join(", ")} · 아래 단가에 넣어 주세요 (금액 계산에서 빠져요)</div>` : ""}

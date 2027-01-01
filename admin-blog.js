@@ -215,8 +215,8 @@ function blgFaqParse(t) { const out = []; let cur = null;
 async function blgAi(kw, cityId, lmId, what) {
   const cs = typeof CITIES !== "undefined" ? CITIES : [], lm = BLG_LM.find(l => l.id === lmId);
   const r = await sb.functions.invoke("blog-ai", { body: { kw, city: ((cs.find(c => c.id === cityId) || {}).name || {}).ko || "", place: lm ? lm.ko : "", what: what || "" } });
-  let d = r.data; if (r.error) { let m = r.error.message || ""; try { m = (await r.error.context.json()).error || m; } catch (e) {} throw new Error(m); }
-  if (typeof d === "string") d = JSON.parse(d); if (d.error) throw new Error(d.error); return d;
+  let d = r.data; if (r.error) { let j = null, m = r.error.message || ""; try { j = await r.error.context.json(); } catch (e) {} throw aiErr(j, 0, m); }
+  if (typeof d === "string") d = JSON.parse(d); if (d.error || d.ok === false) throw aiErr(d, 0, ""); return d;
 }
 // 업종과 상관없는 검색어를 '그 주제 그대로' 정보 글 초안으로 (본문 · 질문은 AI, 게시는 사람이 확인한 뒤)
 async function blgInfoRun(items) {
@@ -309,8 +309,8 @@ function blogDraw() {
     x.disabled = true; const t0 = x.textContent; x.textContent = "✍️ 쓰는 중… (20~40초)";
     try {
       const r = await sb.functions.invoke("blog-ai", { body: { kw, city: ((cs.find(c => c.id === v("city").value) || {}).name || {}).ko || "", place: lm ? lm.ko : "", what: v("treat").value ? (BLG_TREAT.find(t => t[0] === v("treat").value) || [])[1] : v("topic").value ? (BLG_TOPIC.find(t => t[0] === v("topic").value) || [])[1] : "" } });
-      let d = r.data; if (r.error) { let m = r.error.message || ""; try { m = (await r.error.context.json()).error || m; } catch (e) {} throw new Error(m); }
-      if (typeof d === "string") d = JSON.parse(d); if (d.error) throw new Error(d.error);
+      let d = r.data; if (r.error) { let j = null, m = r.error.message || ""; try { j = await r.error.context.json(); } catch (e) {} throw aiErr(j, 0, m); }
+      if (typeof d === "string") d = JSON.parse(d); if (d.error || d.ok === false) throw aiErr(d, 0, "");
       if (!v("title").value.trim()) v("title").value = d.title || "";
       v("intro").value = d.intro || v("intro").value; v("body").value = d.body || ""; v("body").rows = 16;
       const fq = box.querySelector("[data-bfaq]"); fq.value = (d.faq || []).map(q => `Q: ${q.q}\nA: ${q.a}`).join("\n\n"); fq.rows = 6;

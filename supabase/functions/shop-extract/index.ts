@@ -164,6 +164,52 @@ async function logUse(fn: string, model: string, u: any, ref = "") {
   } catch (_) { /* 기록 실패는 무시 */ }
 }
 
+// ═══ AI 오류 분류 · 기록 — chat-tr · i18n-tr · blog-ai · shop-extract 네 파일이 같은 블록이에요 (고치면 네 곳 모두) ═══
+//  Anthropic 원문 메시지는 화면으로 보내지 않고 서버 로그(console.error)에만 남겨요 · 화면에는 code + 쉬운 한국어 한 줄만
+type AiCode = "api_limit" | "api_key" | "rate" | "busy" | "other";
+const AI_MSG: Record<AiCode, string> = {
+  api_limit: "AI 사용 한도에 도달해서 멈춰 있어요. 한도나 잔액을 확인해 주세요",
+  api_key: "AI 연결 키에 문제가 있어요. 키 설정을 확인해 주세요",
+  rate: "AI 요청이 한꺼번에 몰려 잠시 막혔어요. 잠시 뒤 다시 눌러 주세요",
+  busy: "AI 서버가 붐벼서 답을 받지 못했어요. 잠시 뒤 다시 눌러 주세요",
+  other: "AI 호출이 잘 안 됐어요. 다시 눌러 주세요",
+};
+// 한도 · 잔액 부족은 400 · 402 · 429 로 올 수 있어서 상태 번호만 보지 않고 종류 · 세부 코드 · 메시지를 먼저 봐요 (docs: errors · rate-limits)
+function aiClassify(status: number, j: any): AiCode {
+  const e = (j && j.error) || {}, type = String(e.type || ""), msg = String(e.message || ""), det = JSON.stringify((j && j.details) || e.details || "");
+  if (status === 402 || type === "billing_error" || /spend_limit|usage_limit/i.test(det) ||
+      /credit balance|usage limits?|spend(ing)? limit|billing|insufficient|out of credits|quota/i.test(msg)) return "api_limit";
+  if (status === 401 || status === 403 || type === "authentication_error" || type === "permission_error") return "api_key";
+  if (status === 429 || type === "rate_limit_error") return "rate";
+  if (status === 0 || status === 529 || status === 500 || status === 502 || status === 503 || status === 504 || type === "overloaded_error" || type === "api_error" || type === "timeout_error") return "busy";
+  return "other";
+}
+// 실패 한 줄 기록 (ai_fail · universe203) + 한도 · 키 문제는 DB 가 6시간에 한 번 슬랙으로 알려요 — 기록이 안 돼도 본 기능엔 영향 없어요
+async function aiFailLog(fn: string, code: AiCode, calls = 1) {
+  try {
+    const k = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", base = Deno.env.get("SUPABASE_URL") || "";
+    if (!k || !base) return;
+    const h: Record<string, string> = { apikey: k, "Content-Type": "application/json" };
+    if (k.startsWith("eyJ")) h.Authorization = "Bearer " + k;
+    await fetch(base + "/rest/v1/rpc/ai_fail_log", { method: "POST", headers: h, body: JSON.stringify({ p_fn: fn, p_code: code, p_msg: AI_MSG[code], p_calls: calls }) });
+  } catch (_) { /* 무시 */ }
+}
+// Anthropic 호출 (네트워크 오류도 status 0 으로 돌려줘요)
+async function aiCall(body: unknown): Promise<{ r: { ok: boolean; status: number }; j: any }> {
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(body) });
+    return { r: { ok: r.ok, status: r.status }, j: await r.json().catch(() => ({})) };
+  } catch (_) { return { r: { ok: false, status: 0 }, j: {} }; }
+}
+// 실패 응답: { ok:false, code, message_ko } (+ 예전 화면을 위해 error 에도 같은 한국어) · 원문은 로그에만
+async function aiFailRes(fn: string, status: number, j: any, out: (b: unknown, s?: number) => Response, calls = 1) {
+  const code = aiClassify(status, j);
+  console.error(`[ai-fail] ${fn} status=${status} type=${String(j?.error?.type || "")} msg=${String(j?.error?.message || "").slice(0, 300)}`);
+  await aiFailLog(fn, code, calls);
+  return out({ ok: false, code, message_ko: AI_MSG[code], error: AI_MSG[code] }, 502);
+}
+// ═══ /AI 오류 분류 · 기록 ═══
+
 Deno.serve(async (req) => {
   const h = { ...cors(req.headers.get("origin")), "Content-Type": "application/json" };
   const out = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: h });
@@ -211,19 +257,19 @@ Deno.serve(async (req) => {
     content.push({ type: "text", text: `업체: ${String(b.shop || "").slice(0, 80)}\n처음 주소: ${url}\n읽은 페이지 ${pages.length}개${imgsUsed.length ? ` · 위 사진 ${imgsUsed.length}장은 페이지 안의 메뉴 · 가격표로 보이는 사진이에요 (사진 속 가격도 읽어 주세요)` : ""}\n\n${parts.join("\n\n")}` });
   }
 
-  const ask = (c: unknown[]) => fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 16000, system: SYSTEM, messages: [{ role: "user", content: c }] }),
-  });
-  let ai = await ask(content);
-  // 사진 하나라도 못 읽으면 (사이트가 막음 · 너무 큼) 글만으로 한 번 더
-  if (!ai.ok && imgsUsed.length && content.some((x: any) => x.type === "text")) { imgsUsed = []; ai = await ask(content.filter((x: any) => x.type === "text")); }
-  const j = await ai.json().catch(() => ({}));
+  const ask = (c: unknown[]) => aiCall({ model: MODEL, max_tokens: 16000, system: SYSTEM, messages: [{ role: "user", content: c }] });
+  let { r: ai, j } = await ask(content);
+  let calls = 1; const hadImgs = imgsUsed.length > 0;
+  // 사진 하나라도 못 읽으면 (사이트가 막음 · 너무 큼) 글만으로 한 번 더 — 한도 · 키 · 혼잡 오류는 다시 보내도 같으니 재시도하지 않아요
+  if (!ai.ok && hadImgs && aiClassify(ai.status, j) === "other" && content.some((x: any) => x.type === "text")) {
+    imgsUsed = []; calls = 2; ({ r: ai, j } = await ask(content.filter((x: any) => x.type === "text")));
+  }
   if (ai.ok) await logUse("shop-extract", MODEL, j.usage, `${String(b.shop || "").slice(0, 30)} ${url}`);
   if (!ai.ok) {
-    if (imgsUsed.length) return out({ error: "AI 호출 실패 (사진을 읽지 못함): " + ((j.error && j.error.message) || ai.status) + " · 가격표 사진 주소를 따로 넣어 보세요" }, 502);
-    return out({ error: "AI 호출 실패: " + ((j.error && j.error.message) || ai.status) }, 502);
+    const res = await aiFailRes("shop-extract", ai.status, j, out, calls);
+    if (!hadImgs || aiClassify(ai.status, j) !== "other") return res;
+    const m2 = AI_MSG.other + " · 가격표 사진 주소를 따로 넣어 보세요";   // 사진을 넣었다가 실패한 경우만 안내를 덧붙여요
+    return out({ ok: false, code: "other", message_ko: m2, error: m2 }, 502);
   }
   const text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
   const m = text.match(/\{[\s\S]*\}/);
@@ -232,7 +278,7 @@ Deno.serve(async (req) => {
     let d: any; try { d = JSON.parse(m ? m[0] : text); } catch (e) { d = jsonRepair(text); if (!d) throw e; d.note = [d.note, `답이 길어서 일부만 읽었어요 (메뉴 ${(d.menu || []).length}개까지)`].filter(Boolean).join(" · "); }
     const s = (v: unknown, n: number) => (v == null || v === "" ? null : String(v).slice(0, n));
     return out({
-      name: s(d.name, 100), name_ko: s(d.name_ko, 60), hours: s(d.hours, 120), address: s(d.address, 240), phone: s(d.phone, 60),
+      ok: true, name: s(d.name, 100), name_ko: s(d.name_ko, 60), hours: s(d.hours, 120), address: s(d.address, 240), phone: s(d.phone, 60),
       menu: (Array.isArray(d.menu) ? d.menu : []).slice(0, 40).map((x: any) => ({ name: String(x.name || "").slice(0, 120), name_ko: s(x.name_ko, 80), minutes: +x.minutes || null, price: s(x.price, 60),
         tip: s(x.tip, 40), section: s(x.section, 40), section_ko: s(x.section_ko, 30), desc: s(x.desc, 200), desc_ko: s(x.desc_ko, 160) })).filter((x: any) => x.name),
       deals: (Array.isArray(d.deals) ? d.deals : []).slice(0, 5).map((x: unknown) => String(x).slice(0, 80)),
@@ -241,5 +287,9 @@ Deno.serve(async (req) => {
         desc_ko: s(d.about.desc_ko, 240), desc_en: s(d.about.desc_en, 400), desc_vi: s(d.about.desc_vi, 400), reco_ko: s(d.about.reco_ko, 80), reco_en: s(d.about.reco_en, 140), reco_vi: s(d.about.reco_vi, 140) } : null,
       note: s(d.note, 300) || "", src: [...new Set([url, ...pagesRead, ...imgsUsed])].slice(0, 10), model: MODEL,
     });
-  } catch (_) { return out({ error: "AI 답을 읽지 못했어요. 한 번 더 눌러 주세요" }, 502); }
+  } catch (_) {   // 읽지 못함 (토큰은 위에서 기록됨) — 원문은 서버 로그에만
+    console.error(`[ai-fail] shop-extract unreadable head=${text.slice(0, 160).replace(/\s+/g, " ")}`);
+    await aiFailLog("shop-extract", "other", 1);
+    return out({ ok: false, code: "other", message_ko: AI_MSG.other, error: AI_MSG.other }, 502);
+  }
 });
