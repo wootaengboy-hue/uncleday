@@ -1,0 +1,7 @@
+{
+  "name": "uncleday",
+  "owner": { "name": "엉클데이" },
+  "plugins": [
+    { "name": "uncleday", "source": "./uncleday", "description": "엉클데이 문의 처리 도구 모음 (MCP + 사용법 스킬)" }
+  ]
+}

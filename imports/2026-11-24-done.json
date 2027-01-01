@@ -2989,6 +2989,12 @@
       "title": "버튼 높이 기준 · 손님에게 안내 카드 · 메뉴 빈 안내 문구",
       "status": "done",
       "memo": "1/1 대표님 요청 · 버튼 높이 기준(PC 36~40 · 휴대폰 44) · '손님에게 안내' 카드 주 버튼 40 · 보조 36 · 글자 14(430 · 360 · 1440 측정) · 예약 정보 칸 PC 40 · 휴대폰 44 · PC 관리자 창 버튼 · 입력칸 40 · 예약 확정 안내 메시지 메뉴가 비면 '메뉴: 현장 상담 후 정해요'(ko · en · vi) + 메시지 위 '메뉴가 비어 있어요' 경고(`admin.js ?v=20261231zzc` `admin.html`) · 손님 안내 글은 원래 ko · en · vi 만 있어 13개 언어 아님 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "Claude 연결(MCP) 2차: 바로 저장 · 준비→확인→실행 · 스킬",
+      "status": "done",
+      "memo": "1/1 대표님 요청 · Claude 연결(MCP) 2차 `universe201`: 1단계 바로 저장 도구(add_inquiry · log_vendor_contact · record_vendor_reply · set/get_shop_contact_owner · add_note · list_open_cases) + 2단계 준비 → 확인 → 실행(confirm_booking · hold_booking · reflect · send_site_chat · update_shop · 토큰 1회 · 10분 · 계정 · 입력 해시 묶음) · 직원(field)은 prepare 만 → 제안 상자 · 감사 기록(이전 · 새 값) · 실행 분당 5 · 하루 100 · 업체 수정 되돌리기 `mcp_revert_shop` · 기존 crm_reflect · crm_confirm_new · resv_hold · chat_reply 재사용 · 스킬 + 플러그인 `claude-plugin/`(SKILL.md · GUIDE.md · SETUP.md · .mcp.json · marketplace.json · `_config.yml` 제외) · 시험(PGlite) 39개 통과 · 실제 Supabase · Claude 연결 시험은 못 함 · universe201 실행 · functions deploy 는 대표님"
     }
   ]
 }

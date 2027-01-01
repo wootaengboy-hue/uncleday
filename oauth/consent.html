@@ -29,14 +29,14 @@ button.ok{background:#F06000;border-color:#F06000;color:#fff;font-weight:800}
     const {data:{session}}=await sb.auth.getSession();
     if(!session){msg.innerHTML='먼저 <a href="../admin.html">관리자 화면</a>에서 로그인한 뒤, Claude 에서 연결을 다시 눌러 주세요.';return}
     const {data:role}=await sb.rpc("my_role");
-    if(role!=="full") return fail("관리자(full) 계정만 연결할 수 있어요.");
+    if(role!=="full"&&role!=="field") return fail("엉클데이 관리자 · 직원 계정만 연결할 수 있어요.");
     const {data,error}=await sb.auth.oauth.getAuthorizationDetails(id);
     if(error||!data) return fail("연결 요청을 확인하지 못했어요. Claude 에서 다시 시도해 주세요.");
     if(data.redirect_url){location.href=data.redirect_url;return}
     const name=(data.client&&data.client.name)||"앱";
     msg.innerHTML="";
     const p=document.createElement("p");p.textContent=name+" 이(가) 엉클데이 관리자 정보를 읽으려고 해요.";msg.append(p);
-    const p2=document.createElement("p");p2.textContent="읽기와 문구 초안만 돼요. 보내기 · 저장 · 수정은 못 해요. 업체 · 손님 연락처 원본은 전달되지 않아요.";msg.append(p2);
+    const p2=document.createElement("p");p2.textContent=(role==="full"?"문의 기록 · 문구 초안 · 확인을 거친 예약 처리까지 할 수 있어요. ":"읽기 · 준비만 돼요(실행은 관리자 승인). ")+"삭제 · 정산 변경은 못 해요. 업체 · 손님 연락처 원본은 전달되지 않아요.";msg.append(p2);
     $("btns").hidden=false;
     const go=async f=>{$("btns").hidden=true;const r=await f(id);if(r.error||!r.data||!r.data.redirect_url)return fail("처리하지 못했어요. 다시 시도해 주세요.");location.href=r.data.redirect_url};
     $("yes").onclick=()=>go(sb.auth.oauth.approveAuthorization.bind(sb.auth.oauth));

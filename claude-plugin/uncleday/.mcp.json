@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "uncleday": {
+      "type": "http",
+      "url": "https://<프로젝트주소>.supabase.co/functions/v1/mcp"
+    }
+  }
+}

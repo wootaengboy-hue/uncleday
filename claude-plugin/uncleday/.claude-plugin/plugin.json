@@ -1,0 +1,6 @@
+{
+  "name": "uncleday",
+  "version": "0.2.0",
+  "description": "엉클데이 문의 → 업체 확인 → 손님 안내 → 예약 확정까지 대화로 처리 (MCP + 스킬)",
+  "skills": "./skills"
+}

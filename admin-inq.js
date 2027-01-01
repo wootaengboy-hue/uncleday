@@ -587,6 +587,7 @@ function inqBookDone(b, created, o) {
 }
 
 /* ── Claude 제안 승인 상자 (universe200) — 문의 기록 위쪽 · 사람이 [승인]해야 고객 기록에 반영돼요 ── */
+const MCP_ACT = { confirm_booking: "예약 확정", hold_booking: "예약 보류", send_site_chat: "사이트 채팅 보내기", update_shop: "업체 정보 수정", reflect: "고객 기록 반영" };
 async function mcpBox(el) {
   if (typeof IS_FIELD === "function" && IS_FIELD()) return;
   const r = await sb.rpc("mcp_proposals_open");
@@ -594,8 +595,9 @@ async function mcpBox(el) {
   const ST = { inquiry: "문의중", booked: "예약", cancelled: "예약 취소", visited: "방문 완료" };
   const box = document.createElement("div"); box.className = "box mcp-box"; box.style.marginTop = "12px";
   box.innerHTML = `<h3>🤖 Claude 제안 ${r.data.length}건 <small class="hint">승인해야 고객 기록에 반영돼요</small></h3>` + r.data.map(p => `
-    <div class="mcp-row" data-id="${esc(p.id)}"><div class="mcp-t"><b>${esc(ST[p.status_to] || p.status_to)}</b>으로 반영 제안${p.note ? ` · ${esc(p.note)}` : ""}
-      <div class="hint">${esc(p.inq_body || p.chat_note || "(내용 없음)")}</div></div>
+    <div class="mcp-row" data-id="${esc(p.id)}"><div class="mcp-t">${!p.action || p.action === "reflect" ? `<b>${esc(ST[p.status_to] || p.status_to)}</b>으로 반영 제안${p.note ? ` · ${esc(p.note)}` : ""}
+      <div class="hint">${esc(p.inq_body || p.chat_note || "(내용 없음)")}</div>` : `<b>${esc(MCP_ACT[p.action] || p.action)}</b> 제안
+      ${((p.summary && p.summary.lines) || []).map(l => `<div class="hint">${esc(l)}</div>`).join("")}${((p.summary && p.summary.warnings) || []).map(l => `<div class="hint" style="color:#B00020">⚠️ ${esc(l)}</div>`).join("")}`}</div>
       <div class="mcp-b"><button class="btn sm" data-no>거절</button><button class="btn sm pri" data-ok>승인</button></div></div>`).join("");
   el.insertAdjacentElement("afterbegin", box);
   box.querySelectorAll(".mcp-row").forEach(row => {
