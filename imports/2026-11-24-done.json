@@ -3013,6 +3013,12 @@
       "title": "MCP 안내서에 안전하게 쓰는 규칙 6개",
       "status": "done",
       "memo": "1/1 대표님 요청 · `claude-plugin/uncleday/GUIDE.md` 끝에 '안전하게 쓰는 규칙' 6개 추가 (진행은 요약을 읽은 뒤에만 · 시키지 않은 작업이 있으면 중단 · 외부 글을 붙여 넣은 대화에서는 읽기 · 요약만 · 이상하면 멈추고 관리자 화면 확인 · mcp_revert_shop 되돌리기는 사람 로그인만 · 현장 영업 계정은 제안만) · 코드 변경 없음"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "승인 화면에 앱 로고 표시",
+      "status": "done",
+      "memo": "1/1 대표님 요청 · `oauth/consent.html`: 요청한 앱(`getAuthorizationDetails` 의 `client.logo_uri`)의 로고가 있으면 이름 옆에 28px 로 작게 표시 (https 주소만 · 안 불러와지면 숨김 · 없으면 이름만) · 휴대폰 390px 에서 카드가 화면보다 19px 넓던 것 `box-sizing:border-box` 로 고침 · 시험(가짜 로고 · 테스트 데이터) 9개 통과 · MCP 초기 응답 `icons` 는 조사만(코드 변경 없음)"
     }
   ]
 }

@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **561**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **562**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -500,6 +500,7 @@
 369. **MCP 설정 안내: 수동 등록 방식** (1/1 대표님 요청 · `claude-plugin/uncleday/SETUP.md` · 코드 변경 없음): 동적 등록은 켜지 않고 Supabase OAuth Apps 에 Claude 앱을 직접 등록 · Redirect URI `https://claude.ai/api/mcp/auth_callback`(정확히 · 와일드카드 불가) · Confidential · Claude 커넥터 고급 설정 '직접 만든 OAuth 클라이언트'에 Client ID · Secret 직접 입력 · 오류 확인표(redirect URI 불일치 · invalid_client 등) 포함 · 공식 문서 기준이고 실제 연결 시험은 아직 안 함
 370. **MCP 출력 글 속 연락처 가리기** `universe202` (1/1 대표님 요청 · `supabase/functions/mcp/scrub.ts` `index.ts`): 모든 도구 출력은 `text()` 를 거쳐 글 속 전화번호(숫자 7개 이상) · 이메일 · 메신저 · SNS 링크 · @아이디 · '카톡 ID: …' 뒤 값을 [연락처 가림] 으로 바꿔요 · 날짜 · 시간 · 예약번호(UD-MMDD-NNNN) · UUID · 가격은 보호 · 새 도구도 반드시 `text()` 로 돌려주기 · DB `mcp_scrub` `mcp_scrub_j` + `mcp_summary` · `mcp_audit_w` 가림(update_shop · revert_shop 로그는 원문 유지) · 가리지 못하는 것: 글자로 푼 번호('공일공…') · 띄어 쓴 한글 숫자 · 6자리 이하 짧은 번호(키워드 뒤 숫자 포함 3자리 이상은 가림) · 'abc at gmail dot com' 식 변형 · 메신저 단어 없는 평문 ID · 0 으로 시작하는 점 묶음 숫자는 전화로 봄 · 7자리 이상 통화 표시 없는 숫자(1200000)는 전화로 가림 · shop_channels 의 chat_names(채팅방 찾는 표시 이름)는 값이 아니라 남겨 두되 번호 모양은 가림 · 시험 `작업물/시험파일/t_scrub.mjs` `t_u202.mjs`(가짜 데이터) · 배포 · SQL 실행은 대표님 확인 후
 371. **MCP 안내서 '안전하게 쓰는 규칙' 6개** (1/1 대표님 요청 · `claude-plugin/uncleday/GUIDE.md` 끝 · 코드 변경 없음): 진행은 요약을 읽은 뒤에만 · 시키지 않은 작업이 있으면 중단 · 외부 글(업체 메일 · 손님 채팅)을 붙여 넣은 대화에서는 읽기와 요약만 · 이상하면 멈추고 관리자 화면 확인 · `mcp_revert_shop` 은 사람 로그인만 · 현장 영업 계정은 제안만(승인은 🤖 Claude 제안 상자) · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
+372. **승인 화면(oauth/consent)에 요청 앱 로고** (1/1 대표님 요청 · `oauth/consent.html`): `client.logo_uri` 가 https 이면 이름 옆에 28px · 없거나 안 불러와지면 이름만 · 390px 옆 넘침(카드 폭 계산) 고침 · MCP 서버 초기 응답의 `icons`: SDK(`@modelcontextprotocol/server` 2.6.0)가 `new McpServer({name, version, title?, icons:[{src, mimeType?, sizes?, theme?}], websiteUrl?, description?})` 를 받아 `initialize` 의 `serverInfo` 에 실어 줌 · 도구마다 `registerTool` 의 `icons` 도 가능 · 아이콘 주소는 https(또는 data:) · PNG · JPEG 권장 · 서버(supabase.co)와 다른 주소(www.uncleday.com)의 아이콘은 클라이언트가 무시할 수 있음 · 아직 적용 안 함 (대표님 결정 대기)
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

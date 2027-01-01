@@ -6,11 +6,12 @@
 <title>엉클데이 · 연결 허용</title>
 <style>
 body{margin:0;font:16px/1.6 Pretendard,system-ui,sans-serif;background:#FFFBF1;color:#1B2A41;display:grid;place-items:center;min-height:100vh}
-main{width:min(92vw,420px);background:#fff;border:1px solid #E6DCC6;border-radius:16px;padding:24px}
+main{box-sizing:border-box;width:min(92vw,420px);background:#fff;border:1px solid #E6DCC6;border-radius:16px;padding:24px}
 h1{font-size:20px;margin:0 0 8px}p{margin:8px 0}.b{display:flex;gap:10px;margin-top:18px}
 button{flex:1;height:48px;border-radius:12px;border:1px solid #1B2A41;background:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}
 button.ok{background:#F06000;border-color:#F06000;color:#fff;font-weight:800}
 .err{color:#B00020}
+.who{display:flex;align-items:center;gap:8px;margin:8px 0}.who img{width:28px;height:28px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid #E6DCC6;flex:none}.who b{font-size:16px}
 </style></head><body><main>
 <h1>Claude 연결 허용</h1>
 <div id="msg">확인하는 중…</div>
@@ -35,6 +36,13 @@ button.ok{background:#F06000;border-color:#F06000;color:#fff;font-weight:800}
     if(data.redirect_url){location.href=data.redirect_url;return}
     const name=(data.client&&data.client.name)||"앱";
     msg.innerHTML="";
+    // 요청한 앱의 로고가 있으면 이름 옆에 작게 (https 주소만 · 안 불러와지면 숨김 · 없으면 이름만)
+    const logo=data.client&&data.client.logo_uri;
+    if(typeof logo==="string"&&/^https:\/\/\S+$/.test(logo)){
+      const w=document.createElement("div");w.className="who";
+      const im=document.createElement("img");im.alt="";im.referrerPolicy="no-referrer";im.loading="eager";im.onerror=()=>im.remove();im.src=logo;
+      const nm=document.createElement("b");nm.textContent=name;w.append(im,nm);msg.append(w);
+    }
     const p=document.createElement("p");p.textContent=name+" 이(가) 엉클데이 관리자 정보를 읽으려고 해요.";msg.append(p);
     const p2=document.createElement("p");p2.textContent=(role==="full"?"문의 기록 · 문구 초안 · 확인을 거친 예약 처리까지 할 수 있어요. ":"읽기 · 준비만 돼요(실행은 관리자 승인). ")+"삭제 · 정산 변경은 못 해요. 업체 · 손님 연락처 원본은 전달되지 않아요.";msg.append(p2);
     $("btns").hidden=false;
