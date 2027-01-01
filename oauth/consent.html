@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="only light">
+<title>엉클데이 · 연결 허용</title>
+<style>
+body{margin:0;font:16px/1.6 Pretendard,system-ui,sans-serif;background:#FFFBF1;color:#1B2A41;display:grid;place-items:center;min-height:100vh}
+main{width:min(92vw,420px);background:#fff;border:1px solid #E6DCC6;border-radius:16px;padding:24px}
+h1{font-size:20px;margin:0 0 8px}p{margin:8px 0}.b{display:flex;gap:10px;margin-top:18px}
+button{flex:1;height:48px;border-radius:12px;border:1px solid #1B2A41;background:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer}
+button.ok{background:#F06000;border-color:#F06000;color:#fff;font-weight:800}
+.err{color:#B00020}
+</style></head><body><main>
+<h1>Claude 연결 허용</h1>
+<div id="msg">확인하는 중…</div>
+<div class="b" id="btns" hidden><button id="no">거절</button><button class="ok" id="yes">허용</button></div>
+</main>
+<script src="../config.js"></script>
+<script src="../vendor/supabase.js"></script>
+<script>
+(async()=>{
+  const $=id=>document.getElementById(id), msg=$("msg");
+  const fail=t=>{msg.className="err";msg.textContent=t};
+  try{
+    const id=new URLSearchParams(location.search).get("authorization_id");
+    if(!id) return fail("연결 요청 번호가 없어요.");
+    const sb=supabase.createClient(SUPA.url,SUPA.key,{auth:{persistSession:true,autoRefreshToken:true,flowType:"pkce"}});
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session){msg.innerHTML='먼저 <a href="../admin.html">관리자 화면</a>에서 로그인한 뒤, Claude 에서 연결을 다시 눌러 주세요.';return}
+    const {data:role}=await sb.rpc("my_role");
+    if(role!=="full") return fail("관리자(full) 계정만 연결할 수 있어요.");
+    const {data,error}=await sb.auth.oauth.getAuthorizationDetails(id);
+    if(error||!data) return fail("연결 요청을 확인하지 못했어요. Claude 에서 다시 시도해 주세요.");
+    if(data.redirect_url){location.href=data.redirect_url;return}
+    const name=(data.client&&data.client.name)||"앱";
+    msg.innerHTML="";
+    const p=document.createElement("p");p.textContent=name+" 이(가) 엉클데이 관리자 정보를 읽으려고 해요.";msg.append(p);
+    const p2=document.createElement("p");p2.textContent="읽기와 문구 초안만 돼요. 보내기 · 저장 · 수정은 못 해요. 업체 · 손님 연락처 원본은 전달되지 않아요.";msg.append(p2);
+    $("btns").hidden=false;
+    const go=async f=>{$("btns").hidden=true;const r=await f(id);if(r.error||!r.data||!r.data.redirect_url)return fail("처리하지 못했어요. 다시 시도해 주세요.");location.href=r.data.redirect_url};
+    $("yes").onclick=()=>go(sb.auth.oauth.approveAuthorization.bind(sb.auth.oauth));
+    $("no").onclick=()=>go(sb.auth.oauth.denyAuthorization.bind(sb.auth.oauth));
+  }catch(e){fail("오류가 났어요. 다시 시도해 주세요.")}
+})();
+</script></body></html>

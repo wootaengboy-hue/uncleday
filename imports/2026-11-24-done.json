@@ -2959,6 +2959,12 @@
         "title": "예약 폼: 연락받을 앱 선택(필수) + 예약 상세 정리",
         "status": "done",
         "memo": "12/31 대표님 요청 · 사이트 예약 폼 '연락받을 앱' 1가지 필수(카카오톡 · 왓츠앱 · 라인 · 위챗 · 텔레그램 · 잘로 · 페이스북 메신저) · bookings.contact 에 '앱이름: 값' 으로 저장(칸 추가 없음) · 입력 확인 · 13개 언어 문구 · 예약 완료 화면 안내 · contact_key 갱신(universe199) · 관리자 연락처 분리에서 https 주소가 '/' 로 쪼개지지 않게 · 예약 상세 업체에 알리기 버튼 높이 · 안내 언어 위치 정리 · shop.js ?v=20261231s i18n.js ?v=20261231s style.css ?v=20261231w admin-crm.js"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "Claude 연결(MCP) 1단계: 읽기 도구 + 연결 허용 화면",
+      "status": "done",
+      "memo": "1/1 대표님 요청 · Claude 연결(MCP) 1단계: 읽기 + 문구 초안만 · `supabase/functions/mcp/index.ts`(도구: whoami · list_inquiries · list_chat_notes · search_shops · shop_channels · draft_vendor_inquiry · draft_guest_message) · 로그인한 관리자(full) 토큰으로만(RLS · 서비스 키 없음) · 연락처 원본 · 보내기 · 저장 · 수정 없음 · 연결 허용 화면 `oauth/consent.html`(noindex · robots 제외) · DB 변경 없음 · 실제 배포 · 연결은 대표님 설정 필요(Supabase OAuth 서버 + 동적 등록 켜기 · JWT 서명 키 비대칭 · Site URL · `supabase functions deploy mcp --no-verify-jwt`) · 로컬에서 실행 시험은 못 함"
     }
   ]
 }
