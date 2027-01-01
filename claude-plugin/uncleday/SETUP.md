@@ -29,8 +29,11 @@
 2. 이름: `Claude (엉클데이)` 처럼 알아보기 쉽게.
 3. **Redirect URI**: `https://claude.ai/api/mcp/auth_callback` 를 그대로 (끝 슬래시 · 대소문자까지 정확히. 와일드카드는 안 돼요).
    - (선택) **Logo** 칸에 누구나 열 수 있는 `https://` 그림 주소를 넣어야 승인 화면 이름 옆에 로고가 떠요 (예: `https://www.uncleday.com/images/favicon-180.png`). 비우면 이름만 보여요.
-4. 종류: **Confidential**(비밀값 있는 앱).
+4. 종류: **Confidential**(비밀값 있는 앱). **Public Client 는 꺼 두세요.** 이 설정은 앱을 만든 뒤에는 바꿀 수 없어요.
+   - **토큰 인증 방식(Token Endpoint Auth Method)을 `client_secret_post` 로 바꿔요.** 기본값은 `client_secret_basic` 인데, 그대로 두면 Claude 쪽 연결이 실패해요 (Supabase 로그에 "invalid authentication method" 가 남아요). 이 칸도 **만든 뒤에는 못 바꿔요.** 잘못 만들었다면 앱을 지우고 새로 만들어요.
 5. 만들면 **Client ID** 와 **Client Secret** 이 나와요. Secret 은 이 화면에서만 보일 수 있으니 바로 복사해 두세요. (저에게 보내지 마세요.)
+6. **앱은 사람마다 따로 만들어요.** 다른 사람이 쓰면 그 사람 몫의 앱을 새로 만들어요 (Secret 을 나눠 쓰지 않아요).
+7. **그만 쓸 때는 두 가지를 모두 해요**: ① Supabase OAuth Apps 에서 그 앱을 **삭제** ② 그 사람의 엉클데이 관리자 · 직원 계정을 **비활성화** (앱만 지우면 계정으로 다시 연결할 수 있고, 계정만 끄면 앱이 남아요).
 
 ## 5. Claude 커넥터 추가
 1. Claude(웹 · 데스크톱) → 설정 → 커넥터 → **사용자 지정 커넥터 추가**.
@@ -38,6 +41,7 @@
 3. 고급 설정 → 인증 방식 **OAuth** → **"직접 만든 OAuth 클라이언트"** 를 골라요. (자동 등록(DCR)은 고르지 않아요.)
 4. Client ID 칸에 4번의 Client ID, Client Secret 칸에 Secret 을 **직접** 붙여 넣어요.
 5. **연결** → 엉클데이 허용 화면이 뜨면, 관리자(또는 직원)로 로그인된 상태에서 **[허용]**.
+   - 쿠키나 사이트 저장소가 막힌 브라우저(새로고침하면 관리자 로그인이 풀리는 곳)에서는 허용 화면에 "먼저 관리자 화면에서 로그인…"이 나와요. 그럴 때는 **다른 브라우저나 새 프로필**에서 관리자 로그인 → Claude 연결을 해 보세요.
 - Claude Code 는 플러그인으로도 쓸 수 있어요: `claude plugin marketplace add wootaengboy-hue/uncleday` → `claude plugin install uncleday@uncleday` → 플러그인 폴더의 `.mcp.json` 의 `<프로젝트주소>` 를 실제 주소로 바꿔요. 스킬만 쓰려면 `skills/uncleday-inquiry` 폴더를 zip 으로 묶어 Claude 설정의 스킬에 올려요.
 
 ## 6. 시험 ① whoami
@@ -64,6 +68,7 @@
 | 허용 화면이 안 떠요 · 빈 화면 | Site URL 이 `https://www.uncleday.com` 인지, Authorization URL path 가 `/oauth/consent` 인지, 사이트 배포(푸시 뒤 1~2분)가 끝났는지 확인해요. |
 | "연결 요청 번호가 없어요" | 허용 화면 주소를 직접 열면 나와요. Claude 에서 [연결]을 다시 눌러 시작하세요. |
 | "먼저 관리자 화면에서 로그인…" | 같은 브라우저에서 `https://www.uncleday.com/admin.html` 에 로그인한 뒤 Claude 에서 다시 연결해요. |
+| "Claude가 연결을 완료하지 못했습니다" | 아래 순서로 확인해요. ① 허용 화면을 연 **브라우저에 관리자 로그인**이 돼 있는지 (쿠키 · 저장소가 막히면 풀려요 → 다른 브라우저 · 새 프로필) ② Supabase 앱의 **토큰 인증 방식이 `client_secret_post`** 인지 (로그에 "invalid authentication method" 가 있으면 이 경우 · 만든 뒤에는 못 바꾸니 앱을 지우고 새로 만들어요) ③ **Redirect URI** 가 `https://claude.ai/api/mcp/auth_callback` 와 글자 하나까지 같은지 |
 | 연결은 됐는데 도구가 "관리자(full) 계정만…" | `whoami` 로 role 확인. 직원(field)은 읽기 · prepare 만 가능해요. |
 | 401 · 토큰 오류 | JWT 서명 키가 ES256/RS256 인지(2번), 함수를 `--no-verify-jwt` 로 배포했는지(3번) 확인. 배포 뒤 커넥터를 한 번 끊고 다시 연결해요. |
 | `function … does not exist` | `universe200` · `universe201` 실행 여부 확인 (SQL Editor 에서 `select count(*) from mcp_tokens;` 가 0 이면 정상). |
