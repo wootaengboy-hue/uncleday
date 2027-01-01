@@ -379,7 +379,7 @@ function drawTrash(el) {
 }
 
 // 이력 표에 적힌 말을 화면 말로
-const histKo = a => ({ "문의중": "예약관리 등록(문의중)", "예약함": "예약관리 등록(예약함)", "예약 변경": "확정 후 변경" })[a] || a;
+const histKo = a => ({ "문의중": "예약관련고객 등록(문의중)", "예약함": "예약관련고객 등록(예약함)", "예약 변경": "확정 후 변경", "예약관리 등록(문의중)": "예약관련고객 등록(문의중)", "예약관리 등록(예약함)": "예약관련고객 등록(예약함)" })[a] || a;
 
 /* ----- 📅 희망 날짜 · 인원 · 메뉴 (universe109) · 채팅 상담 기록 · 카톡/전화 문의 · 반영 기록이 같은 칸 이름을 써요 ----- */
 const wishHas = w => !!(w && (w.wish_date || w.wish_people || w.wish_menu || w.wish_time || wishItems(w).length));
@@ -480,14 +480,14 @@ async function wishSave(row, send) {
   return r;
 }
 
-/* ----- 📌 예약관리로 반영 (채팅 대화 · 문의 기록) ----- */
+/* ----- 📌 예약관련고객으로 반영 (채팅 대화 · 문의 기록) ----- */
 // '문의중' · '예약' 둘 다 📅 예약관리에 등록해요. 취소 · 방문 처리는 예약관리에서 해요
 const CRM_ST = { inquiry: "문의중", booked: "예약", cancelled: "예약 취소", visited: "방문 완료" };
 function crmReflect({ threadId = null, inquiryId = null, name = "", after = null }) {
   const th = threadId ? THREADS.find(x => x.id === threadId) : null;
   const b = th && BOOKINGS.find(x => x.id === th.booking_id);
   const d = document.createElement("div"); d.className = "overlay center";
-  d.innerHTML = `<div class="modal crm-reflect" style="width:min(440px,calc(100% - 32px))"><h2>👤 예약관리로 반영</h2>
+  d.innerHTML = `<div class="modal crm-reflect" style="width:min(440px,calc(100% - 32px))"><h2>👤 예약관련고객으로 반영</h2>
     <p class="hint"><b>${esc((b && b.customer_name) || (th && th.name) || name || "손님")}</b>${th ? ` · 채팅 대화 · 문의 #${inqNo(th.id)}` : inquiryId ? ` · 문의 #${inqNo(inquiryId)}` : ""}</p>
     <div class="crm-stpick">${["inquiry", "booked"].map(k => `<button type="button" class="btn ${k === "booked" ? "main" : ""}" data-st="${k}">${CRM_ST[k]}</button>`).join("")}</div>
     ${(() => { const nm = (b && b.customer_name) || (th && th.name) || name || ""; const same = nm ? dupOthers(nm, false) : []; return same.length ? `<p class="notice warn" style="margin:6px 0">같은 이름의 손님이 ${same.length}명 있어요. 이 대화는 <b>이 대화의 손님 기록</b>으로만 반영하고 이름만 보고 묶지 않아요. 같은 분이면 반영 뒤 고객 상세의 [🔗 다른 손님과 합치기]를 써 주세요.</p>` : ""; })()}

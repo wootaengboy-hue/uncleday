@@ -716,7 +716,7 @@ async function bkLinkBox(th, preset) {
     }, `예약 ${esc(bkx ? bkx.code : "")} 이(가) 연결 전 손님과 채팅 · 문의 기록 상태로 돌아가요.`, "해제", false);
   };
 }
-// 연결 없이 예약관리로 반영하려 할 때: 같은 손님이거나 연락처 없이 만든 최근 예약이 있으면 먼저 물어봐요 → 'link' | 'go' | 'no'
+// 연결 없이 예약관련고객으로 반영하려 할 때: 같은 손님이거나 연락처 없이 만든 최근 예약이 있으면 먼저 물어봐요 → 'link' | 'go' | 'no'
 async function bkDupAsk(threadId, inquiryId) {
   let list = [];
   try { const r = await sb.rpc("booking_dup_check", { p_thread: threadId || null, p_inquiry: inquiryId || null }); if (r && !r.error && Array.isArray(r.data)) list = r.data; } catch (e) {}
