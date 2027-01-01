@@ -3,7 +3,7 @@
 ## 할 수 있는 일
 | 단계 | 도구 | 설명 |
 |---|---|---|
-| 읽기 | whoami · list_inquiries · list_chat_notes · search_shops · shop_channels · list_open_cases · get_shop_contact_owner | 연락처 원문은 없어요 |
+| 읽기 | whoami · list_inquiries · list_chat_notes · search_shops · shop_channels · list_open_cases · get_shop_contact_owner | 연락처 원문은 없어요 (글 속 번호 · 이메일 · 링크도 [연락처 가림] 으로 바뀌어요) |
 | 초안 | draft_vendor_inquiry · draft_guest_message | 보내지 않아요 · 시간 약속 문구가 있으면 거절 |
 | 1단계 바로 저장 | add_inquiry · log_vendor_contact · record_vendor_reply · set_shop_contact_owner · add_note | 관리자(full) · 이력에 남아요 |
 | 2단계 준비 → 확인 → 실행 | prepare_/execute_ confirm_booking · hold_booking · reflect · send_site_chat · update_shop | 사용자 승인 뒤에만 |

@@ -1,6 +1,6 @@
 // 엉클데이 MCP 서버 (1단계: 읽기 + 문구 초안만)
 // - 로그인한 관리자(full) · 직원(field)의 토큰으로만 동작해요 (서비스 키 없음 · RLS 그대로)
-// - 업체 · 손님 연락처 원본은 돌려주지 않아요 · 보내기 · 수정 도구 없음
+// - 업체 · 손님 연락처 원본은 돌려주지 않아요 (연락처 칸은 빼고, 글 속 번호 · 이메일 · 링크도 scrub.ts 가 가려요) · 보내기 · 수정 도구 없음
 // - 쓰기: 1단계(바로 저장) 도구 + 2단계(prepare_* → 사용자 승인 → execute_*) · 직원(field)은 prepare 만 → 제안 상자 (universe200 · 201)
 // - 배포: supabase functions deploy mcp --no-verify-jwt  (함수가 토큰을 직접 확인해요)
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
@@ -8,8 +8,11 @@ import { createMcpHandler, McpServer } from 'npm:@modelcontextprotocol/server@^2
 import { pipeline } from 'npm:@supabase/middleware@1'
 import { withOAuthProtectedResource, withSupabase } from 'npm:@supabase/server@1'
 import { z } from 'npm:zod@^4.3.6'
+import { scrub, scrubText } from './scrub.ts'
 
-const text = (o: unknown) => ({ content: [{ type: 'text' as const, text: typeof o === 'string' ? o : JSON.stringify(o, null, 1) }] })
+// 모든 도구의 출력은 여기를 거쳐요 — 글 속 연락처 모양(전화 · 이메일 · 메신저 링크 · @아이디 · '카톡 ID' 뒤 값)을 [연락처 가림] 으로 바꿔요 (scrub.ts)
+// 새 도구도 반드시 text() 로 돌려줘요 (text 를 안 거치는 출력은 만들지 않기)
+const text = (o: unknown) => ({ content: [{ type: 'text' as const, text: typeof o === 'string' ? scrubText(o) : JSON.stringify(scrub(o), null, 1) }] })
 // 시간을 약속하는 문구 · 문신 시술 · 포인트 적립률 (엉클데이 규칙) — DB 함수 mcp_check_text 와 같은 기준
 const PROMISE = /(1분 ?예약|24\/7|즉시|곧[ ,.!]|곧$|바로 확정|immediately|instantly|right away|within \d+ ?(min|minute))/i
 const noPromise = (t: string) => { if (PROMISE.test(t)) throw new Error('시간을 약속하는 문구는 쓸 수 없어요') }
@@ -45,7 +48,7 @@ Deno.serve(
           const { data, error } = await supabase.from('inquiries')
             .select('id,asked_at,channel,country,shop_id,topics,body,result,booking_code,memo,wish_date,wish_people,wish_menu,is_test')
             .gte('asked_at', since).order('asked_at', { ascending: false }).limit(limit)
-          if (error) throw new Error(error.message)
+          if (error) throw new Error(scrubText(error.message))
           return text((data ?? []).filter((r: Db) => !r.is_test).map((r: Db) => ({ ...r, is_test: undefined, body: clip(r.body), memo: clip(r.memo, 300) })))
         })
 
@@ -58,7 +61,7 @@ Deno.serve(
           const { data, error } = await supabase.from('chat_notes')
             .select('thread_id,name,note,topics,result,booking_code,wish_date,wish_people,wish_menu,updated_at,is_test')
             .order('updated_at', { ascending: false }).limit(limit)
-          if (error) throw new Error(error.message)
+          if (error) throw new Error(scrubText(error.message))
           return text((data ?? []).filter((r: Db) => !r.is_test).map((r: Db) => ({ ...r, is_test: undefined, note: clip(r.note, 1200) })))
         })
 
@@ -70,7 +73,7 @@ Deno.serve(
           if (!isFull) return deny()
           const q = query.toLowerCase()
           const { data, error } = await supabase.from('shops').select('id,published,data').limit(1000)
-          if (error) throw new Error(error.message)
+          if (error) throw new Error(scrubText(error.message))
           const hit = (data ?? []).filter((s: Db) => `${s.id} ${JSON.stringify(s.data?.name ?? '')} ${s.data?.city ?? ''}`.toLowerCase().includes(q)).slice(0, limit)
           return text(hit.map((s: Db) => ({
             id: s.id, published: s.published, name: s.data?.name ?? null, city: s.data?.city ?? null, cat: s.data?.cat ?? null,
@@ -85,7 +88,7 @@ Deno.serve(
         }, async ({ shop_id }: { shop_id: string }) => {
           if (!isFull) return deny()
           const { data, error } = await supabase.from('shop_private').select('contract').eq('shop_id', shop_id).maybeSingle()
-          if (error) throw new Error(error.message)
+          if (error) throw new Error(scrubText(error.message))
           const c = data?.contract ?? {}
           const keys = ['zalo', 'whatsapp', 'kakao', 'line', 'wechat', 'email', 'phone']
           // 크롬에서 채팅방을 찾을 때 쓰는 '표시 이름'만 (업체 번호 · ID · 링크 원문은 안 돌려줘요)
@@ -106,7 +109,7 @@ Deno.serve(
           if (!isFull) return deny()
           if (!inquiry_id && !thread_id) return text('inquiry_id 나 thread_id 가 필요해요.')
           const { data, error } = await supabase.rpc('mcp_propose_reflect', { p_status: status, p_inquiry: inquiry_id ?? null, p_thread: thread_id ?? null, p_note: note ?? null })
-          if (error) throw new Error(error.message)
+          if (error) throw new Error(scrubText(error.message))
           return text(data?.duplicate ? '같은 제안이 이미 대기 중이에요.' : '제안을 남겼어요. 관리자 화면 > 고객 > 문의 기록 위쪽에서 승인해 주세요.')
         })
 
@@ -153,7 +156,7 @@ Deno.serve(
 
         // ─────────── 1단계: 바로 저장 (관리자 full 만 · 연락처는 응답에 다시 안 돌려줘요) ───────────
         const wr = { readOnlyHint: false, destructiveHint: false }
-        const rpc = async (fn: string, args: Db) => { const { data, error } = await supabase.rpc(fn, args); if (error) throw new Error(error.message); return data }
+        const rpc = async (fn: string, args: Db) => { const { data, error } = await supabase.rpc(fn, args); if (error) throw new Error(scrubText(error.message)); return data }
         server.registerTool('add_inquiry', {
           description: '카톡 · 전화 등으로 온 문의를 문의 기록에 추가해요. 같은 내용이 이미 있으면 새로 만들지 않고 기존 건 번호를 돌려줘요. 연락받을 앱과 ID 는 서버에만 저장하고 응답에는 다시 안 나와요',
           inputSchema: z.object({
@@ -185,7 +188,7 @@ Deno.serve(
 
         server.registerTool('get_shop_contact_owner', {
           description: '업체의 연락 담당을 조회해요', inputSchema: z.object({ shop_id: z.string().max(80) }), annotations: ro,
-        }, async ({ shop_id }: Db) => { if (!isFull) return deny(); const { data, error } = await supabase.from('shop_contact_owner').select('owner_name,set_at').eq('shop_id', shop_id).maybeSingle(); if (error) throw new Error(error.message); return text(data ?? { owner_name: null }) })
+        }, async ({ shop_id }: Db) => { if (!isFull) return deny(); const { data, error } = await supabase.from('shop_contact_owner').select('owner_name,set_at').eq('shop_id', shop_id).maybeSingle(); if (error) throw new Error(scrubText(error.message)); return text(data ?? { owner_name: null }) })
 
         server.registerTool('add_note', {
           description: '문의 또는 손님 카드에 메모를 한 줄 더해요 (날짜 · 이름이 자동으로 붙어요 · 연락처는 적지 않기)',
