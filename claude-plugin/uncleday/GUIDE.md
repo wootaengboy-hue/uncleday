@@ -4,7 +4,7 @@
 | 단계 | 도구 | 설명 |
 |---|---|---|
 | 읽기 | whoami · list_inquiries · list_chat_notes · search_shops · shop_channels · list_open_cases · get_shop_contact_owner | 연락처 원문은 없어요 (글 속 번호 · 이메일 · 링크도 [연락처 가림] 으로 바뀌어요) |
-| 초안 | draft_vendor_inquiry · draft_guest_message | 보내지 않아요 · 시간 약속 문구가 있으면 거절 |
+| 초안 | draft_vendor_inquiry(미계약 업체 · 소개 포함 A / 짧은 B) · draft_guest_message | 보내지 않아요 · 시간 약속 문구가 있으면 거절 |
 | 1단계 바로 저장 | add_inquiry · log_vendor_contact · record_vendor_reply · set_shop_contact_owner · add_note | 관리자(full) · 이력에 남아요 |
 | 2단계 준비 → 확인 → 실행 | prepare_/execute_ confirm_booking · hold_booking · reflect · send_site_chat · update_shop | 사용자 승인 뒤에만 |
 | 제안 | propose_reflect | 관리자 화면에서 승인 |
@@ -45,3 +45,47 @@
 4. 이상한 손님, 업체, 작업이 보이면 **멈추고 관리자 화면에서 확인**해요.
 5. 업체 정보 수정은 `mcp_revert_shop` 으로 **되돌릴 수 있어요.** 사람이 로그인해서만 돼요. 하지만 **손님에게 보낸 채팅은 되돌릴 수 없어요.**
 6. **현장 영업 계정은 제안만** 할 수 있어요. 승인은 관리자 화면 **🤖 Claude 제안** 상자에서 해요.
+
+## 업체 문의 문구 (미계약 업체 · 자리 확인)
+`draft_vendor_inquiry` 에 `shop_id` 를 주면 계약 여부 · 소개 발송 기록 · 영업시간을 보고 문구를 골라요. 보내지는 않아요.
+
+1. 이 업체에 **소개(A)를 이미 보냈으면 B, 아니면 A.** 같은 업체에 A 를 두 번 보내지 않아요. 기록이 애매하면 A 를 쓰지 않고 **확인 요청을 초안 위에** 적어요.
+2. `{ }` 는 예약 정보로 채워요. 모르는 값은 **"확인 필요"** 로 두고 초안 위에 알려요.
+3. 예약 이름은 **늘 "Uncle Day"**. 손님 이름 · 연락처 · 개인 요청은 업체 문의에 넣지 않아요.
+4. **베트남어 + 한국어 뜻**을 같이 보여 주고, 사용자가 확인한 뒤에만 보내요. 자동으로 보내지 않아요.
+5. 업체 영업시간 밖이면 초안 위에 **"영업 시작 시간에 맞춰 보내기"** 와 시작 시간을 적어요.
+6. 업체의 카톡 · 잘로 링크를 열 때는 `rel="noopener noreferrer"` 를 유지해요.
+7. 수수료 · 계약 조건 · 업체 연락처는 문구에 넣지 않아요. 시간을 약속하는 말(즉시 · 곧 · 1분 · 24/7)도 쓰지 않아요.
+8. 보낸 뒤에는 `log_vendor_contact` 로 기록하고(**A 를 보냈으면 summary 를 "[소개]" 로 시작**), 답이 오면 `record_vendor_reply` 로 남겨요.
+9. **계약 업체**는 이 문구를 쓰지 않고 기존 업체 알림 양식(수락 · 금액 입력 링크)을 써요.
+
+**문구 A** (소개를 아직 안 보냈을 때)
+```
+Xin chào {tên cửa hàng},
+
+Chúng tôi là Uncle Day (엉클데이), một nền tảng giới thiệu và đặt lịch dịch vụ làm đẹp, massage tại Việt Nam cho du khách nước ngoài.
+
+Khách của chúng tôi muốn đặt lịch như sau:
+- Tên đặt lịch: Uncle Day
+- Ngày giờ: {ngày} {giờ}
+- Số người: {số người}
+- Dịch vụ: {dịch vụ}
+
+Quý cửa hàng còn lịch trống không ạ?
+Nếu còn, xin cho biết giá và thời gian thực hiện của dịch vụ này, cũng như có cần đặt cọc không ạ.
+
+Xin cảm ơn quý cửa hàng!
+```
+한국어 뜻: 안녕하세요 {업체명}님, 저희는 베트남의 뷰티·마사지 서비스를 외국인 여행객에게 소개하고 예약해 드리는 엉클데이(Uncle Day)입니다. 저희 손님이 아래처럼 예약을 원하세요. (예약 이름 · 날짜·시간 · 인원 · 서비스) 예약 가능한 자리가 있을까요? 가능하다면 이 서비스의 가격과 소요 시간, 예약금이 필요한지도 알려 주세요. 감사합니다!
+
+**문구 B** (소개를 이미 보냈을 때 · 짧게)
+```
+Xin chào {tên cửa hàng}, Uncle Day đây ạ.
+Khách của chúng tôi muốn đặt lịch:
+- Tên đặt lịch: Uncle Day
+- Ngày giờ: {ngày} {giờ}
+- Số người: {số người}
+- Dịch vụ: {dịch vụ}
+Quý cửa hàng còn lịch trống không ạ? Xin cảm ơn!
+```
+한국어 뜻: 안녕하세요, 엉클데이예요. 저희 손님이 예약을 원하세요. (예약 이름 · 날짜·시간 · 인원 · 서비스) 자리가 있을까요? 감사합니다!

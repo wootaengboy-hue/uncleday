@@ -114,24 +114,83 @@ Deno.serve(
           return text(data?.duplicate ? '같은 제안이 이미 대기 중이에요.' : '제안을 남겼어요. 관리자 화면 > 고객 > 문의 기록 위쪽에서 승인해 주세요.')
         })
 
-        // 문구 초안 — 저장도 발송도 안 해요 (손님 연락처 · 이름 없음)
+        // 업체 문의 초안 — 저장도 발송도 안 해요 (손님 이름 · 연락처 · 요청사항 없음 · 예약 이름은 늘 Uncle Day)
+        // 계약 업체는 기존 업체 알림 양식(수락 · 금액 입력 링크)을 쓰므로 여기서 문구를 만들지 않아요
+        // 미계약 업체만: 소개를 아직 안 보냈으면 A(소개 + 문의), 이미 보냈으면 B(짧은 문의) · 애매하면 A 를 쓰지 않고 확인 요청
         server.registerTool('draft_vendor_inquiry', {
-          description: '업체에 자리가 되는지 묻는 문구 초안 (영어 기본 · 베트남어 · 한국어). 보내지 않아요',
+          description: '미계약 업체에 자리가 되는지 묻는 베트남어 문구 초안 + 한국어 뜻. 소개를 이미 보냈는지 기록을 보고 A(소개 포함) · B(짧게)를 골라요. 보내지 않아요 · 보낸 뒤에는 log_vendor_contact 로 기록하세요 (A 를 보냈으면 summary 를 "[소개]" 로 시작)',
           inputSchema: z.object({
-            shop_name: z.string().max(80), date: z.string().max(40), time: z.string().max(20),
-            people: z.number().int().min(1).max(30), menu: z.string().max(120).optional(),
-            lang: z.enum(['en', 'vi', 'ko']).default('en'), guest_label: z.string().max(20).optional().describe('예: 손님 A · 이름 · 연락처 · 예약번호는 쓰지 않아요'),
+            shop_id: z.string().max(80).optional().describe('업체 ID — 있어야 계약 여부 · 소개 발송 기록 · 영업시간을 확인해요'),
+            shop_name: z.string().max(80).optional().describe('업체 이름 (없으면 shop_id 로 찾아요)'),
+            date: z.string().max(40).optional(), time: z.string().max(20).optional(),
+            people: z.number().int().min(1).max(30).optional(), menu: z.string().max(120).optional(),
           }),
           annotations: ro,
-        }, ({ shop_name, date, time, people, menu, lang, guest_label }: Db) => {
-          const m = menu ? (lang === 'vi' ? `, dịch vụ: ${menu}` : lang === 'ko' ? `, 메뉴: ${menu}` : `, service: ${menu}`) : ''
-          const t = lang === 'vi'
-            ? `Xin chào ${shop_name}, Uncle Day xin hỏi: ngày ${date} lúc ${time} còn chỗ cho ${people} khách không${m}? Xin cảm ơn.`
-            : lang === 'ko'
-              ? `안녕하세요 ${shop_name}, 엉클데이입니다. ${date} ${time}에 ${people}명 예약 가능한지 확인 부탁드려요${m}. 감사합니다.`
-              : `Hello ${shop_name}, this is Uncle Day. Is there availability on ${date} at ${time} for ${people} guest(s)${m}? Thank you.`
-          noPromise(t)
-          return text(guest_label ? `(${guest_label}) ${t}` : t)
+        }, async ({ shop_id, shop_name, date, time, people, menu }: Db) => {
+          if (!isFull) return deny()
+          const notes: string[] = []
+          let shop: Db = null
+          if (shop_id) {
+            const { data } = await supabase.from('shops').select('id,data').eq('id', shop_id).maybeSingle()
+            shop = data?.data ?? null
+          }
+          const nm = (shop_name ?? '').trim() || (shop?.name && (shop.name.vi || shop.name.en || shop.name.ko)) || ''
+          const NEED = '확인 필요'
+          // 1) 계약 업체는 이 문구를 쓰지 않아요
+          if (shop_id) {
+            const { data: light, error: le } = await supabase.rpc('settle_is_light', { p_shop: shop_id })
+            if (le) notes.push('⚠ 계약 여부를 확인하지 못했어요. 미계약 업체인지 먼저 확인해 주세요.')
+            else if (light === false) return text('이 업체는 계약 업체예요. 이 문구(소개 포함 문의)는 미계약 업체용이라 만들지 않았어요. 기존 업체 알림 양식(예약 상세 > 업체에 알리기)을 써 주세요.')
+          } else notes.push('⚠ 업체 ID가 없어 계약 여부 · 소개 발송 기록 · 영업시간을 확인하지 못했어요. 확인 뒤 보내 주세요.')
+          // 2) A/B 고르기 — 보낸 기록(vendor_contacts kind=sent)으로
+          let useA = false
+          if (shop_id) {
+            const { data: sent, error: se } = await supabase.from('vendor_contacts').select('summary').eq('shop_id', shop_id).eq('kind', 'sent').limit(200)
+            if (se) notes.push('⚠ 보낸 기록을 읽지 못했어요. 소개(A)를 이미 보냈는지 먼저 확인해 주세요. 확인 전에는 짧은 문구(B)를 썼어요.')
+            else if (!sent || sent.length === 0) useA = true
+            else if (!sent.some((r: Db) => String(r.summary ?? '').startsWith('[소개]'))) notes.push('⚠ 이 업체에 보낸 기록은 있지만 소개(A)를 보냈다고 표시된 기록이 없어요. 소개를 이미 보냈는지 확인해 주세요. 확인 전에는 소개 없는 짧은 문구(B)를 썼어요.')
+          }
+          // 3) 빈 칸은 '확인 필요'
+          const miss: string[] = []
+          const nmv = nm || (miss.push('업체 이름'), NEED)
+          const dv = (date ?? '').trim() || (miss.push('날짜'), NEED)
+          const tv = (time ?? '').trim() || (miss.push('시간'), NEED)
+          const pv = people ? String(people) : (miss.push('인원'), NEED)
+          const sv = (menu ?? '').trim() || (miss.push('서비스'), NEED)
+          if (miss.length) notes.push(`⚠ 아직 모르는 값: ${miss.join(' · ')} → 초안에 "${NEED}"로 남겼어요. 채운 뒤 보내 주세요.`)
+          // 4) 영업시간 밖이면 영업 시작 시간에 맞춰 보내기 (베트남 시간 · 지금 기준)
+          if (shop && (shop.hours || (shop.open && shop.close))) {
+            const now = new Date(Date.now() + 7 * 36e5), d0 = now.getUTCDay(), m0 = now.getUTCHours() * 60 + now.getUTCMinutes()
+            const hm = (t: string) => { const [h, m] = String(t || '').split(':').map(Number); return (h || 0) * 60 + (m || 0) }
+            const fmt = (x: number) => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0')
+            const rng = (d: number): string[][] => {
+              if (shop.hours && typeof shop.hours === 'object') return (shop.hours[d] || shop.hours[String(d)] || []).filter((r: Db) => r && r[0] && r[1])
+              if (!shop.open || !shop.close || (shop.closed || []).includes(d)) return []
+              return [[shop.open, shop.close]]
+            }
+            const span = (r: string[]) => { const o = hm(r[0]); let c = hm(r[1]); if (c <= o) c += 1440; return [o, c] }
+            let open = false
+            for (const r of rng(d0)) { const [o, c] = span(r); if (m0 >= o && m0 < c) open = true }
+            for (const r of rng((d0 + 6) % 7)) { const [o, c] = span(r); if (c > 1440 && m0 + 1440 < c) open = true }
+            if (!open) {
+              let when = ''
+              const later = rng(d0).map(span).filter(([o]) => o > m0).sort((x, y) => x[0] - y[0])[0]
+              if (later) when = `오늘 ${fmt(later[0])}`
+              else for (let k = 1; k <= 7 && !when; k++) { const f = rng((d0 + k) % 7).map(span).sort((x, y) => x[0] - y[0])[0]; if (f) when = `${k === 1 ? '내일' : k + '일 뒤'} ${fmt(f[0])}` }
+              notes.push(`⏰ 지금은 업체 영업시간(베트남 시간) 밖이에요. 영업 시작 시간에 맞춰 보내 주세요${when ? ` (다음 영업 시작: ${when})` : ''}.`)
+            }
+          }
+          const vi = useA
+            ? `Xin chào ${nmv},\n\nChúng tôi là Uncle Day (엉클데이), một nền tảng giới thiệu và đặt lịch dịch vụ làm đẹp, massage tại Việt Nam cho du khách nước ngoài.\n\nKhách của chúng tôi muốn đặt lịch như sau:\n- Tên đặt lịch: Uncle Day\n- Ngày giờ: ${dv} ${tv}\n- Số người: ${pv}\n- Dịch vụ: ${sv}\n\nQuý cửa hàng còn lịch trống không ạ?\nNếu còn, xin cho biết giá và thời gian thực hiện của dịch vụ này, cũng như có cần đặt cọc không ạ.\n\nXin cảm ơn quý cửa hàng!`
+            : `Xin chào ${nmv}, Uncle Day đây ạ.\nKhách của chúng tôi muốn đặt lịch:\n- Tên đặt lịch: Uncle Day\n- Ngày giờ: ${dv} ${tv}\n- Số người: ${pv}\n- Dịch vụ: ${sv}\nQuý cửa hàng còn lịch trống không ạ? Xin cảm ơn!`
+          const ko = useA
+            ? `안녕하세요 ${nmv}님,\n\n저희는 베트남의 뷰티·마사지 서비스를 외국인 여행객에게 소개하고 예약해 드리는 엉클데이(Uncle Day)입니다.\n\n저희 손님이 아래처럼 예약을 원하세요.\n- 예약 이름: Uncle Day\n- 날짜·시간: ${dv} ${tv}\n- 인원: ${pv}\n- 서비스: ${sv}\n\n예약 가능한 자리가 있을까요?\n가능하다면 이 서비스의 가격과 소요 시간, 예약금이 필요한지도 알려 주세요.\n\n감사합니다!`
+            : `안녕하세요, 엉클데이예요.\n저희 손님이 예약을 원하세요.\n- 예약 이름: Uncle Day\n- 날짜·시간: ${dv} ${tv}\n- 인원: ${pv}\n- 서비스: ${sv}\n자리가 있을까요? 감사합니다!`
+          noPromise(vi); noPromise(ko)
+          const head = notes.length ? notes.join('\n') + '\n\n' : ''
+          const kind = useA ? 'A (소개 포함 · 이 업체에 처음 보내는 문의)' : 'B (짧은 문의 · 소개는 이미 보냄 또는 확인 필요)'
+          const tail = useA ? '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요 (summary 를 "[소개]" 로 시작하면 다음부터 B 가 선택돼요).' : '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요.'
+          return text(`${head}[문구 ${kind}] — 사용자가 확인하기 전에는 보내지 않아요.\n\n── 베트남어 (업체에 보낼 글) ──\n${vi}\n\n── 한국어 뜻 (확인용 · 업체에 보내지 않아요) ──\n${ko}${tail}`)
         })
 
         server.registerTool('draft_guest_message', {
