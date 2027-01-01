@@ -1706,8 +1706,8 @@ header.top:has(+ main#home) #cities, #cities.cities { display: block; position: 
   #cities .city-btn { font-size: 14px; }
   #cities .city-dim { position: fixed; inset: 0; z-index: 69; background: rgba(14, 40, 67, .35); }
   #cities .city-menu { position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; max-height: 60vh; border-radius: 18px 18px 0 0; padding: 0 8px 12px; z-index: 70; }
-  #cities .cm-h { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: #fff; padding: 14px 10px 8px; font-size: 15px; }
-  #cities .cm-x { border: 0; background: none; font-size: 18px; width: 40px; height: 40px; color: var(--navy, #0E2843); cursor: pointer; }
+  #cities .cm-h { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 3; background: #fff; padding: 14px 10px 8px; font-size: 15px; }
+  #cities .cm-x { flex: 0 0 auto; border: 0; background: none; font-size: 18px; width: 44px; height: 44px; margin: -6px 0 -6px 8px; color: var(--navy, #0E2843); cursor: pointer; }
   #cities .cm-o { padding: 13px 12px; }
 }
 body.city-open header.top { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }   /* 휴대폰 시트가 머리글 안에 갇히지 않게 */

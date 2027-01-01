@@ -1325,6 +1325,31 @@ textarea.ed-ta:focus{overflow:auto}
 .overlay .modal>.btns{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:10px;border-top:1px solid var(--line);z-index:5}
 .overlay .modal textarea{field-sizing:content;min-height:96px}
 }
+/* 창(모달) 공통 정렬: 버튼 글자 가운데 · 높이 44px · 입력칸 높이와 글자 시작 위치 통일 */
+.modal .btns .btn:not(.sm),.modal .btn-row .btn:not(.sm),.modal .btn-row .btn:not(.sm):not(.main){justify-content:center;text-align:center;min-height:44px;box-sizing:border-box}
+.modal .btns{align-items:stretch}
+.modal .btns>.btn:not(.sm){flex:1 1 0;min-width:max-content}
+.modal .f input:not([type=checkbox]):not([type=radio]):not([type=file]),.modal .f select{min-height:44px;box-sizing:border-box;padding:0 12px;line-height:1.3}
+.modal .f input[type=date],.modal .f input[type=time],.modal .f input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;text-align:left}
+.modal .f input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+.modal .f input::-webkit-datetime-edit{padding:0}
+.modal .f{margin-bottom:10px}
+.inq-modal .two{gap:10px;margin-bottom:0}.inq-modal .ct-3{margin:2px 0 12px}
+.wish-in-box{max-height:100dvh;overflow:auto;overscroll-behavior:contain}
+.wish-in-box .three{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wish-in-box .f>span{display:block;margin-bottom:4px;min-height:1.4em}
+.wish-in-box .btn-row{justify-content:flex-end;position:sticky;bottom:0;background:#fff;padding:10px 0 calc(8px + env(safe-area-inset-bottom));margin-top:6px}
+.wish-in-box .btn-row .btn{min-width:96px}
+@media(max-width:560px){
+  .wish-in-box .three{grid-template-columns:1fr 1fr}.wish-in-box .three>label:first-child{grid-column:1/-1}
+  .wish-in-box .btn-row .btn{flex:1 1 0}
+  .modal .btns>.btn:not(.sm){min-width:calc(50% - 4px)}
+}
+.crm-head .btn-row .btn{justify-content:center;text-align:center}
+.crm-modal .crm-foot{padding-left:16px;padding-right:16px}.crm-foot .cf-h{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){.crm-modal .crm-foot{padding:10px 16px}.crm-foot .cf-s{white-space:normal;overflow:visible;text-overflow:clip}}
+.sl-ck{align-items:center}.sl-ck input{margin-top:0;flex:0 0 auto}.sl-ck span{display:grid}
+.cu-name{border-bottom:1px dashed var(--line);border-radius:0;padding-left:0}
 </style>
 </head>
 <body>
