@@ -48,6 +48,7 @@ function custTag(cid) {   // 이름 옆에 붙이는 작은 표시 (없으면 �
   const c = cid && CUSTOMERS.find(x => x.id === cid); if (!c) return "";
   const g = dupOthers(c.name, c.is_test); let h = "";
   if (g.length >= 2) h += ` <small class="dup-tag" title="같은 이름의 손님이 ${g.length}명 있어요 · 첫 문의 ${esc(custFirst(c))}">${esc(custNo(c))}${custFirst(c) ? " · " + esc(custFirst(c)) : ""}</small>`;
+  if (typeof ccBadge === "function" && (c.country || c.nationality)) h += " " + ccBadge(c.country, c.nationality);
   if (c.label) h += ` <small class="cu-label" title="${esc(c.label)} (관리자에게만 보여요)">${esc(c.label)}</small>`;
   return h;
 }

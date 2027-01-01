@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe205** (다음은 universe206)
+- 마지막 번호: **universe206** (다음은 universe207)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **569**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **570**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -508,6 +508,7 @@
 377. **MCP 안내서 보강 · 예약관련고객 문구 · 열린 목록 테스트 제외** `universe204` (2027-01-02 · `admin-chat/crm/inq/resv.js ?v=20270102a`): GUIDE 5번에 채팅은 되돌릴 수 없다는 말 · SETUP 에 토큰 인증 `client_secret_post`(앱 만든 뒤 변경 불가) · 연결 오류 행 · 막힌 브라우저 · 앱은 사람마다 따로 · 해지는 앱 삭제와 계정 비활성화 · 관리자 화면 '예약관리로 반영'은 '예약관련고객으로 반영'으로(예약관리는 확정 이후만) · 이력 표시 문구는 화면에서만 바꿈(`histKo`, 저장값 '문의중' · '예약함' 그대로) · `mcp_open_cases` 예약 쪽에서 🧪 테스트(test_on) 제외(함수만 교체) · universe204 실행은 대표님 확인 필요 · 197~201 적용 확인 SQL 은 대화로 전달 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 378. **업체 영업 보드 6칸 · 자동 이동 · 테스트 업체** `universe205` (2027-01-02 · `admin-work.js ?v=20270102b` · `admin.html`): 기존 🤝 업체 영업 보드(`leads`)를 6칸으로 묶어 보여 줘요 — 후보군(found) · 컨택 대상(target · 새 단계) · 연락함(contacted) · 답변·협의 중(meeting · positive · negotiating) · 계약(signed · live · 계약서 서명 업체는 단계와 상관없이 이 칸) · 보류·거절(hold) · 기존 카드는 단계를 안 바꾸고 칸만 묶임 · 확정 건수 = 확정 · 방문 · 정산만(취소 · 🧪 테스트 예약 · 테스트 업체 제외) · 확정 1건 → 미입점 업체 후보군 자동 등록 · 2건 이상 → 자동 등록 카드가 후보군에 있고 사람이 안 옮겼을 때만 컨택 대상으로 한 번 이동(`leads.stage_src='manual'` 이면 덮어쓰지 않음 · 취소로 건수가 줄어도 카드 그대로) · 테스트 업체 = `shop_private.is_test` (업체 영업 카드 상세의 🧪 버튼 · 카드 `leads.is_test` 는 지우지 않고 숨김 · 위 '🧪 테스트 업체 보기' 스위치) · 카드: 확정 건수 · 마지막 확정 · 마지막 업체 연락일(`vendor_contacts`) · 연락 담당(`shop_contact_owner`) · 메모 한 줄(`board_note`) · 업체 연락처 없음 · 끌어서 옮기기 + 휴대폰 '칸 옮기기' 선택 상자 + 옮길 때 메모 · 확정 0건 자동 카드는 숨김(삭제 아님) · 현장 영업은 기존 규칙(내 담당 카드만)대로 보이고 테스트 스위치 · 표시 버튼은 숨김 · universe205 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 379. **MCP 업체 문의 초안 고정 문구** (1/2 대표님 요청 · `supabase/functions/mcp/index.ts` `draft_vendor_inquiry` · `claude-plugin/uncleday/GUIDE.md` · DB 변경 없음 · `mcp` 배포는 대표님 '배포해' 뒤 · 푸시는 '올려' 뒤): 미계약 업체(`settle_is_light` true)만 · 계약 업체는 문구를 안 만들고 기존 업체 알림 양식 안내 · 선택 규칙 = `vendor_contacts` 의 kind=sent 기록이 없으면 A(소개 포함) · summary 가 '[소개]' 로 시작하는 기록이 있으면 B(짧게) · 기록은 있지만 '[소개]' 표식이 없거나 조회 실패 · 업체 ID 없음이면 A 를 안 쓰고 초안 위에 확인 요청 + B · 모르는 값은 '확인 필요' · 업체 영업시간(`shops.data` open · close · hours · 베트남 시간) 밖이면 '영업 시작 시간에 맞춰 보내기' + 다음 시작 시간 · 예약 이름은 늘 Uncle Day · 손님 이름 · 연락처 · 요청 없음 · 베트남어 + 한국어 뜻 · 자동 발송 없음 · `noPromise` 검사 · 보낸 뒤 `log_vendor_contact` (A 를 보냈으면 summary 를 '[소개]' 로 시작) · 예전 lang · guest_label 입력은 없앰 · 시험(가짜 데이터 · 보내지 않음): A · B · 기록 애매 · 계약 업체 · 조회 오류 · 값 없음 + 영업시간 밖 · 업체 ID 없음 7가지 통과
+380. **문의 · 고객에 접속 국가 · 말한 국적 · 손님 언어** `universe206` (1/2 대표님 요청 · `supabase/functions/mcp/index.ts` `admin-chat.js` `admin-inq.js` `admin-crm.js` `?v=20270102c` · `claude-plugin/uncleday/GUIDE.md`): **IP 는 저장 · 표시 안 함(두 글자 국가 코드만)** · 서버에 저장되던 것: `chat_threads.lang`(손님 화면 언어) · `chat_threads.country`(관리자 지정만) · `inquiries.country` · `customers.lang` · 접속 국가 자체는 서버에 없고 관리자 화면 `chatGeo` 가 채팅 기록(`page`) 속 시간대 · 브라우저 언어 · 연락처 번호로 추정 → MCP 도 같은 기준으로 추정(`guessCc` · '추정' 표시) · 새 칸: `inquiries.nationality`(손님이 말한 국적) · `inquiries.lang` · `customers.country` · `customers.nationality` · `mcp_add_inquiry` 가 `country` `nationality` `lang` 받음 · 트리거 `crm_geo_sync`: 고객 기록이 문의 · 채팅에 연결될 때 고객의 **빈 칸만** 채움(사람이 넣은 값 유지) · MCP `list_inquiries` · `list_chat_notes` · `list_open_cases`(문의 건)에 `접속_국가` `손님이_말한_국적` `손님_언어`(없으면 '확인 필요' · 칸이 없으면 예전 읽기로 되돌아감) · `draft_guest_message`: 언어 순서 **고른 언어 > 말한 국적 > 접속 국가(VN 제외) > 기록 언어 > 영어** · 일본어 · 중국어 추가 · 초안 맨 위에 근거 한 줄 · `inquiry_id` · `thread_id` 로 기록에서 읽음 · 관리자 화면: 문의 기록 이름 옆 · 고객 이름 옆(`custTag`: 고객 탭 · 예약관리 · 채팅 머리글)에 작은 🌍 표시(`ccBadge`) · 손님 화면 변경 없음 · 시험(가짜 데이터): SQL(PGlite · 두 번 실행) · MCP 초안 7가지 · 390 · 360 · 1440 옆 넘침 없음 · universe206 실행 · `mcp` 배포는 대표님 확인 뒤
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

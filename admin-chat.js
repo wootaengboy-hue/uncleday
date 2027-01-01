@@ -599,6 +599,12 @@ function ccName(c) { if (!c) return "알 수 없음"; if (c === "ZZ") return "�
 // 윈도우는 국기 이모지가 'RU' 글자로 보여서 작은 국기 그림으로
 function ccFlag(c) { if (c === "ZZ") return "🧪"; if (c === "?" || !c) return "❔"; return /^[A-Z]{2}$/.test(c) ? `<img class="cc-flag" src="https://flagcdn.com/w40/${c.toLowerCase()}.png" alt="" width="20" height="15" loading="lazy" onerror="this.outerHTML='🏳️'">` : "🏳️"; }
 const CC_PICK = ["GB", "IE", "FR", "DE", "NL", "BE", "CH", "AT", "IT", "ES", "PT", "SE", "NO", "DK", "FI", "PL", "CZ", "RU", "KR", "JP", "CN", "TW", "HK", "SG", "MY", "TH", "PH", "IN", "VN", "US", "CA", "AU", "NZ"];
+// 🌍 이름 옆 작은 표시: 접속 국가(깃발 + 코드) · 손님이 말한 국적(🗣 + 코드) — IP 는 쓰지 않아요 · 값이 없으면 빈 글자
+function ccBadge(access, nat) {
+  const a = /^[A-Z]{2}$/.test(access || "") ? access : "", n = /^[A-Z]{2}$/.test(nat || "") ? nat : "";
+  if (!a && !n) return "";
+  return `<small class="cc-b" style="white-space:nowrap;color:var(--muted,#6b625a)">${a ? `<span title="접속 국가 ${a}">${ccFlag(a)} ${a}</span>` : ""}${a && n ? " · " : ""}${n ? `<span title="손님이 말한 국적 ${n}">🗣 ${n}</span>` : ""}</small>`;
+}
 function ccArea(c) { return !c ? "알 수 없음" : CC_EU.includes(c) ? "유럽" : CC_AS.includes(c) ? "아시아" : CC_AM.includes(c) ? "미주" : CC_OC.includes(c) ? "오세아니아" : "기타"; }
 // 🧪 테스트 채팅 — 이름·연락처에 test / 테스트 / example.com, 또는 관리자가 '테스트'로 지정 (country = ZZ)
 function chatIsTest(th) { return (typeof TEST_REF !== "undefined" && (TEST_REF.th.has(th.id) || TEST_REF.inq.has(th.id) || TEST_IDS.has(th.booking_id))) || th.country === "ZZ" || /test|테스트|テスト|测试|тест|example\.(com|org)/i.test((th.name || "") + " " + (th.contact || "")); }
