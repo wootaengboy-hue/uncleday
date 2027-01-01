@@ -23144,7 +23144,7 @@ end $$;
 --   drop function if exists public.i18n_tr_merge(text, text, jsonb, jsonb, text, text);
 --   drop function if exists public.ai_lock_take(text, text, integer), public.ai_lock_beat(text, text), public.ai_lock_release(text, text);
 --   alter table public.i18n_tr drop column if exists item_hash;
---   update public.slack_cfg set events = array_remove(events, 'ai_error') where id = 1;
+--   update public.slack_cfg set events = array_remove(events, 'ai_error') where id = 1;
 
 -- universe204: Claude 연결(MCP) '열린 문의 · 예약' 목록에서 🧪 테스트 예약 제외
 -- 바꾸는 것: 함수 mcp_open_cases() 하나만 (같은 이름 · 같은 반환 모양 · 표는 건드리지 않아요 · 권한은 그대로 유지돼요)
