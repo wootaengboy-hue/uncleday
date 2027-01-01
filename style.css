@@ -920,6 +920,7 @@ footer .foot-priv, footer .foot-priv:visited { color: #fff; }
 .hist-mn { font-size: 16.5px; } .hist-p { color: var(--sub, #667); }
 .hist-note { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #F7F4EC; font-size: 14px; line-height: 1.55; }
 .hist-note span { display: block; font-size: 12px; font-weight: 800; color: #8A6A2A; margin-bottom: 2px; }
+.hist-trnote { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: #6B5B2E; line-height: 1.4; }
 .hist-act { display: flex; gap: 10px; align-items: center; margin-top: 10px; } .hist-act .btn { padding: 8px 14px; font-size: 14px; } .hist-v { font-size: 13px; color: var(--sub, #667); }
 .hist-go { display: grid; gap: 8px; margin-top: 12px; }
 .hist-sum div:last-child b { font-size: 16px; white-space: nowrap; padding-top: 3px; }

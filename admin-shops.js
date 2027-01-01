@@ -1021,12 +1021,13 @@ function openCatImgs() {
 }
 
 // 확인 창 (브라우저 기본 알림창 대신)
-function confirmBox(msg, onYes, desc = "", yes = "삭제", danger = true) {
+function confirmBox(msg, onYes, desc = "", yes = "삭제", danger = true, focusNo = false) {
   const d = document.createElement("div"); d.className = "overlay center"; d.style.zIndex = 70;
   d.innerHTML = `<div class="modal"><h2>${esc(msg)}</h2>${desc ? `<p class="hint" style="font-size:13.5px">${esc(desc)}</p>` : ""}<div class="btns"><button class="btn" data-no>취소</button><button class="btn main" ${danger ? 'style="background:var(--danger);border-color:var(--danger)"' : ""} data-yes>${esc(yes)}</button></div></div>`;
   document.body.appendChild(d);
   d.querySelector("[data-no]").onclick = () => d.remove();
   d.querySelector("[data-yes]").onclick = () => { d.remove(); onYes(); };
+  if (focusNo) d.querySelector("[data-no]").focus();   // 실수로 Enter 를 눌러도 [취소]가 눌리게
   return true;
 }
 

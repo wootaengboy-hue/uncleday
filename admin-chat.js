@@ -130,7 +130,10 @@ function chatByeText(l) { try { const v = localStorage.getItem("ud-chat-bye-" + 
 /* ===== 🌐 자동 번역 (채널톡처럼) — Edge Function 'chat-tr' · SQL universe32 =====
    손님 글 → 내가 고른 말로 보여 주기 (한 번 번역하면 저장) · 내 답장 → 손님 말로 바꿔서 보내기 */
 const CTR_NAMES = { ko: "한국어", vi: "베트남어", en: "영어", ja: "일본어", zh: "중국어", "zh-TW": "중국어(번체)", ru: "러시아어", fr: "프랑스어", de: "독일어", es: "스페인어", hi: "힌디어", th: "태국어", id: "인도네시아어" };
-const CTR = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem("ud-chat-tr") || "{}"); } catch (e) {} return { on: v.on !== false, me: v.me || "", busy: false, fail: "" }; })();
+const CTR = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem("ud-chat-tr") || "{}"); } catch (e) {} return { on: v.on !== false, me: v.me || "", busy: false, fail: "", failCode: "", halt: null }; })();
+// 번역 실패 기억: 대화를 다시 받아 와도(30초마다) 지워지지 않아요 — { "글번호|내 말": true } · 실패한 글은 [다시]를 누를 때까지 다시 보내지 않아요 (같은 실패가 30초마다 되풀이돼 돈이 나가는 것 방지)
+const CTR_FAIL = new Map();
+const ctrFailKey = m => m.id + "|" + CTR.me;
 const ctrSave = () => { try { localStorage.setItem("ud-chat-tr", JSON.stringify({ on: CTR.on, me: CTR.me })); } catch (e) {} };
 const ctrName = l => CTR_NAMES[l] || (l || "").toUpperCase();
 // 손님이 쓰는 말: 마지막 손님 글에서 감지한 말 → 없으면 손님이 보던 사이트 언어
@@ -139,13 +142,13 @@ async function ctrCall(items) {
   const { data: { session } } = await sb.auth.getSession();
   const r = await fetch(`${SUPA.url}/functions/v1/chat-tr`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPA.key, Authorization: "Bearer " + (session ? session.access_token : SUPA.key) }, body: JSON.stringify({ items }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error(j.error || ("번역 실패 " + r.status));
+  if (!r.ok || j.error || j.ok === false) throw aiErr(j, r.status, "번역 실패 " + r.status);
   return j.items || [];
 }
 // 아직 내 말로 번역 안 된 손님 글을 모아서 번역 → 저장 → 다시 그리기
 async function ctrFill() {
-  if (!CTR.on || CTR.busy || !CHAT_CUR || !CTR.me) return;
-  const need = CHAT_MSGS.filter(m => m.sender === "guest" && !m.deleted_at && !chatAttPh(m) && !(m.tr && m.tr[CTR.me]) && m.src_lang !== CTR.me && !m._trFail).slice(-20);
+  if (!CTR.on || CTR.busy || CTR.halt || !CHAT_CUR || !CTR.me) return;   // halt = 한도 · 키 오류: 새 글이 와도 [다시]를 누르기 전에는 보내지 않아요
+  const need = CHAT_MSGS.filter(m => m.sender === "guest" && !m.deleted_at && !chatAttPh(m) && !(m.tr && m.tr[CTR.me]) && m.src_lang !== CTR.me && !CTR_FAIL.has(ctrFailKey(m))).slice(-20);
   if (!need.length) return;
   CTR.busy = true; const cur = CHAT_CUR;
   try {
@@ -156,7 +159,11 @@ async function ctrFill() {
       sb.rpc("admin_chat_tr_save", { mid: m.id, src: x.src || null, lang: CTR.me, txt: x.text }).then(() => {});
     }
     CTR.fail = "";
-  } catch (e) { CTR.fail = e.message; need.forEach(m => m._trFail = true); }
+  } catch (e) {
+    CTR.fail = e.message; CTR.failCode = e.code || "";
+    need.forEach(m => CTR_FAIL.set(ctrFailKey(m), true));
+    if (aiStopCode(e.code)) CTR.halt = { code: e.code, msg: e.message, at: Date.now() };
+  }
   CTR.busy = false;
   if (CHAT_CUR === cur) drawThread();
 }
@@ -379,7 +386,7 @@ function drawThread() {
     <div class="cm-trbar">🌐 <b>자동 번역</b> <button type="button" class="tgl ${CTR.on ? "on" : ""}" data-ctr="on">${CTR.on ? "켜짐" : "꺼짐"}</button>
       <span>내가 볼 말</span><select data-ctr="me">${["ko", "vi", "en"].map(l => `<option value="${l}" ${CTR.me === l ? "selected" : ""}>${ctrName(l)}</option>`).join("")}</select>
       <span class="hint">손님 말: <b>${esc(ctrName(ctrGuestLang(th)))}</b>${CTR.on && ctrGuestLang(th) !== CTR.me ? ` · 내 답장은 ${esc(ctrName(ctrGuestLang(th)))}로 바꿔서 보내요` : ""}</span>
-      ${CTR.fail ? `<span class="cm-trerr">번역이 안 돼요: ${esc(CTR.fail)} <button type="button" class="btn sm" data-ctr="retry">다시</button></span>` : ""}</div>
+      ${CTR.halt ? `<span class="cm-trerr">번역이 멈춰 있어요: ${esc(CTR.halt.msg)} <button type="button" class="btn sm" data-ctr="retry">다시</button></span>` : CTR.fail ? `<span class="cm-trerr">번역이 안 돼요: ${esc(CTR.fail)} <button type="button" class="btn sm" data-ctr="retry">다시</button></span>` : ""}</div>
     <div class="cm-list">${rrows.map((grp, ri) => { const m = grp[0], z = grp[grp.length - 1], pre = rdi.div === ri ? `<div class="cm-rdline"><span>여기까지 읽음</span></div>` : "";
       if (m.deleted_at) return pre + `<div class="cm ${m.sender === "admin" ? "us" : "them"}"><span class="cm-del">🚫 ${m.sender === "admin" ? "보내기 취소한 메시지" : "손님이 보내기 취소한 메시지"}</span><time>${m.sender === "admin" ? esc(m.author || "") + " · " : ""}${esc(dt(m.created_at))}</time></div>`;
       const un = m.sender === "admin" && Date.now() - Date.parse(z.created_at) < 24 * 3600e3 ? `<button type="button" class="cm-un" data-un="${m.id}">보내기 취소</button> · ` : "";
@@ -484,9 +491,19 @@ function drawThread() {
     if (CTR.on && to && to !== CTR.me) {
       // 내 말 → 손님 말로 바꿔서 보내요 (실패하면 원문으로 보낼지 물어봐요)
       f.querySelector("button.main").textContent = "번역 중…";
-      let t = null; try { const o = await ctrCall([{ text: v, to }]); t = o[0] && o[0].text; } catch (er) { CTR.fail = er.message; }
+      let t = null;
+      if (CTR.halt) { CTR.fail = CTR.halt.msg; CTR.failCode = CTR.halt.code; }   // 한도 · 키 오류로 멈춰 있으면 번역을 보내지 않고 바로 안내해요 (돈이 나가는 호출 없음)
+      else try { const o = await ctrCall([{ text: v, to }]); t = o[0] && o[0].text; CTR.failCode = ""; } catch (er) { CTR.fail = er.message; CTR.failCode = er.code || ""; if (aiStopCode(er.code)) CTR.halt = { code: er.code, msg: er.message, at: Date.now() }; }
       f.querySelector("button.main").textContent = "보내기";
-      if (!t) { f.querySelector("button.main").disabled = false; confirmBox(`번역이 안 됐어요 (${CTR.fail || "?"}). 쓴 그대로 보낼까요?`, async () => { const r2 = await sb.rpc("chat_reply", { thread: th.id, body: v }); if (r2.error) return dbErr(r2.error, "답장"); ta.value = ""; await loadMsgs(); drawChat(); }, "그대로 보내기"); return; }
+      if (!t) {
+        f.querySelector("button.main").disabled = false;
+        const sendRaw = async () => { const r2 = await sb.rpc("chat_reply", { thread: th.id, body: v }); if (r2.error) return dbErr(r2.error, "답장"); ta.value = ""; await loadMsgs(); drawChat(); };
+        // 번역 서비스가 막힌 경우(한도 · 키 · 혼잡 · 속도 제한)는 쓴 그대로 나가면 손님이 읽지 못해요 → 더 강한 안내 + [취소]가 먼저
+        if (["api_limit", "api_key", "rate", "busy"].includes(CTR.failCode) && to !== CTR.me) {
+          confirmBox("번역 없이 보내면 손님이 읽지 못하는 말로 갈 수 있어요", sendRaw, `${CTR.fail || "번역 서비스에 문제가 있어요"} · 손님은 ${ctrName(to)}를 쓰는데, 지금 쓴 글이 그대로 나가요. 그래도 보낼까요?`, "그대로 보내기", true, true);
+        } else confirmBox(`번역이 안 됐어요 (${CTR.fail || "?"}). 쓴 그대로 보낼까요?`, sendRaw, "", "그대로 보내기");
+        return;
+      }
       r = await sb.rpc("chat_reply_tr", { thread: th.id, body: t, orig: v, orig_lang: CTR.me, to_lang: to });
     } else r = await sb.rpc("chat_reply", { thread: th.id, body: v });
     f.querySelector("button.main").disabled = false;
@@ -498,9 +515,9 @@ function drawThread() {
     await copy(msg, x.dataset.ping === "sms" ? "알림 메시지를 복사했어요. 문자 앱이 열리면 보내세요." : "알림 메시지를 복사했어요. 손님 카톡·잘로 등에 붙여넣어 보내세요.");
     if (x.dataset.ping === "sms") location.href = `sms:${phone}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(msg)}`;
   });
-  box.querySelectorAll('[data-ctr="on"]').forEach(x => x.onclick = () => { CTR.on = !CTR.on; CTR.fail = ""; ctrSave(); drawThread(); });
-  box.querySelectorAll('[data-ctr="me"]').forEach(x => x.onchange = e => { CTR.me = e.target.value; CTR.fail = ""; CHAT_MSGS.forEach(m => delete m._trFail); ctrSave(); drawThread(); });
-  const rt = box.querySelector('[data-ctr="retry"]'); if (rt) rt.onclick = () => { CTR.fail = ""; CHAT_MSGS.forEach(m => delete m._trFail); drawThread(); };
+  box.querySelectorAll('[data-ctr="on"]').forEach(x => x.onclick = () => { CTR.on = !CTR.on; CTR.fail = ""; ctrSave(); drawThread(); });   // 끄고 켜도 한도 · 키 멈춤(halt)은 풀리지 않아요
+  box.querySelectorAll('[data-ctr="me"]').forEach(x => x.onchange = e => { CTR.me = e.target.value; CTR.fail = ""; ctrSave(); drawThread(); });
+  const rt = box.querySelector('[data-ctr="retry"]'); if (rt) rt.onclick = () => { CTR.fail = ""; CTR.failCode = ""; CTR.halt = null; CTR_FAIL.clear(); drawThread(); };
   // 📱 휴대폰(900px 이하): [정보 ▾] 로 위쪽 정보 · 버튼 펼치기 · 답장 알림 줄 펼치기 · 입력창은 한 줄에서 4줄까지
   { const hd = box.querySelector(".cm-head"), it = box.querySelector("[data-info]"), setInfo = o => { CM_INFO_OPEN = o; hd.classList.toggle("info-open", o); it.textContent = o ? "정보 ▴" : "정보 ▾"; it.setAttribute("aria-expanded", String(o)); };
     setInfo(CM_INFO_OPEN); it.onclick = () => setInfo(!CM_INFO_OPEN);

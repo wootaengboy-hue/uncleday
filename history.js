@@ -30,15 +30,20 @@ async function hLoad() {
   }
   HS = h; hDraw();
   // 아직 손님 말로 번역 안 된 가게 메모가 있으면 한 번 번역해서 다시 그려요
-  if (h && h.t && (h.list || []).some(x => x.pub && x.lang !== lang && !(x.tr && x.tr[lang])) && await hTr(h.t, lang)) { await hReload(); hDraw(); }
+  if (h && h.t && (h.list || []).some(x => x.pub && x.lang !== lang && !(x.tr && x.tr[lang]))) {
+    const st = await hTr(h.t, lang);
+    if (st === "ok") { await hReload(); hDraw(); }
+    else if (st === "fail") { HTR_FAIL = true; hDraw(); }   // 번역 서비스가 막혔을 때만 — 번역할 게 없어서 0개인 경우(none)는 알리지 않아요
+  }
 }
+let HTR_FAIL = false;
 async function hReload() { if (!HS) return; try { const r = HS.me ? await LIVE.rpc("my_history", {}) : await LIVE.rpc("customer_history", { t: HS.t }); if (r) HS = { ...r, me: HS.me }; } catch (e) {} }
 async function hTr(t, l) {
   try {
     const hd = { apikey: SUPA.key, "Content-Type": "application/json" }; if (/^eyJ/.test(SUPA.key)) hd.Authorization = "Bearer " + SUPA.key;
     const r = await fetch(`${SUPA.url}/functions/v1/chat-tr`, { method: "POST", headers: hd, body: JSON.stringify({ visit: t, to: l }) });
-    const j = await r.json().catch(() => ({})); return !!(j && j.n);
-  } catch (e) { return false; }
+    const j = await r.json().catch(() => ({})); return j && j.ok === false ? "fail" : j && j.n ? "ok" : "none";
+  } catch (e) { return "fail"; }
 }
 
 function hDraw() {
@@ -57,7 +62,7 @@ function hDraw() {
     <div class="hist-list">${list.length ? list.map(x => `<div class="hist-it">
       <div class="hist-top"><span class="hist-d">${esc(hDate(x.date, lang))}</span><a class="hist-shop" href="shop.html#${encodeURIComponent(x.shop_id)}">${CAT_IC[x.cat] || "📍"} ${esc(hShop(x, lang))} ›</a></div>
       <b class="hist-mn">${esc(hMn(x, lang))}</b>${x.people > 1 ? `<small class="hist-p"> · ${esc(ui("vPeopleN", { n: x.people }))}</small>` : ""}
-      ${x.pub ? `<p class="hist-note"><span>🧾 ${ui("hi_note")}</span>${esc(hNote(x, lang))}</p>` : ""}
+      ${x.pub ? `<p class="hist-note"><span>🧾 ${ui("hi_note")}</span>${esc(hNote(x, lang))}${HTR_FAIL && x.lang !== lang && !(x.tr && x.tr[lang]) ? `<small class="hist-trnote">${ui("trPending")}</small>` : ""}</p>` : ""}
       <div class="hist-act"><a class="btn" href="shop.html#${encodeURIComponent(x.shop_id)}">↻ ${ui("hi_again")}</a>${x.t ? `<a class="hist-v" href="booking.html?v=2#${encodeURIComponent(x.t)}">${ui("hi_voucher")}</a>` : ""}</div>
     </div>`).join("") : `<p class="vh-empty">${ui("vh_empty")}</p>`}</div></div>`;
   const sh = $("hShow"); if (sh) sh.onclick = hShow;
@@ -75,7 +80,7 @@ async function hShow() {
     z.querySelector(".vh-x").onclick = () => z.remove();
   };
   draw();
-  if (HS && HS.t && (HS.list || []).some(x => x.pub && x.lang !== "vi" && !(x.tr && x.tr.vi)) && await hTr(HS.t, "vi")) { await hReload(); if (z.isConnected) draw(); }
+  if (HS && HS.t && (HS.list || []).some(x => x.pub && x.lang !== "vi" && !(x.tr && x.tr.vi)) && (await hTr(HS.t, "vi")) === "ok") { await hReload(); if (z.isConnected) draw(); }
 }
 
 addEventListener("hashchange", hLoad);

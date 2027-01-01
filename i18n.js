@@ -963,3 +963,19 @@ Object.entries({
   "th": { fApp: "แอปสำหรับติดต่อ", fAppPick: "เลือกแอป", errAppPick: "กรุณาเลือกแอปสำหรับติดต่อ", errAppEmpty: "กรุณากรอก ID หรือเบอร์ของแอปที่เลือก", errPhone: "กรอกเบอร์พร้อมรหัสประเทศ (เช่น +82 10 1234 5678)", errTg: "ชื่อ Telegram: ตัวอักษร ตัวเลข หรือ _ อย่างน้อย 5 ตัว (เช่น @username)", errLink: "กรอกลิงก์โปรไฟล์ที่ขึ้นต้นด้วย https://", errSpace: "ID ต้องไม่มีช่องว่าง", appNote: "เราจะติดต่อทางแอปที่คุณเลือก" },
   "id": { fApp: "Aplikasi kontak", fAppPick: "Pilih aplikasi", errAppPick: "Pilih aplikasi untuk dihubungi", errAppEmpty: "Isi ID atau nomor untuk aplikasi itu", errPhone: "Isi nomor dengan kode negara (mis. +82 10 1234 5678)", errTg: "Username Telegram: minimal 5 huruf, angka, atau _ (mis. @username)", errLink: "Isi tautan profil yang diawali https://", errSpace: "ID tidak boleh mengandung spasi", appNote: "Kami akan menghubungi lewat aplikasi pilihan Anda" },
 }).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
+// 🌐 번역 준비 중 안내 (시술 기록 · 가게 메모 번역이 안 됐을 때 원문 아래에 작게) — 13개 언어 · UI_FIXED 에도 넣어요
+Object.entries({
+  "ko": { trPending: "번역을 준비 중이에요 · 지금은 원문이 보여요" },
+  "en": { trPending: "Translation is being prepared · showing the original for now" },
+  "vi": { trPending: "Bản dịch đang được chuẩn bị · tạm hiển thị bản gốc" },
+  "ja": { trPending: "翻訳を準備中です · 今は原文を表示しています" },
+  "zh": { trPending: "翻译准备中 · 目前显示原文" },
+  "zh-TW": { trPending: "翻譯準備中 · 目前顯示原文" },
+  "ru": { trPending: "Перевод готовится · пока показан оригинал" },
+  "fr": { trPending: "Traduction en préparation · texte d’origine affiché" },
+  "de": { trPending: "Übersetzung in Vorbereitung · vorerst Originaltext" },
+  "es": { trPending: "Traducción en preparación · se muestra el original" },
+  "hi": { trPending: "अनुवाद तैयार हो रहा है · अभी मूल पाठ दिख रहा है" },
+  "th": { trPending: "กำลังเตรียมคำแปล · ตอนนี้แสดงต้นฉบับ" },
+  "id": { trPending: "Terjemahan sedang disiapkan · sementara tampil teks asli" },
+}).forEach(([l, v]) => { Object.assign(UI[l] || (UI[l] = {}), v); Object.assign(UI_FIXED[l] || (UI_FIXED[l] = {}), v); });
