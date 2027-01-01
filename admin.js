@@ -396,7 +396,7 @@ async function atmBadge() {
 // 예약 처리 담당 (universe189 · 칸이 없으면 안 보여요 · 관리자만)
 function handlerRow(b) {
   if (IS_FIELD() || !("handler" in b) || typeof ADMINS === "undefined" || !ADMINS.length || typeof who !== "function") return "";
-  return `<label class="f"><span>처리 담당 <small class="hint">예약을 처리한 직원</small></span><select id="eHandler"><option value="">미지정</option>${ADMINS.map(a => `<option value="${esc(a.email)}" ${a.email === b.handler ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select></label>`;
+  return `<label class="f"><span>처리 담당</span><select id="eHandler"><option value="">미지정</option>${ADMINS.map(a => `<option value="${esc(a.email)}" ${a.email === b.handler ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select><small class="hint">예약을 처리한 직원</small></label>`;
 }
 function drawCounts() {
   const n = BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length;
@@ -739,15 +739,13 @@ async function openBooking(id) {
       </div>
 
       <div class="box"><h3>예약 정보</h3>
-        <div class="three" style="align-items:start">
+        <div class="three bk-info">
           ${handlerRow(b)}
-          <label class="f" id="eMenuTypedL"><span>예약 때 입력한 메뉴 <small class="hint">고객 기록에서 온 글 · 직접 고칠 수 있어요</small></span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist></label>
-        </div>
-        <div class="three" style="align-items:start">
           <label class="f"><span>업체</span><select id="eShop" data-ss>${shops.map(s => `<option value="${esc(s.id)}" ${s.id === b.shop_id ? "selected" : ""}>${esc(s.name.ko)}</option>`).join("")}${!shop ? `<option value="" selected>${esc(b.shop_name || "(없음)")}</option>` : ""}</select></label>
-          <label class="f" id="eMenuPickL"><span>사이트 메뉴에서 고르기 <small class="hint">고르면 위 메뉴 · 시간 · 금액이 바뀌어요</small></span><select id="eMenuPick" aria-label="사이트 메뉴 목록에서 고르기"></select><small id="eMenuHint" class="hint" style="display:block;margin-top:4px"></small></label>
           <label class="f"><span>인원</span><input id="ePeople" type="number" min="1" max="30" value="${b.people}"></label>
         </div>
+        <div class="bk-info1"><label class="f" id="eMenuTypedL"><span>예약 때 입력한 메뉴</span><input id="eMenu" list="eMenuList" value="${esc(b.menu_name || "")}"><datalist id="eMenuList"></datalist><small class="hint">고객 기록에서 온 글 · 직접 고칠 수 있어요</small></label></div>
+        <div class="bk-info1"><label class="f" id="eMenuPickL"><span>사이트 메뉴에서 고르기</span><select id="eMenuPick" aria-label="사이트 메뉴 목록에서 고르기"></select><small class="hint">고르면 위 메뉴 · 시간 · 금액이 바뀌어요</small><small id="eMenuHint" class="hint" style="display:block"></small></label></div>
         <div id="eItems"></div>
         <details class="loc-box" ${b.loc && (b.loc.address || b.loc.map || b.loc.name) ? "open" : ""}><summary>📍 실제 방문 장소 바꾸기 <small>(이 예약만 · 예약확인증에 이 주소와 지도가 나가요)</small></summary>
           <div class="three"><label class="f"><span>장소 이름 (선택)</span><input id="eLocName" maxlength="80" value="${esc((b.loc || {}).name || "")}" placeholder="예: 웰 스파 2호점"></label>

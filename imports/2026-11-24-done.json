@@ -2965,6 +2965,12 @@
       "title": "Claude 연결(MCP) 1단계: 읽기 도구 + 연결 허용 화면",
       "status": "done",
       "memo": "1/1 대표님 요청 · Claude 연결(MCP) 1단계: 읽기 + 문구 초안만 · `supabase/functions/mcp/index.ts`(도구: whoami · list_inquiries · list_chat_notes · search_shops · shop_channels · draft_vendor_inquiry · draft_guest_message) · 로그인한 관리자(full) 토큰으로만(RLS · 서비스 키 없음) · 연락처 원본 · 보내기 · 저장 · 수정 없음 · 연결 허용 화면 `oauth/consent.html`(noindex · robots 제외) · DB 변경 없음 · 실제 배포 · 연결은 대표님 설정 필요(Supabase OAuth 서버 + 동적 등록 켜기 · JWT 서명 키 비대칭 · Site URL · `supabase functions deploy mcp --no-verify-jwt`) · 로컬에서 실행 시험은 못 함"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "예약 상세 '예약 정보' 칸 정리",
+      "status": "done",
+      "memo": "1/1 대표님 요청 · 예약 상세 '예약 정보' 정리(`admin.js` `admin.html` `?v=20261231zzb`) · 라벨은 한 줄, 안내 글은 입력칸 아래 작은 회색 글 · 1줄 [처리 담당 · 업체 · 인원] · 2줄 예약 때 입력한 메뉴 · 3줄 사이트 메뉴에서 고르기 · 모든 칸 44px · 기존 동작 그대로 · 1440 · 1024 · 390 높이 44 · 옆 넘침 없음(테스트 데이터) · 대표님이 '올려' 하기 전에는 main 에 올리지 않기"
     }
   ]
 }
