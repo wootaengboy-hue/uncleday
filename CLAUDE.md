@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe197** (다음은 universe198)
+- 마지막 번호: **universe198** (다음은 universe199)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **549**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **550**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -488,6 +488,7 @@
 357. **업체 상세 주소 칸 복사** (12/31 대표님 요청 · 업체 상세 '한눈에 보기' 주소 칸 누르면 자동 복사 · `shop.js` `style.css` `i18n.js` `shop.html` `index.html` `booking.html` `history.html` `?v=20261231t`(shop.js · i18n.js 는 r) · 주소 칸 전체가 `role=button` `tabindex=0` `aria-label`('주소 복사: 보이는 주소') · Enter · Space 동작 · 오른쪽에 `#C45100` 작은 복사 아이콘 · 긴 주소는 줄바꿈(`.fact > div` min-width 0) · 복사 내용은 `localAddr`: 주소 데이터가 언어별 칸(`address.vi` · `en` · `ko`)이라 베트남어 → 영어 → 한국어 순 첫 유효값 · 한국어 설명 괄호 '(호치민 안칸)'은 뺌 · 안내는 `#addrToast`(`role=status` `aria-live=polite` · 2초 · 여러 번 눌러도 하나 · 하단 상담 바와 작은 상담 버튼 위 172px · `prefers-reduced-motion` 존중) · 문구 `addrCopy` `addrCopied` `addrCopyFail` 13개 언어(UI_FIXED) · 복사는 `navigator.clipboard.writeText` → 실패 · 미지원이면 임시 입력칸 `execCommand('copy')` → 그래도 안 되면 '길게 눌러 복사' 안내 · 주소가 비면 칸 숨김 그대로 · 지도 · 택시 · 연락처 변화 없음 · /s/ 한국어 페이지는 shop.js 를 불러 같은 기능 · /en/s/ 등 번역 정적 페이지에는 '한눈에 보기' 칸이 없어 적용 안 함(ml_strings 새 문구 불필요) · 시험(실제 업체 데이터 · 크롬): 390 · 320 · 360 · 1440 × ko · ru · de · th · hi · vi · en 96개 통과(클립보드 = 현지어 주소 · 안내 문구 · 상담 버튼 위 · 화면 안 · Enter · Space · 안내 하나 · 2초 뒤 사라짐 · 넘침 없음) · 못 본 환경: 아이폰 사파리 · 카카오톡 · 인스타 안 브라우저 실기(앱 안 브라우저는 execCommand 대체 경로가 있음))
 358. **종 알림 '완료' 구분** `universe196` (12/31 대표님 요청 · `admin-work.js` `admin.html` `?v=20261231k` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 알림 표에 `done_at` `done_src` 칸 · 완료된 알림은 종 목록 · 숫자에서 빠지고 맨 아래 '완료된 알림 보기'(최근 7일)에만 · 읽음(`read_at`)과 완료는 별개 · 할 일이 완료되면 그 할 일의 알림이 자동 완료(트리거 `notif_task_done` · '완료했어요' 종류는 제외 · 다시 열면 자동 완료만 풀림) · 알림 줄 [✓ 완료] · 머리글 [모두 읽음] [모두 완료] · 삭제 없음 · 업체 영업 알림 제외(`NOTI_HIDE_TYPES` · `settings.notify_hidden_types`)와 카톡 문의 손님 채팅 안내 제외(`chat_post_booking`)는 universe194 에서 이미 반영 · 남은 빈틈: 2시간 전 알림은 이미 있는 대화방에만 넣어서 194 이전에 만든 카톡 손님의 빈 방에는 들어갈 수 있음 · universe196 실행 전에는 칸이 없어 예전처럼 동작 · 시험: SQL(PGlite) 5개 · 화면 함수 4개 통과 · 390 · 1440 실제 화면은 못 봄 · universe196 실행은 대표님 확인 필요 · 12/31 추가(`admin-lsettle.js ?v=20261231o`): 정산 요약의 월은 정산서 월과 따로 처음에 이번 달(예전엔 정산서 월=지난달을 따라가 이번 달 가상 건이 안 보였음) · 계약한 업체의 계약 전 방문(`preStart`)은 '수수료 입금 대기(예상)'에서 빼고 미입점·가상 탭에만 보여요(입금 확인을 눌러 실제 정산으로 넘어가는 것 방지) · 정산서에서 입금 완료로 기록된 계약 전 방문 줄에 '가상 처리 대상' 태그
 359. **카톡 손님에게 사이트 채팅 안내 막기 · 정산 가상 · 메뉴 고르기** `universe197` (12/31 대표님 요청 · `admin.js ?v=20261231zw` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): ① 예약 상세 후기 · 손님 안내의 '채팅에 보내고 복사'가 카톡 · 전화 예약에도 사이트 채팅에 글을 남기던 것 → `kakaoOnly()`(source<>web + 손님이 채팅에 글 안 씀)이면 채팅에 안 남기고 복사 + 카톡 열기(버튼 '💌 복사하고 카톡 열기') ② 2시간 전 알림이 이미 있는 빈 채팅방에 들어가던 것 → universe197(`send_due_reminders` 의 방 찾는 줄 뒤에 한 줄 · 카톡 + 손님 글 없음이면 no_chat) · 시험 6개 통과 · 정산서: 계약 전 방문은 가상(입금 대기 · 건별 정산에서 빠짐 · 정산 요약은 이번 달로 시작) · 예약 상세: 처리 담당 옆 '예약 때 입력한 메뉴' · 업체 줄에 '사이트 메뉴에서 고르기'(이름이 같고 시간 · 가격이 다른 메뉴도 선택됨) · universe197 실행은 대표님 확인 필요
+360. **카톡 · 전화 예약을 '업체 확인 먼저'로 접수** `universe198` (12/31 대표님 요청 · `admin.js ?v=20261231zx` `admin-resv.js ?v=20261231y`): 예약관련고객 [예약 확정] 창에 '처리 방법' 선택 — 기본 '업체 확인 끝 — 예약 확정' · '🏪 먼저 업체에 확인하기 (접수)' · 접수를 고르면 `crm_confirm_new` 가 `p.status='requested'` 로 예약을 '접수(업체 확인 전)'로 만들고(이미 있던 접수 예약은 확정으로 안 올림 · 고객 기록 '업체 확인 요청 · 예약번호') 예약 상세가 열려 기존 '📨 업체에 확인 요청 보내기'(`shopMsg` · 업체가 수락 · 거절) 를 그대로 씀 · 문의기록 창(`admin-inq.js`)의 예약 확정은 아직 확정만 · 시험 PGlite(접수 · 확정 · 다시 접수 · 기본) 통과 · universe198 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

@@ -1174,7 +1174,7 @@ async function drawResv(el) {
         const o = r.data; let b = await q(sb.from("bookings").select("*").eq("id", o.id).single(), "예약 불러오기");
         if (row.items) b = await updBooking(o.id, { items: row.items, menu_name: row.menu_name, menu_min: row.menu_min, unit_price: row.unit_price, people: row.people, list_price: row.list_price }, "메뉴별 인원");   // 👥 사람마다 다른 메뉴
         const i = BOOKINGS.findIndex(z => z.id === b.id); if (i >= 0) BOOKINGS[i] = b; else BOOKINGS.unshift(b);
-        await loadCrm(); toast(o.created ? `${o.code} 예약을 확정했어요` : `이미 있는 예약 ${o.code} 에 이어 붙였어요 (새로 만들지 않았어요)`);
+        await loadCrm(); toast(o.created ? (row.status === "requested" ? `${o.code} 접수했어요 · 예약 상세의 [업체에 확인 요청 보내기]를 눌러 주세요` : `${o.code} 예약을 확정했어요`) : `이미 있는 예약 ${o.code} 에 이어 붙였어요 (새로 만들지 않았어요)`);
         drawCounts(); again(); return b;
       } });
   });
