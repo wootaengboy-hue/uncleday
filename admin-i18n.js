@@ -135,6 +135,8 @@ async function i18nRunJob(job) {
 async function i18nPreflight(holder) {
   const col = await sb.from("i18n_tr").select("item_hash").limit(1);
   if (col.error) throw new Error("먼저 Supabase SQL 편집기에서 universe203.sql 을 실행해 주세요 (번역 이어서 하기용 칸이 없어요)");
+  const mg = await sb.rpc("i18n_tr_merge", { p_key: "_probe", p_lang: "zz", p_tr: {}, p_ih: {}, p_hash: null, p_model: null });   // 잘못된 언어라 저장은 안 되고, 함수가 있으면 '형식 오류'로 답해요
+  if (mg.error && /function|42883|PGRST202/i.test((mg.error.message || "") + (mg.error.code || ""))) throw new Error("먼저 Supabase SQL 편집기에서 universe203.sql 을 실행해 주세요 (저장 함수가 없어요)");
   const t = await sb.rpc("ai_lock_take", { p_name: "i18n", p_holder: holder, p_ttl: 180 });
   if (t.error) throw new Error(/function|42883|PGRST202/i.test((t.error.message || "") + (t.error.code || "")) ? "먼저 Supabase SQL 편집기에서 universe203.sql 을 실행해 주세요" : ("실행 표시를 잡지 못했어요: " + t.error.message));
   if (t.data !== true) throw new Error("다른 창에서 번역이 돌아가는 중이에요 · 끝난 뒤(또는 3분 뒤) 다시 눌러 주세요");
@@ -163,7 +165,7 @@ async function i18nRun() {
         if (e.code === "cap") { capHit = true; A.stop = true; q.unshift(j); break; }
         fails++; A.log.unshift(`✖ ${j.lang} · ${j.key}: ${e.message}`);
         if (aiStopCode(e.code)) { A.halt = e.message; A.stop = true; }
-        else if (e.code === "other" && ++sameFail >= 3) { A.halt = "같은 오류가 세 번 나서 멈췄어요 · " + e.message; A.stop = true; }
+        else if ((!e.code || e.code === "other") && ++sameFail >= 3) { A.halt = "같은 오류가 세 번 나서 멈췄어요 · " + e.message; A.stop = true; }
       }
       A.done++; i18nDraw();
     }

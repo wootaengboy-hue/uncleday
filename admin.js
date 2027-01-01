@@ -271,7 +271,12 @@ document.addEventListener("click", e => { const c = e.target.closest && e.target
 const statSum = (m, kind, shop, day) => (STATS[m] || []).filter(r => r.kind === kind && (shop === undefined || r.shop_id === shop) && (!day || r.day === day)).reduce((t, r) => t + r.n, 0);
 // AI 함수(i18n-tr · chat-tr · shop-extract · blog-ai)의 실패 답을 쉬운 한국어 오류로: { ok:false, code, message_ko } · code = api_limit | api_key | rate | busy | other
 // 아직 예전 함수가 올라가 있으면 { error } 만 와요 → 그대로 쓰되 code 는 비어 있어요
-function aiErr(j, status, fb) { const e = new Error((j && (j.message_ko || j.error)) || fb || ("실패 " + status)); e.code = (j && j.code) || ""; return e; }
+function aiErr(j, status, fb) {
+  const e = new Error((j && (j.message_ko || j.error)) || fb || ("실패 " + status)); e.code = (j && j.code) || "";
+  // 아직 옛 함수가 올라가 있으면 code 가 없어요 → 옛 오류 글로 한도 · 키 오류만 알아봐서 멈출 수 있게 (화면에는 옛 글 그대로)
+  if (!e.code && !(j && j.message_ko)) { if (/credit balance|usage limit|spend(ing)? limit|billing/i.test(e.message)) e.code = "api_limit"; else if (/invalid x-api-key|authentication_error|permission_error/i.test(e.message)) e.code = "api_key"; }
+  return e;
+}
 // 🚨 위쪽 안내: 24시간 안에 AI 한도 · 키 오류가 있었고 그 뒤로 성공한 호출이 없으면 보여요 (ai_fail · universe203 — 표가 없으면 아무것도 안 해요)
 let aiBanOff = false;
 async function aiBanner() {
