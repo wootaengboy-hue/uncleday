@@ -646,15 +646,15 @@ function custMsg(b) {
   const d = b.visit_date ? (l === "ko" ? dayKo(b.visit_date) : b.visit_date.split("-").reverse().join("/")) : "-";
   const T = {
     ko: { ok: "예약이 확정됐어요 ✅", req: "예약 요청을 받았어요. 업체에 확인하고 다시 연락드릴게요.", no: "요청하신 시간은 업체 사정으로 예약이 어려워요 🙏 다른 시간이나 비슷한 업체를 안내해 드릴게요.",
-      code: "예약번호", shop: "업체", at: "일시", menu: "메뉴", ppl: n => n + "명", vo: "예약확인증", tail: "도착하면 예약확인증을 업체에 보여 주고 📍 체크인을 눌러 주세요. 결제는 업체에서 직접 하시면 돼요.",
+      code: "예약번호", shop: "업체", at: "일시", menu: "메뉴", later: "현장 상담 후 정해요", ppl: n => n + "명", vo: "예약확인증", tail: "도착하면 예약확인증을 업체에 보여 주고 📍 체크인을 눌러 주세요. 결제는 업체에서 직접 하시면 돼요.",
       res: "요청하신 시간은 업체 사정으로 어려워요 🙏 아래 시간 중 괜찮은 시간이 있을까요?", resTail: "예약확인증 링크에서 원하는 시간을 누르시거나, 이 채팅으로 답해 주세요. 다른 시간이 좋으면 편하게 말씀해 주세요.", was: "요청하신 시간",
       say: "방문하셔서 직원에게 예약자명 '엉클데이'라고 말씀해 주시면 됩니다.", chg: "예약 변경이 확정됐어요 ✅", chgLine: "변경된 시간으로 확정됐어요.", chgAt: "변경된 일시" },
     en: { ok: "Your booking is confirmed ✅", req: "We received your request and are checking with the shop.", no: "Sorry, the shop can't take that time 🙏 We'll suggest another time or a similar shop.",
-      code: "Booking no.", shop: "Shop", at: "Date", menu: "Service", ppl: n => n + (n > 1 ? " guests" : " guest"), vo: "Voucher", tail: "When you arrive, show the voucher and tap 📍 Check in. You pay the shop directly.",
+      code: "Booking no.", shop: "Shop", at: "Date", menu: "Service", later: "To be decided at the shop", ppl: n => n + (n > 1 ? " guests" : " guest"), vo: "Voucher", tail: "When you arrive, show the voucher and tap 📍 Check in. You pay the shop directly.",
       res: "Sorry, the shop can't take the time you asked for 🙏 Would one of these times work?", resTail: "Tap the time you want on your voucher link, or reply here. If another time suits you better, just let us know.", was: "Your requested time",
       say: "When you arrive, please tell the staff the booking name is “엉클데이”.", chg: "Your booking change is confirmed ✅", chgLine: "Your booking is now confirmed with the new details below.", chgAt: "New date" },
     vi: { ok: "Lịch hẹn đã được xác nhận ✅", req: "Chúng tôi đã nhận yêu cầu và đang kiểm tra với cơ sở.", no: "Xin lỗi, cơ sở không nhận được khung giờ này 🙏 Chúng tôi sẽ đề xuất giờ khác.",
-      code: "Mã đặt lịch", shop: "Cơ sở", at: "Thời gian", menu: "Dịch vụ", ppl: n => n + " người", vo: "Phiếu đặt lịch", tail: "Khi đến, đưa phiếu cho cơ sở và bấm 📍 Check-in. Thanh toán trực tiếp tại cơ sở.",
+      code: "Mã đặt lịch", shop: "Cơ sở", at: "Thời gian", menu: "Dịch vụ", later: "Quyết định khi đến cơ sở", ppl: n => n + " người", vo: "Phiếu đặt lịch", tail: "Khi đến, đưa phiếu cho cơ sở và bấm 📍 Check-in. Thanh toán trực tiếp tại cơ sở.",
       res: "Xin lỗi, cơ sở không nhận được giờ bạn chọn 🙏 Bạn có thể đến vào một trong các giờ sau không?", resTail: "Bấm chọn giờ trong phiếu đặt lịch hoặc trả lời tại đây. Nếu muốn giờ khác, cứ nhắn cho chúng tôi.", was: "Giờ bạn đã chọn",
       say: "Khi đến, vui lòng nói với nhân viên tên đặt lịch là “엉클데이”.", chg: "Lịch hẹn mới đã được xác nhận ✅", chgLine: "Lịch của bạn đã được xác nhận theo thông tin mới dưới đây.", chgAt: "Thời gian mới" }
   }[l];
@@ -676,7 +676,7 @@ ${T.resTail}`;
 ${T.code}: ${b.code}
 ${T.shop}: ${sn}${ad ? `\n📍 ${ad}` : ""}${/^https:\/\//i.test(LC.map || "") ? `\n🗺 ${LC.map}` : ""}
 ${changed ? T.chgAt : T.at}: ${d} ${b.visit_time || ""}
-${T.menu}: ${BKI.multi(b) ? "\n" + BKI.rows(b).map(x => `• ${BKI.nm(x.name, s, l, x.names)} · ${T.ppl(x.qty)}`).join("\n") : `${b.menu_name ? BKI.nm(b.menu_name, s, l) : "-"} · ${T.ppl(b.people)}`}
+${T.menu}: ${BKI.multi(b) ? "\n" + BKI.rows(b).map(x => `• ${BKI.nm(x.name, s, l, x.names)} · ${T.ppl(x.qty)}`).join("\n") : `${b.menu_name ? BKI.nm(b.menu_name, s, l) : T.later} · ${T.ppl(b.people)}`}
 ${T.vo}: ${link}
 ${b.status === "confirmed" ? T.say + "\n" : ""}${b.status === "confirmed" ? T.tail : ""}`.trim();
 }
@@ -728,6 +728,7 @@ async function openBooking(id) {
           <div class="cb-ct"><span class="cb-ctx">${b.contact ? (typeof ctHtml === "function" && ctHtml(b.contact)) || `📞 ${esc(b.contact)}` : "📞 연락처 없음"}${b.marketing_ok ? " · ✅ 안내 동의" : ""}</span><label class="gl-inl" title="안내 언어 · 손님 안내 문구와 예약확인증 언어">🌐 <select id="glSel" aria-label="안내 언어">${Object.entries(LANG_KO).map(([k, v]) => `<option value="${k}" ${k === (b.lang || "ko") ? "selected" : ""}>${v}</option>`).join("")}</select></label>${b.customer_id && typeof openCustomer === "function" ? `<button type="button" class="btn sm cb-card" id="toCust">👤 손님 카드 보기</button>` : ""}</div>
           ${b.coupon_code ? `<div class="warn" style="margin:6px 0">🎟 손님이 쿠폰 코드 <b>${esc(b.coupon_code)}</b>를 적었어요 → 고객 탭 쿠폰 목록에서 확인하고 <b>사용 처리</b>해 주세요</div>` : ""}
           <div class="gl-row" id="glRow"><span class="hint" id="glNote" aria-live="polite"></span><button type="button" class="btn sm" id="glUse" hidden></button></div>
+          <div class="warn" id="custWarn" role="status" hidden style="margin:0">⚠️ 메뉴가 비어 있어요 · 안내 글에 '현장 상담 후 정해요'로 나가요. 메뉴를 먼저 채우면 더 정확해요.</div>
           <pre class="msg-prev" id="custMsg"></pre>
           <div class="cb-btns">
             <button class="btn main" id="copyCust">📋 안내 메시지 복사 (보낸 걸로 기록)</button>
@@ -808,6 +809,7 @@ async function openBooking(id) {
     $("stBtns").querySelectorAll("[data-st]").forEach(x => x.onclick = () => setStatus(x.dataset.st));
     $("shopMsg").textContent = shopMsg(b, msgLang);
     $("custMsg").textContent = custMsg(b);
+    $("custWarn").hidden = !!(b.menu_name || (typeof BKI !== "undefined" && BKI.multi(b)));
     if ($("viewVo")) $("viewVo").href = bkUrl(b);
     if ($("glSel")) { $("glSel").value = b.lang || "ko"; $("glNote").textContent = GUIDE_LANGS.includes(b.lang || "ko") ? "" : "영어로 안내됨 (이 언어 문구는 아직 없어요)"; }
     $("toldRow").hidden = !(typeof needTell === "function" && needTell(b));
