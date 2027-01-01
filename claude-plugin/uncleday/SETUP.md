@@ -28,6 +28,7 @@
 1. Supabase → Authentication → OAuth Server → OAuth Apps → **새 앱 만들기**.
 2. 이름: `Claude (엉클데이)` 처럼 알아보기 쉽게.
 3. **Redirect URI**: `https://claude.ai/api/mcp/auth_callback` 를 그대로 (끝 슬래시 · 대소문자까지 정확히. 와일드카드는 안 돼요).
+   - (선택) **Logo** 칸에 누구나 열 수 있는 `https://` 그림 주소를 넣어야 승인 화면 이름 옆에 로고가 떠요 (예: `https://www.uncleday.com/images/favicon-180.png`). 비우면 이름만 보여요.
 4. 종류: **Confidential**(비밀값 있는 앱).
 5. 만들면 **Client ID** 와 **Client Secret** 이 나와요. Secret 은 이 화면에서만 보일 수 있으니 바로 복사해 두세요. (저에게 보내지 마세요.)
 

@@ -3019,6 +3019,12 @@
       "title": "승인 화면에 앱 로고 표시",
       "status": "done",
       "memo": "1/1 대표님 요청 · `oauth/consent.html`: 요청한 앱(`getAuthorizationDetails` 의 `client.logo_uri`)의 로고가 있으면 이름 옆에 28px 로 작게 표시 (https 주소만 · 안 불러와지면 숨김 · 없으면 이름만) · 휴대폰 390px 에서 카드가 화면보다 19px 넓던 것 `box-sizing:border-box` 로 고침 · 시험(가짜 로고 · 테스트 데이터) 9개 통과 · MCP 초기 응답 `icons` 는 조사만(코드 변경 없음)"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "MCP 서버 아이콘 적용",
+      "status": "done",
+      "memo": "1/1 대표님 요청 · MCP 서버 아이콘: `supabase/functions/mcp/icons.ts`(새 파일 · `images/favicon-180.png` 를 64 · 128px 정사각형으로 줄이기만 한 PNG 2장을 data: 주소로 · 각 약 10KB) + `index.ts` 의 McpServer 에 `title` · `websiteUrl` · `icons` (서버 아이콘만 · 도구별 없음) · SDK 2.6.0 로 `initialize` 응답 serverInfo 에 icons 가 실리는 것 확인 · `SETUP.md` 에 승인 화면 로고는 Supabase OAuth 앱 Logo 칸의 공개 주소가 필요하다는 한 줄 · 배포(`supabase functions deploy mcp --no-verify-jwt`)는 대표님 확인 후 · Claude 커넥터 목록에 실제로 보일지는 미확인"
     }
   ]
 }

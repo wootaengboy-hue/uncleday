@@ -9,6 +9,7 @@ import { pipeline } from 'npm:@supabase/middleware@1'
 import { withOAuthProtectedResource, withSupabase } from 'npm:@supabase/server@1'
 import { z } from 'npm:zod@^4.3.6'
 import { scrub, scrubText } from './scrub.ts'
+import { SERVER_ICONS } from './icons.ts'
 
 // 모든 도구의 출력은 여기를 거쳐요 — 글 속 연락처 모양(전화 · 이메일 · 메신저 링크 · @아이디 · '카톡 ID' 뒤 값)을 [연락처 가림] 으로 바꿔요 (scrub.ts)
 // 새 도구도 반드시 text() 로 돌려줘요 (text 를 안 거치는 출력은 만들지 않기)
@@ -32,7 +33,7 @@ Deno.serve(
       const isStaffRole = role === 'full' || role === 'field'   // 직원(field)은 준비(prepare_*)만 → 제안 상자
 
       const handler = createMcpHandler(() => {
-        const server = new McpServer({ name: 'uncleday', version: '0.1.0' })
+        const server = new McpServer({ name: 'uncleday', version: '0.1.0', title: '엉클데이 (Uncle Day)', websiteUrl: 'https://www.uncleday.com', icons: SERVER_ICONS })
         const ro = { readOnlyHint: true }
 
         server.registerTool('whoami', { description: '지금 로그인한 계정의 권한을 보여 줘요', inputSchema: z.object({}), annotations: ro },
