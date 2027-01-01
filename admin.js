@@ -676,7 +676,7 @@ ${T.resTail}`;
 ${T.code}: ${b.code}
 ${T.shop}: ${sn}${ad ? `\n📍 ${ad}` : ""}${/^https:\/\//i.test(LC.map || "") ? `\n🗺 ${LC.map}` : ""}
 ${changed ? T.chgAt : T.at}: ${d} ${b.visit_time || ""}
-${T.menu}: ${BKI.multi(b) ? "\n" + BKI.rows(b).map(x => `• ${BKI.nm(x.name, s, l, x.names)} · ${T.ppl(x.qty)}`).join("\n") : `${BKI.nm(b.menu_name, s, l)} · ${T.ppl(b.people)}`}
+${T.menu}: ${BKI.multi(b) ? "\n" + BKI.rows(b).map(x => `• ${BKI.nm(x.name, s, l, x.names)} · ${T.ppl(x.qty)}`).join("\n") : `${b.menu_name ? BKI.nm(b.menu_name, s, l) : "-"} · ${T.ppl(b.people)}`}
 ${T.vo}: ${link}
 ${b.status === "confirmed" ? T.say + "\n" : ""}${b.status === "confirmed" ? T.tail : ""}`.trim();
 }
