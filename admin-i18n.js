@@ -41,7 +41,8 @@ async function i18nSources() {
   return { ui, site, shops };
 }
 async function i18nLoad() {
-  const r = await sb.from("i18n_tr").select("key,lang,src_hash,updated_at");
+  // 업체가 100곳을 넘으면 표가 1,000줄을 넘어요 → 한 번에 읽으면 뒤쪽 번역이 '없음'으로 보여 같은 번역을 또 보내요 (1/2 비용 급증 원인) — 끝까지 나눠 받아요
+  const r = await fetchAll(() => sb.from("i18n_tr").select("key,lang,src_hash,updated_at").order("key").order("lang"));
   if (r.error) { I18N_ADM.err = /i18n_tr|42P01|PGRST20/.test((r.error.message || "") + (r.error.code || "")) ? "setup" : r.error.message; I18N_ADM.rows = []; }
   else { I18N_ADM.err = ""; I18N_ADM.rows = r.data || []; }
   if (!I18N_ADM.src) { try { I18N_ADM.src = await i18nSources(); } catch (e) { I18N_ADM.err = I18N_ADM.err || ("원문을 읽지 못했어요: " + e.message); } }
