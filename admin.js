@@ -725,9 +725,9 @@ async function openBooking(id) {
           <div class="hint">업체는 링크에서 로그인 없이 <b>수락 / 불가 / 방문 완료(+금액)</b>만 눌러요. 누르면 시간과 함께 아래 기록에 남아요.</div>
         </div>
         <div class="box cust-box" id="custBox"><h3>🙋 손님에게 안내</h3>
-          <div class="cb-ct"><span class="cb-ctx">${b.contact ? (typeof ctHtml === "function" && ctHtml(b.contact)) || `📞 ${esc(b.contact)}` : "📞 연락처 없음"} · 🌐 ${esc(LANG_KO[b.lang] || b.lang || "-")}${b.marketing_ok ? " · ✅ 안내 동의" : ""}</span>${b.customer_id && typeof openCustomer === "function" ? `<button type="button" class="btn sm cb-card" id="toCust">👤 손님 카드 보기</button>` : ""}</div>
+          <div class="cb-ct"><span class="cb-ctx">${b.contact ? (typeof ctHtml === "function" && ctHtml(b.contact)) || `📞 ${esc(b.contact)}` : "📞 연락처 없음"}${b.marketing_ok ? " · ✅ 안내 동의" : ""}</span><label class="gl-inl" title="안내 언어 · 손님 안내 문구와 예약확인증 언어">🌐 <select id="glSel" aria-label="안내 언어">${Object.entries(LANG_KO).map(([k, v]) => `<option value="${k}" ${k === (b.lang || "ko") ? "selected" : ""}>${v}</option>`).join("")}</select></label>${b.customer_id && typeof openCustomer === "function" ? `<button type="button" class="btn sm cb-card" id="toCust">👤 손님 카드 보기</button>` : ""}</div>
           ${b.coupon_code ? `<div class="warn" style="margin:6px 0">🎟 손님이 쿠폰 코드 <b>${esc(b.coupon_code)}</b>를 적었어요 → 고객 탭 쿠폰 목록에서 확인하고 <b>사용 처리</b>해 주세요</div>` : ""}
-          <div class="gl-row" id="glRow"><label class="f gl-f"><span>안내 언어</span><select id="glSel">${Object.entries(LANG_KO).map(([k, v]) => `<option value="${k}" ${k === (b.lang || "ko") ? "selected" : ""}>${v}</option>`).join("")}</select></label><span class="hint" id="glNote" aria-live="polite"></span><button type="button" class="btn sm" id="glUse" hidden></button></div>
+          <div class="gl-row" id="glRow"><span class="hint" id="glNote" aria-live="polite"></span><button type="button" class="btn sm" id="glUse" hidden></button></div>
           <pre class="msg-prev" id="custMsg"></pre>
           <div class="cb-btns">
             <button class="btn main" id="copyCust">📋 안내 메시지 복사 (보낸 걸로 기록)</button>
