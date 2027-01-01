@@ -2995,6 +2995,12 @@
       "title": "Claude 연결(MCP) 2차: 바로 저장 · 준비→확인→실행 · 스킬",
       "status": "done",
       "memo": "1/1 대표님 요청 · Claude 연결(MCP) 2차 `universe201`: 1단계 바로 저장 도구(add_inquiry · log_vendor_contact · record_vendor_reply · set/get_shop_contact_owner · add_note · list_open_cases) + 2단계 준비 → 확인 → 실행(confirm_booking · hold_booking · reflect · send_site_chat · update_shop · 토큰 1회 · 10분 · 계정 · 입력 해시 묶음) · 직원(field)은 prepare 만 → 제안 상자 · 감사 기록(이전 · 새 값) · 실행 분당 5 · 하루 100 · 업체 수정 되돌리기 `mcp_revert_shop` · 기존 crm_reflect · crm_confirm_new · resv_hold · chat_reply 재사용 · 스킬 + 플러그인 `claude-plugin/`(SKILL.md · GUIDE.md · SETUP.md · .mcp.json · marketplace.json · `_config.yml` 제외) · 시험(PGlite) 39개 통과 · 실제 Supabase · Claude 연결 시험은 못 함 · universe201 실행 · functions deploy 는 대표님"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "MCP 설정 안내를 수동 등록 방식으로",
+      "status": "done",
+      "memo": "1/1 대표님 요청 · `claude-plugin/uncleday/SETUP.md` 를 동적 등록을 끈 수동 등록 방식으로 정리 (OAuth Server 켜기 → JWT 키 → 함수 배포 → Supabase 에 Claude 앱 수동 등록(Redirect URI `https://claude.ai/api/mcp/auth_callback` · Confidential) → Claude 커넥터 '직접 만든 OAuth 클라이언트' → whoami → 스스로 승인 못 하는지 시험) + 오류 확인표 · 비밀값은 대표님이 직접 입력 · 코드 변경 없음"
     }
   ]
 }

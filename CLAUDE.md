@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **558**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **559**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -497,6 +497,7 @@
 366. **'손님에게 안내' 카드 버튼 높이 · 한 줄** (1/1 대표님 요청 · `admin.html` CSS · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 연락처 · 🌐 언어 · [손님 카드 보기] 한 줄(36px · 줄바꿈 없음) · [안내 메시지 복사] 44px 15px · [링크만 복사] · [예약확인증 보기] 40px 14px · 위아래 패딩 0 · 360px 에서는 연락처 글이 …로 줄어요
 367. **버튼 높이 기준 · 메뉴 빈 안내 문구** (1/1 대표님 요청 · `admin.js ?v=20261231zzc` `admin.html` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 기준 = 휴대폰 44px · PC(901px~) 관리자 창 버튼 · 입력칸 40px · 366번 카드는 주 버튼 40 · 보조 36 · 글자 14 · 예약 정보 칸 PC 40 · 예약 확정 안내 문구에서 메뉴가 비면 '메뉴: 현장 상담 후 정해요 · N명'(ko · en · vi) + 메시지 위 '⚠️ 메뉴가 비어 있어요' 경고 · 메뉴가 비는 경로: 예약관련 손님 [예약 확정]에서 메뉴 직접 입력을 비운 경우 · 카톡 문의 반영 · 업체 없는 예약 (코드 기준 추정)
 368. **Claude 연결(MCP) 2차** `universe201` (1/1 대표님 요청 · `supabase/functions/mcp/index.ts` `admin-inq.js ?v=20261231f` `admin.html` `oauth/consent.html` `claude-plugin/**` `_config.yml` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 도구 15개 + prepare/execute 5쌍 · **2단계는 DB 함수가 강제**: `mcp_prepare`(요약 + 토큰 · 직원은 제안 상자) → `mcp_execute`(관리자만 · 토큰 해시 · 계정 · 작업 · 입력 해시 일치 · 10분 · 1회 · 재사용은 '이미 실행됨') → `mcp_dispatch`(기존 `crm_reflect` · `crm_confirm_new` · `resv_hold` · `chat_reply` 재사용 · 업체 수정은 desc · menu · hours · tags · notice · recommend 만 · 시간 약속 문구 · 문신 · 적립률 검사) · 새 표 `mcp_tokens` `vendor_contacts` `shop_contact_owner` · `inquiries.mcp_key`(중복 막음) · `mcp_audit` 에 이전 · 새 값 · `mcp_revert_shop(감사번호)`(사람만) · 실행 분당 5 · 하루 100 · 연락처는 서버 안에서만 전달(응답 · 감사 기록에 없음) · 업체 채팅 검색용 표시 이름은 `shop_private.contract.chat_names`(zalo · whatsapp · kakao · 없으면 빈 값 · 화면에서 입력하는 칸은 아직 없음 → SQL 로 넣기) · 스킬 `claude-plugin/uncleday/skills/uncleday-inquiry` · 사용 가이드 `GUIDE.md` · 설정 안내 `SETUP.md` · 플러그인 `claude plugin marketplace add wootaengboy-hue/uncleday` · 허용 화면은 관리자 · 직원 모두 · 시험(PGlite) 39개 · ⚠ Supabase OAuth 토큰에 client_id 가 실제로 들어 있는지 · 동적 등록 위험은 연결 뒤 확인 · universe201 실행 · `supabase functions deploy mcp --no-verify-jwt` 는 대표님
+369. **MCP 설정 안내: 수동 등록 방식** (1/1 대표님 요청 · `claude-plugin/uncleday/SETUP.md` · 코드 변경 없음): 동적 등록은 켜지 않고 Supabase OAuth Apps 에 Claude 앱을 직접 등록 · Redirect URI `https://claude.ai/api/mcp/auth_callback`(정확히 · 와일드카드 불가) · Confidential · Claude 커넥터 고급 설정 '직접 만든 OAuth 클라이언트'에 Client ID · Secret 직접 입력 · 오류 확인표(redirect URI 불일치 · invalid_client 등) 포함 · 공식 문서 기준이고 실제 연결 시험은 아직 안 함
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
