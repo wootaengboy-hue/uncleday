@@ -375,7 +375,7 @@ table.t tfoot td{font-weight:800;background:#fafbfc}
 .seg button.on{background:var(--main);color:#fff}
 .kanban{display:grid;gap:10px;align-items:stretch;overflow-x:auto;padding-bottom:6px}
 .kanban.tasks{grid-template-columns:repeat(3,minmax(250px,1fr))}
-.kanban.leads{grid-template-columns:repeat(7,minmax(220px,1fr))}
+.kanban.leads{grid-template-columns:repeat(6,minmax(220px,1fr))}
 .kcol{background:#f3eee2;border-radius:14px;padding:10px;display:grid;gap:8px;min-height:120px;align-content:start;border:2px solid transparent}
 .kcol.over{border-color:var(--main);background:#e9f2ec}
 .khead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
@@ -433,6 +433,11 @@ table.t tfoot td{font-weight:800;background:#fafbfc}
 .kanban.leads .kempty{display:grid;place-items:center;min-height:56px;color:#94a3b8}
 .kanban.leads .kcard{border-radius:14px;padding:12px 13px;gap:8px;border-left:0;box-shadow:0 1px 3px #1e293b14,0 0 0 1px #1e293b08;transition:box-shadow .15s,transform .15s}
 .kanban.leads .kcard:hover{box-shadow:0 6px 16px #1e293b1f,0 0 0 1px #1e293b0d;transform:translateY(-1px)}
+.ltest{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#475569;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}
+.kanban.leads .kcard.test{opacity:.62;filter:grayscale(1);background:#f1f5f9}.tg-test{font-size:13px}
+.kanban.leads .km.note{color:#334155;font-weight:600}.kanban.leads .km.vc{color:#475569;font-size:12.5px}
+.kmvsel{display:none;width:100%;min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:14px}
+@media (max-width:900px){.kmvsel{display:block}.kanban.leads .kmove{display:none}}
 .kanban.leads .kcard.late{box-shadow:0 1px 3px #1e293b14,0 0 0 1.5px #f0b4ac}
 .kanban.leads .kcard .kt{font-size:14.5px;font-weight:800;line-height:1.3;color:#0f172a}
 .kanban.leads .ktags{display:flex;flex-wrap:wrap;gap:5px}
@@ -763,7 +768,7 @@ body:has(.overlay){overflow:hidden}
 .mention{color:#1d4f91;background:#e8f1ff;border-radius:4px;padding:0 3px;font-weight:700}
 .cmt-new{display:flex;gap:8px;align-items:flex-start}
 .cmt-new textarea{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;resize:none;background:#fff}
-@media (max-width:760px){.kanban.tasks{grid-template-columns:repeat(3,82vw)}.kanban.leads{grid-template-columns:repeat(7,78vw)}}
+@media (max-width:760px){.kanban.tasks{grid-template-columns:repeat(3,82vw)}.kanban.leads{grid-template-columns:repeat(6,78vw)}}
 /* 🌌 유니버스 */
 .uni-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
 .uni-seg{display:flex;gap:6px;flex-wrap:wrap}.uni-seg.sm{margin:12px 0 8px}
@@ -1482,7 +1487,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-shops.js?v=20270101a"></script>
 <script src="admin-editor.js?v=20261216a"></script>
 <script src="admin-shopsel.js?v=20261225a"></script>
-<script src="admin-work.js?v=20261231k"></script>
+<script src="admin-work.js?v=20270102b"></script>
 <script src="admin-sales.js?v=20261231d"></script>
 <script src="admin-crm.js?v=20270102a"></script>
 <script src="admin-inq.js?v=20270102a"></script>

@@ -1,8 +1,15 @@
 /* 엉클데이 관리자 — 업무: 할 일 보드, 업체 영업 진행 */
 let TASKS = [], LEADS = [], ADMINS = [], CMT_N = {}, NOTES = null;
 const TASK_COLS = [["todo", "할 일"], ["doing", "진행 중"], ["done", "완료"]];
-const LEAD_COLS = [["found", "예약 확정", "예약이 확정된 업체"], ["contacted", "첫 컨택", "처음 연락함"], ["meeting", "서비스 설명", "소개·시뮬레이션 안내"],
-  ["positive", "긍정", "관심 있다고 답함"], ["negotiating", "계약 진행", "수수료·계약 조율"], ["live", "입점", "사이트에 공개됨"], ["hold", "보류·거절", "나중에 다시"]];
+// 6칸 ↔ DB 단계 (universe205): 화면 칸이 여러 단계를 묶어요 · 기존 카드는 단계를 그대로 두고 칸만 묶여 보여요
+const LEAD_COLS = [["found", "후보군", "확정 1건 · 자동 등록", ["found"]], ["target", "컨택 대상", "확정 2건 이상", ["target"]], ["contacted", "연락함", "업체에 연락함", ["contacted"]],
+  ["negotiating", "답변·협의 중", "답변 받음 · 조건 조율", ["meeting", "positive", "negotiating"]], ["signed", "계약", "계약 서명 · 입점", ["signed", "live"]], ["hold", "보류·거절", "나중에 다시", ["hold"]]];
+let VC_LAST = {}, OWN = {};   // shop_id → 마지막 업체 연락 기록 시각 · 엉클데이 연락 담당 (연락처는 받지 않아요)
+let leadShowTest = (() => { try { return localStorage.getItem("ud_lead_test") === "1"; } catch (e) { return false; } })() && !(typeof IS_FIELD === "function" && IS_FIELD());
+const vnDay = ts => ts ? new Date(new Date(ts).getTime() + 7 * 36e5).toISOString().slice(0, 10) : "";
+const leadCol = l => (CT_ST[l.shop_id] && CT_ST[l.shop_id].s === "signed") ? "signed" : (LEAD_COLS.find(c => c[3].includes(l.stage)) || LEAD_COLS[0])[0];
+// 보드에서 숨기는 카드: 테스트 업체(스위치를 켜면 보임) · 확정 0건이고 사람이 안 만진 자동 카드
+const leadHidden = l => (l.is_test && !leadShowTest) || (l.auto && l.stage === "found" && (l.stage_src || "") !== "manual" && !(+l.bk_count) && !l.next_action);
 let CT_ST = {};     // shop_id → 전자서명 계약 상태 (관리자만 · 테스트 제외 · 가장 앞선 단계)
 window.salesCt = id => CT_ST[id] || null;
 function ctChip(shop) {
@@ -30,6 +37,12 @@ async function loadWork() {
     const lg = await fetchAll(() => sb.from("lead_logs").select("lead_id,at,kind").in("kind", ["call", "msg", "visit", "memo"]).order("at", { ascending: false }).order("id"));
     LAST_CT = {}; (lg.error ? [] : lg.data).forEach(x => { if (!LAST_CT[x.lead_id]) LAST_CT[x.lead_id] = x.at; });
   } catch (e) { LAST_CT = {}; }
+  try {   // 마지막 업체 연락일 · 연락 담당 (연락처는 읽지 않아요)
+    const vc = await fetchAll(() => sb.from("vendor_contacts").select("shop_id,at").order("at", { ascending: false }).order("id"));
+    VC_LAST = {}; (vc.error ? [] : vc.data).forEach(x => { if (!VC_LAST[x.shop_id]) VC_LAST[x.shop_id] = x.at; });
+    const ow = await sb.from("shop_contact_owner").select("shop_id,owner_name");
+    OWN = {}; (ow.error ? [] : ow.data).forEach(x => { OWN[x.shop_id] = x.owner_name; });
+  } catch (e) { VC_LAST = {}; OWN = {}; }
   CT_ST = {};
   if (!(typeof IS_FIELD === "function" && IS_FIELD())) {   // 계약서 표는 관리자만 읽어요 (현장 영업은 요청도 안 보냄)
     try {
@@ -119,18 +132,19 @@ function drawWork() {
   $(sales ? "tab-sales" : "tab-work").innerHTML = `
     <div class="work-top">
       ${sales ? `<h2 class="sec" style="margin:0">🤝 업체 영업</h2>` : `<div class="seg"><button data-v="tasks" class="${workView === "tasks" ? "on" : ""}">✅ 할 일 보드</button><button data-v="notes">📓 노트</button></div>`}
-      ${sales ? salesWho() : ""}<select id="wWho" ${sales ? "hidden" : ""}><option value="all">담당자 전체</option><option value="me" ${workWho === "me" ? "selected" : ""}>내 것 (담당+참조)</option><option value="ref" ${workWho === "ref" ? "selected" : ""}>나를 참조한 것</option><option value="none" ${workWho === "none" ? "selected" : ""}>미지정</option>${ADMINS.filter(a => a.email !== ME.email).map(a => `<option value="${esc(a.email)}" ${workWho === a.email ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select>
+      ${sales ? salesWho() + (typeof IS_FIELD === "function" && IS_FIELD() ? "" : `<label class="ltest"><input type="checkbox" id="lTestSw" ${leadShowTest ? "checked" : ""}> 🧪 테스트 업체 보기</label>`) : ""}<select id="wWho" ${sales ? "hidden" : ""}><option value="all">담당자 전체</option><option value="me" ${workWho === "me" ? "selected" : ""}>내 것 (담당+참조)</option><option value="ref" ${workWho === "ref" ? "selected" : ""}>나를 참조한 것</option><option value="none" ${workWho === "none" ? "selected" : ""}>미지정</option>${ADMINS.filter(a => a.email !== ME.email).map(a => `<option value="${esc(a.email)}" ${workWho === a.email ? "selected" : ""}>${esc(who(a.email))}</option>`).join("")}</select>
       <span class="grow"></span>
       ${workView === "leads" ? `<button class="btn main" id="leadNew">＋ 영업 업체 추가</button>` : `<button class="btn main" id="taskNew">＋ 할 일</button>`}
     </div>
     ${(ADMINS.find(a => a.email === ME.email) || {}).name ? "" : `<div class="nick-nudge">👋 <b>닉네임</b>을 정하면 팀원들이 이메일 대신 이름으로 보고, <b>@이름</b>으로 부를 수 있어요. <button class="btn sm main" id="nickGo">⚙️ 계정에서 정하기</button></div>`}
     <div class="kanban ${workView}" id="kb"></div>
-    <p class="hint" style="margin:10px 0 40px">${workView === "tasks" ? "카드는 <b>작성한 순서</b>로 놓여요. 끌어서 <b>위아래 순서</b>를 바꾸거나 다른 칸에 놓을 수 있고, <b>이동 ▸</b>으로 바로 옮길 수도 있어요 (옮긴 칸의 맨 아래로). 완료는 최근 30일만 보여요." : "업체 카드를 끌거나 <b>이동 ▸</b>을 눌러 단계를 옮겨요. 단계·담당자가 바뀌면 누가 언제 바꿨는지 자동으로 기록돼요. 다음 연락일이 지나면 빨갛게 표시돼요."}</p>`;
+    <p class="hint" style="margin:10px 0 40px">${workView === "tasks" ? "카드는 <b>작성한 순서</b>로 놓여요. 끌어서 <b>위아래 순서</b>를 바꾸거나 다른 칸에 놓을 수 있고, <b>이동 ▸</b>으로 바로 옮길 수도 있어요 (옮긴 칸의 맨 아래로). 완료는 최근 30일만 보여요." : "업체 카드를 끌거나 <b>이동 ▸</b>(휴대폰은 <b>칸 옮기기</b>)으로 옮기고 메모 한 줄을 남겨요. 확정 예약이 1건이면 <b>후보군</b>에 자동으로 올라오고, 2건 이상이면 <b>컨택 대상</b>으로 한 번 옮겨져요 (사람이 옮긴 카드는 그대로 두고, 취소로 건수가 줄어도 카드는 그대로예요). 계약서가 서명된 업체는 <b>계약</b> 칸에만 보여요. 다음 연락일이 지나면 빨갛게 표시돼요."}</p>`;
   $("tab-work").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { workView = b.dataset.v; drawWork(); });
   if ($("nickGo")) $("nickGo").onclick = () => showTab("acc");
   $("wWho").onchange = e => { workWho = e.target.value; drawWork(); };
   const setLw = v => { leadWho = v; try { localStorage.setItem("ud_lead_who", v); } catch (e) {} drawWork(); };
   if ($("lwSeg")) $("lwSeg").querySelectorAll("[data-lw]").forEach(b => b.onclick = () => setLw(b.dataset.lw));
+  if ($("lTestSw")) $("lTestSw").onchange = e => { leadShowTest = e.target.checked; try { localStorage.setItem("ud_lead_test", leadShowTest ? "1" : ""); } catch (err) {} drawWork(); };
   if ($("lwSel")) $("lwSel").onchange = e => { if (e.target.value) setLw(e.target.value); };
   if ($("taskNew")) $("taskNew").onclick = () => editTask(null, { assignee: ME.email });
   if ($("leadNew")) $("leadNew").onclick = () => newLead();
@@ -315,19 +329,22 @@ function drawLeads() {
   const notIn = shops.filter(s => !shopIdsInLeads.has(s.id));
   $("kb").innerHTML = (LEADS.length ? "" : `<div class="notice info" style="grid-column:1/-1;margin:0"><span class="grow">영업 보드가 비어 있어요. 이미 사이트에 등록된 업체 ${notIn.length}곳을 계약 상태에 맞춰 불러올까요? (수수료율이 있고 입점 확인된 곳 → 입점 완료, 나머지 → 후보 발굴)</span><button class="btn main sm" id="leadSeed">불러오기</button></div>`) +
     LEAD_COLS.map(([k, n, sub]) => {
-      const list = LEADS.filter(l => (l.stage === k || (k === "negotiating" && l.stage === "signed")) && leadOk(l)).sort((a, b) => ordKey(a) - ordKey(b));
-      return `<div class="kcol" data-col="${k}"><div class="khead"><b>${n}</b><span class="kn">${list.length}</span><small>${sub}</small></div>
+      const list = LEADS.filter(l => leadCol(l) === k && leadOk(l) && !leadHidden(l)).sort((a, b) => ordKey(a) - ordKey(b));
+      return `<div class="kcol" data-col="${k}"><div class="khead"><b>${n}</b><span class="kn">${list.filter(l => !l.is_test).length}</span><small>${sub}</small></div>
         <div class="kcards">${list.map(l => {
-          const late = !["live", "hold"].includes(l.stage) && l.next_date && l.next_date < t;
+          const late = !["live", "hold", "signed"].includes(l.stage) && leadCol(l) !== "signed" && l.next_date && l.next_date < t;
           const open = TASKS.filter(x => x.lead_id === l.id && x.status !== "done").length;
           const wn = who(l.assignee), hue = [...String(l.assignee || "?")].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
           const srcTx = l.assignee && l.assignee_src && l.assignee_src !== "manual" ? { inquiry: "문의 기록", history: "예약 이력", booking: "첫 예약 처리" }[l.assignee_src] || "자동" : "";
           const lc = LAST_CT[l.id] ? dayKo(new Date(new Date(LAST_CT[l.id]).getTime() + 7 * 36e5).toISOString().slice(0, 10)) : "";
-          return `<div class="kcard lead ${late ? "late" : ""}" draggable="true" data-id="${l.id}" data-k="${ordKey(l)}">
-            <div class="kt">${esc(l.name)}</div>
+          return `<div class="kcard lead ${late ? "late" : ""} ${l.is_test ? "test" : ""}" draggable="true" data-id="${l.id}" data-k="${ordKey(l)}">
+            <div class="kt">${l.is_test ? `<span class="tg-test" title="테스트 업체 · 건수에 안 세요">🧪</span> ` : ""}${esc(l.name)}</div>
             <div class="ktags">${cityName(l.city) && cityName(l.city) !== "-" ? `<span class="tg tg-c">${esc(cityName(l.city))}</span>` : ""}${l.cat && catName(l.cat) !== "-" ? `<span class="tg tg-k">${esc(catName(l.cat))}</span>` : ""}${l.shop_id ? ctChip(l.shop_id) : ""}${l.rate ? `<span class="tg tg-r">💯 ${+l.rate}%</span>` : ""}${l.shop_id ? `<span class="tg">🏪 등록됨</span>` : ""}${l.auto ? `<span class="tg" title="미입점 업체의 예약이 확정돼 자동으로 등록됐어요">자동 등록</span>` : ""}${srcTx ? `<span class="tg" title="가장 먼저 기록을 남긴 직원으로 자동 지정됐어요 (바꿀 수 있어요)">${srcTx}</span>` : ""}${open ? `<span class="tg">✅ ${open}</span>` : ""}${CMT_N[l.id] ? `<span class="tg">💬 ${CMT_N[l.id]}</span>` : ""}</div>
-            ${l.bk_count ? `<div class="kbk" title="엉클데이를 거쳐 확정된 예약 (확정 · 방문 완료 · 정산 · 테스트 제외)">📅 예약 ${+l.bk_count}건 · ${+l.bk_people || 0}명${l.last_bk ? " · 마지막 " + dayKo(l.last_bk) : ""}</div>` : ""}
+            ${l.shop_id || l.bk_count ? `<div class="kbk" title="엉클데이를 거쳐 확정된 예약 (확정 · 방문 완료 · 정산 · 취소 · 테스트 제외)">📅 확정 ${+l.bk_count || 0}건${+l.bk_people ? ` · ${+l.bk_people}명` : ""}${l.last_confirm ? " · 마지막 확정 " + dayKo(vnDay(l.last_confirm)) : ""}</div>` : ""}
+            ${l.shop_id ? `<div class="km vc" title="업체에 문의 · 답변을 남긴 기록 (연락처는 여기 없어요)">📨 업체 연락 ${VC_LAST[l.shop_id] ? dayKo(vnDay(VC_LAST[l.shop_id])) : "기록 없음"}${OWN[l.shop_id] ? ` · 담당 ${esc(OWN[l.shop_id])}` : ""}</div>` : ""}
+            ${l.board_note ? `<div class="km note">📝 ${esc(l.board_note)}</div>` : ""}
             ${l.next_action || l.next_date ? `<div class="km next">➡ ${esc(l.next_action || "다음 연락")} ${l.next_date ? `<b class="${late ? "lt" : ""}">${dayKo(l.next_date)}</b>` : ""}</div>` : ""}
+            <select class="kmvsel" aria-label="칸 옮기기" data-mv="${l.id}"><option value="">칸 옮기기…</option>${LEAD_COLS.filter(c => c[0] !== leadCol(l)).map(c => `<option value="${c[0]}">→ ${c[1]}</option>`).join("")}</select>
             <div class="kfoot"><span class="kav" style="--h:${hue}" aria-hidden="true">${esc(String(wn).trim().charAt(0) || "?")}</span><span class="kwho">${esc(wn)}</span><span class="grow"></span>${lc ? `<span class="kdate" title="마지막으로 연락 기록을 남긴 날">📞 ${lc}</span>` : ""}</div></div>`;
         }).join("") || `<div class="kempty">-</div>`}</div></div>`;
     }).join("");
@@ -338,13 +355,34 @@ function drawLeads() {
       stage: isOk(s) && rateOf(s.id) ? "live" : "found", assignee: ME.email }));
     try { await q(sb.from("leads").insert(rows), "불러오기"); await loadWork(); drawWork(); toast(`${rows.length}곳을 불러왔어요`); } catch (e) { $("leadSeed").disabled = false; }
   };
-  bindKanban("lead", async (id, col, pos) => {
-    const l = leadById(id); if (!l) return;
-    const patch = { pos }, moved = l.stage !== col; if (moved) patch.stage = col;
-    const r = await movePatch("leads", id, patch); if (!r) return;
-    LEADS[LEADS.indexOf(l)] = r; drawLeads(); drawCounts();
-    if (moved && col === "signed" && !r.shop_id) toast("계약 완료! 업체 카드를 열어 '사이트에 업체 등록'을 눌러 주세요.", 4500);
-  }, id => openLead(id));
+  bindKanban("lead", (id, col, pos) => leadMove(id, col, pos), id => openLead(id));
+  $("kb").querySelectorAll(".kmvsel").forEach(sel => {
+    sel.onclick = e => e.stopPropagation();
+    sel.onchange = () => { const v = sel.value; sel.value = ""; if (v) leadMove(sel.dataset.mv, v, null); };
+  });
+}
+// 카드를 다른 칸으로: 같은 칸이면 순서만 · 칸이 바뀌면 메모 한 줄을 물어본 뒤 옮겨요 (칸이 여러 단계를 묶으면 지금 단계가 그 칸 안이면 그대로 둬요)
+async function leadMove(id, col, pos) {
+  const l = leadById(id); if (!l) return;
+  const def = LEAD_COLS.find(c => c[0] === col); if (!def) return;
+  if (leadCol(l) === col) { if (pos == null) return; const r = await movePatch("leads", id, { pos }); if (!r) return; LEADS[LEADS.indexOf(l)] = r; drawLeads(); return; }
+  const d = document.createElement("div"); d.className = "overlay center";
+  d.innerHTML = `<div class="modal" style="width:min(460px,calc(100% - 32px))"><h2>🤝 ${esc(l.name)}</h2>
+    <p style="margin:6px 0 10px">‘${esc(def[1])}’ 칸으로 옮겨요.</p>
+    <label class="f"><span>메모 한 줄 <small class="hint">(선택 · 카드에 보여요 · 120자까지)</small></span><input id="mvNote" maxlength="120" value="${esc(l.board_note || "")}" placeholder="예: 잘로로 첫 연락 보냄"></label>
+    <div class="btns"><button class="btn" data-no>닫기</button><button class="btn main" data-yes>옮기기</button></div></div>`;
+  document.body.appendChild(d); const inp = d.querySelector("#mvNote"); inp.focus();
+  const go = async () => {
+    const yes = d.querySelector("[data-yes]"); yes.disabled = true;
+    const patch = { stage: def[3].includes(l.stage) ? l.stage : col, board_note: inp.value.trim() || null }; if (pos != null) patch.pos = pos;
+    const r = await movePatch("leads", id, patch);
+    if (!r) { yes.disabled = false; return; }
+    d.remove(); LEADS[LEADS.indexOf(l)] = r; drawLeads(); drawCounts();
+    if (leadCol(r) !== col) toast("계약서가 서명된 업체는 '계약' 칸에만 보여요", 4000);
+    else if (col === "signed" && !r.shop_id) toast("계약 완료! 업체 카드를 열어 '사이트에 업체 등록'을 눌러 주세요.", 4500);
+  };
+  d.querySelector("[data-no]").onclick = () => d.remove(); d.querySelector("[data-yes]").onclick = go;
+  inp.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) go(); else if (e.key === "Escape") d.remove(); };
 }
 function newLead() {
   const d = document.createElement("div"); d.className = "overlay center";
@@ -370,7 +408,7 @@ function newLead() {
 async function openLead(id) {
   let l = leadById(id); if (!l) return;
   const LOGN = { created: "영업 시작", stage: "단계 변경", assignee: "담당자 변경", shop: "사이트 업체와 연결" };
-  const stName = k => k === "signed" ? "계약 진행" : (LEAD_COLS.find(c => c[0] === k) || [k, k])[1];
+  const stName = k => (LEAD_COLS.find(c => c[3].includes(k)) || [k, k])[1];
   $("layer").innerHTML = `<div class="overlay" id="ov"><div class="panel" role="dialog" aria-label="영업 업체">
     <div class="panel-head"><h2>🤝 ${esc(l.name)}</h2><span class="st requested" id="lSt"></span><button class="btn" id="pCancel">닫기</button></div>
     <div class="panel-body">
@@ -409,12 +447,19 @@ async function openLead(id) {
     try { const r = await q(sb.from("leads").update(patch).eq("id", l.id).select().single()); LEADS[LEADS.indexOf(l)] = r; l = r; toast(msg); drawHead(); loadLog(); } catch (e) {}
   };
   function drawHead() {
-    $("lSt").textContent = stName(l.stage);
+    $("lSt").textContent = (LEAD_COLS.find(c => c[0] === leadCol(l)) || [0, stName(l.stage)])[1] + (l.is_test ? " · 🧪 테스트" : "");
     if (window.salesMount) { try { window.salesMount($("lSales"), l); } catch (e) { console.error(e); } }
-    $("lStages").innerHTML = LEAD_COLS.map(([k, n]) => `<button class="btn st-btn ${l.stage === k ? "cur" : ""}" data-s="${k}">${n}</button>`).join("");
-    $("lStages").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { if (b.dataset.s !== l.stage) save({ stage: b.dataset.s }, `${stName(b.dataset.s)}(으)로 옮겼어요`); });
+    $("lStages").innerHTML = LEAD_COLS.map(([k, n]) => `<button class="btn st-btn ${leadCol(l) === k ? "cur" : ""}" data-s="${k}">${n}</button>`).join("");
+    $("lStages").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { { const def = LEAD_COLS.find(c => c[0] === b.dataset.s); if (leadCol(l) !== b.dataset.s) save({ stage: def[3].includes(l.stage) ? l.stage : b.dataset.s }, `${def[1]}(으)로 옮겼어요`); } });
     const sh = l.shop_id && shopById(l.shop_id);
-    $("lShopBox").innerHTML = sh ? `<button class="btn sm" id="lShopOpen">🏪 ${esc(sh.name.ko)} 업체 정보</button>` : `<button class="btn sm main" id="lShopNew">🏪 사이트에 업체 등록</button> <select id="lShopLink" data-ss style="padding:7px;border:1px solid var(--line);border-radius:9px;max-width:180px"><option value="">기존 업체와 연결…</option>${shops.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)}</option>`).join("")}</select>`;
+    $("lShopBox").innerHTML = sh ? `<button class="btn sm" id="lShopOpen">🏪 ${esc(sh.name.ko)} 업체 정보</button>${typeof IS_FIELD === "function" && IS_FIELD() ? "" : ` <button class="btn sm" id="lTestBtn" title="테스트 업체는 보드에서 숨기고 확정 건수에 안 세요 (카드는 지우지 않아요)">🧪 ${l.is_test ? "테스트 업체 해제" : "테스트 업체로 표시"}</button>`}` : `<button class="btn sm main" id="lShopNew">🏪 사이트에 업체 등록</button> <select id="lShopLink" data-ss style="padding:7px;border:1px solid var(--line);border-radius:9px;max-width:180px"><option value="">기존 업체와 연결…</option>${shops.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)}</option>`).join("")}</select>`;
+    if ($("lTestBtn")) $("lTestBtn").onclick = async () => {
+      const r = await sb.from("shop_private").upsert({ shop_id: l.shop_id, is_test: !l.is_test }, { onConflict: "shop_id" });
+      if (r.error) { dbErr(r.error, "저장"); return; }
+      const g = await sb.from("leads").select("*").eq("id", l.id).single();
+      if (!g.error) { LEADS[LEADS.indexOf(l)] = g.data; l = g.data; }
+      toast(l.is_test ? "테스트 업체로 표시했어요 · 보드에서 숨겨져요" : "테스트 업체 표시를 풀었어요"); drawHead();
+    };
     if ($("lShopOpen")) $("lShopOpen").onclick = () => { $("layer").innerHTML = ""; showTab("shops"); openEditor(sh.id); };
     if ($("lShopLink")) $("lShopLink").onchange = e => { if (e.target.value) save({ shop_id: e.target.value }, "사이트 업체와 연결했어요"); };
     if ($("lShopNew")) $("lShopNew").onclick = () => {
@@ -422,7 +467,7 @@ async function openLead(id) {
       $("layer").innerHTML = "";
       openEditor(null, pre, { rate: l.rate, contract: { person: l.person || "", phone: l.contact || "" }, onSaved: async s => {
         const cur = leadById(lid);
-        const r = await sb.from("leads").update({ shop_id: s.id, stage: cur && ["found", "contacted", "meeting", "positive", "negotiating"].includes(cur.stage) ? "negotiating" : cur.stage }).eq("id", lid).select().single();
+        const r = await sb.from("leads").update({ shop_id: s.id, stage: cur && ["found", "target", "contacted", "meeting", "positive", "negotiating"].includes(cur.stage) ? "negotiating" : cur.stage }).eq("id", lid).select().single();
         if (!r.error) LEADS[LEADS.indexOf(cur)] = r.data;
         toast("업체를 등록하고 영업 카드와 연결했어요 ✅ (사이트에는 '보이기'를 켜야 나와요)", 5000);
       } });
