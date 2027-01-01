@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe199** (다음은 universe200)
+- 마지막 번호: **universe200** (다음은 universe201)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **554**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **555**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -493,6 +493,7 @@
 362. **사이트 예약 폼 '연락받을 앱' 1가지 필수** `universe199` (12/31 대표님 요청 · `shop.js` `i18n.js` `style.css` `admin-crm.js` `?v=20261231s~w` · 칸 추가 없음): 예약 폼의 연락처 칸이 '앱 고르기 + 아이디/번호' 로 바뀜 (카카오톡 · 왓츠앱 · 라인 · 위챗 · 텔레그램 · 잘로 · 페이스북 메신저 · `CT_APPS` 한 곳) · 안 고르거나 비면 제출 막고 빨간 테두리 + 안내(13개 언어 `errApp*` · `aria-live`) · 입력 확인: 전화 앱은 + 와 숫자 7~15자리(공백 · 하이픈 자동 정리) · 텔레그램은 @ 자동 · 5자 이상 · 메신저는 https 링크 · 나머지는 공백만 금지 · 저장은 `bookings.contact` 에 `앱이름: 값`(예 `WhatsApp: +8210…` · `Telegram: @abcde`) 그대로 · 예전 예약은 그대로 · 관리자 화면은 앱 이름과 함께 보임(연락처 분리 `ctSplit` 는 https 주소를 '/' 로 쪼개지 않게 고침) · 같은 손님 묶기 `contact_key` 는 universe199 가 앞의 앱 이름을 떼고 계산(왓츠앱 · 잘로 번호는 전화번호 손님과 같은 사람 · 아이디는 대소문자 · @ 무시) · **universe199 실행 없이 올려도 예약은 접수되지만, 묶기 · 예약확인증 조회(예약번호 + 전화번호)가 앱 이름 때문에 안 맞을 수 있어 SQL 먼저 실행** · 로그인한 손님의 이메일 자동 채움은 없앰 · 예약 완료 화면 '선택한 앱으로 연락드려요'(시간 약속 문구 없음) · 자동 발송 없음 · 손님 연락처는 업체 · 슬랙 · 예약확인증에 안 나감(기존 그대로) · 예약 상세: 업체에 알리기 버튼 36px · 안내 언어를 손님 카드 보기 옆으로(`admin.js ?v=20261231zy`) · universe199 실행은 대표님 확인 필요 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기
 363. **Claude 연결(MCP) 1단계** (1/1 대표님 요청 · `supabase/functions/mcp/index.ts` `oauth/consent.html` `robots.txt` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 읽기 + 문구 초안만 · 도구 `whoami` `list_inquiries` `list_chat_notes` `search_shops` `shop_channels`(어느 수단이 있는지 true/false 만) `draft_vendor_inquiry` `draft_guest_message` · 로그인한 사용자 토큰으로만 동작(서비스 키 없음 · RLS 그대로) · `my_role()` 이 full 이 아니면 모든 도구가 거절 · 연락처 원본 · 보내기 · 저장 · 수정 도구 없음 · 테스트 기록 제외 · **켜는 법(대표님)**: ① Supabase → Authentication → OAuth Server 켜기 + Dynamic registration 켜기 · Authorization URL path `/oauth/consent` · Site URL `https://www.uncleday.com` ② JWT 서명 키가 비대칭(ES256/RS256)인지 확인 ③ `supabase functions deploy mcp --no-verify-jwt` ④ Claude 설정 → 커넥터 → 사용자 지정 추가 → 주소 `https://<프로젝트>.supabase.co/functions/v1/mcp` ⑤ 허용 화면에서 관리자로 로그인해 있어야 해요 · ⚠ 이 PC 에서는 실제 배포 · 연결 시험을 못 했어요(문서 기준 작성) · 2단계(문의 → 예약관련고객 반영 승인 대기열 · 담당자 · `shop_asks`)는 대표님 확인 뒤
 364. **예약 상세 '예약 정보' 칸 정리** (1/1 대표님 요청 · `admin.js` `admin.html` `?v=20261231zzb` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 라벨 한 줄 + 안내 글은 칸 아래 작은 회색 글 · 1줄 처리 담당 · 업체 · 인원(`.bk-info` · 휴대폰 2칸 + 전체 폭) · 2줄 예약 때 입력한 메뉴 · 3줄 사이트 메뉴에서 고르기(`.bk-info1`) · 입력 · 선택칸 44px · 16px · 같은 테두리 · 둥글기 · 요소 id 는 그대로라 메뉴 고르기 · 인원 · 정산 잠금 동작 변화 없음 · 1~3번(모달 정렬 · 주소 복사 · 연락받을 앱)은 이미 반영돼 있었음
+365. **Claude 연결(MCP) 2단계: 제안 승인 대기열** `universe200` (1/1 대표님 요청 · `supabase/functions/mcp/index.ts` `admin-inq.js` `admin-crm.js` `admin.html` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): Claude 도구 `propose_reflect`(문의 · 상담 기록을 문의중 · 예약 · 취소 · 방문 완료로 반영하자는 제안만 남김) · 고객 > 문의 기록 위쪽 '🤖 Claude 제안 N건' 상자에서 사람이 [승인]/[거절] · 승인하면 기존 `crm_reflect` 실행 · `mcp_proposal_decide` 는 Claude 연결 토큰(JWT 의 client_id)이면 거절(⚠ Supabase OAuth 토큰에 client_id 가 실제로 들어 있는지는 연결 뒤 확인 필요) · 표 `mcp_proposals` `mcp_audit`(관리자만 읽음 · 직접 쓰기 금지) · 같은 제안은 대기 중 하나만 · 보내기 · 수정 도구 없음 · 직원 권한 분리(staff 역할)는 안 함 · universe200 실행은 대표님 확인 필요
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

@@ -1,6 +1,7 @@
 // 엉클데이 MCP 서버 (1단계: 읽기 + 문구 초안만)
 // - 로그인한 관리자(full)의 토큰으로만 동작해요 (서비스 키 없음 · RLS 그대로)
-// - 업체 · 손님 연락처 원본은 돌려주지 않아요 · 보내기 · 저장 · 수정 도구 없음
+// - 업체 · 손님 연락처 원본은 돌려주지 않아요 · 보내기 · 수정 도구 없음
+// - 쓰기는 propose_reflect 하나뿐 · 제안만 남기고 사람이 승인해야 반영돼요 (universe200)
 // - 배포: supabase functions deploy mcp --no-verify-jwt  (함수가 토큰을 직접 확인해요)
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 import { createMcpHandler, McpServer } from 'npm:@modelcontextprotocol/server@^2.0.0'
@@ -84,6 +85,22 @@ Deno.serve(
           const c = data?.contract ?? {}
           const keys = ['zalo', 'whatsapp', 'kakao', 'line', 'wechat', 'email', 'phone']
           return text({ shop_id, has: Object.fromEntries(keys.map((k) => [k, !!String(c[k] ?? '').trim()])) })
+        })
+
+        // 제안 — 고객 기록에 '반영해 달라'는 요청만 남겨요. 실제 반영은 사람이 관리자 화면에서 승인해야 해요
+        server.registerTool('propose_reflect', {
+          description: '문의(또는 채팅 상담 기록)를 고객 기록에 반영하자는 제안을 남겨요. 바로 반영되지 않고 관리자가 화면에서 승인해야 해요',
+          inputSchema: z.object({
+            status: z.enum(['inquiry', 'booked', 'cancelled', 'visited']).describe('inquiry 문의중 · booked 예약 · cancelled 취소 · visited 방문 완료'),
+            inquiry_id: z.string().uuid().optional(), thread_id: z.string().uuid().optional(),
+            note: z.string().max(500).optional(),
+          }),
+        }, async ({ status, inquiry_id, thread_id, note }: Db) => {
+          if (!isFull) return deny()
+          if (!inquiry_id && !thread_id) return text('inquiry_id 나 thread_id 가 필요해요.')
+          const { data, error } = await supabase.rpc('mcp_propose_reflect', { p_status: status, p_inquiry: inquiry_id ?? null, p_thread: thread_id ?? null, p_note: note ?? null })
+          if (error) throw new Error(error.message)
+          return text(data?.duplicate ? '같은 제안이 이미 대기 중이에요.' : '제안을 남겼어요. 관리자 화면 > 고객 > 문의 기록 위쪽에서 승인해 주세요.')
         })
 
         // 문구 초안 — 저장도 발송도 안 해요 (손님 연락처 · 이름 없음)

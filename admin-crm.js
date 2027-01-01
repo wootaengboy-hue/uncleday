@@ -101,7 +101,7 @@ function crmViewBind(el) { el.querySelectorAll("[data-crmv]").forEach(b => b.onc
 function crmRefresh() { if (TAB === "crm") drawCrm(); else if (TAB === "bk") drawBookings(); }
 async function drawCrm() {
   const el = $("tab-crm");
-  if (crmView === "inq" && typeof drawInq === "function") { if (CRM_READY === null) await loadCrm(); await drawInq(el); el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el); return; }
+  if (crmView === "inq" && typeof drawInq === "function") { if (CRM_READY === null) await loadCrm(); await drawInq(el); if (typeof mcpBox === "function") await mcpBox(el).catch(() => {}); el.insertAdjacentHTML("afterbegin", crmViewBar()); crmViewBind(el); return; }
   if (CRM_READY === null) { el.innerHTML = `<p class="hint" style="padding:20px">불러오는 중…</p>`; await loadCrm(); }
   if (!CRM_READY) {
     el.innerHTML = `<div class="box" style="margin-top:16px"><h3>👥 고객 관리 준비가 필요해요</h3><p class="hint">사장님이 Supabase SQL Editor에서 <a href="https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/crm.sql" target="_blank">crm.sql</a>을 한 번 실행해 주세요. 실행하면 지금까지의 예약이 손님별로 자동으로 묶여요.</p></div>`;

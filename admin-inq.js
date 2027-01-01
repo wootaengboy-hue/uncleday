@@ -585,3 +585,28 @@ function inqBookDone(b, created, o) {
   ov.querySelector("[data-open]").onclick = () => { ov.remove(); openBooking(b.id); };
   ov.querySelector("[data-no]").onclick = () => ov.remove();
 }
+
+/* ── Claude 제안 승인 상자 (universe200) — 문의 기록 위쪽 · 사람이 [승인]해야 고객 기록에 반영돼요 ── */
+async function mcpBox(el) {
+  if (typeof IS_FIELD === "function" && IS_FIELD()) return;
+  const r = await sb.rpc("mcp_proposals_open");
+  if (r.error || !r.data || !r.data.length) return;   // 함수가 없거나 대기 제안이 없으면 안 보여요
+  const ST = { inquiry: "문의중", booked: "예약", cancelled: "예약 취소", visited: "방문 완료" };
+  const box = document.createElement("div"); box.className = "box mcp-box"; box.style.marginTop = "12px";
+  box.innerHTML = `<h3>🤖 Claude 제안 ${r.data.length}건 <small class="hint">승인해야 고객 기록에 반영돼요</small></h3>` + r.data.map(p => `
+    <div class="mcp-row" data-id="${esc(p.id)}"><div class="mcp-t"><b>${esc(ST[p.status_to] || p.status_to)}</b>으로 반영 제안${p.note ? ` · ${esc(p.note)}` : ""}
+      <div class="hint">${esc(p.inq_body || p.chat_note || "(내용 없음)")}</div></div>
+      <div class="mcp-b"><button class="btn sm" data-no>거절</button><button class="btn sm pri" data-ok>승인</button></div></div>`).join("");
+  el.insertAdjacentElement("afterbegin", box);
+  box.querySelectorAll(".mcp-row").forEach(row => {
+    const go = async ok => {
+      row.querySelectorAll("button").forEach(b => b.disabled = true);
+      const d = await sb.rpc("mcp_proposal_decide", { p_id: row.dataset.id, p_approve: ok });
+      if (d.error) { row.querySelectorAll("button").forEach(b => b.disabled = false); return dbErr(d.error, "제안 처리"); }
+      toast(ok ? "승인해서 고객 기록에 반영했어요" : "거절했어요"); row.remove();
+      if (!box.querySelector(".mcp-row")) box.remove();
+      if (ok) { if (typeof loadCrm === "function") await loadCrm(); if (typeof INQ !== "undefined") INQ.rows = null; }
+    };
+    row.querySelector("[data-ok]").onclick = () => go(true); row.querySelector("[data-no]").onclick = () => go(false);
+  });
+}
