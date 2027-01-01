@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-25T13:39:36",
+"fetched": "2027-01-01T14:26:45",
 "license": "© OpenStreetMap contributors, ODbL 1.0",
 "cities": {
 "danang": [
@@ -832,6 +832,33 @@
 }
 },
 {
+"id": "n14530864304",
+"lat": 16.064159,
+"lon": 108.222387,
+"tags": {
+"name": "Bliss Spa & Shampoo",
+"shop": "beauty",
+"beauty": "spa",
+"addr:housenumber": "95",
+"addr:street": "Đường Yên Bái",
+"addr:city": "Đà Nẵng",
+"opening_hours": "Mo-Su 08:00-23:00"
+}
+},
+{
+"id": "n14530864305",
+"lat": 16.065127,
+"lon": 108.222314,
+"tags": {
+"name": "Bliss Spa Đà Nẵng",
+"shop": "massage",
+"addr:housenumber": "122",
+"addr:street": "Đường Yên Bái",
+"addr:city": "Đà Nẵng",
+"opening_hours": "Mo-Su 08:00-23:00"
+}
+},
+{
 "id": "n4550144589",
 "lat": 16.070621,
 "lon": 108.236012,
@@ -1134,6 +1161,20 @@
 "shop": "massage",
 "addr:street": "Nguyễn Thiện Thuật",
 "opening_hours": "Mo-Su 10:00-23:00"
+}
+},
+{
+"id": "n14521413804",
+"lat": 12.239229,
+"lon": 109.193552,
+"tags": {
+"name": "Mina Spa",
+"name:vi": "Mina Spa Massage",
+"shop": "massage",
+"addr:housenumber": "61",
+"addr:street": "Nguyễn Thiện Thuật",
+"addr:city": "Nha Trang",
+"opening_hours": "Mo-Su 09:00-23:00"
 }
 },
 {
@@ -2809,6 +2850,36 @@
 "addr:street": "Đường B",
 "addr:city": "Thành phố Hồ Chí Minh",
 "opening_hours": "Mo-Su 09:00-21:00"
+}
+},
+{
+"id": "n14536653732",
+"lat": 10.771762,
+"lon": 106.670496,
+"tags": {
+"name": "Phòng khám chuyên khoa PTTM Lê’s Aesthetic",
+"shop": "beauty",
+"beauty": "sửa_mũi;nâng_mũi;nâng_ngực;hut_mỡ;căng_da_mặt;tiêm_filler;botox;meso;cấy_mỡ",
+"addr:housenumber": "83",
+"addr:street": "Trần Thiện Chánh",
+"addr:subdistrict": "Hòa Hưng",
+"addr:district": "Quận 10",
+"addr:city": "Thành phố Hồ Chí Minh",
+"opening_hours": "mo-sat 08:30-17:30"
+}
+},
+{
+"id": "n14538750801",
+"lat": 10.74738,
+"lon": 106.618978,
+"tags": {
+"name": "Huệ Nail",
+"shop": "beauty",
+"beauty": "nails",
+"addr:housenumber": "41",
+"addr:street": "Đường số 4C",
+"addr:subdistrict": "Phường An Lạc",
+"addr:city": "Thành phố Hồ Chí Minh"
 }
 },
 {
