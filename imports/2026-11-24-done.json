@@ -2977,6 +2977,12 @@
       "title": "Claude 연결(MCP) 2단계: 제안 승인 대기열",
       "status": "done",
       "memo": "1/1 대표님 요청 · Claude 연결(MCP) 2단계 `universe200`: Claude 는 고객 기록 반영을 직접 못 하고 제안만(`propose_reflect` 도구 → `mcp_propose_reflect`) · 관리자 화면 고객 > 문의 기록 위 '🤖 Claude 제안' 상자에서 사람이 [승인] 해야 `crm_reflect` 실행(`mcp_proposal_decide` · Claude 연결 토큰은 client_id 가 있어 거절) · 표 `mcp_proposals` `mcp_audit`(직접 쓰기 금지 · 연락처 없음) · 같은 제안 중복 막음 · `admin-inq.js` `admin-crm.js` `admin.html` · 시험(PGlite): 제안 · 중복 · 잘못된 상태 · Claude 토큰 승인 차단 · 사람 승인 · 재승인 차단 통과 · 직원 권한 분리(staff 역할)는 RLS 전체에 영향이라 이번엔 안 함 · universe200 실행은 대표님 확인 필요"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "손님에게 안내 카드 버튼 높이 · 한 줄 정리",
+      "status": "done",
+      "memo": "1/1 대표님 요청 · 예약 상세 '손님에게 안내' 카드(`admin.html` CSS) · 연락처 · 언어 선택 · 손님 카드 보기가 한 줄(높이 36px · 줄바꿈 없음 · 연락처 글은 좁으면 …) · 안내 메시지 복사 44px/15px · 링크만 복사 · 예약확인증 보기 40px/14px · 위아래 여백 0 · 공통 `.btn` 스타일이 덮던 `#custBox` 규칙을 더 구체적으로 덮음 · 430 · 360 · 1440 측정 (테스트 데이터) · 대표님이 '올려' 하기 전에는 main 에 올리지 않기"
     }
   ]
 }
