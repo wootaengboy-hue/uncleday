@@ -32,7 +32,7 @@
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **572**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **573**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -511,6 +511,7 @@
 380. **문의 · 고객에 접속 국가 · 말한 국적 · 손님 언어** `universe206` (1/2 대표님 요청 · `supabase/functions/mcp/index.ts` `admin-chat.js` `admin-inq.js` `admin-crm.js` `?v=20270102c` · `claude-plugin/uncleday/GUIDE.md`): **IP 는 저장 · 표시 안 함(두 글자 국가 코드만)** · 서버에 저장되던 것: `chat_threads.lang`(손님 화면 언어) · `chat_threads.country`(관리자 지정만) · `inquiries.country` · `customers.lang` · 접속 국가 자체는 서버에 없고 관리자 화면 `chatGeo` 가 채팅 기록(`page`) 속 시간대 · 브라우저 언어 · 연락처 번호로 추정 → MCP 도 같은 기준으로 추정(`guessCc` · '추정' 표시) · 새 칸: `inquiries.nationality`(손님이 말한 국적) · `inquiries.lang` · `customers.country` · `customers.nationality` · `mcp_add_inquiry` 가 `country` `nationality` `lang` 받음 · 트리거 `crm_geo_sync`: 고객 기록이 문의 · 채팅에 연결될 때 고객의 **빈 칸만** 채움(사람이 넣은 값 유지) · MCP `list_inquiries` · `list_chat_notes` · `list_open_cases`(문의 건)에 `접속_국가` `손님이_말한_국적` `손님_언어`(없으면 '확인 필요' · 칸이 없으면 예전 읽기로 되돌아감) · `draft_guest_message`: 언어 순서 **고른 언어 > 말한 국적 > 접속 국가(VN 제외) > 기록 언어 > 영어** · 일본어 · 중국어 추가 · 초안 맨 위에 근거 한 줄 · `inquiry_id` · `thread_id` 로 기록에서 읽음 · 관리자 화면: 문의 기록 이름 옆 · 고객 이름 옆(`custTag`: 고객 탭 · 예약관리 · 채팅 머리글)에 작은 🌍 표시(`ccBadge`) · 손님 화면 변경 없음 · 시험(가짜 데이터): SQL(PGlite · 두 번 실행) · MCP 초안 7가지 · 390 · 360 · 1440 옆 넘침 없음 · universe206 실행 · `mcp` 배포는 대표님 확인 뒤
 381. **문구 A 예약금 질문 삭제** (1/2 대표님 요청 · `mcp/index.ts` `GUIDE.md` · DB 변경 없음 · `mcp` 배포는 '배포해' 뒤): 379번의 문구 A(소개 포함)에서 예약금 질문을 뺌 · 베트남어 '가격과 소요 시간'만 묻고 · 한국어 뜻은 '{업체명} 담당자님' + 줄 구성 최종본 · 문구 B 와 선택 기준은 그대로
 382. **업체 문의 초안을 영어로** (1/2 대표님 요청 · 379 · 381번의 베트남어 문구를 대체 · `mcp/index.ts` `GUIDE.md` · DB 변경 없음 · `mcp` 배포는 '배포해' 뒤): 문구 A(소개 포함) · B(짧게)를 영어로 · 한국어 뜻풀이 없음 · 예약금 질문 없음 · 업체가 '영어로 답해 달라'고 안내 · A/B 선택 기준 · 확인 필요 · 영업시간 밖 안내 · 예약 이름 Uncle Day · 자동 발송 없음은 그대로 · 업체가 베트남어로 답하면 `record_vendor_reply` 기록에 한국어 뜻 + 핵심 원문 한 구절(기록은 300자까지 · 대화 원문은 저장 안 함)
+383. **예약관리 '📍 방문 완료 업체 · 지역별' 보기** (1/2 대표님 요청 · `admin-resv.js` `regData` `drawRegion` · `admin.js` `drawBookings` · `admin.html` `.rg-*` · `?v=20270102d` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 위쪽 보기 단추 `[목록][월별 보기][📍 방문 완료 업체 · 지역별]`(`bkView = 'region'`) · 방문 완료 = 상태 방문(visited) · 정산(settled) · 취소 · 🧪 테스트 예약(`TEST_BK` 는 `BOOKINGS` 밖) · 테스트 업체(`PRIV[id].is_test`) 제외 · 도시 = `shops.city` → 다낭 · 하노이 · 나트랑 · 호치민 · 그 외(호이안 등 · 업체 미등록 예약) · 계약 = `lightOf(id)`(미계약 true · 계약 false · 모르면 '계약 확인 중') · 후기 수 = `RVS`(대기 · 거절 제외 · 최근 500개 기준) · 영업 카드 버튼은 `LEADS`(영업 탭을 한 번 열어 불러온 뒤)에 그 업체 카드가 있을 때만 · 카드 펼침은 손님 이름 · 방문일 · 메뉴 · 인원만 · 업체 연락처는 읽지 않음 · 현장 영업 계정은 예약관리 탭이 없음(`FIELD_TABS`) · 시험(가짜 데이터): 18개 통과 · 390 · 1440 옆 넘침 없음
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)

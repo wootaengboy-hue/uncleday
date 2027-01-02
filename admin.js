@@ -569,6 +569,7 @@ const ST_GROUPS = [["all", "전체", () => true], ["confirmed", "확정", b => b
 // 목록은 admin-resv.js 의 drawResv (확정 전 손님 + 모든 예약 한 표)
 function drawBookings() {
   if (typeof drawMonth === "function" && bkView === "month") return drawMonth($("tab-bk"));
+  if (typeof drawRegion === "function" && bkView === "region") return drawRegion($("tab-bk"));
   return drawResv($("tab-bk"));
 }
 const TOLD = new Set();   // 손님 안내 기록이 있는 예약 (이벤트에서)

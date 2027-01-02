@@ -384,7 +384,7 @@ function kpiHtml(clickable) {
 document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("#kpiTg"); if (g) { KPI_OPEN = !KPI_OPEN; try { localStorage.setItem("ud_kpi_open", KPI_OPEN ? "1" : "0"); } catch (x) {} if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); return; } const kv = e.target.closest && e.target.closest("[data-kvd]"); if (kv && typeof bkF !== "undefined") { bkF.from = bkF.to = kv.dataset.kvd; bkF.kpi = ""; bkF.kpiShop = ""; bkF.chip = ""; if (bkF.col) delete bkF.col.status; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); setTimeout(() => { const t = document.querySelector("#tab-bk .tscroll"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; } const rg = e.target.closest && e.target.closest("[data-rvgo]"); if (rg && typeof bkF !== "undefined") { const g = rg.dataset.rvgo; if (g === "creq") { const c = document.querySelector("#tab-bk .cx-box"); if (c) c.scrollIntoView({ behavior: "smooth", block: "start" }); return; } bkF.chip = g; bkF.from = ""; bkF.to = ""; bkF.q = ""; bkF.kpi = ""; bkF.kpiShop = ""; if (bkF.col) delete bkF.col.status; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); setTimeout(() => { const t = document.querySelector("#tab-bk .tscroll"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; } const kc = e.target.closest && e.target.closest("[data-kpic]"); if (kc && typeof bkF !== "undefined") { const key = kc.dataset.kpic, sh = kc.dataset.kshop || ""; if (bkF.kpi === key && (bkF.kpiShop || "") === sh) { bkF.kpi = ""; bkF.kpiShop = ""; } else { bkF.kpi = key; bkF.kpiShop = sh; KPI_SCROLL = true; } KPI_FOCUS = e.detail === 0 ? { key, sh } : null; bkF.kpiChk = false; bkF.kpiMsg = ""; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); return; } const c = e.target.closest && e.target.closest("[data-kpip]"); if (c) { KPI_P = c.dataset.kpip; if (typeof drawBookings === "function" && TAB === "bk") drawBookings(); } });
 function resvBkHead() {
   const list = cancelReqs();
-  return `<div class="bk-views" role="tablist">${[["list", "📋 목록"], ["month", "📅 월별 보기"]].map(([k, n]) => `<button class="chip ${bkView === k ? "on" : ""}" data-bkv="${k}">${n}</button>`).join("")}</div>
+  return `<div class="bk-views" role="tablist">${[["list", "📋 목록"], ["month", "📅 월별 보기"], ["region", "📍 방문 완료 업체 · 지역별"]].map(([k, n]) => `<button class="chip ${bkView === k ? "on" : ""}" data-bkv="${k}">${n}</button>`).join("")}</div>
     ${bkView === "list" && bkF.chip === "test" ? "" : kpiHtml(bkView === "list" && !bkF.todo)}
     ${list.length ? `<div class="box cx-box"><h3>🙏 취소 요청 ${list.length}건 <small>확정 또는 거절을 눌러 주세요</small></h3>${list.map(b => `<div class="cx-row">
       <div><b>${dayKo(b.visit_date)} ${esc(b.visit_time || "")}</b> · ${esc(shopName(b))}<br><span class="hint">${esc(b.code)} · ${esc(b.customer_name || "")} · 요청 ${dt(b.cancel_req_at)}</span></div>
@@ -1178,4 +1178,48 @@ async function drawResv(el) {
         drawCounts(); again(); return b;
       } });
   });
+}
+
+/* ----- 📍 방문 완료 업체 · 지역별 (화면에서만 계산 · DB 변경 없음) -----
+   방문 완료 = 상태가 방문(visited) 또는 정산(settled) · 취소 · 🧪 테스트 예약(BOOKINGS 밖) · 테스트 업체 제외
+   업체 전화 · 카톡 · 잘로 · 이메일은 읽지도 보여 주지도 않아요 (계약 여부만 lightOf 로) */
+let regCity = "all"; const regOpen = new Set();
+const REG_CITIES = [["danang", "다낭"], ["hanoi", "하노이"], ["nhatrang", "나트랑"], ["hcm", "호치민"], ["other", "그 외"]];
+function regBucket(shopId) { const s = shopById(shopId), c = s && s.city; return REG_CITIES.some(x => x[0] === c && c !== "other") ? c : "other"; }
+function regData() {
+  const by = new Map();
+  for (const b of BOOKINGS) {
+    if (b.status !== "visited" && b.status !== "settled") continue;
+    const sh = b.shop_id ? shopById(b.shop_id) : null;
+    if (b.shop_id && typeof PRIV !== "undefined" && PRIV[b.shop_id] && PRIV[b.shop_id].is_test) continue;
+    const key = b.shop_id || ("n:" + (b.shop_name || "")), r = by.get(key) || { key, id: b.shop_id || null, name: shopName(b), city: b.shop_id && sh ? regBucket(b.shop_id) : "other", list: [], last: "" };
+    r.list.push(b); if ((b.visit_date || "") > r.last) r.last = b.visit_date || ""; by.set(key, r);
+  }
+  const rv = id => id ? RVS.filter(x => x.shop_id === id && x.status !== "pending" && x.status !== "rejected").length : 0;
+  const rows = [...by.values()].map(r => ({ ...r, n: r.list.length, rv: rv(r.id), light: r.id && typeof lightOf === "function" ? lightOf(r.id) : null }));
+  return rows.sort((a, b) => b.n - a.n || (b.last || "").localeCompare(a.last || "") || a.name.localeCompare(b.name));
+}
+function drawRegion(el) {
+  const all = regData(), rows = all.filter(r => regCity === "all" || r.city === regCity);
+  const cnt = k => { const l = all.filter(r => k === "all" || r.city === k); return `${l.length}곳 · ${l.reduce((t, r) => t + r.n, 0)}건`; };
+  const lead = id => id && typeof LEADS !== "undefined" ? LEADS.find(l => l.shop_id === id) : null;
+  const md = d => d ? d.slice(5).replace("-", "/") : "-";
+  const card = r => {
+    const open = regOpen.has(r.key), ld = r.light === true ? lead(r.id) : null;
+    const ct = !r.id ? "" : r.light === null ? `<span class="rg-tag">계약 확인 중</span>` : r.light ? `<span class="rg-tag rg-no">미계약</span><span class="rg-tag rg-sales" title="영업 대상">영업 대상</span>` : `<span class="rg-tag rg-ok">계약</span>`;
+    return `<div class="rg-card${open ? " open" : ""}">
+      <button type="button" class="rg-head" data-rgk="${esc(r.key)}" aria-expanded="${open}"><span class="rg-name">${esc(r.name)}</span>
+        <span class="rg-meta"><b>방문 완료 ${r.n}건</b> · 마지막 ${esc(md(r.last))} · 후기 ${r.rv}${r.id ? "" : " · 업체 미등록"}</span><span class="rg-tags">${ct}</span></button>
+      ${ld ? `<button type="button" class="btn sm rg-lead" data-rglead="${esc(ld.id)}">영업 카드 ›</button>` : ""}
+      ${open ? `<div class="rg-list">${r.list.slice().sort((a, b) => (b.visit_date || "").localeCompare(a.visit_date || "")).map(b => `<div class="rg-bk"><span><b>${esc(md(b.visit_date))}${b.visit_time ? " " + esc(b.visit_time) : ""}</b> · ${esc(b.menu_name || "메뉴 없음")} · ${esc(b.people || 1)}명${b.customer_name ? ` · ${esc(b.customer_name)}` : ""}</span><button type="button" class="btn sm" data-rgbk="${esc(b.id)}">예약 열기</button></div>`).join("")}</div>` : ""}</div>`;
+  };
+  el.innerHTML = resvBkHead() + `
+    <div class="rg-chips">${[["all", "전체"], ...REG_CITIES].map(([k, n]) => `<button type="button" class="chip ${regCity === k ? "on" : ""}" data-rgc="${k}">${n} <small>${cnt(k)}</small></button>`).join("")}</div>
+    <p class="hint">방문 완료 기준: 상태가 방문 · 정산인 예약 (취소 · 🧪 테스트 · 테스트 업체 제외) · 건수 많은 순, 같으면 마지막 방문이 최근인 순${BK_HIST ? "" : " · ⏳ 지난 예약을 아직 불러오는 중이라 숫자가 더 늘 수 있어요"}${RVS.length >= 500 ? " · 후기 수는 최근 후기 500개 기준" : ""}</p>
+    <div class="rg-list-wrap">${rows.map(card).join("") || `<div class="empty">조건에 맞는 방문 완료 업체가 없어요.</div>`}</div>`;
+  resvBkBind(el);
+  el.querySelectorAll("[data-rgc]").forEach(x => x.onclick = () => { regCity = x.dataset.rgc; drawRegion(el); });
+  el.querySelectorAll("[data-rgk]").forEach(x => x.onclick = () => { const k = x.dataset.rgk; regOpen.has(k) ? regOpen.delete(k) : regOpen.add(k); drawRegion(el); });
+  el.querySelectorAll("[data-rgbk]").forEach(x => x.onclick = () => openBooking(x.dataset.rgbk));
+  el.querySelectorAll("[data-rglead]").forEach(x => x.onclick = () => { const id = x.dataset.rglead; showTab("work"); setTimeout(() => { if (typeof openLead === "function") openLead(id); }, 400); });
 }
