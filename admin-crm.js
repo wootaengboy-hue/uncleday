@@ -76,11 +76,11 @@ const custBookingIds = ids => BOOKINGS.concat(TEST_BK).filter(b => ids.includes(
 function custStats(cid) {
   const bs = BOOKINGS.filter(b => b.customer_id === cid);
   const done = bs.filter(b => DONE_ST.includes(b.status));
-  const paid = done.reduce((t, b) => t + (+b.paid_amount || 0), 0);
+  const paid = done.reduce((t, b) => t + (+b.paid_amount || 0), 0), estN = done.filter(b => b.amount_basis === "est" && b.paid_amount != null).length;
   const cnt = {}; done.forEach(b => { cnt[b.shop_id] = (cnt[b.shop_id] || 0) + 1; });
   const fav = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
   const lastVisit = done.map(b => b.visit_date).filter(Boolean).sort().pop() || null;
-  return { bs, all: bs.length, done: done.length, cancel: bs.filter(b => ["cancelled", "noshow"].includes(b.status)).length,
+  return { bs, estN, all: bs.length, done: done.length, cancel: bs.filter(b => ["cancelled", "noshow"].includes(b.status)).length,
     noshow: bs.filter(b => b.status === "noshow").length, paid, fav: fav ? fav[0] : null, favN: fav ? fav[1] : 0, lastVisit,
     coupons: COUPONS.filter(k => k.customer_id === cid && k.status === "issued").length };
 }
@@ -142,7 +142,7 @@ async function drawCrm() {
       <td><b>${esc(crmName(c))}</b>${custTag(c.id)} <small class="hint">${LANG_KO[c.lang] || ""}</small>${crmTestBadge(c)}${(c.tags || []).length ? `<div class="crm-tags">${c.tags.map(t => `<span class="ctag">${esc(t)}</span>`).join("")}</div>` : ""}</td>
       <td class="hint">${ctHtml(c.contact) || `<span class="badge wait" title="연락처가 없어요 · 손님 상세에서 적을 수 있어요">연락처 없음</span>`}</td>
       <td class="num">${s.all}건 · <b>${s.done}회</b>${s.cancel ? `<br><small class="hint">취소·노쇼 ${s.cancel}</small>` : ""}</td>
-      <td class="num">${s.paid ? vnd(s.paid) : `<span class="hint">-</span>`}</td>
+      <td class="num">${s.paid ? vnd(s.paid) : `<span class="hint">-</span>`}${s.estN ? ' <span class="est-tag" title="업체 확인 전 추정 금액이 들어 있어요">추정 포함</span>' : ""}</td>
       <td>${s.lastVisit ? `${s.lastVisit.slice(5).replace("-", "/")} <small class="hint">${daysAgo(s.lastVisit)}일 전</small>` : `<small class="hint">-</small>`}</td>
       <td>${s.fav ? `${esc((shopById(s.fav) || {}).name ? shopById(s.fav).name.ko : s.fav)} <small class="hint">${s.favN}회</small>` : `<span class="hint">-</span>`}</td>
       <td class="c">${c.marketing_ok ? "✅" : `<span class="hint">—</span>`}${s.coupons ? ` 🎟${s.coupons}` : ""}</td>${CRM_V96 ? `<td class="nw"><button class="btn sm" data-hide="${c.id}">숨김</button>${c.is_test ? ` <button class="btn sm" data-untest="${c.id}">해제</button>` : ""}</td>` : ""}</tr>`).join("")
@@ -232,7 +232,7 @@ async function openCustomer(cid) {
     <div class="crm-body">
     <div class="kpis crm-kpis">
       <div class="kpi"><small>예약</small><b>${s.all}건</b></div><div class="kpi"><small>방문</small><b>${s.done}회</b></div>
-      <div class="kpi"><small>결제 합계</small><b>${s.paid ? vnd(s.paid) : "-"}</b></div><div class="kpi"><small>취소·노쇼</small><b>${s.cancel}건</b></div>
+      <div class="kpi"><small>결제 합계</small><b>${s.paid ? vnd(s.paid) : "-"}</b>${s.estN ? ' <span class="est-tag" title="업체 확인 전 추정 금액이 들어 있어요">추정 포함</span>' : ""}</div><div class="kpi"><small>취소·노쇼</small><b>${s.cancel}건</b></div>
       <div class="kpi"><small>자주 간 업체</small><b style="font-size:15px">${s.fav ? esc(shopById(s.fav) ? shopById(s.fav).name.ko : s.fav) : "-"}</b></div></div>
     ${IS_FIELD() ? "" : `<div class="box cu-lab" style="margin:6px 0"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>🏷 구분 표시</b>${custTag(c.id) ? `<span>${custTag(c.id)}</span>` : ""}<small class="hint">같은 이름의 손님을 구분하는 관리자 메모예요 · 손님 · 업체 알림 · 예약확인증 · 채팅에는 나가지 않아요</small></div>
       <div class="cu-row" style="margin-top:6px"><input id="cuLabel" maxlength="30" value="${esc(c.label || "")}" placeholder="예: 다낭 · 3명 · 12/29" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px"><button class="btn sm" id="cuLabelSave" type="button">저장</button></div></div>`}

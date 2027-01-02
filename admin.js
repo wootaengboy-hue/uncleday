@@ -999,7 +999,10 @@ async function openBooking(id) {
       }).catch(() => {});
     } }
   $("saveAmt").onclick = async () => {
-    try { b = await updBooking(b.id, { paid_amount: num($("paid").value), commission_rate: +$("rate").value || 0 }, "금액 저장"); toast("금액을 저장했어요"); drawTop(); loadEvents(); } catch (e) {}
+    const patch = { paid_amount: num($("paid").value), commission_rate: +$("rate").value || 0 };
+    // 추정(업체 확인 전) 금액을 직접 고쳐 저장하면 확정 금액이 돼요 — 한 번 물어보고 추정 표시를 지워요 (예전 추정 금액은 기록에 남아요)
+    if (b.amount_basis === "est") { if (!confirm("업체가 확인한 금액으로 저장할까요?\n저장하면 '추정' 표시가 없어져요. 예전 추정 금액은 기록에 남아요.")) return; patch.amount_basis = null; }
+    try { b = await updBooking(b.id, patch, "금액 저장"); toast("금액을 저장했어요"); drawTop(); loadEvents(); } catch (e) {}
   };
   document.querySelectorAll("[data-ml]").forEach(x => x.onclick = () => {
     msgLang = x.dataset.ml; document.querySelectorAll("[data-ml]").forEach(y => y.classList.toggle("main", y === x)); $("shopMsg").textContent = shopMsg(b, msgLang); });
@@ -1104,6 +1107,9 @@ async function openBooking(id) {
       return `<li><time>${dt(e.at)}</time><div><span class="who ${who}">${esc(e.actor)}</span> · ${EVN[e.action] || e.action}${d ? `<br>${d}` : ""}</div></li>`;
     }).join("") || `<li>기록이 없어요</li>`;
     drawTrace();
+    // 추정이 아닌 금액인데 예전에 추정으로 기록한 적이 있으면 '이전 추정 금액'을 보여 줘요 (기록에서 읽어요)
+    const pe = evs.find(e => e.action === "light_confirm" && e.detail && e.detail.amount != null);
+    if ($("amtHint") && !b.settlement_id) $("amtHint").textContent = pe && b.amount_basis !== "est" ? `이전 추정 금액 ${vnd(pe.detail.amount)} (${dt(pe.at)})` : b.amount_basis === "est" ? "업체 확인 전 추정 금액이에요." : "";
   }
   drawTop(); loadEvents(); if (typeof loadBkWish === "function") loadBkWish(b);
   const tc = document.getElementById("toCust"); if (tc) tc.onclick = async e => { e.preventDefault(); if (CRM_READY === null) await loadCrm(); if (CRM_READY) openCustomer(b.customer_id); else toast("고객 관리 준비(crm.sql)가 아직이에요"); };
@@ -1463,11 +1469,11 @@ function drawSettle() {
     ${older.length ? `<div class="notice warn" style="margin:0 0 10px"><span class="grow">이전 달에 정산 안 된 방문 완료가 <b>${older.length}건</b> 있어요.</span><button class="btn sm" id="goOlder">그 달로</button></div>` : ""}
     ${Object.keys(groups).length ? `<div class="tscroll"><table class="t"><thead><tr><th>업체</th><th class="num">건수</th><th class="num">결제액 합계</th><th class="num">수수료</th><th></th></tr></thead><tbody>
       ${Object.entries(groups).map(([id, arr]) => {
-        const miss = arr.filter(b => b.paid_amount == null).length;
+        const miss = arr.filter(b => b.paid_amount == null).length, estN = arr.filter(isEst).length;
         return `<tr><td><b>${esc(shopName(arr[0]))}</b>${cgTagS(id === "-" ? null : id)}${rateOf(id) ? ` <span class="hint">${rateOf(id)}%</span>` : ""}${stSplit(id)}${miss ? `<br><span class="err-text">금액 미입력 ${miss}건 — 먼저 넣어 주세요</span>` : ""}</td>
           <td class="num">${arr.length}</td><td class="num">${vnd(arr.reduce((t, b) => t + (+b.paid_amount || 0), 0))}</td>
           <td class="num"><b>${vnd(arr.filter(b => !isEst(b)).reduce((t, b) => t + (+b.commission || 0), 0))}</b>${arr.some(isEst) ? `<br><span class="hint">추정 ${vnd(arr.filter(isEst).reduce((t, b) => t + (+b.commission || 0), 0))} (${arr.filter(isEst).length}건)</span>` : ""}</td>
-          <td class="num"><button class="btn sm" data-list="${esc(id)}">내역</button> <button class="btn sm main" data-mk="${esc(id)}" ${miss || id === "-" ? "disabled" : ""}>정산서 만들기</button></td></tr>`; }).join("")}
+          <td class="num"><button class="btn sm" data-list="${esc(id)}">내역</button> <button class="btn sm main" data-mk="${esc(id)}" ${miss || estN || id === "-" ? "disabled" : ""}>정산서 만들기</button>${estN ? `<br><span class="err-text">추정 금액 ${estN}건이 들어 있어요 · 업체 확인 후 발행하세요</span>` : ""}</td></tr>`; }).join("")}
       </tbody></table></div>` : `<div class="todo"><div class="empty">${monthKo(setMonth)}에 정산할 방문 완료 예약이 없어요.</div></div>`}
 
     <details class="owe-det"><summary><b>업체별 받을 수수료</b> <small class="hint">지금까지 전체 · 펼쳐서 보기</small></summary>

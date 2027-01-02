@@ -232,7 +232,7 @@
         <span class="hint">예약에 수수료율이 없고 업체에도 없을 때 쓰는 값이에요 (업체별 수수료율이 있으면 그게 먼저예요)</span></div>
       ${openL.length ? `<div class="notice warn" style="margin:8px 0"><span class="grow">미입점 업체인데 <b>업체 금액 요청이 열려 있는 건 ${openL.length}건</b> 있어요 (업체가 아직 금액을 안 넣은 건). 간편 목록으로 옮기면 그 요청은 닫혀요 (예약 상태는 그대로 · 이력 남음).</span><button class="btn sm" id="lsAdopt">간편 목록으로 옮기기</button></div>` : ""}
       ${wait.length ? `<div class="ls-bar"><label><input type="checkbox" id="lsAll"> 전체 고르기</label><span><b id="lsSelN">0</b>건 고름</span>
-        <label title="돈이 이미 들어온 건만 켜세요"><input type="checkbox" id="lsPaid" ${LS.paid ? "checked" : ""}> 입금도 같이 확인했어요</label><button class="btn sm main" id="lsBulk" disabled>고른 건 예상으로 기록</button></div>
+        <label title="업체가 금액을 확인한 뒤에 쓸 수 있어요" style="opacity:.6"><input type="checkbox" id="lsPaid" disabled> 입금도 같이 확인했어요</label><small class="hint">업체가 금액을 확인한 뒤에 쓸 수 있어요 · 예상으로 기록한 뒤 입금 확인을 눌러 주세요</small><button class="btn sm main" id="lsBulk" disabled>고른 건 예상으로 기록</button></div>
         <div class="each-list">${wait.map(waitRow).join("")}</div>` : `<div class="todo"><div class="empty">기록을 기다리는 미입점 방문 완료 예약이 없어요.</div></div>`}
       ${pay.length ? `<h3 class="sec" style="margin-top:14px">수수료 입금 대기 (예상) <small>예상 금액으로 기록했고 수수료 입금을 기다려요 · 입금을 확인하면 정식 금액이 돼요</small></h3><div class="each-list">${pay.map(payRow).join("")}</div>` : ""}
       ${zero.length ? `<h3 class="sec" style="margin-top:14px">0원 확인 <small>실제 결제가 0원이라고 확인한 건 · 수수료 ₫0 · 입금 확인은 필요 없어요 · 잘못 넣었으면 ‘예상 취소’</small></h3><div class="each-list">${zero.map(zeroRow).join("")}</div>` : ""}
@@ -261,10 +261,10 @@
           const ai = row.querySelector(".ls-amt"), ri = row.querySelector(".ls-rt"), a = num(ai.value), r = rateNum(ri.value), badAmt = !(ai.value.trim() !== "" && isFinite(a) && a >= 0), bad = badAmt ? ai : ri;
           row.querySelector(".ls-err").textContent = badAmt ? "예상 금액을 입력해 주세요 (0원이면 0 을 넣어요)" : "수수료율은 0~100 사이로 넣어 주세요";
           ai.setAttribute("aria-invalid", badAmt ? "true" : "false"); ri.setAttribute("aria-invalid", badAmt || (isFinite(r) && r >= 0 && r <= 100) ? "false" : "true"); bad.focus(); return; }
-        const paid = LS.paid && c.amount > 0; confirmBox(c.amount === 0 ? `${shopName(b)} · ${b.code} 결제 0원 · 수수료 ${vnd(0)} 으로 기록할까요?` : `${shopName(b)} · ${b.code} 결제 ${vnd(c.amount)} · 수수료 ${c.rate}% = ${vnd(Math.round(c.amount * c.rate / 100))}${paid ? " (입금 확인까지)" : ""} 예상으로 기록할까요?`, () => confirmMany([c], paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요." : "기록 뒤 수수료가 들어오면 '수수료 입금 대기'에서 ✅ 입금 확인을 눌러요. 입금 확인을 하면 정식 금액이 돼요.", "예상으로 기록", false); return; }
+        const paid = false; confirmBox(c.amount === 0 ? `${shopName(b)} · ${b.code} 결제 0원 · 수수료 ${vnd(0)} 으로 기록할까요?` : `${shopName(b)} · ${b.code} 결제 ${vnd(c.amount)} · 수수료 ${c.rate}% = ${vnd(Math.round(c.amount * c.rate / 100))}${paid ? " (입금 확인까지)" : ""} 예상으로 기록할까요?`, () => confirmMany([c], paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요." : "기록 뒤 수수료가 들어오면 '수수료 입금 대기'에서 ✅ 입금 확인을 눌러요. 입금 확인을 하면 정식 금액이 돼요.", "예상으로 기록", false); return; }
       if (t.id === "lsBulk") { const items = [...LS.sel].map(id => calc(box.querySelector(`.ls-row[data-b="${id}"]`))).filter(c => c.ok), skip = LS.sel.size - items.length;
         if (!items.length) { toast("금액을 확인해 주세요"); return; }
-        const sum = items.reduce((s, c) => s + c.amount, 0), paid = LS.paid;
+        const sum = items.reduce((s, c) => s + c.amount, 0), paid = false;   // 추정 금액은 입금 확인과 같이 처리하지 않아요 (universe207)
         confirmBox(`${items.length}건 (예상 결제 합계 ${vnd(sum)})을 예상으로 기록할까요?${skip ? ` 금액이 비어 건너뛰는 ${skip}건은 제외해요.` : ""}`, () => confirmMany(items, paid), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요. 돈이 실제로 들어온 건만 켜 두세요." : "각 건의 금액은 칸에 적힌 값이에요.", "예상으로 기록", false); return; }
       if (t.dataset.lspay) { const b = BOOKINGS.find(x => x.id === t.dataset.lspay); if (!b) return;
         confirmBox(`${shopName(b)} · ${b.code} 수수료 ${vnd(b.commission)} 입금을 확인했나요?`, async () => { const r = await sb.rpc("settle_one", { p_booking: b.id }); if (r.error) { dbErr(r.error); return; } await after("입금 완료로 바꿨어요 ✅"); }, "예약이 '정산 완료'로 바뀌고 금액이 잠겨요.", "입금 확인", false); return; }

@@ -946,7 +946,7 @@ async function drawResv(el) {
   const pick = (k, name) => `<label class="bk-pick"><input type="checkbox" data-rsel="${esc(k)}" aria-label="${esc(name || "손님")} 고르기" ${RESV_SEL.has(k) ? "checked" : ""}></label>`;
   const goText = () => inTest ? `↩ 고른 <b>${RESV_SEL.size}</b>건 테스트 해제` : `🧪 고른 <b>${RESV_SEL.size}</b>건 테스트로 옮기기`;
   const small = (...a) => `<br><small class="hint">${a.filter(Boolean).join(" · ")}</small>`;
-  const money = b => b.paid_amount != null ? `<br><small>결제 ${vnd(b.paid_amount)} · <b style="color:var(--main)">수수료 ${vnd(b.commission)}</b></small>` : b.list_price ? `<br><small class="hint">예상 ${vnd(b.list_price)}</small>` : "";
+  const money = b => b.paid_amount != null ? `<br><small>결제 ${vnd(b.paid_amount)} · <b style="color:var(--main)">수수료 ${vnd(b.commission)}</b></small>${b.amount_basis === "est" ? ' <span class="est-tag" title="업체 확인 전 추정 금액">추정</span>' : ""}` : b.list_price ? `<br><small class="hint">예상 ${vnd(b.list_price)}</small>` : "";
   // 연락처 칸이 길어 표 밖으로 밀리지 않게: 비어 있는 조각(None · null)은 빼고 / 뒤에서 줄바꿈
   const ctShow = t => String(t || "").split("/").map(x => x.trim()).filter(x => x && !/^(none|null|undefined)$/i.test(x)).join(" / ");
   const mdd = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;

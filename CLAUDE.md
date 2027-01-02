@@ -25,14 +25,14 @@
   - 예: `https://raw.githubusercontent.com/wootaengboy-hue/uncleday/main/supabase/universe85.sql`
 - 같은 내용을 `supabase/schema.sql` 끝에도 덧붙이기
 - 실행 전 백업을 남기고, 파일 끝에 되돌리기 SQL을 주석으로 적기
-- 마지막 번호: **universe206** (다음은 universe207)
+- 마지막 번호: **universe207** (다음은 universe208)
 
 ### ■ 작업 파일 위치
 - 캡처 · 시험 결과 · 임시 파일은 **`uncleday/작업물/`**(캡처 · 시험파일) 안에만 저장 (git 에 안 올라가요 · 바탕 화면에 `uncleday-캡처-…` 같은 새 폴더를 만들지 않기)
 
 ### ■ 작업 끝나면
 - `imports/2026-11-24-done.json` 의 `tasks` 에 완료 항목 추가
-- `imports/index.json` 153번째 줄 `count` +1 (지금 **574**)
+- `imports/index.json` 153번째 줄 `count` +1 (지금 **575**)
 - 화면 파일(js · css)을 바꾸면 html 의 `?v=` 버전도 올리기
 
 ### ■ 화면 확인
@@ -513,6 +513,7 @@
 382. **업체 문의 초안을 영어로** (1/2 대표님 요청 · 379 · 381번의 베트남어 문구를 대체 · `mcp/index.ts` `GUIDE.md` · DB 변경 없음 · `mcp` 배포는 '배포해' 뒤): 문구 A(소개 포함) · B(짧게)를 영어로 · 한국어 뜻풀이 없음 · 예약금 질문 없음 · 업체가 '영어로 답해 달라'고 안내 · A/B 선택 기준 · 확인 필요 · 영업시간 밖 안내 · 예약 이름 Uncle Day · 자동 발송 없음은 그대로 · 업체가 베트남어로 답하면 `record_vendor_reply` 기록에 한국어 뜻 + 핵심 원문 한 구절(기록은 300자까지 · 대화 원문은 저장 안 함) · 1/2 문구 수정: '가능 여부 확인일 뿐 아직 확정이 아니다'를 A · B 에 넣음(A: 'This is an availability check only, not a confirmed booking yet.' · B: 'Availability check only (not a confirmed booking yet):' · 예약 이름은 'Name if booked: Uncle Day' · 'We will confirm with our guest and get back to you.') · 지난 날짜 · 시간 경고 추가 · record_vendor_reply 에 misread_confirmed(기록 앞 [업체가 확정으로 오해함] + 대표님 확인 안내) · GUIDE 규칙 10 · 11 · DB 변경 없음 · mcp 배포 필요(배포해 전에는 안 함)
 383. **예약관리 '📍 방문 완료 업체 · 지역별' 보기** (1/2 대표님 요청 · `admin-resv.js` `regData` `drawRegion` · `admin.js` `drawBookings` · `admin.html` `.rg-*` · `?v=20270102d` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 위쪽 보기 단추 `[목록][월별 보기][📍 방문 완료 업체 · 지역별]`(`bkView = 'region'`) · 방문 완료 = 상태 방문(visited) · 정산(settled) · 취소 · 🧪 테스트 예약(`TEST_BK` 는 `BOOKINGS` 밖) · 테스트 업체(`PRIV[id].is_test`) 제외 · 도시 = `shops.city` → 다낭 · 하노이 · 나트랑 · 호치민 · 그 외(호이안 등 · 업체 미등록 예약) · 계약 = `lightOf(id)`(미계약 true · 계약 false · 모르면 '계약 확인 중') · 후기 수 = `RVS`(대기 · 거절 제외 · 최근 500개 기준) · 영업 카드 버튼은 `LEADS`(영업 탭을 한 번 열어 불러온 뒤)에 그 업체 카드가 있을 때만 · 카드 펼침은 손님 이름 · 방문일 · 메뉴 · 인원만 · 업체 연락처는 읽지 않음 · 현장 영업 계정은 예약관리 탭이 없음(`FIELD_TABS`) · 시험(가짜 데이터): 18개 통과 · 390 · 1440 옆 넘침 없음
 384. **관리자 휴대폰 창 아래 버튼** (1/2 대표님 요청 · `admin.html` `admin.js ?v=20270102e` · DB 변경 없음 · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): ① 예약 직접 등록 창(접수 선택 시 [접수하고 업체 확인 문구 보기])은 .btn 이 white-space:nowrap 이라 긴 글자가 칸을 넘음 → 휴대폰(700px 이하)에서 창 버튼 줄은 줄바꿈 · 글자 줄바꿈 허용 · 긴 문구 버튼은 한 줄 전체 폭(wide 클래스) · 문구는 그대로 ② 고객 탭 손님 상세 아래 줄(crm-foot): 버튼이 min-width 50% 로 힌트 글을 거의 0 폭으로 눌러 한 글자씩 줄바꿈되며 줄이 커짐 + .overlay .modal 공통 패딩이 겹침 → 줄 높이 고정(버튼 44px · 줄 약 53px) · 힌트는 한 줄 말줄임(420px 이하는 숨김) · PC 에서 버튼이 늘어나던 것도 자동 폭으로 ③ 같은 .modal .btns 를 쓰는 다른 창(확인창 · 쿠폰 발급 · 예약 수정 등)도 같은 규칙 · 초록 버튼 색은 안 바꿈 · DB 변경 없음 · admin.html · admin.js?v=20270102e
+385. **미입점 정산 '추정' 구멍 막기** `universe207` (1/2 대표님 요청 · `admin.js ?v=20270102f` `admin-resv.js ?v=20270102e` `admin-crm.js ?v=20270102d` `admin-lsettle.js ?v=20270102a` · 대표님이 '올려' 하기 전에는 main 에 올리지 않기): 확인 결과 — 정산 요약은 추정(`amount_basis='est'`)을 가상 · 예상 칸에 따로 세서 '실제 수수료'에 안 섞임 · 예약관리 줄 · 고객 탭에는 추정 표시가 없었고 고객 결제 합계는 추정 포함 · 예약 상세 '금액 저장'은 `amount_basis` 를 안 비워 est 가 남았음 · `create_settlement` 는 est 를 안 걸러 업체 시작일이 비면 정산서에 들어갔고 화면도 안 막았음 · 고침: 예약관리 줄 '추정' · 고객 목록 · 상세 '추정 포함' 작은 표시(`.est-tag`) · 정산서 만들기는 추정 건이 있으면 버튼 비활성 + '업체 확인 후 발행하세요' · 서버 `create_settlement` 도 같은 문구로 막음 · '입금도 같이 확인했어요' 비활성(서버 `settle_light_confirm` 의 `p_paid` 도 `paid_needs_shop_amount` 로 거절 · 기록한 뒤 '입금 확인'에서 처리) · 예약 상세 금액 저장은 추정이면 확인 뒤 `amount_basis` 비움 · 추정이 아닌데 `light_confirm` 기록이 있으면 '이전 추정 금액 ₫ · 날짜' 표시(기록에서 읽음) · 기존 정산 계산(확정 수수료 합계)은 안 바꿈 · 백업 `settings.backup_u207` · universe207 실행은 대표님 확인 필요 · 시험: SQL(PGlite) 10개 통과 · 화면(390 · 1440)은 직접 못 띄워 봄
 - PC에 chrome-devtools MCP 설치 (사용자 설정 · `--isolated --no-usage-statistics`)
 
 ### 구글 서치 콘솔 상태 (12-04 대표님 캡처 · 11/7~12/1)
