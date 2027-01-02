@@ -1067,7 +1067,7 @@ async function openBooking(id) {
       Object.assign(patch, sm, { items: BKI.store(its) }); if (handList) patch.list_price = num($("eList").value);
     } else if (m) { patch.menu_min = m.min; patch.unit_price = m.price; if (patch.menu_name !== b.menu_name || ppl !== b.people || (PICKED && m === PICKED)) patch.list_price = m.price * ppl; }
     if (JSON.stringify(locV) !== JSON.stringify(b.loc || null)) patch.loc = locV;   // 바뀐 때만 (SQL universe128 전에도 다른 저장은 돼요)
-    if (sid && sid !== b.shop_id) { patch.shop_id = sid; patch.shop_name = s.name.ko; if (b.status !== "settled") patch.commission_rate = rateOf(sid); }
+    if (sid && (sid !== b.shop_id || (s && s.name.ko !== b.shop_name))) { patch.shop_id = sid; patch.shop_name = s.name.ko; if (sid !== b.shop_id && b.status !== "settled") patch.commission_rate = rateOf(sid); }   // 업체가 같아도 이름 복사본이 다르면 맞춰 저장 (슬랙 알림이 이 칸을 읽어요)
     try { b = await updBooking(b.id, patch, "정보 저장"); toast("저장했어요"); $("eList").value = b.list_price ?? ""; drawTop(); loadEvents(); } catch (e) {}
   };
   $("memoAdd").onclick = async () => { const v = $("memoIn").value.trim(); if (!v) return; await logEvent(b.id, "memo", { memo: v }); $("memoIn").value = ""; loadEvents(); };
