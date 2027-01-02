@@ -101,3 +101,39 @@ Do you have availability? We will confirm with our guest and get back to you. Th
 5. 지원 언어는 한국어 · 영어 · 베트남어 · 일본어 · 중국어예요. 그 밖의 나라는 영어로 만들고, 초안 위에 그렇게 알려 줘요.
 6. 국가 · 언어가 모두 "확인 필요"면 영어로 만들고 사용자에게 확인을 요청해요. 추측해서 정하지 않아요.
 7. 문의를 기록할 때(`add_inquiry`)는 알 때만 `country`(접속 국가) · `nationality`(말한 국적) · `lang`(손님 언어)을 넣어요. 모르면 비워 두세요.
+
+## 업체 파트너십 제안 문구 (영업 보드 카드)
+영업 보드 카드 상세의 **✉️ 파트너십 제안 문구**가 카드가 있는 칸에 맞는 영어 문구를 보여 줘요. 자동으로 보내지 않아요. 복사해서 직접 보내고, 보냈으면 [보냈어요]를 눌러요.
+
+1. 칸과 문구: **컨택 대상 → ① 첫 제안 · 연락함 → ② 확인 · 답변·협의 중 → ③ 제안서 전달.** 후보군 · 계약 · 보류·거절 · 테스트 업체 카드에는 나오지 않아요.
+2. `{n}` 은 **확정 · 방문 · 정산** 예약만 세요(취소 · 접수 · 불가 · 노쇼 · 🧪 테스트 제외). `{last date}` 는 지난 방문일 중 가장 최근이에요(영어 날짜). **값을 모르면 그 문장을 빼요.** 건수를 지어내지 않아요.
+3. ③ 의 `{proposal link or file}` 이 비어 있으면 "제안서 링크를 넣어 주세요"가 보이고 버튼이 꺼져요.
+4. [보냈어요] = 업체 연락 기록(`log_vendor_contact` 와 같은 기록, 요약은 `[파트너십 제안 ①]` 으로 시작) + 카드 연락 기록. **컨택 대상이면 '연락함'으로 옮기고, 이미 연락함 이상이면 기록만** 남겨요. 메모 한 줄은 선택이에요.
+5. 수수료 · 계약 조건 · 업체 · 손님 연락처 · 손님 이름은 문구에 넣지 않아요. 보장하는 말과 시간을 약속하는 말(즉시 · 곧 · 1분 · 24/7)도 쓰지 않아요.
+6. 업체 카톡 · 잘로 링크를 열 때는 `rel="noopener noreferrer"` 를 유지해요. 업체 문의(자리 확인) A · B 문구를 고를 때 `[파트너십` 으로 시작하는 기록은 소개(A) 발송으로 치지 않아요.
+
+**문구 ① 첫 제안**
+```
+Hello {shop name},
+
+This is Uncle Day. We are a platform that introduces and books beauty and massage services in Vietnam for international travelers.
+
+So far we have arranged {n} bookings at your shop for our guests (booked under the name "Uncle Day"), the most recent on {last date}. We hope the visits went well.
+
+We would like to work with you more actively and build a proper partnership, so that we can introduce more guests to your shop.
+
+May we send you a short partnership proposal? If you prefer, please let us know the best way to share it with you.
+
+Thank you for your time!
+```
+**문구 ② 확인**
+```
+Hello {shop name}, this is Uncle Day again.
+We are following up on our previous message about a partnership. If you are open to it, we would be glad to send you a short proposal. Thank you!
+```
+**문구 ③ 제안서 전달**
+```
+Thank you for your reply, {shop name}!
+Here is our partnership proposal: {proposal link or file}.
+Please let us know if you have any questions or would like to adjust anything.
+```

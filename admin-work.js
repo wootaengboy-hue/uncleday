@@ -448,7 +448,7 @@ async function openLead(id) {
   };
   function drawHead() {
     $("lSt").textContent = (LEAD_COLS.find(c => c[0] === leadCol(l)) || [0, stName(l.stage)])[1] + (l.is_test ? " · 🧪 테스트" : "");
-    if (window.salesMount) { try { window.salesMount($("lSales"), l); } catch (e) { console.error(e); } }
+    if (window.salesMount) { try { window.salesMount($("lSales"), l, { save, log: loadLog }); } catch (e) { console.error(e); } }
     $("lStages").innerHTML = LEAD_COLS.map(([k, n]) => `<button class="btn st-btn ${leadCol(l) === k ? "cur" : ""}" data-s="${k}">${n}</button>`).join("");
     $("lStages").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { { const def = LEAD_COLS.find(c => c[0] === b.dataset.s); if (leadCol(l) !== b.dataset.s) save({ stage: def[3].includes(l.stage) ? l.stage : b.dataset.s }, `${def[1]}(으)로 옮겼어요`); } });
     const sh = l.shop_id && shopById(l.shop_id);

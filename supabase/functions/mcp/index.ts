@@ -179,7 +179,7 @@ Deno.serve(
           if (shop_id) {
             const { data: sent, error: se } = await supabase.from('vendor_contacts').select('summary').eq('shop_id', shop_id).eq('kind', 'sent').limit(200)
             if (se) notes.push('⚠ 보낸 기록을 읽지 못했어요. 소개(A)를 이미 보냈는지 먼저 확인해 주세요. 확인 전에는 짧은 문구(B)를 썼어요.')
-            else if (!sent || sent.length === 0) useA = true
+            else if (!sent || sent.filter((r: Db) => !String(r.summary ?? '').startsWith('[파트너십')).length === 0) useA = true   // 파트너십 제안 기록은 소개(A) 판단에서 빼요
             else if (!sent.some((r: Db) => String(r.summary ?? '').startsWith('[소개]'))) notes.push('⚠ 이 업체에 보낸 기록은 있지만 소개(A)를 보냈다고 표시된 기록이 없어요. 소개를 이미 보냈는지 확인해 주세요. 확인 전에는 소개 없는 짧은 문구(B)를 썼어요.')
           }
           // 3) 빈 칸은 '확인 필요'
