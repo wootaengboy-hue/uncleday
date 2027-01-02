@@ -10,6 +10,24 @@
   const dayAgo = d => d ? Math.max(0, Math.round((new Date(vnToday()) - new Date(d)) / 864e5)) : 0;
   const pendIds = () => new Set((window.sreqPayList ? window.sreqPayList() : []).map(r => r.booking_id));
 
+  // 💱 원화(₩) 작게 보기 (관리자 화면 전용 · 표시만): 사이트 상세 화면의 원화 환산과 같은 환율 파일(data/fx.json · 하루 한 번 자동 갱신)을 써요
+  // 읽지 못하거나 30일 넘게 오래됐으면 원화는 통째로 숨기고 ₫ 만 보여요 (새로 정한 환율 · 비상용 고정값은 안 써요)
+  const KW = { r: 0, d: "" };
+  function kwApply(j) {
+    try {
+      if (!j || !j.vnd || !/^\d{4}-\d\d-\d\d$/.test(j.date || "")) return false;
+      const age = Math.floor((Date.now() - Date.parse(j.date + "T00:00:00Z")) / 864e5), v = +j.vnd.KRW;
+      if (!(age <= 30) || !(v > 0 && v < 5)) return false;
+      const ch = KW.r !== v; KW.r = v; KW.d = j.date; return ch || KW.r > 0;
+    } catch (e) { return false; }
+  }
+  try { kwApply(JSON.parse(localStorage.getItem("ud_fx") || "null")); } catch (e) { /* 저장값 없음 */ }
+  try { fetch("/data/fx.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { const was = KW.r; if (j && kwApply(j) && KW.r !== was && document.getElementById("stlSum") && window.lsMount) window.lsMount(); }).catch(() => {}); } catch (e) { /* 환율 없음 → 원화 숨김 */ }
+  const wonF = n => "₩" + (Math.round(n * KW.r / 1000) * 1000).toLocaleString("en-US");
+  // 금액(범위) → 작은 회색 '≈ ₩A ~ ₩B' · 환율이 없거나 0원이면 빈 글자
+  const won = (lo, hi) => !(KW.r > 0) || !(lo > 0 || hi > 0) ? "" : `<i class="won">≈ ${wonF(lo)}${hi > lo ? " ~ " + wonF(hi) : ""}</i>`;
+  const wonNote = () => KW.r > 0 ? `<p class="hint won-note">≈ 원화는 참고용이에요 · 환율 1₫ = ${(+KW.r.toPrecision(3))}원 기준 (${esc(KW.d)})</p>` : "";
+
   // 설정 행이 없으면 기본 10 (null >= 0 이 참이라 0 이 되던 것 막음)
   async function loadRate() {
     if (LS.rate != null) return;
@@ -192,13 +210,15 @@
   function realTab(list) {
     if (!list.length) return `<div class="todo"><div class="empty">이 달 입점 시기 방문(금액 입력됨)이 없어요.</div></div>`;
     const by = {}; list.forEach(b => (by[b.shop_id] = by[b.shop_id] || []).push(b));
+    const allFee = list.reduce((s, b) => s + (+b.commission || 0), 0);
+    const realTot = `<div class="sm-sr sm-tot sm-rtot"><span>합계 · ${list.length}건</span><span>실제 수수료 ${vnd(allFee)}${won(allFee)}</span></div>`;
     return Object.entries(by).sort((x, y) => shopName(x[1][0]).localeCompare(shopName(y[1][0]))).map(([id, arr]) => {
       const paid = arr.reduce((t, b) => t + (+b.paid_amount || 0), 0), fee = arr.reduce((t, b) => t + (+b.commission || 0), 0), rt = (typeof rateOf === "function" ? +rateOf(id) || 0 : 0);
       const sets = arr.filter(b => b.status === "settled").length, bil = arr.filter(b => b.settlement_id && b.status !== "settled").length;
       const st = sets === arr.length ? `<span class="st settled">입금 완료</span>` : bil ? `<span class="st requested">입금 대기</span>` : sets ? `<span class="st requested">일부 입금</span>` : `<span class="st visited">정산 전</span>`;
       return grp("r|" + id, `<span class="g-n"><b>${esc(shopName(arr[0]))}</b>${typeof cgTagS === "function" ? cgTagS(id) : ""}</span><span class="g-v">${arr.length}건</span><span class="g-v">매출 ${vnd(paid)}</span><span class="g-v">${rt ? rt + "%" : "율 미정"}</span><span class="g-v"><b>${vnd(fee)}</b></span><span class="g-v">${st}</span>`,
         arr.sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || "")).map(b => bRow(b, `${vnd(b.paid_amount)} <small class="vr-src">${typeof isEst === "function" && isEst(b) ? "기록 예상" : "확인됨"}</small>`, vnd(b.commission))).join(""));
-    }).join("");
+    }).join("") + realTot;
   }
   // 업체의 도시 (업체 편집의 '지역' 값 · 없으면 '도시 없음')
   const cityId = id => { const s = id && typeof shopById === "function" ? shopById(id) : null; return (s && s.city) || ""; };
@@ -229,13 +249,13 @@
     const groups = SM.city ? all.filter(o => cityId(o.shop) === SM.city) : all;
     const tot = groups.reduce((t, o) => { t.n += o.n; t.vSure += o.vSure; t.vAssume += o.vAssume; t.none += o.none; t.nA += o.nA; return t; }, { n: 0, vSure: 0, vAssume: 0, none: 0, nA: 0, old0: tot0.old0, o0s: tot0.o0s, o0a: tot0.o0a, o0n: tot0.o0n });
     const rng = (a, b) => `${vnd(a)}${b > a ? ` <span class="vr-as">~ ${vnd(b)}</span>` : ""}`;
-    const pick = `<div class="sm-top"><label>도시 <select id="smCity" aria-label="도시 고르기"><option value="">전체</option>${cities.map(c => `<option value="${esc(c)}" ${SM.city === c ? "selected" : ""}>${esc(cityNm(c))}</option>`).join("")}</select></label><span class="hint">가상 수수료 ${rng(tot.vSure, tot.vSure + tot.vAssume)} · ${tot.n}건${tot.none ? ` · 금액 없음 ${tot.none}건` : ""}</span></div>`;
+    const pick = `<div class="sm-top"><label>도시 <select id="smCity" aria-label="도시 고르기"><option value="">전체</option>${cities.map(c => `<option value="${esc(c)}" ${SM.city === c ? "selected" : ""}>${esc(cityNm(c))}</option>`).join("")}</select></label><span class="hint">가상 수수료 ${rng(tot.vSure, tot.vSure + tot.vAssume)}${won(tot.vSure, tot.vSure + tot.vAssume)} · ${tot.n}건${tot.none ? ` · 금액 없음 ${tot.none}건` : ""}</span></div>`;
     const cityRows = !SM.city && cities.length > 1 ? `<div class="sm-sub"><b>도시별</b>${cities.map(c => { const g = all.filter(o => cityId(o.shop) === c), n = g.reduce((t, o) => t + o.n, 0), lo = g.reduce((t, o) => t + o.vSure, 0), hi = lo + g.reduce((t, o) => t + o.vAssume, 0); return `<div class="sm-sr"><span>${esc(cityNm(c))}</span><span>${n}건</span><span>${rng(lo, hi)}</span></div>`; }).join("")}</div>` : "";
     let monthRows = "";
     if (!m) {   // 전체 기간: 월별 한 줄 표 (업체 × 월 묶음을 월로 다시 합쳐요)
       const by = {}; groups.forEach(o => { const x = by[o.month] = by[o.month] || { n: 0, lo: 0, hi: 0 }; x.n += o.n; x.lo += o.vSure; x.hi += o.vSure + o.vAssume; });
       const ms = Object.keys(by).sort().reverse();
-      if (ms.length) monthRows = `<div class="sm-sub"><b>월별</b><div class="sm-sr sm-sh"><span>월</span><span>건수</span><span>가상 수수료</span></div>${ms.map(k => `<div class="sm-sr"><span>${esc(k)}</span><span>${by[k].n}건</span><span>${rng(by[k].lo, by[k].hi)}</span></div>`).join("")}</div>`;
+      if (ms.length) monthRows = `<div class="sm-sub"><b>월별</b><div class="sm-sr sm-sh"><span>월</span><span>건수</span><span>가상 수수료</span></div>${ms.map(k => `<div class="sm-sr"><span>${esc(k)}</span><span>${by[k].n}건</span><span>${rng(by[k].lo, by[k].hi)}</span></div>`).join("")}<div class="sm-sr sm-tot"><span>합계</span><span>${tot.n}건</span><span>${rng(tot.vSure, tot.vSure + tot.vAssume)}${won(tot.vSure, tot.vSure + tot.vAssume)}</span></div></div>`;
     }
     if (!groups.length) return pick + `<div class="todo"><div class="empty">${SM.city ? "이 도시의 " : "이 달 "}미입점 시기 방문이 없어요.</div></div>` + old0Area(m);
     const srcCls = e => e.kind === "assume" ? "vr-src as" : e.kind === "none" ? "vr-src no" : "vr-src";
@@ -272,12 +292,12 @@
     const nChk = shops.filter(sh => { const st = stOf(sh.id); return st && st.k === "check"; }).length + parts.noamt.length + parts.chk.length;
     const tabBtn = (k, t, n) => `<button class="sm-tab${SM.tab === k ? " on" : ""}" data-stab="${k}" role="tab" aria-selected="${SM.tab === k}">${t}${n != null ? ` <em>${n}</em>` : ""}</button>`;
     return `<div class="stl" id="stlSum"><div class="stl-top"><h2 class="sec">💰 정산 요약</h2><select class="month-pick" id="stlMonth" aria-label="월 선택"><option value="all" ${SM.all ? "selected" : ""}>전체 기간</option>${months.map(x => `<option value="${x}" ${!SM.all && x === cur ? "selected" : ""}>${monthKo(x)}</option>`).join("")}</select></div>
-      <p class="stl-line">방문 완료 <b>${parts.all.length}건</b> · 실제 수수료 <b>${vnd(realFee)}</b> · 금액 미확정 예상 <b class="vr-es">${vnd(eLo)}${eHi > eLo ? " ~ " + vnd(eHi) : ""}</b> · 입점했다면 추가로 <b class="vr-pp">${vnd(lo)}${hi > lo ? " ~ " + vnd(hi) : ""}</b> · 금액 없음 <b>${vd.none + parts.noamt.length}건</b></p>
-      <div class="stl-cards"><div class="stl-c real"><small>실제 수수료 <em>입점 시기</em></small><b>${vnd(realFee)}</b><span>${parts.real.length}건 · 입금 완료 ${nPaid}건 ${vnd(realPaid)}${parts.real.length > nPaid ? ` · 입금 전 ${parts.real.length - nPaid}건 ${vnd(realFee - realPaid)}` : ""}</span></div>
-        <div class="stl-c est"><small>금액 미확정 예상 <em>(계약 업체)</em></small><b>${vnd(eLo)}${eHi > eLo ? `<span class="vr-as"> ~ ${vnd(eHi)}</span>` : ""}</b><span>${est.n + est.nA}건${est.nA ? ` · 가정 ${est.nA}건` : ""}${est.none ? ` · 금액 없음 ${est.none}건` : ""} · ⚠ 확인 필요 탭에서 금액을 확정하면 실제로 바뀌어요</span></div>
-        <div class="stl-c virt"><small>가상 수수료 <em>미입점 시기 · 분석용</em></small><b>${vnd(lo)}${hi > lo ? `<span class="vr-as"> ~ ${vnd(hi)}</span>` : ""}</b><span>${vd.n}건${vd.nA ? ` · 가정 ${vd.nA}건` : ""}${vd.none ? ` · 금액 없음 ${vd.none}건` : ""}</span></div>
-        <div class="stl-c all"><small>합계 <em>전부 입점했다면</em></small><b>${vnd(realFee + eLo + lo)}${eHi + hi > eLo + lo ? ` ~ ${vnd(realFee + eHi + hi)}` : ""}</b><span>실제 + 예상 + 가상 · 정산 · 매출에는 안 들어가요</span></div></div>
-      <div class="sm-tabs" role="tablist">${tabBtn("real", "입점 업체", parts.real.length)}${tabBtn("virt", "미입점 · 가상", vd.n + vd.none)}${tabBtn("chk", "⚠ 확인 필요", nChk)}</div>
+      <p class="stl-line">방문 완료 <b>${parts.all.length}건</b> · 실제 수수료 <b>${vnd(realFee)}</b> · 금액 미확정 예상 <b class="vr-es">${vnd(eLo)}${eHi > eLo ? " ~ " + vnd(eHi) : ""}</b> · 입점했다면 추가로 <b class="vr-pp">${vnd(lo)}${hi > lo ? " ~ " + vnd(hi) : ""}</b> · 금액 없음 <b>${vd.none + parts.noamt.length}건</b></p>${KW.r > 0 && (realFee || eHi || hi) ? `<p class="stl-won">${[realFee ? "실제 " + won(realFee) : "", eHi ? "예상 " + won(eLo, eHi) : "", hi ? "가상 " + won(lo, hi) : ""].filter(Boolean).join(" · ")}</p>` : ""}
+      <div class="stl-cards"><div class="stl-c real"><small>실제 수수료 <em>입점 시기</em></small><b>${vnd(realFee)}</b>${won(realFee)}<span>${parts.real.length}건 · 입금 완료 ${nPaid}건 ${vnd(realPaid)}${parts.real.length > nPaid ? ` · 입금 전 ${parts.real.length - nPaid}건 ${vnd(realFee - realPaid)}` : ""}</span></div>
+        <div class="stl-c est"><small>금액 미확정 예상 <em>(계약 업체)</em></small><b>${vnd(eLo)}${eHi > eLo ? `<span class="vr-as"> ~ ${vnd(eHi)}</span>` : ""}</b>${won(eLo, eHi)}<span>${est.n + est.nA}건${est.nA ? ` · 가정 ${est.nA}건` : ""}${est.none ? ` · 금액 없음 ${est.none}건` : ""} · ⚠ 확인 필요 탭에서 금액을 확정하면 실제로 바뀌어요</span></div>
+        <div class="stl-c virt"><small>가상 수수료 <em>미입점 시기 · 분석용</em></small><b>${vnd(lo)}${hi > lo ? `<span class="vr-as"> ~ ${vnd(hi)}</span>` : ""}</b>${won(lo, hi)}<span>${vd.n}건${vd.nA ? ` · 가정 ${vd.nA}건` : ""}${vd.none ? ` · 금액 없음 ${vd.none}건` : ""}</span></div>
+        <div class="stl-c all"><small>합계 <em>전부 입점했다면</em></small><b>${vnd(realFee + eLo + lo)}${eHi + hi > eLo + lo ? ` ~ ${vnd(realFee + eHi + hi)}` : ""}</b>${won(realFee + eLo + lo, realFee + eHi + hi)}<span>실제 + 예상 + 가상 · 정산 · 매출에는 안 들어가요</span></div></div>
+      ${wonNote()}<div class="sm-tabs" role="tablist">${tabBtn("real", "입점 업체", parts.real.length)}${tabBtn("virt", "미입점 · 가상", vd.n + vd.none)}${tabBtn("chk", "⚠ 확인 필요", nChk)}</div>
       <div class="sm-body">${SM.tab === "virt" ? virtTab(m) : SM.tab === "chk" ? chkTab(parts) : realTab(parts.real)}</div></div>`;
   }
   async function loadVirt() {
