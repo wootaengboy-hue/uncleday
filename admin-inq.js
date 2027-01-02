@@ -178,6 +178,15 @@ function inqState(r) {
 const inqShopNm = id => { const s = shopById(id); return s ? (s.name.ko || s.name.en) : id; };
 const inqTop = (rows, f, n = 3) => { const c = {}; rows.forEach(r => [].concat(f(r)).filter(Boolean).forEach(k => c[k] = (c[k] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, n); };
 
+// 방문 완료로 이어졌는지: 문의에 이어진 예약(또는 같은 손님의 그 뒤 예약) 가운데 방문 완료 · 정산 완료가 하나라도 있으면 문의 1건으로 한 번만 (노쇼 · 취소 · 확정만은 제외)
+function inqVisited(r) {
+  const ok = b => b && ["visited", "settled"].includes(b.status);
+  if (ok(r.bk)) return true;
+  const c = r.cust || (r.bk && r.bk.customer_id);
+  if (!c || !r.th || !r.th.created_at) return false;
+  const since = new Date(Date.parse(r.th.created_at) - 864e5).toISOString();
+  return (typeof BOOKINGS !== "undefined" ? BOOKINGS : []).some(b => b.customer_id === c && b.created_at >= since && ok(b));
+}
 async function drawInq(el) {
   if (!INQ.rows || INQ.key !== INQ.days + "") { el.innerHTML = `<p class="hint" style="padding:20px">문의 기록 불러오는 중…</p>`; await loadInq(); }
   const nHid = INQ.rows.filter(r => r.hidden && !r.test).length, nTest = INQ.rows.filter(r => r.test).length;
@@ -187,7 +196,7 @@ async function drawInq(el) {
   if (INQ.sigI !== sigI) { INQ.sigI = sigI; INQ.page = 1; }
   INQ.page = Math.min(Math.max(1, INQ.page || 1), Math.max(1, Math.ceil(list.length / perN)));
   const PGL = list.slice((INQ.page - 1) * perN, INQ.page * perN);
-  const gb = base.filter(r => r.kind === "guest"), n = base.length, ng = gb.length, conv = gb.filter(r => r.res === "book" || r.res === "later").length, wait = base.filter(r => r.res === "wait").length;
+  const gb = base.filter(r => r.kind === "guest"), n = base.length, ng = gb.length, conv = gb.filter(r => r.res === "book" || r.res === "later").length, visN = gb.filter(r => (r.res === "book" || r.res === "later") && inqVisited(r)).length, wait = base.filter(r => r.res === "wait").length;
   const reps = base.map(r => r.repMin).filter(x => x != null).sort((a, b) => a - b), med = reps.length ? reps[Math.floor(reps.length / 2)] : null;
   const mm = m => m == null ? "-" : m < 1 ? "1분 미만" : m < 60 ? `${m}분` : m < 1440 ? `${(m / 60).toFixed(1)}시간` : `${(m / 1440).toFixed(1)}일`;
   const tTop = inqTop(base, r => r.topics), sTop = inqTop(base, r => r.shops[0]), cTop = inqTop(base, r => r.geo.home);
@@ -197,7 +206,7 @@ async function drawInq(el) {
   el.innerHTML = `
     <div class="kpis" style="margin-top:12px">
       <div class="kpi"><small>문의</small><b>${n}건</b><span class="hint">${INQ.days ? `최근 ${INQ.days}일` : "전체"} · ${INQ.test ? "테스트만" : "테스트 뺌"}${n - ng ? `<br>손님 ${ng} · 입점·협의 등 ${n - ng}` : ""}</span></div>
-      <div class="kpi"><small>예약으로 이어짐</small><b>${ng ? Math.round(conv / ng * 100) : 0}%</b><span class="hint">손님 문의 ${ng}건 중 ${conv}건 (같은 연락처 예약 포함)</span></div>
+      <div class="kpi"><small>예약으로 이어짐</small><b>${ng ? Math.round(conv / ng * 100) : 0}%</b><span class="hint">손님 문의 ${ng}건 중 ${conv}건 (같은 연락처 예약 포함)</span><span class="hint inq-vis">방문 완료로 이어짐 ${ng ? Math.round(visN / ng * 100) : 0}% (손님 문의 ${ng}건 중 ${visN}건)${INQ.days === 7 ? "<br>최근 문의는 아직 방문 전일 수 있어요" : ""}</span></div>
       <div class="kpi ${wait ? "alert" : ""}"><small>답장 안 한 문의</small><b>${wait}건</b><span class="hint">첫 답장 가운데 값 ${mm(med)}</span></div>
       <div class="kpi"><small>많이 물은 것</small><b style="font-size:15px">${tTop.map(([k, c]) => `${tName(k)} ${c}`).join("<br>") || "-"}</b></div>
       <div class="kpi"><small>문의 많은 업체</small><b style="font-size:15px">${sTop.map(([k, c]) => `${esc(inqShopNm(k))} ${c}`).join("<br>") || "-"}</b></div>
