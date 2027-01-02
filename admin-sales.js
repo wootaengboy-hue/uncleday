@@ -67,7 +67,14 @@
     }
     return { n: +l.bk_count > 0 ? +l.bk_count : null, last: l.last_bk && l.last_bk <= vnToday() ? l.last_bk : null, why: "예약 표를 아직 못 불러와 카드에 저장된 숫자를 썼어요" };
   }
-  function ptText(step, name, f, link) {
+  const PH = "{shop name}";
+  // 영어 문구의 업체명: ① 영문 이름 칸(name.en · MCP 초안과 같은 값) ② 업체가 쓰는 현지 표기(name.vi) ③ 없으면 null (한국어 이름은 쓰지 않아요)
+  function enName(l) {
+    const sh = l && l.shop_id && typeof shopById === "function" ? shopById(l.shop_id) : null, n = sh && sh.name || {};
+    return String(n.en || "").trim() || String(n.vi || "").trim() || null;
+  }
+  function ptText(step, name0, f, link) {
+    const name = name0 || PH;
     if (step === 1) {
       const mid = f.n ? `So far we have arranged ${f.n} booking${f.n === 1 ? "" : "s"} at your shop for our guests (booked under the name "Uncle Day")${f.last ? `, the most recent on ${ptDay(f.last)}` : ""}. We hope the visits went well.\n\n` : "";
       return `Hello ${name},\n\nThis is Uncle Day. We are a platform that introduces and books beauty and massage services in Vietnam for international travelers.\n\n${mid}We would like to work with you more actively and build a proper partnership, so that we can introduce more guests to your shop.\n\nMay we send you a short partnership proposal? If you prefer, please let us know the best way to share it with you.\n\nThank you for your time!`;
@@ -81,9 +88,10 @@
     const col = typeof leadCol === "function" ? leadCol(l) : l.stage, step = PT_STEP[col];
     if (!isAdmin() || l.is_test || !step || col === "signed") { el.hidden = true; el.innerHTML = ""; return; }
     el.hidden = false;
-    const f = ptFacts(l);
+    const f = ptFacts(l), nmEn = enName(l);
     el.innerHTML = `<h4>✉️ 파트너십 제안 문구 <small>${PT_NAME[step]} · 영어 · 자동으로 보내지 않아요</small></h4>
       ${step === 3 ? `<label class="f" style="margin:0"><span>제안서 링크 또는 파일 이름</span><input id="ptLink" maxlength="300" placeholder="제안서 링크를 넣어 주세요" style="padding:8px 10px;border:1px solid #eadfc9;border-radius:10px;width:100%;box-sizing:border-box"></label>` : ""}
+      ${!nmEn ? `<small class="hint" style="color:#b42318;font-weight:700">⚠ 영문 업체명 확인 필요 · 한국어 이름은 영어 문구에 쓰지 않아요 · 문구의 ${PH} 자리를 채워서 보내 주세요</small>` : ""}
       ${step === 1 && f.n == null ? `<small class="hint">⚠ 확정 건수를 확인하지 못해 건수 문장을 뺐어요${f.why ? " · " + esc(f.why) : ""}</small>` : ""}
       ${step === 1 && f.n && !f.last ? `<small class="hint">지난 확정 방문일이 없어 '가장 최근' 날짜 문장은 뺐어요</small>` : ""}
       <textarea id="ptTxt" rows="${step === 1 ? 11 : 5}" readonly style="width:100%;box-sizing:border-box"></textarea>
@@ -92,9 +100,9 @@
       <small class="hint">[보냈어요]를 누르면 업체 연락 기록을 남겨요${step === 1 ? " · 카드는 '연락함'으로 옮겨져요" : " · 카드 칸은 그대로예요"} · 실제 전송은 직접 해 주세요</small>`;
     const txt = el.querySelector("#ptTxt"), link = el.querySelector("#ptLink");
     const val = () => (link ? link.value.trim() : "");
-    const fill = () => { txt.value = ptText(step, l.name, f, val()); const off = step === 3 && !val(); el.querySelector("#ptCopy").disabled = off; el.querySelector("#ptSent").disabled = off; };
+    const fill = () => { txt.value = ptText(step, nmEn, f, val()); const off = step === 3 && !val(); el.querySelector("#ptCopy").disabled = off; el.querySelector("#ptSent").disabled = off; };
     fill(); if (link) link.oninput = fill;
-    el.querySelector("#ptCopy").onclick = () => copy(txt.value, "제안 문구를 복사했어요");
+    el.querySelector("#ptCopy").onclick = () => { if (!nmEn && !confirm("영문 업체명이 비어 있어요. 그래도 복사할까요?")) return; copy(txt.value, "제안 문구를 복사했어요"); };
     el.querySelector("#ptSent").onclick = async ev => {
       const b = ev.currentTarget; if (b.disabled) return; b.disabled = true;
       const memo = el.querySelector("#ptMemo").value.trim().slice(0, 80), tag = `[파트너십 제안 ${"①②③"[step - 1]}]`;
@@ -132,10 +140,10 @@
         <textarea id="slTxt" rows="4" readonly></textarea></div>
       ${virtHtml(l, bks) ? `<div class="sl-card">${virtHtml(l, bks)}</div>` : ""}
       <div id="slCt" class="sl-ctc"></div>`;
-    const fill = () => { box.querySelector("#slTxt").value = pitch(box.querySelector("#slLang").value, l.name, s); };
+    const fill = () => { box.querySelector("#slTxt").value = (lg => pitch(lg, lg === "ko" ? l.name : (enName(l) || PH), s))(box.querySelector("#slLang").value); };
     fill(); box.querySelector("#slLang").onchange = fill;
     try { ptMount(box.querySelector("#slPt"), l, api); } catch (e) { console.error(e); }
-    box.querySelector("#slCopy").onclick = () => copy(box.querySelector("#slTxt").value, "문구를 복사했어요");
+    box.querySelector("#slCopy").onclick = () => { if (box.querySelector("#slTxt").value.includes(PH) && !confirm("영문 업체명이 비어 있어요. 그래도 복사할까요?")) return; copy(box.querySelector("#slTxt").value, "문구를 복사했어요"); }
     box.querySelectorAll("[data-slc]").forEach(b => b.onclick = () => copy(LINKS[+b.dataset.slc][1], "링크를 복사했어요"));
     if (adm && l.shop_id) {
       const [ir, ch] = await Promise.all([inqRows(l.shop_id), contactHtml(l.shop_id)]); if (my !== SEQ) return;

@@ -166,7 +166,11 @@ Deno.serve(
             const { data } = await supabase.from('shops').select('id,data').eq('id', shop_id).maybeSingle()
             shop = data?.data ?? null
           }
-          const nm = (shop_name ?? '').trim() || (shop?.name && (shop.name.vi || shop.name.en || shop.name.ko)) || ''
+          // 영어 문구에는 한국어 이름을 쓰지 않아요: 직접 준 이름 → 영문 이름 칸(name.en) → 업체가 쓰는 현지 표기(name.vi)
+          const HAN = /[\u3131-\u318e\uac00-\ud7a3]/
+          const given = (shop_name ?? '').trim()
+          const nm = (given && !HAN.test(given) ? given : '') || String(shop?.name?.en ?? '').trim() || String(shop?.name?.vi ?? '').trim() || ''
+          if (!nm && (given || shop?.name?.ko)) notes.push('⚠ 영문 업체명이 비어 있어요. 한국어 이름은 영어 문구에 쓰지 않아서 "확인 필요"로 남겼어요. 영문 이름을 알려 주세요.')
           const NEED = '확인 필요'
           // 1) 계약 업체는 이 문구를 쓰지 않아요
           if (shop_id) {
@@ -184,7 +188,7 @@ Deno.serve(
           }
           // 3) 빈 칸은 '확인 필요'
           const miss: string[] = []
-          const nmv = nm || (miss.push('업체 이름'), NEED)
+          const nmv = nm || (miss.push('영문 업체명'), NEED)
           const dv = (date ?? '').trim() || (miss.push('날짜'), NEED)
           const tv = (time ?? '').trim() || (miss.push('시간'), NEED)
           const pv = people ? String(people) : (miss.push('인원'), NEED)
@@ -278,7 +282,8 @@ Deno.serve(
           }
           const out = L[lg][kind] + mline
           noPromise(out)
-          return text(`초안 언어: ${LANG_NAME[lg]} (근거: ${why})\n\n${out}`)
+          const hanWarn = lg !== 'ko' && /[\u3131-\u318e\uac00-\ud7a3]/.test(String(shop_name ?? '')) ? '⚠ 업체 이름이 한국어예요. 손님 언어 문구에는 영문(현지) 업체명을 넣어 주세요. 확인 뒤 보내 주세요.\n\n' : ''
+          return text(`${hanWarn}초안 언어: ${LANG_NAME[lg]} (근거: ${why})\n\n${out}`)
         })
 
         // ─────────── 1단계: 바로 저장 (관리자 full 만 · 연락처는 응답에 다시 안 돌려줘요) ───────────
