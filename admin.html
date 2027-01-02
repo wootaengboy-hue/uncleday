@@ -1057,6 +1057,12 @@ body.udl-on .pt-side{top:112px;max-height:calc(100vh - 126px)}.pt-side small{fon
 .ls-row[data-exp] .ls-in label.ls-al{flex:1 1 0;min-width:0}.ls-row[data-exp] .ls-in label.ls-rl{flex:0 0 96px}.ls-row[data-exp] .ls-in input{width:100%;min-width:0;box-sizing:border-box}
 .ls-row[data-exp] .each-act{justify-content:stretch}.ls-row[data-exp] .each-act .btn{width:100%}
 .ls-row.ls-pay{grid-template-columns:1fr}.each-row.sq .each-act{justify-content:flex-start}}
+/* 미입점 금액 기록 줄: 안내 태그는 칸 위 제목 줄 오른쪽 · 제목 줄 높이 고정 → 금액 · 수수료율 칸 · 버튼이 모든 줄에서 같은 자리 */
+.ls-lh{display:flex;align-items:center;justify-content:space-between;gap:8px;height:18px;line-height:18px;overflow:hidden;white-space:nowrap}
+.ls-lt{flex:none}.ls-lh .ls-src{flex:0 1 auto;min-width:0;max-width:none;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:18px}.ls-lh .ls-src:empty{display:none}
+.ls-src.as{color:#0b5cad;font-weight:700}.ls-src.man{color:#3a4656;font-weight:700}
+.ls-in label.ls-al{width:215px}.ls-in label.ls-al input{width:100%;box-sizing:border-box}
+@media(max-width:900px){.ls-row[data-exp] .ls-in label.ls-al{width:auto}}
 .each-done{margin:6px 0 0}.each-done summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--muted,#5b6676);padding:6px 0}
 .chat-btnrow{display:flex;gap:8px;margin:12px 10px 12px}.chat-btnrow .chat-greet-btn{flex:1 1 0;min-width:0;width:auto;margin:0;height:40px;min-height:40px;box-sizing:border-box;padding:0 6px;font-size:13px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-greet-btn{margin:0 10px 8px;width:calc(100% - 20px)}.gr-on{display:flex;gap:8px;align-items:center;font-weight:700;margin:10px 0}.gr-langs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .sv-edit{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#F8FBFF}.sv-edit summary{cursor:pointer}.sv-r{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:3px 0}.sv-c{display:grid;grid-template-columns:repeat(3,1fr) auto auto;gap:6px;margin:6px 0}.sv-c input,.sv-c select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px;min-width:0}@media(max-width:640px){.sv-c{grid-template-columns:1fr 1fr}}.sv-adm{margin:0;display:grid;grid-template-columns:1fr;gap:2px;font-size:14px}.sv-adm dt{color:var(--muted,#5b6676);margin-top:6px}.sv-adm dd{margin:0;font-weight:700}
@@ -1507,7 +1513,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="admin-notes.js?v=20261111b"></script>
 <script src="md-lite.js?v=20261202a"></script>
 <script src="staff-contact.js?v=20261229d"></script>
-<script src="admin-shops.js?v=20270102a"></script>
+<script src="admin-shops.js?v=20270102b"></script>
 <script src="admin-editor.js?v=20261216a"></script>
 <script src="admin-shopsel.js?v=20261225a"></script>
 <script src="admin-sales-i18n.js?v=20270102a"></script>
@@ -1518,7 +1524,7 @@ textarea.ed-ta:focus{overflow:auto}
 <script src="bk-items.js?v=20261231a"></script>
 <script src="admin-resv.js?v=20270102h"></script>
 <script src="admin-sreq.js?v=20261231b"></script>
-<script src="admin-lsettle.js?v=20270102e"></script>
+<script src="admin-lsettle.js?v=20270102f"></script>
 <script src="admin-rank.js?v=20261231a"></script>
 <script src="admin-ai.js?v=20270101a"></script>
 <script src="admin-chat.js?v=20270102d"></script>

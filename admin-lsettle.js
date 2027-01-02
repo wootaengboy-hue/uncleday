@@ -30,13 +30,21 @@
   const head = b => `<div class="each-main"><b>${esc(shopName(b))}</b> <span class="hint">${esc(b.code || "")}</span><span class="vtag" title="${esc(vTip(b))}">가상</span>
     <small>${esc(b.visit_date || "")} 방문 · ${dayAgo(b.visit_date) ? dayAgo(b.visit_date) + "일 지남" : "오늘"}${b.menu_name ? " · " + esc(b.menu_name) : ""}${b.people ? " · " + (+b.people) + "명" : ""}</small></div>`;
 
+  const TAG_TXT = { menu: "메뉴 추정", none: "메뉴 가격 없음", manual: "직접 입력" };
+  // 줄의 금액 출처: 처음 채운 값(menu · assume · none)이 그대로면 그 출처, 직접 고치거나 새로 넣으면 '직접 입력'
+  const rowKind = row => { const a = row.querySelector(".ls-amt").value.trim(), exp = row.dataset.exp, src = row.dataset.src; if (a === "") return src === "none" ? "none" : "blank"; const n = num(a); return exp !== "" && isFinite(n) && n === +exp ? src : "manual"; };
+  function tagRow(row) {
+    const k = rowKind(row), t = row.querySelector(".ls-src"); if (!t) return k;
+    const txt = k === "assume" ? row.dataset.atag || "가정" : k === "blank" ? "" : TAG_TXT[k] || "";
+    t.textContent = txt; t.className = "ls-src" + (k === "assume" ? " as" : k === "none" ? " np" : k === "manual" ? " man" : ""); t.title = k === "assume" || k === "menu" ? row.dataset.stip || "" : ""; return k;
+  }
   function waitRow(b) {
-    const e = estAmt(b), has = e.kind === "sure" && e.amt > 0, exp = has ? Math.round(e.amt) : null, rt = rateFor(b);   // 가상 수수료와 같은 계산(estAmt) · 메뉴 가격이 확실할 때만 채워요 (가정 · 금액 없음은 비움)
-    const src = has ? `<small class="ls-src">${esc(e.src)}</small>` : `<small class="ls-src np"${e.kind === "assume" ? ` title="가정 ${esc(vnd(e.amt))} (${esc(e.src)}) · 가정은 채우지 않아요"` : ""}>메뉴 가격 없음</small>`;
-    return `<div class="each-row ls-row" data-b="${b.id}" data-exp="${exp == null ? "" : exp}" data-np="${has ? "" : "1"}" data-rt0="${rt}">
+    const e = estAmt(b), has = e.amt != null && e.amt > 0, exp = has ? Math.round(e.amt) : null, rt = rateFor(b), src = !has ? "none" : e.kind === "assume" ? "assume" : "menu";   // 가상 수수료와 같은 계산(estAmt) 그대로 채워요 · 출처는 태그로 구분
+    const tag = src === "assume" ? e.tag || "가정" : src === "menu" ? TAG_TXT.menu : TAG_TXT.none;
+    return `<div class="each-row ls-row" data-b="${b.id}" data-exp="${exp == null ? "" : exp}" data-src="${src}" data-atag="${esc(e.tag || "")}" data-stip="${esc(e.src || "")}" data-np="${has ? "" : "1"}" data-rt0="${rt}">
       <label class="ls-ck"><input type="checkbox" data-lsck="${b.id}" ${LS.sel.has(b.id) ? "checked" : ""} aria-label="고르기"></label>${head(b)}
-      <div class="ls-in"><label class="ls-al">예상 금액 (업체 확인 전) ₫<input class="ls-amt" inputmode="numeric" value="${exp == null ? "" : fmt(exp)}" placeholder="${exp == null ? "금액 입력" : ""}">${src}</label>
-        <label class="ls-rl">수수료율 %<input class="ls-rt" inputmode="decimal" value="${rt || ""}" placeholder="%"></label></div>
+      <div class="ls-in"><label class="ls-al"><span class="ls-lh"><span class="ls-lt">예상 금액 ₫</span><small class="ls-src${src === "assume" ? " as" : src === "none" ? " np" : ""}" title="${src === "none" ? "" : esc(e.src || "")}">${esc(tag)}</small></span><input class="ls-amt" inputmode="numeric" value="${exp == null ? "" : fmt(exp)}" placeholder="금액 입력"></label>
+        <label class="ls-rl"><span class="ls-lh"><span class="ls-lt">수수료율 %</span></span><input class="ls-rt" inputmode="decimal" value="${rt || ""}" placeholder="%"></label></div>
       <div class="each-act"><button class="btn sm main" data-lsone="${b.id}"></button></div>
       <small class="hint ls-calc"></small><small class="ls-err" role="alert"></small></div>`;
   }
@@ -65,7 +73,7 @@
     const ok = !blank && isFinite(amt) && (np ? amt > 0 : amt >= 0) && isFinite(rt) && rt >= 0 && rt <= 100;
     row.querySelector(".ls-calc").textContent = ok ? `수수료 ${vnd(Math.round(amt * rt / 100))}${exp != null && amt !== exp ? ` · 예상 ${vnd(exp)}과 달라요` : ""}` : "";
     const bt = row.querySelector("[data-lsone]"); bt.textContent = ok && amt === 0 ? "0원으로 기록" : "가상 수수료에 기록";
-    return { b: row.dataset.b, amount: ok ? amt : null, rate: rt, ok, np, noAmt: np && (blank || !(amt > 0)) };
+    return { b: row.dataset.b, amount: ok ? amt : null, rate: rt, ok, np, noAmt: np && (blank || !(amt > 0)), kind: tagRow(row) };
   }
 
   function refreshBar(box) {
@@ -75,7 +83,7 @@
   async function after(msg, ms) { await Promise.all([loadSettles(), loadBookings()]); drawSettle(); if (msg) toast(msg, ms); }
   const failText = res => res.filter(r => !r.ok).slice(0, 6).map(r => { const b = BOOKINGS.find(x => x.id === r.b); return `${b ? b.code : ""} ${REASON[r.reason] || r.reason}${r.msg ? " (" + r.msg + ")" : ""}`; }).join("\n");
 
-  async function confirmMany(items, withPaid, skipNp) {
+  async function confirmMany(items, withPaid, skipNp, skipOther) {
     if (LS.busy) return; LS.busy = true;
     try {
       const call = (list, paid) => sb.rpc("settle_light_confirm_many", { p_items: list.map(x => ({ b: x.b, amount: x.amount, rate: x.rate })), p_paid: !!paid });
@@ -83,9 +91,10 @@
       const rs = []; let r = { data: [] };
       if (nz.length) { r = await call(nz, withPaid); if (r.error) { dbErr(r.error, "간편 정산 확정"); return; } rs.push(...(r.data || [])); }
       if (zr.length) { const r0 = await call(zr, false); if (r0.error) { dbErr(r0.error, "간편 정산 확정"); await after(); return; } rs.push(...(r0.data || [])); }
-      const res = rs, bad = res.filter(x => !x.ok);
+      const res = rs, bad = res.filter(x => !x.ok), badIds = new Set(bad.map(x => x.b)), done = items.filter(x => !badIds.has(x.b));
+      const nK = k => done.filter(x => x.kind === k).length, skipped = (skipNp || 0) + (skipOther || 0) + bad.length;   // 결과: 가정 · 직접 입력 · 메뉴 추정 · 건너뜀을 나눠서 알려 줘요
       items.forEach(x => LS.sel.delete(x.b));
-      await after(`${res.length - bad.length}건 가상 수수료에 기록했어요${withPaid ? " · 입금 확인까지" : ""} ✅${bad.length ? ` · 못 한 건 ${bad.length}건` : ""}${skipNp ? ` · 메뉴 가격이 없어 건너뛴 건 ${skipNp}건` : ""}`, skipNp ? 6000 : undefined);
+      await after(`${done.length}건 가상 수수료에 기록했어요${withPaid ? " · 입금 확인까지" : ""} ✅ · 가정 ${nK("assume")}건 / 직접 입력 ${nK("manual")}건 / 메뉴 추정 ${nK("menu")}건 · 건너뜀 ${skipped}건${skipNp ? ` (메뉴 가격이 없어 금액이 비어 있던 ${skipNp}건 포함)` : ""}`, 7000);
       if (bad.length) alert("처리하지 못한 건이 있어요:\n" + failText(res));
     } finally { LS.busy = false; }
   }
@@ -98,8 +107,23 @@
   const menuOf = id => { const s = typeof shopById === "function" ? shopById(id) : null; return s && Array.isArray(s.menu) ? s.menu.filter(m => +m.price > 0) : []; };
   const isMs = id => { const s = typeof shopById === "function" ? shopById(id) : null; return !!s && (s.cat === "massage" || s.cat === "spa"); };   // 가정은 마사지 · 스파만 (의료 · 네일 · 헤어 · 피부는 금액 없음)
   const nmOf = m => (m && m.name && (m.name.ko || m.name.en || m.name.vi)) || "";
-  // 기준 메뉴: 업체 편집에서 고른 메뉴 → 90분 마사지 → 가장 싼 마사지 (마사지 이름이 없으면 가장 싼 메뉴)
+  // 기준 메뉴 (가정): 업체 편집에서 고른 메뉴 → '전신 마사지 60분' (한국어 · 영어 · 베트남어 이름 모두) → 60분 메뉴 중 가장 싼 것 → 없음 (마사지 · 스파 업체만 · 1/2 대표님 기준)
+  const BODY_RE = /전신|full[\s-]*body|toàn\s*thân|toan\s*than/i, MASS_RE = /마사지|massage|mát\s*xa|mat\s*xa/i;
+  const namesOf = m => [m && m.name && m.name.ko, m && m.name && m.name.en, m && m.name && m.name.vi].filter(Boolean).map(String);
+  const is60 = m => +m.min === 60 || (!(+m.min > 0) && namesOf(m).some(x => /(^|[^\d])60\s*(분|min|phút|')/i.test(x)));
   function baseMenuOf(id) {
+    const ms = menuOf(id); if (!ms.length) return null;
+    const cheap = a => a.slice().sort((x, y) => x.price - y.price)[0];
+    const c = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract, want = c && String(c.baseMenu || "").trim().toLowerCase();
+    if (want) { const h = ms.find(m => namesOf(m).some(x => x.trim().toLowerCase() === want)); if (h) return { m: h, tag: "기준 메뉴" }; }
+    const m60 = ms.filter(is60);
+    const body = m60.filter(m => namesOf(m).some(x => BODY_RE.test(x)) && namesOf(m).some(x => MASS_RE.test(x)));
+    if (body.length) return { m: cheap(body), tag: "전신 60분" };
+    if (m60.length) return { m: cheap(m60), tag: "60분 최저가" };
+    return null;
+  }
+  // (진단용) 예전 기준: 고른 메뉴 → 90분 마사지 → 가장 싼 마사지
+  function baseMenuOld(id) {
     const ms = menuOf(id); if (!ms.length) return null;
     const c = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract, want = c && String(c.baseMenu || "").trim().toLowerCase();
     if (want) { const h = ms.find(m => [m.name && m.name.ko, m.name && m.name.en, m.name && m.name.vi].some(x => x && String(x).trim().toLowerCase() === want)); if (h) return h; }
@@ -110,7 +134,8 @@
   function estAmt(b) {
     const ov = LS.virt[b.id]; if (ov != null && ov !== "") return { amt: +ov, src: "기록 예상 · 직접 수정", kind: "sure", rank: 2 };
     const pa = b.paid_amount == null || b.paid_amount === "" ? null : +b.paid_amount, est = typeof isEst === "function" && isEst(b);
-    if (pa > 0) return est ? { amt: pa, src: "기록 예상", kind: "sure", rank: 2 } : { amt: pa, src: "확인됨", kind: "sure", rank: 1 };
+    if (pa > 0) { if (!est) return { amt: pa, src: "확인됨", kind: "sure", rank: 1 }; const m = menuEst(b), as = m.kind === "assume" && Math.round(m.amt) === Math.round(pa);   // 가정 값을 그대로 기록한 건은 '가정 값' 표시가 남아 업체 확인 금액과 구분돼요 (합계 · 분류는 그대로)
+      return { amt: pa, src: as ? "기록 예상 · 가정 값" : "기록 예상", kind: "sure", rank: 2, assumed: as }; }
     if (pa === 0 && est) return { amt: 0, src: "0원 확인", kind: "sure", rank: 2 };
     return menuEst(b);
   }
@@ -123,7 +148,7 @@
     const nm = String(b.menu_name || "").replace(/\s*외\s*\d+종.*$/, "").trim().toLowerCase();
     const hit = nm && ms.find(m => [m.name && m.name.ko, m.name && m.name.en, m.name && m.name.vi].some(x => x && String(x).trim().toLowerCase() === nm));
     if (hit) return { amt: +hit.price * ppl, src: "메뉴 추정 · 현재 가격표", kind: "sure", rank: 3, cur: true };
-    if (isMs(b.shop_id)) { const base = baseMenuOf(b.shop_id); if (base) return { amt: +base.price * ppl, src: "가정 · 기준 메뉴 " + nmOf(base), kind: "assume", rank: 4 }; }
+    if (isMs(b.shop_id)) { const base = baseMenuOf(b.shop_id); if (base) return { amt: +base.m.price * ppl, src: "가정 · " + base.tag + " · " + nmOf(base.m), tag: "가정 · " + base.tag, kind: "assume", rank: 4 }; }
     return { amt: null, src: "금액 없음", kind: "none", rank: 5 };
   }
   // 가상(미입점 시기) 방문인가 — admin.js lightOf 와 한 기준: 방문 일시 < 수수료 적용 시작 일시 (시작 일시가 없거나 방문 시각을 읽을 수 없으면 가상 · 업체 ID 없는 예약은 분류 안 함)
@@ -216,7 +241,7 @@
     const srcCls = e => e.kind === "assume" ? "vr-src as" : e.kind === "none" ? "vr-src no" : "vr-src";
     return pick + cityRows + monthRows + `<p class="hint">미입점 시기 방문을 ‘입점했다면’ 기준으로 계산한 참고 숫자예요 (가상 · 분석용 · 정산 · 입금과 무관해요). 수수료율은 예약 → 업체 → 기본 수수료율 순서예요.${tot.old0 ? ` <b>예전 0원 처리 ${tot.old0}건 · 자동 계산됨</b> (확실 ${tot.o0s} · 가정 ${tot.o0a} · 금액 없음 ${tot.o0n}) — 실제 금액을 아는 건 줄 끝 [금액 수정]으로 고쳐요.` : ""}</p>` +
       groups.map(o => grp("v|" + o.shop, `<span class="g-n"><b>${esc(o.name)}</b>${typeof cgTagS === "function" ? cgTagS(o.shop) : ""}<small class="hint">${startDateOf(o.shop) ? "입점 " + esc(startDateOf(o.shop)) : "입점일 없음"}</small></span><span class="g-v">${o.n}건</span><span class="g-v">확실 ${vnd(o.sure)}</span><span class="g-v vr-as">${o.nA ? "가정 " + vnd(o.assume) : "가정 -"}</span><span class="g-v"><b>${vnd(o.vSure)}</b>${o.nA ? ` <span class="vr-as">~ ${vnd(o.vSure + o.vAssume)}</span>` : ""}</span><span class="g-v">${o.none ? `금액 없음 ${o.none}건` : ""}</span>`,
-        o.list.slice().sort((x, y) => (x.b.visit_date || "").localeCompare(y.b.visit_date || "")).map(x => bRow(x.b, x.e.amt == null ? `<span class="vr-src no" title="금액 없음 · 계산에 안 넣어요">금액 없음</span>` : `${vnd(x.e.amt)} <span class="src-i ${x.e.kind === "assume" ? "as" : ""}" tabindex="0" title="${esc(x.e.src + (old0(x.b) ? " · 예전 0원 처리된 예약" : ""))}" aria-label="금액 출처: ${esc(x.e.src)}">ⓘ</span>`, (x.e.amt == null ? "-" : vnd(x.v)) + ` <button class="btn sm" data-vset="${x.b.id}">금액 수정</button>${cancelBtn(x.b)}${recalcBtn(x.b)}${LS.virt[x.b.id] != null ? ` <button class="btn sm" data-vclr="${x.b.id}">↩</button>` : ""}`, `<span class="vtag" title="${esc(vTip(x.b))}">가상</span>`)).join(""))).join("") + old0Area(m);
+        o.list.slice().sort((x, y) => (x.b.visit_date || "").localeCompare(y.b.visit_date || "")).map(x => bRow(x.b, x.e.amt == null ? `<span class="vr-src no" title="금액 없음 · 계산에 안 넣어요">금액 없음</span>` : `${vnd(x.e.amt)} <span class="src-i ${x.e.kind === "assume" || x.e.assumed ? "as" : ""}" tabindex="0" title="${esc(x.e.src + (old0(x.b) ? " · 예전 0원 처리된 예약" : ""))}" aria-label="금액 출처: ${esc(x.e.src)}">ⓘ</span>`, (x.e.amt == null ? "-" : vnd(x.v)) + ` <button class="btn sm" data-vset="${x.b.id}">금액 수정</button>${cancelBtn(x.b)}${recalcBtn(x.b)}${LS.virt[x.b.id] != null ? ` <button class="btn sm" data-vclr="${x.b.id}">↩</button>` : ""}`, `<span class="vtag" title="${esc(vTip(x.b))}">가상</span>`)).join(""))).join("") + old0Area(m);
   }
   // 입점 시기 · 금액 안 적음: 계산한 예상 금액(③ 메뉴 추정만)을 미리 채워 보여 주고, 직원이 확인한 뒤 [이 금액으로 저장]을 눌러야 확정돼요 (자동 확정 없음 · ④ 가정은 채우지 않아요)
   function fixRow(b) {
@@ -269,7 +294,7 @@
     const { wait, pay, zero } = rows(), openL = (window.sreqOpenList ? window.sreqOpenList() : []).filter(r => lightOf(r.shop_id) === true && r.state === "requested" && r.shop_amount == null);
     LS.sel = new Set([...LS.sel].filter(id => wait.some(b => b.id === id)));
     box.innerHTML = `${summaryHtml()}<h2 class="sec">🧾 미입점 금액 기록 <small>미입점 시기 방문 · 금액을 한 번 기록하면 가상 수수료에 반영돼요 (정산 · 입금과 무관) · 기록 대기 ${wait.length}건${pay.length + zero.length ? ` · 기록 완료 ${pay.length + zero.length}건은 ‘미입점 · 가상’ 탭에서 보고 취소해요` : ""}</small></h2>
-      <p class="hint ls-note">기록하지 않아도 가상 수수료에는 메뉴 추정으로 들어가요. 업체가 실제 금액을 알려 줬을 때만 기록하면 돼요.</p>
+      <p class="hint ls-note">기록하지 않아도 가상 수수료에는 이미 들어가 있어요 (메뉴 추정 · 메뉴가 없으면 가정: 전신 마사지 60분 → 60분 최저가 메뉴). 가정 값을 기록하면 ‘가정 값’ 표시가 남아 업체 확인 금액과 구분돼요.</p>
       <div class="ls-top"><label>기본 수수료율 <input id="lsRate" inputmode="decimal" value="${LS.rate}" style="width:64px"> %</label><button class="btn sm" id="lsRateSave">저장</button>
         <span class="hint">예약에 수수료율이 없고 업체에도 없을 때 쓰는 값이에요 (업체별 수수료율이 있으면 그게 먼저예요)</span></div>
       ${openL.length ? `<div class="notice warn" style="margin:8px 0"><span class="grow">미입점 업체인데 <b>업체 금액 요청이 열려 있는 건 ${openL.length}건</b> 있어요 (업체가 아직 금액을 안 넣은 건). 간편 목록으로 옮기면 그 요청은 닫혀요 (예약 상태는 그대로 · 이력 남음).</span><button class="btn sm" id="lsAdopt">간편 목록으로 옮기기</button></div>` : ""}
@@ -281,6 +306,7 @@
     refreshBar(box);
     box.oninput = e => { const r = e.target.closest(".ls-row[data-exp]"); if (r && /ls-amt|ls-rt/.test(e.target.className)) { calc(r); const er = r.querySelector(".ls-err"); if (er) er.textContent = ""; r.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid")); } };
     box.onkeydown = e => { const rw = e.target.closest && e.target.closest("[data-sbk]"); if (rw && (e.key === "Enter" || e.key === " ") && e.target === rw) { e.preventDefault(); openBooking(rw.dataset.sbk); } };
+    box.oninput = e => { const t = e.target; if (t && t.classList && t.classList.contains("ls-amt")) tagRow(t.closest(".ls-row")); };
     box.onchange = e => {
       const t = e.target;
       if (t.id === "smCity") { SM.city = t.value; mount(); return; }
@@ -302,11 +328,11 @@
           const ai = row.querySelector(".ls-amt"), ri = row.querySelector(".ls-rt"), a = num(ai.value), r = rateNum(ri.value), badAmt = !(ai.value.trim() !== "" && isFinite(a) && (c.np ? a > 0 : a >= 0)), bad = badAmt ? ai : ri;
           row.querySelector(".ls-err").textContent = badAmt ? (c.np ? "메뉴 가격이 없어요 · 실제 금액을 직접 넣어 주세요 (0원으로는 기록할 수 없어요)" : "예상 금액을 입력해 주세요 (0원이면 0 을 넣어요)") : "수수료율은 0~100 사이로 넣어 주세요";
           ai.setAttribute("aria-invalid", badAmt ? "true" : "false"); ri.setAttribute("aria-invalid", badAmt || (isFinite(r) && r >= 0 && r <= 100) ? "false" : "true"); bad.focus(); return; }
-        const paid = false; confirmBox(c.amount === 0 ? `${shopName(b)} · ${b.code} 결제 0원 · 수수료 ${vnd(0)} 으로 기록할까요?` : `${shopName(b)} · ${b.code} 결제 ${vnd(c.amount)} · 수수료 ${c.rate}% = ${vnd(Math.round(c.amount * c.rate / 100))} 가상 수수료에 기록할까요?`, () => confirmMany([c], false), "기록한 금액은 가상 수수료 계산에만 쓰여요 · 입금 확인 · 정산서와는 상관없어요. 잘못 넣었으면 '미입점 · 가상' 탭에서 [기록 취소]를 눌러요.", "기록", false); return; }
+        const paid = false; confirmBox(c.amount === 0 ? `${shopName(b)} · ${b.code} 결제 0원 · 수수료 ${vnd(0)} 으로 기록할까요?` : `${shopName(b)} · ${b.code} 결제 ${vnd(c.amount)} · 수수료 ${c.rate}% = ${vnd(Math.round(c.amount * c.rate / 100))} 가상 수수료에 기록할까요?`, () => confirmMany([c], false, 0, 0), "기록한 금액은 가상 수수료 계산에만 쓰여요 · 입금 확인 · 정산서와는 상관없어요. 잘못 넣었으면 '미입점 · 가상' 탭에서 [기록 취소]를 눌러요.", "기록", false); return; }
       if (t.id === "lsBulk") { const all = [...LS.sel].map(id => calc(box.querySelector(`.ls-row[data-b="${id}"]`))), items = all.filter(c => c.ok), skipNp = all.filter(c => !c.ok && c.noAmt).length, skip = all.length - items.length - skipNp;   // 메뉴 가격이 있거나 금액을 직접 넣은 건만 기록해요
         if (!items.length) { toast(skipNp ? `기록할 수 있는 건이 없어요 · 메뉴 가격이 없는 ${skipNp}건은 금액을 직접 넣어 주세요` : "금액을 확인해 주세요", 5000); return; }
         const sum = items.reduce((s, c) => s + c.amount, 0), paid = false;   // 추정 금액은 입금 확인과 같이 처리하지 않아요 (universe207)
-        confirmBox(`${items.length}건 (예상 결제 합계 ${vnd(sum)})을 예상으로 기록할까요?${skipNp ? ` 메뉴 가격이 없어 금액이 비어 있는 ${skipNp}건은 건너뛰어요.` : ""}${skip ? ` 금액 · 수수료율을 확인해야 하는 ${skip}건도 제외해요.` : ""}`, () => confirmMany(items, paid, skipNp), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요. 돈이 실제로 들어온 건만 켜 두세요." : "각 건의 금액은 칸에 적힌 값이에요.", "예상으로 기록", false); return; }
+        confirmBox(`${items.length}건 (예상 결제 합계 ${vnd(sum)} · 가정 ${items.filter(c => c.kind === "assume").length}건 / 직접 입력 ${items.filter(c => c.kind === "manual").length}건 / 메뉴 추정 ${items.filter(c => c.kind === "menu").length}건)을 예상으로 기록할까요?${skipNp ? ` 메뉴 가격이 없어 금액이 비어 있는 ${skipNp}건은 건너뛰어요.` : ""}${skip ? ` 금액 · 수수료율을 확인해야 하는 ${skip}건도 제외해요.` : ""}`, () => confirmMany(items, paid, skipNp, skip), paid ? "'입금도 같이 확인했어요'가 켜져 있어서 건별 정산이 바로 끝나요. 돈이 실제로 들어온 건만 켜 두세요." : "각 건의 금액은 칸에 적힌 값이에요.", "예상으로 기록", false); return; }
       if (t.dataset.lspay) { const b = BOOKINGS.find(x => x.id === t.dataset.lspay); if (!b) return;
         confirmBox(`${shopName(b)} · ${b.code} 수수료 ${vnd(b.commission)} 입금을 확인했나요?`, async () => { const r = await sb.rpc("settle_one", { p_booking: b.id }); if (r.error) { dbErr(r.error); return; } await after("입금 완료로 바꿨어요 ✅"); }, "예약이 '정산 완료'로 바뀌고 금액이 잠겨요.", "입금 확인", false); return; }
       if (t.dataset.lsrate) { const b = BOOKINGS.find(x => x.id === t.dataset.lsrate), v = num(t.parentElement.querySelector(".ls-rt2").value); if (!b || !(v > 0 && v <= 100)) { toast("수수료율을 1~100 사이로 넣어 주세요"); return; }
@@ -360,7 +386,13 @@
   };
   // 🔎 화면 대상 건수 (관리자 콘솔에서 lsPriceDiag() · 읽기만 · 건수만): 기록 대기 중 메뉴 가격으로 채워지는 건 / 비는 건 · 이미 0원으로 기록된 건 · 그중 메뉴 가격으로 다시 계산할 수 있는 건
   window.lsPriceDiag = () => { const { wait } = rows(), est = wait.map(estAmt), filled = est.filter(e => e.kind === "sure" && e.amt > 0).length, assume = est.filter(e => e.kind === "assume").length;
-    const z = BOOKINGS.filter(b => zeroEst(b) && isVirt(b)); return { 기록대기: wait.length, 메뉴가격으로채워짐: filled, 비어있음: wait.length - filled, 그중가정만있음: assume, 이미0원기록: z.length, 다시계산가능: z.filter(b => { const m = menuEst(b); return m.kind === "sure" && m.amt > 0 && LS.virt[b.id] == null; }).length }; };
+    const z = BOOKINGS.filter(b => zeroEst(b) && isVirt(b));
+    const noBase = new Set(wait.filter((b, i) => est[i].kind === "none" && isMs(b.shop_id)).map(b => b.shop_id));   // 기준 메뉴를 못 찾은 마사지 · 스파 업체
+    const tag = t => est.filter(e => e.kind === "assume" && e.tag === "가정 · " + t).length;
+    return { 기록대기: wait.length, 메뉴추정으로채워짐: filled, 가정으로채워짐: assume, 그중전신60분: tag("전신 60분"), 그중60분최저가: tag("60분 최저가"), 그중업체지정기준메뉴: tag("기준 메뉴"), 계속비어있음: wait.length - filled - assume, 기준메뉴못찾은업체수: noBase.size, 이미0원기록: z.length, 다시계산가능: z.filter(b => { const m = menuEst(b); return m.kind === "sure" && m.amt > 0 && LS.virt[b.id] == null; }).length }; };
+  // 🔎 기준 메뉴를 '전신 60분 → 60분 최저가'로 바꾼 뒤 가상 수수료 합계가 달라지는지 (읽기만 · 건수와 예 / 아니오만): 가정으로 잡힌 가상 방문 중 예전 기준(90분 마사지 등)과 금액이 다른 건
+  window.lsAssumeDiff = () => { let n = 0, diff = 0, up = 0, down = 0, noOld = 0; BOOKINGS.forEach(b => { if (!((b.status === "visited" || b.status === "settled") && isVirt(b)) || testShop(b.shop_id)) return; const e = estAmt(b); if (e.kind !== "sure" && e.kind !== "assume") return; const m = menuEst(b); if (m.kind !== "assume") return; n++; const o = baseMenuOld(b.shop_id), oa = o ? +o.price * Math.max(1, +b.people || 1) : null; if (oa == null) { noOld++; return; } const d = Math.round(m.amt) - Math.round(oa); if (d) { diff++; d > 0 ? up++ : down++; } });
+    return { 가정건수: n, 예전기준과금액이다른건: diff, 더커짐: up, 더작아짐: down, 예전엔금액없던건: noOld, 가상수수료합계가바뀜: diff + noOld > 0 }; };
   window.lsMount = mount;
   window.lsEstAmt = estAmt; window.lsLoadRate = loadRate; window.lsVirtStat = virtStat; window.lsVirtEnsure = virtEnsure;
   // 영업 카드용: 예약 묶음의 가상 수수료 (rate 를 주면 그 %로, 없으면 예약 → 업체 → 기본 순서)
