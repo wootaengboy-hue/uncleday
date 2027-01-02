@@ -54,6 +54,11 @@
     ["mv.memoHint", "(선택 · 카드에 보여요 · 120자까지)", "(không bắt buộc · hiển thị trên thẻ · tối đa 120 ký tự)"],
     ["mv.ph", "예: 잘로로 첫 연락 보냄", "VD: Đã nhắn Zalo lần đầu"], ["mv.go", "옮기기", "Chuyển"],
     ["mv.locked", "옮기지 못했어요 · 계약서가 서명된 업체의 카드는 '계약' 칸에만 보여요 (계약이 테스트라면 업체 계약서 화면에서 '🧪 테스트로' 표시한 뒤 옮겨 주세요)", "Không chuyển được · thẻ của cửa hàng đã ký hợp đồng chỉ hiển thị ở cột ‘Đã ký hợp đồng’"],
+    ["mv.unBody", "이 카드의 업체에 서명된 계약 기록이 {n}건 있어요 ({why}). 테스트 계약이 맞으면 그 기록을 '🧪 테스트'로 표시하고 카드를 옮길 수 있어요. 실제 계약이면 누르지 마세요.", "Cửa hàng của thẻ này có {n} bản hợp đồng đã ký ({why}). Nếu là hợp đồng thử nghiệm, đánh dấu ‘🧪 Thử nghiệm’ để chuyển thẻ. Nếu là hợp đồng thật, đừng bấm."],
+    ["mv.unWhyTest", "테스트 카드", "thẻ thử nghiệm"],
+    ["mv.unWhyNoShop", "목록에 없는 업체", "cửa hàng không có trong danh sách"],
+    ["mv.unGo", "테스트 계약이 맞아요 · 표시하고 옮기기", "Đúng là thử nghiệm · Đánh dấu và chuyển"],
+    ["mv.unDone", "계약 기록을 테스트로 표시했어요", "Đã đánh dấu hợp đồng là thử nghiệm"],
     ["mv.signed", "계약서가 서명된 업체는 '계약' 칸에만 보여요", "Cửa hàng đã ký hợp đồng chỉ hiển thị ở cột ‘Đã ký hợp đồng’"],
     ["mv.done", "계약 완료! 업체 카드를 열어 '사이트에 업체 등록'을 눌러 주세요.", "Đã ký hợp đồng! Hãy mở thẻ và bấm ‘Đăng ký cửa hàng lên trang’."],
     // ── 새 업체 ──

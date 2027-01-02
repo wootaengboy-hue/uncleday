@@ -366,10 +366,32 @@ function drawLeads() {
   });
 }
 // 카드를 다른 칸으로: 같은 칸이면 순서만 · 칸이 바뀌면 메모 한 줄을 물어본 뒤 옮겨요 (칸이 여러 단계를 묶으면 지금 단계가 그 칸 안이면 그대로 둬요)
+// 계약 고정이 '테스트 카드'이거나 업체가 목록에 없는 카드 때문이면, 서명된 계약 기록을 테스트로 표시하고 옮길 수 있게 물어요
+// 반환: true = 풀림(다시 옮기기) · false = 물어볼 수 없음(안내만) · null = 물어봤지만 취소/실패
+async function leadUnlockAsk(l) {
+  if (!l.shop_id || (typeof IS_FIELD === "function" && IS_FIELD())) return false;
+  const noShop = !(typeof shopById === "function" && shopById(l.shop_id));
+  if (!l.is_test && !noShop) return false;
+  const q = await sb.from("contracts").select("id").eq("shop_id", l.shop_id).eq("status", "signed").eq("is_test", false);
+  const ids = q.error ? [] : (q.data || []).map(x => x.id); if (!ids.length) return false;
+  return await new Promise(res => {
+    const d = document.createElement("div"); d.className = "overlay center notranslate";
+    d.innerHTML = `<div class="modal" style="width:min(460px,calc(100% - 32px))"><h2>🧪 ${esc(l.name)}</h2>
+      <p style="margin:6px 0 10px">${salesT("mv.unBody", { n: ids.length, why: salesT(l.is_test ? "mv.unWhyTest" : "mv.unWhyNoShop") })}</p>
+      <div class="btns"><button class="btn" data-no>${salesT("c.close")}</button><button class="btn main" data-yes>${salesT("mv.unGo")}</button></div></div>`;
+    document.body.appendChild(d);
+    d.querySelector("[data-no]").onclick = () => { d.remove(); res(null); };
+    d.querySelector("[data-yes]").onclick = async () => {
+      const yes = d.querySelector("[data-yes]"); yes.disabled = true;
+      for (const id of ids) { const r = await sb.rpc("contract_set_test", { p_id: id, p_on: true }); if (r.error) { console.error(r.error); toast(moveWhy(r.error), 7000); yes.disabled = false; return; } }
+      delete CT_ST[l.shop_id]; d.remove(); toast(salesT("mv.unDone"), 4000); res(true);
+    };
+  });
+}
 async function leadMove(id, col, pos) {
   const l = leadById(id); if (!l) return;
   const def = LEAD_COLS.find(c => c[0] === col); if (!def) return;
-  { const lk = leadCol(l) !== col ? leadLocked(l, col) : ""; if (lk) { toast(lk, 7000); return; } }
+  { const lk = leadCol(l) !== col ? leadLocked(l, col) : ""; if (lk) { const u = await leadUnlockAsk(l); if (u) return leadMove(id, col, pos); if (u === false) toast(lk, 7000); return; } }
   if (leadCol(l) === col) { if (pos == null) return; const r = await movePatch("leads", id, { pos }); if (!r) return; LEADS[LEADS.indexOf(l)] = r; drawLeads(); return; }
   const d = document.createElement("div"); d.className = "overlay center notranslate";
   d.innerHTML = `<div class="modal" style="width:min(460px,calc(100% - 32px))"><h2>🤝 ${esc(l.name)}</h2>
