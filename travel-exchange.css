@@ -1,0 +1,63 @@
+/* 🧳 환전소 페이지 (travel-exchange.js) · 큰 버튼 주황 #F06000 + 흰 글씨 19px 800 · 카드 버튼은 중간 크기 */
+.ex-wrap { padding-bottom: 96px; }
+.ex-warn { margin: 10px 0 0; padding: 10px 12px; background: #FFF4DC; border: 1px solid #F0D9A6; border-radius: 12px; font-size: 14px; line-height: 1.5; color: #5B4300; }
+.ex-law { margin: 8px 0 0; font-size: 13px; line-height: 1.55; color: #4A5868; }
+.ex-lab { margin: 16px 0 6px; font-size: 13px; font-weight: 700; color: #4A5868; }
+.ex-row[hidden] { display: none; }
+.ex-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex-chip { min-height: 40px; padding: 0 14px; border: 1px solid #D5CDBB; background: #fff; color: #0D2C47; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ex-chip.on { background: #0D2C47; border-color: #0D2C47; color: #fff; }
+.ex-chip:focus-visible, .ex-btn:focus-visible, .ex-big:focus-visible, .ex-x:focus-visible { outline: 3px solid #F06000; outline-offset: 2px; }
+.ex-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 6px; }
+.ex-seg { display: inline-flex; border: 1px solid #D5CDBB; border-radius: 999px; overflow: hidden; background: #fff; }
+.ex-seg button { min-height: 40px; padding: 0 16px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: #0D2C47; cursor: pointer; }
+.ex-seg button.on { background: #0D2C47; color: #fff; }
+.ex-near { min-height: 40px; padding: 0 14px; border: 1px solid #D5CDBB; background: #fff; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; color: #0D2C47; cursor: pointer; }
+.ex-near.on { border-color: #C45100; color: #C45100; }
+.ex-note { margin: 6px 0 0; min-height: 0; font-size: 13px; color: #B04700; }
+.ex-note:empty { display: none; }
+.ex-count { margin: 10px 0 8px; font-size: 13px; color: #4A5868; }
+.ex-map { width: 100%; height: 300px; border-radius: 14px; border: 1px solid #D5CDBB; margin: 0 0 12px; background: #EDE6D6; }
+.ex-map[hidden] { display: none; }
+.ex-list { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.ex-card { background: #fff; border: 1px solid #E3DCCB; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ex-card.sel { border-color: #F06000; box-shadow: 0 0 0 2px #F0600033; }
+.ex-card h3 { margin: 0; font-size: 17px; line-height: 1.3; color: #0D2C47; overflow-wrap: anywhere; }
+.ex-card .ex-loc { display: block; font-size: 13px; color: #4A5868; overflow-wrap: anywhere; }
+.ex-meta { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: #4A5868; }
+.ex-dist { color: #C45100; font-weight: 700; }
+.ex-addr { margin: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.ex-unk { color: #6B7580; }
+.ex-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 14px; line-height: 1.45; }
+.ex-facts b { font-weight: 700; margin-right: 4px; }
+.ex-rate { margin: 0; padding: 8px 10px; background: #F4F7FA; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 14px; }
+.ex-rate small { flex-basis: 100%; font-size: 12px; color: #4A5868; }
+.ex-rate.old { background: #F1F1F1; color: #5A5A5A; }
+.ex-lv { margin: 0; font-size: 12.5px; color: #4A5868; }
+.ex-lv.ok { color: #0B6B3A; font-weight: 700; }
+.ex-warnnote { margin: 0; padding: 8px 10px; background: #FFF4DC; border-radius: 10px; font-size: 13px; line-height: 1.5; color: #5B4300; }
+.ex-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 8px; margin-top: 2px; }
+.ex-btn { min-height: 46px; padding: 6px 8px; display: inline-flex; align-items: center; justify-content: center; text-align: center; border-radius: 12px; border: 2px solid #0D2C47; background: #fff; color: #0D2C47; font: inherit; font-size: 15px; font-weight: 800; line-height: 1.25; text-decoration: none; cursor: pointer; text-wrap: balance; }
+.ex-btn.main { background: #F06000; border-color: #F06000; color: #fff; }
+.ex-btn:disabled { opacity: .45; cursor: not-allowed; }
+.ex-chk { margin-top: 28px; }
+.ex-chk h2 { font-size: 18px; margin: 0 0 8px; color: #0D2C47; }
+.ex-d { background: #fff; border: 1px solid #E3DCCB; border-radius: 12px; padding: 0 12px; margin-bottom: 8px; }
+.ex-d summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; font-size: 15px; cursor: pointer; color: #0D2C47; }
+.ex-d p { margin: 0 0 12px; font-size: 14px; line-height: 1.6; white-space: pre-line; }
+.ex-src { margin-top: 18px; font-size: 12.5px; line-height: 1.55; color: #4A5868; }
+/* 기사님께 보여주기 창 */
+.ex-dim { position: fixed; inset: 0; z-index: 9000; background: rgba(13, 44, 71, .72); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.ex-sheet { width: 100%; max-width: 520px; max-height: 94vh; overflow: auto; background: #fff; border-radius: 20px; padding: 20px 18px; text-align: center; }
+.ex-sh-t { margin: 0 0 10px; font-size: 13px; color: #4A5868; }
+.ex-vi { margin: 0 0 10px; font-size: 24px; line-height: 1.35; font-weight: 800; color: #0D2C47; }
+.ex-sh-n { margin: 0 0 6px; font-size: 26px; line-height: 1.3; font-weight: 800; color: #0D2C47; overflow-wrap: anywhere; }
+.ex-sh-a { margin: 0 0 12px; font-size: 22px; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
+.ex-sh-st { min-height: 20px; margin: 0 0 8px; font-size: 14px; color: #0B6B3A; font-weight: 700; }
+.ex-sh-b { display: grid; gap: 8px; }
+.ex-big { min-height: 56px; padding: 8px 12px; border-radius: 14px; border: 2px solid #F06000; background: #F06000; color: #fff; font: inherit; font-size: 19px; font-weight: 800; line-height: 1.25; text-decoration: none; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; text-wrap: balance; }
+.ex-big.alt { background: #fff; color: #0D2C47; border-color: #0D2C47; }
+.ex-x { min-height: 48px; border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: #4A5868; cursor: pointer; }
+@media (min-width: 720px) { .ex-list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .ex-list { grid-template-columns: 1fr 1fr 1fr; } .ex-map { height: 420px; } }
+@media (max-width: 360px) { .ex-vi { font-size: 21px; } .ex-sh-n { font-size: 23px; } }

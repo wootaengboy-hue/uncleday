@@ -2,7 +2,7 @@
   "_help": "새 항목은 items 에 한 줄(객체) 더하면 돼요. status: active = 눌러서 열림 / soon = 흐리게 '준비 중' (눌리지 않음) / hidden = 안 보임. 날짜 약속 문구는 쓰지 않기.",
   "items": [
     { "id": "atm",      "icon": "🏧", "title": "ATM 수수료 없이 뽑기",   "desc": "내 카드를 고르면 수수료 없는 ATM을 가까운 순으로 보여 드려요", "url": "/travel/atm/", "status": "active" },
-    { "id": "exchange", "icon": "💱", "title": "환전소",                 "desc": "환전소 위치와 환율 정보",                                   "url": "",             "status": "soon" },
+    { "id": "exchange", "icon": "💱", "title": "환전소",                 "desc": "동네별 환전소 위치 · 영업시간, 기사님께 보여줄 주소 카드",       "url": "/travel/exchange/", "status": "active" },
     { "id": "market",   "icon": "🛒", "title": "시장",                    "desc": "다낭 · 호이안 시장 위치와 사면 좋은 것, 알아 둘 점",             "url": "/travel/market/", "status": "active" },
     { "id": "sim",      "icon": "📱", "title": "유심 · 이심",             "desc": "여행자용 유심 · 이심 정보",                                   "url": "",             "status": "soon" }
   ]

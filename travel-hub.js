@@ -2,7 +2,7 @@
 (function () {
   const box = document.getElementById("trvGrid"); if (!box) return;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  fetch("/data/travel-items.json?v=20261223a").then(r => r.ok ? r.json() : Promise.reject()).then(j => {
+  fetch("/data/travel-items.json?v=20270103a").then(r => r.ok ? r.json() : Promise.reject()).then(j => {
     const items = (j.items || []).filter(x => x.status === "active" || x.status === "soon");
     if (!items.length) return;
     box.innerHTML = items.map(x => x.status === "active" && x.url

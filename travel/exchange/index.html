@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>베트남 환전소 · 동네별 위치와 영업시간, 기사님께 보여주기 | 엉클데이 Uncle Day</title>
+<meta name="description" content="베트남 환전소를 도시와 동네별로 찾아보세요. 위치 · 영업시간 · 받는 통화를 모았고, 택시 기사님께 주소를 바로 보여 줄 수 있어요. 환율과 영업시간은 바뀔 수 있어 방문 전 확인이 필요해요.">
+<link rel="canonical" href="https://www.uncleday.com/travel/exchange/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="엉클데이 Uncle Day">
+<meta property="og:title" content="베트남 환전소 찾기 · 동네별 위치와 영업시간">
+<meta property="og:description" content="도시와 동네별 환전소 위치 · 영업시간 · 받는 통화, 택시 기사님께 보여 주는 주소 카드.">
+<meta property="og:url" content="https://www.uncleday.com/travel/exchange/">
+<meta property="og:image" content="https://www.uncleday.com/images/og-image.jpg">
+<meta property="og:image:alt" content="엉클데이 여행자 정보">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="베트남 환전소 찾기 · 동네별 위치와 영업시간">
+<meta name="twitter:image" content="https://www.uncleday.com/images/og-image.jpg">
+<meta name="theme-color" content="#FAF3E0">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="apple-touch-icon" href="/images/favicon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Poppins:wght@600;800&display=swap">
+<link rel="stylesheet" href="/style.css?v=20261231c">
+<link rel="stylesheet" href="/travel.css?v=20261228b">
+<link rel="stylesheet" href="/travel-exchange.css?v=20270103a">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"엉클데이","item":"https://www.uncleday.com/"},{"@type":"ListItem","position":2,"name":"여행자 정보","item":"https://www.uncleday.com/travel/"},{"@type":"ListItem","position":3,"name":"환전소","item":"https://www.uncleday.com/travel/exchange/"}]}</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="/" id="siteName"></a>
+    <span class="spacer"></span>
+    <span id="langs" class="langs"></span>
+    <a class="btn kakao-link" target="_blank" data-chat data-i18n="consult"></a>
+  </div>
+</header>
+
+<main class="wrap ta-wrap ex-wrap">
+  <a class="ta-back" href="/travel/">‹ <span id="exBack">여행자 정보</span></a>
+  <h1 id="exTitle">환전소</h1>
+  <p class="ta-sub" id="exSub"></p>
+  <p class="ta-warn" id="exWarn" role="note"></p>
+  <p class="ex-law" id="exLaw"></p>
+  <section class="ta-box ex-filter" aria-label="filter">
+    <div class="ex-row"><span class="ex-lab" id="exLabCity"></span><div class="ex-chips" id="exCities" role="group"></div></div>
+    <div class="ex-row" id="exAreaRow" hidden><span class="ex-lab" id="exLabArea"></span><div class="ex-chips" id="exAreas" role="group"></div></div>
+    <div class="ex-row" id="exKindRow" hidden><span class="ex-lab" id="exLabKind"></span><div class="ex-chips" id="exKinds" role="group"></div></div>
+    <div class="ex-tools"><div class="ex-seg" role="group" id="exSeg"><button type="button" data-v="list" class="on" id="exBList"></button><button type="button" data-v="map" id="exBMap"></button></div><button type="button" class="ex-chip ex-nearbtn" id="exNear" aria-pressed="false"></button></div>
+    <p class="ta-note" id="exNote" role="status"></p>
+  </section>
+  <p class="ex-count" id="exCount" role="status" aria-live="polite"></p>
+  <div id="exMap" class="ta-map ex-map" hidden></div>
+  <div id="exList" class="ex-list"><p class="ta-empty">…</p></div>
+  <section class="ta-box ex-chk" id="exChk"></section>
+  <p class="ta-fine ex-src" id="exSrc"></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b id="footName"></b>
+    <p id="footInfo"></p>
+    <p class="foot-blog"><a href="/about/">ℹ️ <span data-i18n="footAbout">엉클데이 소개</span></a></p>
+  </div>
+</footer>
+<script src="/cities.js?v=20261228a"></script>
+<script src="/data.js?v=20261223e"></script>
+<script src="/config.js?v=20261111b"></script>
+<script>const SHOPS = [];</script>
+<script src="/live.js?v=20261220c"></script>
+<script src="/i18n.js?v=20270103a"></script>
+<script src="/notranslate.js?v=20261111b"></script>
+<script src="/common.js?v=20261231a"></script>
+<script src="/i18n-live.js?v=20261220c"></script>
+<script src="/travel-exchange.js?v=20270103a"></script>
+<script src="/account.js?v=20261231a"></script>
+<script src="/chat.js?v=20261231c"></script>
+</body>
+</html>
