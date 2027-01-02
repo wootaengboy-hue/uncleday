@@ -99,7 +99,7 @@ async function loadInq() {
     const key = inqDigits(q.contact) || String(q.contact || "").trim().toLowerCase();
     const later = !bk && key && (bkBy[key] || []).filter(b => b.created_at >= new Date(Date.parse(q.asked_at) - 864e5).toISOString())[0];
     const th = { id: q.id, name: q.name, contact: q.contact, created_at: q.asked_at, page: "" };
-    INQ.rows.push({ th, manual: q, geo: { home: q.country || "", how: "직접 입력" }, test: typeof chatIsTest === "function" && chatIsTest({ name: q.name, contact: q.contact }),
+    INQ.rows.push({ th, manual: q, geo: { home: q.country || (q.channel === "kakao" ? "KR" : ""), how: q.country ? "직접 입력" : (q.channel === "kakao" ? "카톡 기본값" : "직접 입력") }, test: typeof chatIsTest === "function" && chatIsTest({ name: q.name, contact: q.contact }),
       shops: q.shop_id ? [q.shop_id] : [], topics: q.topics || [], first: q.body || q.memo || "", nG: null, nA: null, repMin: null, src: "", land: "",
       res: bk ? "book" : (later && q.result !== "book" ? "later" : q.result), bk: bk || later || null, cust: (bk || later) && (bk || later).customer_id, ch: q.channel, pick: "", kind: q.kind || "guest" });
   });
@@ -225,7 +225,7 @@ async function drawInq(el) {
     <div class="inq-list">${PGL.map(r => { const th = r.th, g = r.geo;
       return `<a class="inq-row${r.test ? " is-test" : ""}${r.manual ? " manual" : ""}" ${r.manual ? `href="javascript:void 0" data-inqedit="${esc(th.id)}"` : `href="#chat/${esc(th.id)}" onclick="event.preventDefault();goChat('${esc(th.id)}')"`}>
         <div class="inq-when"><b>${esc(inqTime(th.created_at))}</b><small>베트남 시각${g.tz && g.tz !== "Asia/Ho_Chi_Minh" && g.tz !== "Asia/Saigon" ? `<br>손님 쪽 ${esc(inqTime(th.created_at, g.tz).split(" ").pop())}` : ""}</small></div>
-        <div class="inq-who"><b>${esc(th.name || "손님")}</b> ${typeof ccBadge === "function" ? ccBadge(g.home, r.manual && r.manual.nationality) : ""}${r.test ? ` <span class="ctag">🧪 테스트</span>` : ""}<br><small class="hint">${esc(inqMask(th.contact) || "연락처 없음")}</small>
+        <div class="inq-who"><b>${esc(th.name || "손님")}</b> ${typeof ccBadge === "function" ? ccBadge(g.home, r.manual && r.manual.nationality, g.how === "카톡 기본값" ? "카톡 기본값" : "") : ""}${r.test ? ` <span class="ctag">🧪 테스트</span>` : ""}<br><small class="hint">${esc(inqMask(th.contact) || "연락처 없음")}</small>
           <div class="inq-meta"><span class="inq-ch ${r.ch === "site" ? "site" : ""}">${r.ch === "site" ? "🌐 사이트 채팅" : INQ_CH[r.ch] || r.ch}</span> ${g.home ? `${ccFlag(g.home)} ${esc(ccName(g.home))}` : "❔ 나라 모름"}${g.here ? ` · ${g.here === "VN" ? "베트남 현지" : "여행 전"}` : ""}${g.dv ? ` · ${INQ_DEV[g.dv] || ""}` : ""}${r.src ? ` · ${esc(INQ_SRC[r.src] || r.src)}` : ""}</div></div>
         <div class="inq-what">${r.kind !== "guest" ? `<div class="inq-kind k-${r.kind}">${INQ_KIND[r.kind] || r.kind}</div>` : ""}${r.shops.length ? `<div class="inq-shops">${r.shops.slice(0, 3).map((id, i) => `<span class="${i ? "inq-s2" : "inq-s1"}">🏪 ${esc(inqShopNm(id))}${!i && (r.pick || r.manual) ? ` <small class="inq-pick">✍️ 지정</small>` : ""}</span>`).join("")}${r.shops.length > 3 ? ` <small class="hint">+${r.shops.length - 3}</small>` : ""}</div>` : r.pick === "-" ? `<div class="hint"><small>✍️ 업체 없는 일반 문의</small></div>` : r.manual ? `<div class="hint"><small>업체 안 정함</small></div>` : `<div class="hint"><small>업체 화면 없이 문의 (${esc(typeof chatPageName === "function" && r.land ? chatPageName(r.land) : "첫 화면")})</small></div>`}
           ${inqWishHtml(r)}

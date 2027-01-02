@@ -41,6 +41,7 @@ const guessCc = (page: unknown): { cc: string | null; src: string } => {
 // 한 건의 국가 · 언어 표시 — 접속 국가와 손님이 말한 국적을 나눠 보여 줘요
 const geoOf = (r: Db, page?: unknown) => {
   let cc = okCc(r?.country), src = cc ? (r?.country_src ?? '기록') : ''
+  if (!cc && r?.channel === 'kakao') { cc = 'KR'; src = '카톡 기본값 · 다른 나라로 확인되면 문의 고치기에서 나라를 고르세요' }   // 카톡 경로만 한국 기본값 (저장하지 않고 보여 줄 때만)
   if (!cc && page) { const g = guessCc(page); cc = g.cc; src = g.src }
   return {
     접속_국가: cc ? `${cc}${src ? ` (${src})` : ''}` : NEED,
@@ -245,11 +246,12 @@ Deno.serve(
           annotations: ro,
         }, async ({ kind, shop_name, date, time, people, lang, menu, country, nationality, record_lang, inquiry_id, thread_id }: Db) => {
           if (!isFull) return deny()
-          let cc = okCc(country), nat = okCc(nationality), rl: string | null = record_lang ? String(record_lang).toLowerCase().slice(0, 2) : null
+          let kakaoDef = false
+  let cc = okCc(country), nat = okCc(nationality), rl: string | null = record_lang ? String(record_lang).toLowerCase().slice(0, 2) : null
           if (inquiry_id) {
-            let { data } = await supabase.from('inquiries').select('country,nationality,lang').eq('id', inquiry_id).maybeSingle()
-            if (!data) ({ data } = await supabase.from('inquiries').select('country').eq('id', inquiry_id).maybeSingle())   // universe206 전
-            if (data) { cc = cc ?? okCc(data.country); nat = nat ?? okCc(data.nationality); rl = rl ?? (data.lang ? String(data.lang).slice(0, 2) : null) }
+            let { data } = await supabase.from('inquiries').select('channel,country,nationality,lang').eq('id', inquiry_id).maybeSingle()
+            if (!data) ({ data } = await supabase.from('inquiries').select('channel,country').eq('id', inquiry_id).maybeSingle())   // universe206 전
+            if (data) { kakaoDef = data.channel === 'kakao' && !okCc(data.country); cc = cc ?? okCc(data.country); nat = nat ?? okCc(data.nationality); rl = rl ?? (data.lang ? String(data.lang).slice(0, 2) : null) }
           }
           if (thread_id) {
             const { data } = await supabase.from('chat_threads').select('country,lang,page').eq('id', thread_id).maybeSingle()
@@ -261,6 +263,7 @@ Deno.serve(
           else if (nat && CC_LANG[nat]) { L0 = CC_LANG[nat]; why = `손님이 말한 국적 ${nat}` }
           else if (cc && cc !== 'VN' && CC_LANG[cc]) { L0 = CC_LANG[cc]; why = `접속 국가 ${cc}` }
           else if (rl && SUP.includes(rl)) { L0 = rl; why = `기록된 손님 언어 ${rl}` }
+          else if (kakaoDef && !cc) { L0 = 'ko'; why = '카톡 문의라 한국 기본값 (접속 국가 · 국적 기록 없음 · 다른 나라면 lang 으로 지정)' }
           else { L0 = 'en'; why = (nat || cc || rl) ? `지원하는 언어가 없는 나라라서 영어 (국적 ${nat ?? NEED} · 접속 국가 ${cc ?? NEED} · 기록 언어 ${rl ?? NEED})` : `국가 · 언어 기록이 없어서 영어 (${NEED})` }
           const lg = L0 as 'ko' | 'en' | 'vi' | 'ja' | 'zh'
           const lab = { ko: '메뉴', en: 'Service', vi: 'Dịch vụ', ja: 'メニュー', zh: '项目' }[lg]
@@ -337,7 +340,7 @@ Deno.serve(
           // 문의 건은 접속 국가 · 국적 · 언어를 붙여요 (칸이 없으면 '확인 필요')
           const iq = (rows ?? []).filter((r: Db) => r.kind === 'inquiry').map((r: Db) => r.id)
           const by: Record<string, Db> = {}
-          if (iq.length) { const { data } = await supabase.from('inquiries').select('id,country,nationality,lang').in('id', iq); for (const x of data ?? []) by[x.id] = x }
+          if (iq.length) { const { data } = await supabase.from('inquiries').select('id,channel,country,nationality,lang').in('id', iq); for (const x of data ?? []) by[x.id] = x }
           return text((rows ?? []).map((r: Db) => ({ ...r, ...(r.kind === 'inquiry' ? geoOf(by[r.id]) : {}) })))
         })
 
