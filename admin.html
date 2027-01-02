@@ -1360,6 +1360,20 @@ textarea.ed-ta:focus{overflow:auto}
 #glRow{margin:4px 0}#glRow:not(:has(#glUse:not([hidden]))):has(#glNote:empty){display:none}
 .crm-modal .crm-foot{padding-left:16px;padding-right:16px}.crm-foot .cf-h{min-width:0;overflow-wrap:anywhere}
 @media(max-width:900px){.crm-modal .crm-foot{padding:10px 16px}.crm-foot .cf-s{white-space:normal;overflow:visible;text-overflow:clip}}
+/* 휴대폰 창 아래 버튼: 글자가 칸을 넘지 않게(.btn 은 원래 nowrap) · 버튼 줄은 줄바꿈 · 손님 상세 아래 줄은 높이 고정 */
+@media(max-width:700px){
+.modal .btns{flex-wrap:wrap}
+.modal .btns>.btn:not(.sm){flex:1 1 calc(50% - 4px);min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:8px 10px}
+.modal .btns>.btn.wide{flex-basis:100%;order:-1}
+.overlay .crm-modal{padding-bottom:0}
+.overlay .crm-modal>.crm-foot{position:static;margin:0;flex:0 0 auto;flex-wrap:nowrap;align-items:center;height:auto;min-height:0;padding:4px 12px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff}
+.crm-modal .crm-foot .cf-h{flex:1 1 0;min-width:0;margin-right:0!important}
+.crm-modal .crm-foot .cf-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.crm-modal .crm-foot>.btn:not(.sm){flex:0 0 auto;min-width:0;min-height:44px;max-height:52px;padding:0 16px;white-space:nowrap}
+.crm-modal .crm-body{min-height:0}
+}
+.crm-modal .crm-foot>.btn:not(.sm){flex:0 0 auto;min-width:0}
+@media(max-width:420px){.crm-modal .crm-foot .cf-h{display:none}.crm-modal .crm-foot>.btn:not(.sm){flex:1 1 0}}
 .sl-ck{align-items:center}.sl-ck input{margin-top:0;flex:0 0 auto}.sl-ck span{display:grid}
 .cu-name{border-bottom:1px dashed var(--line);border-radius:0;padding-left:0}
 .bk-info{align-items:start;gap:12px}.bk-info1{margin-top:12px}
@@ -1506,7 +1520,7 @@ textarea.ed-ta:focus{overflow:auto}
 window.UD_HASH0 = location.hash;   // 처음 들어온 주소 (늦게 불러오는 검수 화면이 업체를 바로 열 때 써요)
 window.UD_V = {"admin-featfill": "20261231e", "admin-alt":"20261231g", "admin-chmig": "20261229c", "admin-guide": "20261217a", "admin-syn": "20261228p", "admin-imgshrink": "20261227c", "admin-verify": "20270101a", "admin-translator": "20261231b", "admin-contract-default": "20261222a", "admin-contract-intro": "20261230a", "admin-contract": "20261230e", "admin-esign": "20261231s", "admin-atm": "20261231a", "admin-proposal": "20261229a", "vendor/qrcode-generator-1.4.4": "1.4.4", "sigpad": "20261222a", "admin-owner": "20261119a", "admin-zalo": "20261230b", "admin-push": "20261224a", "admin-benefits": "20261225a", "owner-board": "20261119a", "admin-universe": "20261112b", "admin-links": "20261115a", "admin-price": "20261118c", "admin-fill": "20261118c", "admin-field": "20261222a", "admin-crawl": "20261118f", "admin-console": "20261227h", "admin-blog": "20270101a", "admin-seo": "20261231p", "admin-payback": "20261119a", "admin-i18n": "20270101c", "admin-brand": "20261112a", "admin-udlib": "20261128s", "admin-cgroup": "20261230a"};
 </script>
-<script src="admin.js?v=20270102d"></script>
+<script src="admin.js?v=20270102e"></script>
 <script src="admin-quick.js?v=20261128s"></script>
 </body>
 </html>

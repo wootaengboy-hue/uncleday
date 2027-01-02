@@ -1139,7 +1139,7 @@ function newBooking(pre = {}) {
     else $$("nShop").insertAdjacentHTML("afterbegin", `<option value="" selected>업체를 골라 주세요</option>`);
     $$("nName").value = pre.name || ""; { const o = ctSplit(pre.contact); $$("nPh").value = o.phone.join(" / "); $$("nId").value = o.id.join(" / "); $$("nEm").value = o.email.join(" / "); } $$("nSrc").value = pre.src || "etc";
     if (LANG_KO[pre.lang]) $$("nLang").value = pre.lang;
-    $$("nDate").value = (pre.wish && /^\d{4}-\d\d-\d\d$/.test(pre.wish.date || "") && pre.wish.date >= vnToday()) ? pre.wish.date : ""; $$("nSt").innerHTML = `<option value="confirmed">업체 확인 끝 — 예약 확정</option><option value="requested">🏪 먼저 업체에 확인하기 (접수)</option>`; $$("nSt").value = "confirmed"; $$("nSt").closest("label").firstChild.textContent = "처리 방법"; $$("nSt").onchange = () => { const bt = d.querySelector("[data-yes]"); if (bt) bt.textContent = $$("nSt").value === "requested" ? "접수하고 업체 확인 문구 보기" : "예약 확정"; }; $$("nMk").closest("label").hidden = true;
+    $$("nDate").value = (pre.wish && /^\d{4}-\d\d-\d\d$/.test(pre.wish.date || "") && pre.wish.date >= vnToday()) ? pre.wish.date : ""; $$("nSt").innerHTML = `<option value="confirmed">업체 확인 끝 — 예약 확정</option><option value="requested">🏪 먼저 업체에 확인하기 (접수)</option>`; $$("nSt").value = "confirmed"; $$("nSt").closest("label").firstChild.textContent = "처리 방법"; $$("nSt").onchange = () => { const bt = d.querySelector("[data-yes]"); if (bt) bt.textContent = $$("nSt").value === "requested" ? "접수하고 업체 확인 문구 보기" : "예약 확정"; bt.classList.toggle("wide", $$("nSt").value === "requested"); }; $$("nMk").closest("label").hidden = true;
   }
   if (pre.again) {   // ↻ 같은 손님의 새 예약: 손님 정보만 · 업체 · 메뉴 · 날짜 · 시간은 비움
     const a = pre.again;
