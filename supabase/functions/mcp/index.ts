@@ -149,7 +149,7 @@ Deno.serve(
         // 계약 업체는 기존 업체 알림 양식(수락 · 금액 입력 링크)을 쓰므로 여기서 문구를 만들지 않아요
         // 미계약 업체만: 소개를 아직 안 보냈으면 A(소개 + 문의), 이미 보냈으면 B(짧은 문의) · 애매하면 A 를 쓰지 않고 확인 요청
         server.registerTool('draft_vendor_inquiry', {
-          description: '미계약 업체에 자리가 되는지 묻는 베트남어 문구 초안 + 한국어 뜻. 소개를 이미 보냈는지 기록을 보고 A(소개 포함) · B(짧게)를 골라요. 보내지 않아요 · 보낸 뒤에는 log_vendor_contact 로 기록하세요 (A 를 보냈으면 summary 를 "[소개]" 로 시작)',
+          description: '미계약 업체에 자리가 되는지 묻는 영어 문구 초안 (한국어 뜻풀이는 붙이지 않아요). 소개를 이미 보냈는지 기록을 보고 A(소개 포함) · B(짧게)를 골라요. 보내지 않아요 · 보낸 뒤에는 log_vendor_contact 로 기록하세요 (A 를 보냈으면 summary 를 "[소개]" 로 시작)',
           inputSchema: z.object({
             shop_id: z.string().max(80).optional().describe('업체 ID — 있어야 계약 여부 · 소개 발송 기록 · 영업시간을 확인해요'),
             shop_name: z.string().max(80).optional().describe('업체 이름 (없으면 shop_id 로 찾아요)'),
@@ -211,17 +211,14 @@ Deno.serve(
               notes.push(`⏰ 지금은 업체 영업시간(베트남 시간) 밖이에요. 영업 시작 시간에 맞춰 보내 주세요${when ? ` (다음 영업 시작: ${when})` : ''}.`)
             }
           }
-          const vi = useA
-            ? `Xin chào ${nmv},\n\nChúng tôi là Uncle Day (엉클데이), một nền tảng giới thiệu và đặt lịch dịch vụ làm đẹp, massage tại Việt Nam cho du khách nước ngoài.\n\nKhách của chúng tôi muốn đặt lịch như sau:\n- Tên đặt lịch: Uncle Day\n- Ngày giờ: ${dv} ${tv}\n- Số người: ${pv}\n- Dịch vụ: ${sv}\n\nQuý cửa hàng còn lịch trống không ạ?\nNếu còn, xin cho biết giá và thời gian thực hiện của dịch vụ này.\n\nXin cảm ơn quý cửa hàng!`
-            : `Xin chào ${nmv}, Uncle Day đây ạ.\nKhách của chúng tôi muốn đặt lịch:\n- Tên đặt lịch: Uncle Day\n- Ngày giờ: ${dv} ${tv}\n- Số người: ${pv}\n- Dịch vụ: ${sv}\nQuý cửa hàng còn lịch trống không ạ? Xin cảm ơn!`
-          const ko = useA
-            ? `안녕하세요 ${nmv} 담당자님,\n저희는 베트남의 뷰티·마사지 서비스를 외국인 여행객에게 소개하고 예약해 드리는 엉클데이(Uncle Day)입니다.\n저희 손님이 아래처럼 예약을 원하세요.\n- 예약 이름: Uncle Day\n- 날짜·시간: ${dv} ${tv}\n- 인원: ${pv}\n- 서비스: ${sv}\n예약 가능한 자리가 있을까요? 가능하다면 이 서비스의 가격과 소요 시간을 알려 주세요.\n감사합니다!`
-            : `안녕하세요, 엉클데이예요.\n저희 손님이 예약을 원하세요.\n- 예약 이름: Uncle Day\n- 날짜·시간: ${dv} ${tv}\n- 인원: ${pv}\n- 서비스: ${sv}\n자리가 있을까요? 감사합니다!`
-          noPromise(vi); noPromise(ko)
+          const en = useA
+            ? `Hello ${nmv},\n\nWe are Uncle Day, a platform that introduces and books beauty and massage services in Vietnam for international travelers.\n\nOur guest would like to make a reservation as follows:\n- Booking name: Uncle Day\n- Date & time: ${dv} ${tv}\n- Number of guests: ${pv}\n- Service: ${sv}\n\nDo you have availability?\nIf yes, could you please let us know the price and duration of this service? Please reply in English if possible.\n\nThank you very much!`
+            : `Hello ${nmv}, this is Uncle Day.\nOur guest would like to book:\n- Booking name: Uncle Day\n- Date & time: ${dv} ${tv}\n- Number of guests: ${pv}\n- Service: ${sv}\nDo you have availability? Thank you!`
+          noPromise(en)
           const head = notes.length ? notes.join('\n') + '\n\n' : ''
           const kind = useA ? 'A (소개 포함 · 이 업체에 처음 보내는 문의)' : 'B (짧은 문의 · 소개는 이미 보냄 또는 확인 필요)'
-          const tail = useA ? '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요 (summary 를 "[소개]" 로 시작하면 다음부터 B 가 선택돼요).' : '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요.'
-          return text(`${head}[문구 ${kind}] — 사용자가 확인하기 전에는 보내지 않아요.\n\n── 베트남어 (업체에 보낼 글) ──\n${vi}\n\n── 한국어 뜻 (확인용 · 업체에 보내지 않아요) ──\n${ko}${tail}`)
+          const tail = useA ? '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요 (summary 를 "[소개]" 로 시작하면 다음부터 B 가 선택돼요). 업체가 베트남어로 답하면 기록할 때 한국어 뜻을 함께 적어 주세요.' : '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요. 업체가 베트남어로 답하면 기록할 때 한국어 뜻을 함께 적어 주세요.'
+          return text(`${head}[문구 ${kind}] — 사용자가 확인하기 전에는 보내지 않아요.\n\n── 업체에 보낼 글 (영어) ──\n${en}${tail}`)
         })
 
         // 손님 안내 문구 초안 — 안내 언어 정하는 순서: ① 손님이 직접 고른 언어(lang · chosen_lang) ② 손님이 말한 국적 ③ 접속 국가(VN 은 여행자가 현지에서 접속한 것이라 언어로 보지 않아요) ④ 기록에 남은 손님 언어 ⑤ 영어
