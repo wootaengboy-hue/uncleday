@@ -51,14 +51,15 @@
 
 1. 이 업체에 **소개(A)를 이미 보냈으면 B, 아니면 A.** 같은 업체에 A 를 두 번 보내지 않아요. 기록이 애매하면 A 를 쓰지 않고 **대표님 확인 요청 한 줄을 초안 위에** 붙여요.
 2. `{ }` 는 예약 정보로 채워요. 모르는 값은 **"확인 필요"** 로 두고 초안 위에 알려요.
-3. 예약 이름은 **늘 "Uncle Day"**. 손님 이름 · 연락처 · 개인 요청은 업체 문의에 넣지 않아요.
+3. 문구에 **"가능 여부 확인일 뿐 아직 확정이 아니다"** 가 들어가요(업체가 확정 예약으로 오해하지 않게). 예약 이름은 **"Name if booked: Uncle Day"** 로 늘 같아요. 손님 이름 · 연락처 · 개인 요청은 업체 문의에 넣지 않아요.
 4. 보내기 전에 **대표님이 확인**해요. 자동으로 보내지 않아요.
 5. 업체 영업시간 밖이면 초안 위에 **"영업 시작 시간에 맞춰 보내기"** 와 영업 시작 시각을 적어요.
 6. 업체의 카톡 · 잘로 링크를 열 때는 `rel="noopener noreferrer"` 를 유지해요.
 7. 수수료 · 계약 조건 · 업체 연락처는 문구에 넣지 않아요. **예약금도 묻지 않아요.** 시간을 약속하는 말(즉시 · 곧 · 1분 · 24/7)도 쓰지 않아요.
 8. 보낸 뒤에는 `log_vendor_contact` 로 기록하고(**A 를 보냈으면 summary 를 "[소개]" 로 시작**), 답이 오면 `record_vendor_reply` 로 남겨요.
 9. 업체가 **베트남어로 답하면** 기록할 때 한국어 뜻을 함께 적고, 핵심 원문 한 구절도 같이 남겨요(기록 칸은 300자까지라 대화 전체는 저장하지 않아요).
-10. **계약 업체**는 이 문구를 쓰지 않고 기존 업체 알림 양식(수락 · 금액 입력 링크)을 써요.
+10. 업체가 **예약이 잡혔다고 답하면**(확정으로 오해) `record_vendor_reply` 에 `misread_confirmed: true` 를 줘요. 기록 앞에 `[업체가 확정으로 오해함]` 이 붙고, 대표님께 확인을 요청해요.
+11. **계약 업체**는 이 문구를 쓰지 않고 기존 업체 알림 양식(수락 · 금액 입력 링크)을 써요.
 
 **문구 A** (소개를 아직 안 보냈을 때)
 ```
@@ -66,14 +67,14 @@ Hello {shop name},
 
 We are Uncle Day, a platform that introduces and books beauty and massage services in Vietnam for international travelers.
 
-Our guest would like to make a reservation as follows:
-- Booking name: Uncle Day
+One of our guests is interested in the service below. This is an availability check only, not a confirmed booking yet.
 - Date & time: {date} {time}
 - Number of guests: {number}
 - Service: {service}
+- Name if booked: Uncle Day
 
-Do you have availability?
-If yes, could you please let us know the price and duration of this service? Please reply in English if possible.
+Do you have availability at this time?
+If yes, could you please let us know the price and duration? We will confirm with our guest and get back to you. Please reply in English if possible.
 
 Thank you very much!
 ```
@@ -81,12 +82,12 @@ Thank you very much!
 **문구 B** (소개를 이미 보냈을 때 · 짧게)
 ```
 Hello {shop name}, this is Uncle Day.
-Our guest would like to book:
-- Booking name: Uncle Day
+Availability check only (not a confirmed booking yet):
 - Date & time: {date} {time}
 - Number of guests: {number}
 - Service: {service}
-Do you have availability? Thank you!
+- Name if booked: Uncle Day
+Do you have availability? We will confirm with our guest and get back to you. Thank you!
 ```
 ## 국가 · 언어로 안내 언어 정하기
 문의 목록(`list_inquiries` · `list_chat_notes` · `list_open_cases`)에는 **접속 국가 · 손님이 말한 국적 · 손님 언어**가 따로 나와요. 값이 없으면 "확인 필요"예요. IP 주소는 저장 · 표시하지 않고 두 글자 국가 코드만 써요.

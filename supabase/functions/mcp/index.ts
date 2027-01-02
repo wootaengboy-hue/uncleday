@@ -149,7 +149,7 @@ Deno.serve(
         // 계약 업체는 기존 업체 알림 양식(수락 · 금액 입력 링크)을 쓰므로 여기서 문구를 만들지 않아요
         // 미계약 업체만: 소개를 아직 안 보냈으면 A(소개 + 문의), 이미 보냈으면 B(짧은 문의) · 애매하면 A 를 쓰지 않고 확인 요청
         server.registerTool('draft_vendor_inquiry', {
-          description: '미계약 업체에 자리가 되는지 묻는 영어 문구 초안 (한국어 뜻풀이는 붙이지 않아요). 소개를 이미 보냈는지 기록을 보고 A(소개 포함) · B(짧게)를 골라요. 보내지 않아요 · 보낸 뒤에는 log_vendor_contact 로 기록하세요 (A 를 보냈으면 summary 를 "[소개]" 로 시작)',
+          description: '미계약 업체에 자리가 되는지 묻는 영어 문구 초안 (가능 여부 확인일 뿐 아직 확정이 아니라는 말을 문구에 넣었어요 · 한국어 뜻풀이는 붙이지 않아요). 소개를 이미 보냈는지 기록을 보고 A(소개 포함) · B(짧게)를 골라요. 보내지 않아요 · 보낸 뒤에는 log_vendor_contact 로 기록하세요 (A 를 보냈으면 summary 를 "[소개]" 로 시작)',
           inputSchema: z.object({
             shop_id: z.string().max(80).optional().describe('업체 ID — 있어야 계약 여부 · 소개 발송 기록 · 영업시간을 확인해요'),
             shop_name: z.string().max(80).optional().describe('업체 이름 (없으면 shop_id 로 찾아요)'),
@@ -189,6 +189,14 @@ Deno.serve(
           const pv = people ? String(people) : (miss.push('인원'), NEED)
           const sv = (menu ?? '').trim() || (miss.push('서비스'), NEED)
           if (miss.length) notes.push(`⚠ 아직 모르는 값: ${miss.join(' · ')} → 초안에 "${NEED}"로 남겼어요. 채운 뒤 보내 주세요.`)
+          // 3-2) 날짜 · 시간이 이미 지났으면 경고 (YYYY-MM-DD · HH:MM 형식일 때만 · 베트남 시간)
+          {
+            const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec((date ?? '').trim()), tm = /^(\d{1,2}):(\d{2})$/.exec((time ?? '').trim())
+            if (dm) {
+              const at = Date.UTC(+dm[1], +dm[2] - 1, +dm[3], tm ? +tm[1] : 23, tm ? +tm[2] : 59) - 7 * 36e5
+              if (at < Date.now()) notes.push('⚠ 희망 날짜 · 시간이 이미 지났어요. 날짜를 다시 확인한 뒤 보내 주세요.')
+            }
+          }
           // 4) 영업시간 밖이면 영업 시작 시간에 맞춰 보내기 (베트남 시간 · 지금 기준)
           if (shop && (shop.hours || (shop.open && shop.close))) {
             const now = new Date(Date.now() + 7 * 36e5), d0 = now.getUTCDay(), m0 = now.getUTCHours() * 60 + now.getUTCMinutes()
@@ -212,12 +220,12 @@ Deno.serve(
             }
           }
           const en = useA
-            ? `Hello ${nmv},\n\nWe are Uncle Day, a platform that introduces and books beauty and massage services in Vietnam for international travelers.\n\nOur guest would like to make a reservation as follows:\n- Booking name: Uncle Day\n- Date & time: ${dv} ${tv}\n- Number of guests: ${pv}\n- Service: ${sv}\n\nDo you have availability?\nIf yes, could you please let us know the price and duration of this service? Please reply in English if possible.\n\nThank you very much!`
-            : `Hello ${nmv}, this is Uncle Day.\nOur guest would like to book:\n- Booking name: Uncle Day\n- Date & time: ${dv} ${tv}\n- Number of guests: ${pv}\n- Service: ${sv}\nDo you have availability? Thank you!`
+            ? `Hello ${nmv},\n\nWe are Uncle Day, a platform that introduces and books beauty and massage services in Vietnam for international travelers.\n\nOne of our guests is interested in the service below. This is an availability check only, not a confirmed booking yet.\n- Date & time: ${dv} ${tv}\n- Number of guests: ${pv}\n- Service: ${sv}\n- Name if booked: Uncle Day\n\nDo you have availability at this time?\nIf yes, could you please let us know the price and duration? We will confirm with our guest and get back to you. Please reply in English if possible.\n\nThank you very much!`
+            : `Hello ${nmv}, this is Uncle Day.\nAvailability check only (not a confirmed booking yet):\n- Date & time: ${dv} ${tv}\n- Number of guests: ${pv}\n- Service: ${sv}\n- Name if booked: Uncle Day\nDo you have availability? We will confirm with our guest and get back to you. Thank you!`
           noPromise(en)
           const head = notes.length ? notes.join('\n') + '\n\n' : ''
           const kind = useA ? 'A (소개 포함 · 이 업체에 처음 보내는 문의)' : 'B (짧은 문의 · 소개는 이미 보냄 또는 확인 필요)'
-          const tail = useA ? '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요 (summary 를 "[소개]" 로 시작하면 다음부터 B 가 선택돼요). 업체가 베트남어로 답하면 기록할 때 한국어 뜻을 함께 적어 주세요.' : '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요. 업체가 베트남어로 답하면 기록할 때 한국어 뜻을 함께 적어 주세요.'
+          const tail = useA ? '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요 (summary 를 "[소개]" 로 시작하면 다음부터 B 가 선택돼요). 업체가 베트남어로 답하면 기록할 때 한국어 뜻을 함께 적어 주세요. 업체가 예약이 잡혔다고 답하면(확정으로 오해) record_vendor_reply 에 misread_confirmed:true 를 주세요.' : '\n\n보낸 뒤에는 log_vendor_contact 로 기록해 주세요. 업체가 베트남어로 답하면 기록할 때 한국어 뜻을 함께 적어 주세요. 업체가 예약이 잡혔다고 답하면(확정으로 오해) record_vendor_reply 에 misread_confirmed:true 를 주세요.'
           return text(`${head}[문구 ${kind}] — 사용자가 확인하기 전에는 보내지 않아요.\n\n── 업체에 보낼 글 (영어) ──\n${en}${tail}`)
         })
 
@@ -295,10 +303,16 @@ Deno.serve(
         }, async (a: Db) => { if (!isFull) return deny(); return text(await rpc('mcp_log_vendor_contact', { p_shop: a.shop_id, p_inquiry: a.inquiry_id ?? null, p_channel: a.channel ?? null, p_summary: a.summary, p_force: a.force })) })
 
         server.registerTool('record_vendor_reply', {
-          description: '업체 답변을 가능 / 불가 / 시간 변경(새 시간) / 확인 중 과 한 줄 요약으로 기록해요. 대화 원문은 저장하지 않아요',
-          inputSchema: z.object({ shop_id: z.string().max(80), inquiry_id: z.string().uuid().optional(), reply: z.enum(['ok', 'no', 'retime', 'checking']), new_time: z.string().max(40).optional(), summary: z.string().max(300) }),
+          description: '업체 답변을 가능 / 불가 / 시간 변경(새 시간) / 확인 중 과 한 줄 요약으로 기록해요. 대화 원문은 저장하지 않아요. 업체가 가능 여부 문의를 예약 확정으로 오해한 답을 보냈으면 misread_confirmed:true (기록 앞에 [업체가 확정으로 오해함] 표시가 붙고 대표님 확인 안내가 나와요)',
+          inputSchema: z.object({ shop_id: z.string().max(80), inquiry_id: z.string().uuid().optional(), reply: z.enum(['ok', 'no', 'retime', 'checking']), new_time: z.string().max(40).optional(), summary: z.string().max(300), misread_confirmed: z.boolean().optional() }),
           annotations: wr,
-        }, async (a: Db) => { if (!isFull) return deny(); return text(await rpc('mcp_record_vendor_reply', { p_shop: a.shop_id, p_inquiry: a.inquiry_id ?? null, p_reply: a.reply, p_new_time: a.new_time ?? null, p_summary: a.summary })) })
+        }, async (a: Db) => {
+          if (!isFull) return deny()
+          const MIS = '[업체가 확정으로 오해함] '
+          const sum = a.misread_confirmed ? (MIS + String(a.summary)).slice(0, 300) : a.summary
+          const r = await rpc('mcp_record_vendor_reply', { p_shop: a.shop_id, p_inquiry: a.inquiry_id ?? null, p_reply: a.reply, p_new_time: a.new_time ?? null, p_summary: sum })
+          return text(a.misread_confirmed ? `${typeof r === 'string' ? r : JSON.stringify(r)}\n\n⚠ 업체가 확정으로 오해한 답이에요. 대표님, 이 건은 아직 확정이 아니라 가능 여부 확인이었다고 업체에 다시 알려야 하는지 확인해 주세요.` : r)
+        })
 
         server.registerTool('set_shop_contact_owner', {
           description: '업체별 엉클데이 연락 담당을 지정해요. name 을 비우면 지금 로그인한 사람이 담당이에요',
