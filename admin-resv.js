@@ -36,14 +36,17 @@ async function loadChN() {
 /* 🌐 예약 경로 (사이트 직접 예약 / 상담으로 만든 예약 / 직원 직접 입력) — DB 변경 없이 기존 기록으로 계산해요
    · 접수 기록(booking_events created)의 행위자가 '관리자 …' 인가 · 상담 기록(customer_logs crm)에 예약이 묶였는가 · bookings.source
    · source 만으로는 못 믿어요 (예전 '상담 → 예약 확정'이 web 으로 넣은 예약이 있었어요) */
-let ROUTE = {}, ROUTE_OK = false;
+let ROUTE = {}, ROUTE_OK = false, ROUTE_BYCODE = {};
 async function loadRoute() {
   const a = await fetchAll(() => sb.from("booking_events").select("booking_id,actor").eq("action", "created").order("id", { ascending: true }));
-  const l = await fetchAll(() => sb.from("customer_logs").select("booking_id").eq("kind", "crm").not("booking_id", "is", null).order("id", { ascending: true }));
+  const l = await fetchAll(() => sb.from("customer_logs").select("booking_id,thread_id,inquiry_id").eq("kind", "crm").not("booking_id", "is", null).order("id", { ascending: true }));
   if (a.error || l.error) { ROUTE_OK = false; return; }
+  // 문의가 들어온 경로 (inquiries.channel: 카톡 · 전화 · 잘로 …) — 읽지 못하면(권한 · 표 없음) 예전처럼 '상담'으로 보여요
+  let iq = { data: [] }; try { iq = await fetchAll(() => sb.from("inquiries").select("id,channel,booking_code").order("id", { ascending: true })); } catch (e) { iq = { data: [] }; }
+  const CHQ = {}; ROUTE_BYCODE = {}; if (!iq.error) (iq.data || []).forEach(q => { CHQ[q.id] = q.channel; if (q.booking_code) ROUTE_BYCODE[q.booking_code] = q.channel; });
   ROUTE = {};
   a.data.forEach(e => { const r = ROUTE[e.booking_id] || (ROUTE[e.booking_id] = {}); if (r.adm === undefined) r.adm = /^관리자/.test(e.actor || ""); });
-  l.data.forEach(e => { (ROUTE[e.booking_id] || (ROUTE[e.booking_id] = {})).crm = true; });
+  l.data.forEach(e => { const r = ROUTE[e.booking_id] || (ROUTE[e.booking_id] = {}); r.crm = true; if (!r.ch) r.ch = e.inquiry_id ? (CHQ[e.inquiry_id] || "") : e.thread_id ? "chat" : ""; });   // 예약 → 상담 기록 → 문의(번호)의 경로 · 처음 반영한 기록이 기준
   ROUTE_OK = true;
 }
 // site 사이트 직접 · chat 상담으로 만듦 · staff 직원 직접 입력 · "" 모름(기록을 못 받았을 때)
@@ -55,7 +58,16 @@ const routeOf = b => {
 };
 const ROUTE_LABEL = { site: "🌐 사이트 직접 예약", chat: "💬 상담으로 만든 예약", staff: "✍️ 직원 직접 입력" };
 const ROUTE_SHORT = { site: "🌐 사이트", chat: "💬 상담", staff: "✍️ 직접 입력" };
-const routeTag = b => { const r = routeOf(b); if (!r) return ""; const crm = r === "site" && (ROUTE[b.id] || {}).crm; return `<small class="src rt-${r}">${ROUTE_SHORT[r]}${crm ? " · 상담 반영" : ""}</small>`; };
+/* 🏷 경로 배지 — 예약관리 · 문의기록이 같은 함수 · 같은 이름 · 같은 색 (admin-inq.js 도 routeBadge 를 불러 써요)
+   키 = 문의 경로(inquiries.channel: kakao zalo whatsapp line instagram facebook phone email visit other) + chat(사이트 채팅) + site(사이트 직접 예약) + staff(직원 직접 입력) + talk(경로를 모르는 상담) */
+const RT_NAME = { site: "사이트", chat: "채팅", kakao: "카톡", phone: "전화", zalo: "잘로", whatsapp: "왓츠앱", line: "라인", instagram: "인스타", facebook: "페북", email: "이메일", visit: "매장", other: "기타", staff: "직접 입력", talk: "상담" };
+const routeName = k => RT_NAME[k] || String(k || "");
+const routeBadge = (k, extra = "") => k ? `<small class="src rt rt-${RT_NAME[k] ? k : "other"}" title="경로: ${esc(routeName(k))}">${esc(routeName(k))}${extra}</small>` : "";
+// 예약의 경로 키: 사이트 직접 → site · 상담으로 만든 예약 → 연결된 문의의 경로(상담 기록 · 문의 번호 · 예약번호) · 없으면 예약의 접수 경로(카톡 · 전화) · 그래도 없으면 talk · 직원이 직접 입력 → 접수 경로가 카톡 · 전화면 그것, 아니면 staff
+const routeKey = b => { const k = routeOf(b); if (!k) return ""; if (k === "site") return "site"; const r = ROUTE[b.id] || {}, bc = ROUTE_BYCODE[b.code] || "", src = b.source === "kakao" || b.source === "phone" ? b.source : ""; return k === "chat" ? r.ch || bc || src || "talk" : bc || src || "staff"; };
+// 확정 전 줄(상담 기록): 직접 입력 문의는 inquiries.channel · 사이트 채팅은 chat · 둘 다 모르면 talk
+const pendRoute = (l, q) => l.inquiry_id ? ((q && q.channel) || "talk") : l.thread_id ? "chat" : "talk";
+const routeTag = b => { const r = routeOf(b); if (!r) return ""; const crm = r === "site" && (ROUTE[b.id] || {}).crm; return routeBadge(routeKey(b), crm ? " · 상담 반영" : ""); };
 async function loadShf() {
   const r = await sb.from("booking_events").select("booking_id,at").eq("action", "shop_change_flag");
   SHF = {}; (r.data || []).forEach(e => { SHF[e.booking_id] = e.at; });
@@ -864,7 +876,7 @@ async function drawResv(el) {
     const c = cust(l.customer_id), t = TH[l.thread_id] || {}, q = Q[l.inquiry_id] || {};
     const shop = q.shop_id || (shops.find(s => String(t.page || "").includes(s.id)) || {}).id || "";
     return { l, c, s: logState(l), winShop: t.shop_id || shop, name: c.name || q.name || t.name || "", contact: c.contact || q.contact || t.contact || "", lang: (GL[l.thread_id] || t.lang || c.lang || "ko"), shop,
-      src: q.channel === "phone" ? "phone" : q.channel === "kakao" ? "kakao" : l.thread_id ? "web" : "etc" };
+      src: q.channel === "phone" ? "phone" : q.channel === "kakao" ? "kakao" : l.thread_id ? "web" : "etc", rk: pendRoute(l, q) };
   };
   const allP = td0 ? [] : pending.map(pend);
   const allB = (td0 ? todoRows() : [...pre, ...rest]).map(b => ({ b, s: bkState(b) }));
@@ -872,10 +884,10 @@ async function drawResv(el) {
   const inTest = !td0 && bkF.chip === "test";
   // 숫자 요약 카드를 눌러 둔 상태 (월별 보기 · 테스트 보관함 · 할 일 보기에서는 적용 안 함)
   const kpiOn = !!bkF.kpi && !td0 && !inTest && bkView === "list";
-  const kBk = kpiOn ? kpiSet(bkF.kpi, bkF.kpiShop).map(b => ({ b, s: bkState(b), visit: b.visit_date || "", rec: ymdLocal(b.created_at), shopKey: b.shop_id || b.shop_name || "none", route: routeOf(b) })) : null;
+  const kBk = kpiOn ? kpiSet(bkF.kpi, bkF.kpiShop).map(b => ({ b, s: bkState(b), visit: b.visit_date || "", rec: ymdLocal(b.created_at), shopKey: b.shop_id || b.shop_name || "none", route: routeKey(b) })) : null;
   // 줄마다 필터에 쓸 값 (방문 날짜 · 기록 날짜 · 업체)
-  [...allP, ...testP].forEach(x => { x.visit = x.l.wish_date || ""; x.rec = ymdLocal(x.l.at); x.shopKey = x.shop || "none"; x.route = "chat"; x.rcI = rcOf(x.s.k, x.l.thread_id || x.l.inquiry_id, x.l.thread_id); x.hint24 = endHint(x.s.k, x.l.thread_id, x.rcI); });
-  [...allB, ...testB].forEach(x => { x.visit = x.b.visit_date || ""; x.rec = ymdLocal(x.b.created_at); x.shopKey = x.b.shop_id || x.b.shop_name || "none"; x.route = routeOf(x.b); x.rcI = rcOf(x.s.k, "b:" + x.b.id, null); });
+  [...allP, ...testP].forEach(x => { x.visit = x.l.wish_date || ""; x.rec = ymdLocal(x.l.at); x.shopKey = x.shop || "none"; x.route = x.rk; x.rcI = rcOf(x.s.k, x.l.thread_id || x.l.inquiry_id, x.l.thread_id); x.hint24 = endHint(x.s.k, x.l.thread_id, x.rcI); });
+  [...allB, ...testB].forEach(x => { x.visit = x.b.visit_date || ""; x.rec = ymdLocal(x.b.created_at); x.shopKey = x.b.shop_id || x.b.shop_name || "none"; x.route = routeKey(x.b); x.rcI = rcOf(x.s.k, "b:" + x.b.id, null); });
   const viewP = inTest ? testP : kpiOn ? [] : allP, viewB = inTest ? testB : kpiOn ? kBk : allB, every = [...viewP, ...viewB];
   const custName = x => x.b ? (x.b.customer_name || "") : (x.name || "");
   const shopNames = {}; every.forEach(x => shopNames[x.shopKey] = x.shopKey === "none" ? "아직 안 정함" : x.b ? shopName(x.b) : (shopById(x.shop) ? shopById(x.shop).name.ko : x.shop));
@@ -884,7 +896,7 @@ async function drawResv(el) {
     rec: fnDateDef("기록일", every, x => x.rec, ["today", "d7", "d30"]),
     cust: fnValueDef("손님", every, custName, x => custName(x) || "(이름 없음)"),
     shop: fnValueDef("업체", every, x => x.shopKey, x => shopNames[x.shopKey]),
-    route: { label: "경로", opts: Object.entries(ROUTE_LABEL).map(([v, label]) => ({ v, label, match: x => x.route === v })) },
+    route: { label: "경로", opts: [...new Set([...Object.keys(RT_NAME).filter(k => every.some(x => x.route === k)), ...every.map(x => x.route).filter(Boolean)])].map(v => ({ v, label: routeName(v), match: x => x.route === v })) },   // 실제로 있는 경로만 · 배지와 같은 이름
     status: { label: "상태", opts: Object.entries(RS).map(([v, label]) => ({ v, label, match: x => x.s.k === v })) },
   };
   // 검색 · 방문일 · 정산에서 넘어온 조건 (테스트 보관함에는 걸지 않아요)
@@ -976,7 +988,7 @@ async function drawResv(el) {
     return h;
   };
   const injectBtns = (h, extra) => !extra ? h : h ? h.replace(/<\/div>$/, extra + "</div>") : `<div class="btn-row">${extra}</div>`;
-  const rowP = (p, i) => `<tr class="click rv-pend" data-pi="${i}" data-pcard="${esc(p.l.customer_id)}" title="누르면 문의 정리 · 손님 이름을 누르면 고객 기록">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? `<small class="src rt-chat">${ROUTE_SHORT.chat}</small>` : `<span class="hint">-</span>`)}${td("손님", `<b class="pn-link" role="link" tabindex="0" data-pname="${esc(p.l.customer_id)}" title="고객 기록 열기">${esc(p.name || "(이름 없음)")}</b>${custTagSafe(p.l.customer_id)}${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
+  const rowP = (p, i) => `<tr class="click rv-pend" data-pi="${i}" data-pcard="${esc(p.l.customer_id)}" title="누르면 문의 정리 · 손님 이름을 누르면 고객 기록">${td("", pick("p:" + p.l.customer_id, p.name))}${td("기록일", `${esc(dt(p.l.at))}<br><small class="hint bk-none">예약번호 없음</small>`)}${td("경로", ROUTE_OK ? routeBadge(p.rk) : `<span class="hint">-</span>`)}${td("손님", `<b class="pn-link" role="link" tabindex="0" data-pname="${esc(p.l.customer_id)}" title="고객 기록 열기">${esc(p.name || "(이름 없음)")}</b>${custTagSafe(p.l.customer_id)}${small(esc(maskContact(p.contact) || "연락처 없음"))}`)}
     ${td("업체", p.shop ? esc(shopById(p.shop) ? shopById(p.shop).name.ko : p.shop) : `<span class="hint">아직 안 정함</span>`)}
     ${td("메뉴", p.l.wish_menu ? `<span${wishItems(p.l).length ? ` title="${esc("👥 " + wishItemsTxt(p.l))}"` : ""}>${esc(p.l.wish_menu)}${wishItems(p.l).length > 1 ? " 👥" : ""}</span>` : `<span class="hint">-</span>`)}
     ${td("희망 날짜", `<div class="wd-c">${p.l.wish_date ? `<div class="wd-t">${wishLine(p.l)}<button type="button" class="wd-pen" data-wishin="${i}" aria-label="희망 날짜 수정" title="희망 날짜 수정">${WD_PEN}</button></div>` : `${wishLine(p.l) ? `<div class="wd-t">${wishLine(p.l)}</div>` : ""}<div class="wd-t"><button type="button" class="chip today wish-in" data-wishin="${i}">날짜 입력 전 · 입력</button></div>${wishLine(p.l) ? "" : `<div class="wd-tag"><small class="hint">눌러서 날짜 · 시간 · 인원</small></div>`}`}${wdTag(PRE_K.includes(p.s.k) && !wishBooked(p.l.customer_id, p.l.wish_date) ? wishOpenChip(p.l, p.winShop) : "")}</div>`)}
