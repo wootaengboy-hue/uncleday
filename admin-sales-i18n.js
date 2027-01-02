@@ -53,6 +53,7 @@
     ["mv.text", "‘{col}’ 칸으로 옮겨요.", "Chuyển thẻ sang cột ‘{col}’."], ["mv.memo", "메모 한 줄", "Ghi chú một dòng"],
     ["mv.memoHint", "(선택 · 카드에 보여요 · 120자까지)", "(không bắt buộc · hiển thị trên thẻ · tối đa 120 ký tự)"],
     ["mv.ph", "예: 잘로로 첫 연락 보냄", "VD: Đã nhắn Zalo lần đầu"], ["mv.go", "옮기기", "Chuyển"],
+    ["mv.locked", "옮기지 못했어요 · 계약서가 서명된 업체의 카드는 '계약' 칸에만 보여요 (계약이 테스트라면 업체 계약서 화면에서 '🧪 테스트로' 표시한 뒤 옮겨 주세요)", "Không chuyển được · thẻ của cửa hàng đã ký hợp đồng chỉ hiển thị ở cột ‘Đã ký hợp đồng’"],
     ["mv.signed", "계약서가 서명된 업체는 '계약' 칸에만 보여요", "Cửa hàng đã ký hợp đồng chỉ hiển thị ở cột ‘Đã ký hợp đồng’"],
     ["mv.done", "계약 완료! 업체 카드를 열어 '사이트에 업체 등록'을 눌러 주세요.", "Đã ký hợp đồng! Hãy mở thẻ và bấm ‘Đăng ký cửa hàng lên trang’."],
     // ── 새 업체 ──

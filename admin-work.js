@@ -8,6 +8,8 @@ let VC_LAST = {}, OWN = {};   // shop_id → 마지막 업체 연락 기록 시�
 let leadShowTest = (() => { try { return localStorage.getItem("ud_lead_test") === "1"; } catch (e) { return false; } })() && !(typeof IS_FIELD === "function" && IS_FIELD());
 const vnDay = ts => ts ? new Date(new Date(ts).getTime() + 7 * 36e5).toISOString().slice(0, 10) : "";
 const leadCol = l => (CT_ST[l.shop_id] && CT_ST[l.shop_id].s === "signed") ? "signed" : (LEAD_COLS.find(c => c[3].includes(l.stage)) || LEAD_COLS[0])[0];
+// 계약서가 서명된 업체의 카드는 단계와 상관없이 '계약' 칸에만 보여요 → 다른 칸으로 옮기려 하면 저장하지 않고 이유를 알려 줘요 (조용히 저장만 되고 안 옮겨진 것처럼 보이던 것)
+const leadLocked = (l, col) => (col !== "signed" && CT_ST[l.shop_id] && CT_ST[l.shop_id].s === "signed") ? salesT("mv.locked") : "";
 // 보드에서 숨기는 카드: 테스트 업체(스위치를 켜면 보임) · 확정 0건이고 사람이 안 만진 자동 카드
 const leadHidden = l => (l.is_test && !leadShowTest) || (l.auto && l.stage === "found" && (l.stage_src || "") !== "manual" && !(+l.bk_count) && !l.next_action);
 let CT_ST = {};     // shop_id → 전자서명 계약 상태 (관리자만 · 테스트 제외 · 가장 앞선 단계)
@@ -367,6 +369,7 @@ function drawLeads() {
 async function leadMove(id, col, pos) {
   const l = leadById(id); if (!l) return;
   const def = LEAD_COLS.find(c => c[0] === col); if (!def) return;
+  { const lk = leadCol(l) !== col ? leadLocked(l, col) : ""; if (lk) { toast(lk, 7000); return; } }
   if (leadCol(l) === col) { if (pos == null) return; const r = await movePatch("leads", id, { pos }); if (!r) return; LEADS[LEADS.indexOf(l)] = r; drawLeads(); return; }
   const d = document.createElement("div"); d.className = "overlay center notranslate";
   d.innerHTML = `<div class="modal" style="width:min(460px,calc(100% - 32px))"><h2>🤝 ${esc(l.name)}</h2>
@@ -428,9 +431,9 @@ async function openLead(id) {
         <div class="two"><label class="f"><span>${salesT("f.ours")}</span><select id="lWho">${adminOpts(l.assignee, salesT("c.unset"), salesT("c.me"))}</select></label>
           <label class="f"><span>${salesT("f.map")}</span><input id="lMap" value="${esc(l.map || "")}"></label></div>
         <div class="f"><span>${salesT("lead.memo")} <small class="hint">${salesT("lead.memoHint")}</small></span><div id="lMemo" class="re"></div></div>
-        <div class="btn-row"><button class="btn main" id="lSave">${salesT("c.save")}</button><span class="grow"></span>
-          <span id="lShopBox"></span>
-          <button class="btn danger sm" id="lDel">${salesT("c.del")}</button></div>
+        <div class="la"><div class="la-row"><button class="btn main" id="lSave">${salesT("c.save")}</button><span class="la-grp" id="lShopBox"></span></div>
+          <div class="la-link" id="lLinkBox"></div>
+          <div class="la-row la-del"><button class="btn danger" id="lDel">${salesT("c.del")}</button></div></div>
       </div>
       <div class="box" id="lSales" hidden></div>
       <div class="box"><h3>${salesT("lead.tasks")} <small>${salesT("lead.tasksSub")}</small></h3><div id="lTasks"></div><div class="btn-row"><button class="btn sm" id="lTaskAdd">${salesT("lead.taskAdd")}</button></div></div>
@@ -452,9 +455,10 @@ async function openLead(id) {
     $("lSt").textContent = (LEAD_COLS.find(c => c[0] === leadCol(l)) ? salesT("col." + leadCol(l)) : stName(l.stage)) + (l.is_test ? salesT("lead.testTag") : "");
     if (window.salesMount) { try { window.salesMount($("lSales"), l, { save, log: loadLog }); } catch (e) { console.error(e); } }
     $("lStages").innerHTML = LEAD_COLS.map(([k]) => `<button class="btn st-btn ${leadCol(l) === k ? "cur" : ""}" data-s="${k}">${salesT("col." + k)}</button>`).join("");
-    $("lStages").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { { const def = LEAD_COLS.find(c => c[0] === b.dataset.s); if (leadCol(l) !== b.dataset.s) save({ stage: def[3].includes(l.stage) ? l.stage : b.dataset.s }, salesT("lead.moved", { col: salesT("col." + def[0]) })); } });
+    $("lStages").querySelectorAll("[data-s]").forEach(b => b.onclick = () => { { const def = LEAD_COLS.find(c => c[0] === b.dataset.s); if (leadCol(l) !== b.dataset.s) { const lk = leadLocked(l, b.dataset.s); if (lk) { toast(lk, 7000); return; } save({ stage: def[3].includes(l.stage) ? l.stage : b.dataset.s }, salesT("lead.moved", { col: salesT("col." + def[0]) })); } } });
     const sh = l.shop_id && shopById(l.shop_id);
-    $("lShopBox").innerHTML = sh ? `<button class="btn sm" id="lShopOpen">${salesT("lead.shopOpen", { name: esc(sh.name.ko) })}</button>${typeof IS_FIELD === "function" && IS_FIELD() ? "" : ` <button class="btn sm" id="lTestBtn" title="${salesT("lead.testBtnT")}">${l.is_test ? salesT("lead.testOff") : salesT("lead.testOn")}</button>`}` : `<button class="btn sm main" id="lShopNew">${salesT("lead.shopNew")}</button> <select id="lShopLink" data-ss style="padding:7px;border:1px solid var(--line);border-radius:9px;max-width:180px"><option value="">${salesT("lead.linkOpt")}</option>${shops.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)}</option>`).join("")}</select>`;
+    $("lShopBox").innerHTML = sh ? `<button class="btn" id="lShopOpen">${salesT("lead.shopOpen", { name: esc(sh.name.ko) })}</button>${typeof IS_FIELD === "function" && IS_FIELD() ? "" : `<button class="btn" id="lTestBtn" title="${salesT("lead.testBtnT")}">${l.is_test ? salesT("lead.testOff") : salesT("lead.testOn")}</button>`}` : `<button class="btn la-reg" id="lShopNew">${salesT("lead.shopNew")}</button>`;
+    $("lLinkBox").innerHTML = sh ? "" : `<select id="lShopLink" data-ss aria-label="${esc(salesT("lead.linkOpt"))}"><option value="">${salesT("lead.linkOpt")}</option>${shops.map(s => `<option value="${esc(s.id)}">${esc(s.name.ko)}</option>`).join("")}</select>`;
     if ($("lTestBtn")) $("lTestBtn").onclick = async () => {
       const r = await sb.from("shop_private").upsert({ shop_id: l.shop_id, is_test: !l.is_test }, { onConflict: "shop_id" });
       if (r.error) { dbErr(r.error, salesT("c.save")); return; }
@@ -511,6 +515,12 @@ async function openLead(id) {
 // 카드 순서: 사용자가 옮긴 자리(pos)가 있으면 그것, 없으면 작성한 시간 순서
 const ordKey = x => x.pos != null ? +x.pos : Date.parse(x.created_at || 0);
 let POS_OK = true;
+// 옮기기가 실패하면 조용히 넘기지 않고 이유를 보여 줘요
+function moveWhy(e) {
+  const m = String((e && e.message) || ""), c = String((e && e.code) || "");
+  const why = /check constraint|violates|23514/i.test(m + c) ? "단계 값을 DB 가 받아 주지 않아요 (SQL 실행 필요)" : /row-level|permission|policy|42501|not allowed|jwt/i.test(m + c) ? "권한이 없거나 로그인이 끝났어요 (다시 로그인해 주세요)" : /fetch|network|failed to fetch/i.test(m) ? "인터넷 연결을 확인해 주세요" : m || "알 수 없는 오류";
+  return "옮기지 못했어요 · " + why;
+}
 async function movePatch(table, id, patch) {
   if (!POS_OK) delete patch.pos;
   if (!Object.keys(patch).length) return null;
@@ -520,7 +530,7 @@ async function movePatch(table, id, patch) {
     delete patch.pos; if (!Object.keys(patch).length) return null;
     r = await sb.from(table).update(patch).eq("id", id).select().single();
   }
-  if (r.error) { dbErr(r.error); return null; }
+  if (r.error) { console.error(r.error); toast(moveWhy(r.error), 7000); return null; }
   return r.data;
 }
 // 놓은 자리의 앞뒤 카드 사이 값으로 순서를 정해요
