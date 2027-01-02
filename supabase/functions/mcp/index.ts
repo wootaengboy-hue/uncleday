@@ -212,10 +212,10 @@ Deno.serve(
             }
           }
           const vi = useA
-            ? `Xin chào ${nmv},\n\nChúng tôi là Uncle Day (엉클데이), một nền tảng giới thiệu và đặt lịch dịch vụ làm đẹp, massage tại Việt Nam cho du khách nước ngoài.\n\nKhách của chúng tôi muốn đặt lịch như sau:\n- Tên đặt lịch: Uncle Day\n- Ngày giờ: ${dv} ${tv}\n- Số người: ${pv}\n- Dịch vụ: ${sv}\n\nQuý cửa hàng còn lịch trống không ạ?\nNếu còn, xin cho biết giá và thời gian thực hiện của dịch vụ này, cũng như có cần đặt cọc không ạ.\n\nXin cảm ơn quý cửa hàng!`
+            ? `Xin chào ${nmv},\n\nChúng tôi là Uncle Day (엉클데이), một nền tảng giới thiệu và đặt lịch dịch vụ làm đẹp, massage tại Việt Nam cho du khách nước ngoài.\n\nKhách của chúng tôi muốn đặt lịch như sau:\n- Tên đặt lịch: Uncle Day\n- Ngày giờ: ${dv} ${tv}\n- Số người: ${pv}\n- Dịch vụ: ${sv}\n\nQuý cửa hàng còn lịch trống không ạ?\nNếu còn, xin cho biết giá và thời gian thực hiện của dịch vụ này.\n\nXin cảm ơn quý cửa hàng!`
             : `Xin chào ${nmv}, Uncle Day đây ạ.\nKhách của chúng tôi muốn đặt lịch:\n- Tên đặt lịch: Uncle Day\n- Ngày giờ: ${dv} ${tv}\n- Số người: ${pv}\n- Dịch vụ: ${sv}\nQuý cửa hàng còn lịch trống không ạ? Xin cảm ơn!`
           const ko = useA
-            ? `안녕하세요 ${nmv}님,\n\n저희는 베트남의 뷰티·마사지 서비스를 외국인 여행객에게 소개하고 예약해 드리는 엉클데이(Uncle Day)입니다.\n\n저희 손님이 아래처럼 예약을 원하세요.\n- 예약 이름: Uncle Day\n- 날짜·시간: ${dv} ${tv}\n- 인원: ${pv}\n- 서비스: ${sv}\n\n예약 가능한 자리가 있을까요?\n가능하다면 이 서비스의 가격과 소요 시간, 예약금이 필요한지도 알려 주세요.\n\n감사합니다!`
+            ? `안녕하세요 ${nmv} 담당자님,\n저희는 베트남의 뷰티·마사지 서비스를 외국인 여행객에게 소개하고 예약해 드리는 엉클데이(Uncle Day)입니다.\n저희 손님이 아래처럼 예약을 원하세요.\n- 예약 이름: Uncle Day\n- 날짜·시간: ${dv} ${tv}\n- 인원: ${pv}\n- 서비스: ${sv}\n예약 가능한 자리가 있을까요? 가능하다면 이 서비스의 가격과 소요 시간을 알려 주세요.\n감사합니다!`
             : `안녕하세요, 엉클데이예요.\n저희 손님이 예약을 원하세요.\n- 예약 이름: Uncle Day\n- 날짜·시간: ${dv} ${tv}\n- 인원: ${pv}\n- 서비스: ${sv}\n자리가 있을까요? 감사합니다!`
           noPromise(vi); noPromise(ko)
           const head = notes.length ? notes.join('\n') + '\n\n' : ''
