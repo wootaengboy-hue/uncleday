@@ -416,17 +416,17 @@ table.t tfoot td{font-weight:800;background:#fafbfc}
 #lSales .sl-ctc:empty{display:none}#lSales .sl-ctc{background:#fff;border:1px solid #eadfc9;border-radius:16px;padding:12px 15px}
 /* 🤝 업체 영업 칸반 — 부드러운 색 칸 · 둥근 흰 카드 · 태그 · 담당 아바타 (할 일 보드는 그대로) */
 .kanban.leads{gap:14px;align-items:start}
-.kanban.leads .kcol{border:0;border-top:0;border-radius:18px;padding:14px 12px 16px;gap:10px;min-height:180px;background:var(--kc,#eceff5);transition:background .15s,box-shadow .15s}
+.kanban.leads .kcol{border:0;border-top:0;border-radius:18px;padding:14px 12px 16px;gap:10px;min-height:180px;background:var(--kc,#eceff5);--kb:#e0e5ef;--kf:#475569;transition:background .15s,box-shadow .15s}
+/* 6칸 색은 새 칸 이름(키)에 직접 묶어요 · 정해지지 않은 칸은 위의 중립 회색 (옛 8단계 이름에 기대지 않아요) · 색 세트 = 칸 배경(kc) · 머리글 알약(kb) · 글자 · 놓기 강조(kf) */
 .kanban.leads .kcol[data-col=found]{--kc:#eceff5;--kb:#e0e5ef;--kf:#475569}
+.kanban.leads .kcol[data-col=target]{--kc:#f1eaff;--kb:#e3d7ff;--kf:#6d28d9}
 .kanban.leads .kcol[data-col=contacted]{--kc:#e8f1ff;--kb:#d3e4ff;--kf:#1d4ed8}
-.kanban.leads .kcol[data-col=meeting]{--kc:#f1eaff;--kb:#e3d7ff;--kf:#6d28d9}
-.kanban.leads .kcol[data-col=positive]{--kc:#e3f6f1;--kb:#c7ece2;--kf:#0f766e}
-.kanban.leads .kcol[data-col=negotiating]{--kc:#fff3dc;--kb:#fde5b3;--kf:#9a6700}
-.kanban.leads .kcol[data-col=live]{--kc:#e6f6ea;--kb:#cdeed6;--kf:#116241}
-.kanban.leads .kcol[data-col=hold]{--kc:#fdebe8;--kb:#fbd5d0;--kf:#b42318}
+.kanban.leads .kcol[data-col=negotiating]{--kc:#fff3dc;--kb:#fde5b3;--kf:#845700}
+.kanban.leads .kcol[data-col=signed]{--kc:#e6f6ea;--kb:#cdeed6;--kf:#116241}
+.kanban.leads .kcol[data-col=hold]{--kc:#f6ecef;--kb:#ead3da;--kf:#8b3a55}
 .kanban.leads .kcol .khead b{background:var(--kb);color:var(--kf);font-size:14px;padding:4px 12px}
 .kanban.leads .kcol .khead .kn{background:#fff;color:var(--kf);min-width:24px;height:24px;line-height:24px;border-radius:999px;text-align:center;font-size:12.5px;font-weight:800;padding:0 7px;box-sizing:border-box}
-.kanban.leads .kcol .khead small{margin-top:2px;color:#64748b}
+.kanban.leads .kcol .khead small{margin-top:2px;color:#526075}
 .kanban.leads .kcol.over{background:var(--kb);box-shadow:inset 0 0 0 2px var(--kf)}
 .kanban.leads .kcol.over .kcards::after{content:"여기에 놓기";display:grid;place-items:center;min-height:64px;border:2px dashed var(--kf);border-radius:14px;color:var(--kf);font-weight:800;font-size:13px;background:#ffffff80}
 .kanban.leads .kcards{gap:10px}
