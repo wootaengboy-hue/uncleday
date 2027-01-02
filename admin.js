@@ -730,7 +730,7 @@ async function openBooking(id) {
         <div class="btn-row" style="margin-top:8px"><button type="button" class="btn sm" id="testBtn"></button> <button type="button" class="btn sm" id="againBtn" hidden>↻ 이 손님으로 새 예약</button></div>
         <div class="calc">
           <label class="f"><span>손님이 업체에 낸 금액 (₫)</span><input id="paid" inputmode="numeric" placeholder="${b.list_price ? Number(b.list_price).toLocaleString("en-US") : "0"}"></label>
-          <label class="f"><span>수수료율 (%)</span><input id="rate" type="number" min="0" max="100" step="0.5"></label>
+          <label class="f"><span>수수료율 (%) <em id="rateSrc" class="rate-src" hidden></em></span><input id="rate" type="number" min="0" max="100" step="0.5"></label>
           <div class="f"><span>수수료</span><div class="out" id="commOut"></div></div>
         </div>
         <div class="btn-row"><button class="btn sm" id="saveAmt">금액 저장</button><span class="hint" id="amtHint"></span></div>
@@ -827,7 +827,10 @@ async function openBooking(id) {
       : btns.map(([k, n]) => `<button class="btn st-btn ${b.status === k ? "cur" : ""}" data-st="${k}">${n}</button>`).join("") + `<button class="btn" id="altFromBk" type="button" title="이 날짜 · 시간에 영업하는 비슷한 업체 찾기 (빈 자리는 업체에 확인)">🔁 대체 업체 찾기</button>`;
     if ($("altFromBk")) $("altFromBk").onclick = () => udEnsure("alt").then(() => window.openAltShops({ booking: b })).catch(() => {});
     $("paid").value = b.paid_amount != null ? Number(b.paid_amount).toLocaleString("en-US") : "";
-    $("rate").value = b.commission_rate;
+    // 예약 율이 0 · 비어 있으면 업체 계약 율을 보여 주고(저장할 때 이 값이 들어가요) · 업체에도 없으면 비워 둬요 (0% 로 보여 주지 않아요)
+    { const own = +b.commission_rate || 0, fb = own ? 0 : (+rateOf(b.shop_id) || 0), src = $("rateSrc");
+      $("rate").value = own || fb || ""; $("rate").placeholder = own || fb ? "" : "미정";
+      if (src) { src.hidden = !(fb || (!own && !fb)); src.textContent = fb ? "업체 계약 율" : "수수료율 미정"; src.className = "rate-src" + (fb ? "" : " none"); } }
     $("paid").disabled = $("rate").disabled = $("saveAmt").disabled = locked;
     calc();
     $("amtHint").textContent = b.settlement_id ? "정산서에 들어간 예약이에요." : "";
@@ -1232,12 +1235,15 @@ function newBooking(pre = {}) {
     twWarn.hidden = !h; twWarn.innerHTML = h ? `⚠ 업체 영업시간을 확인해 주세요 ${h} <small>· 막지 않아요. 손님과 확인하고 그대로 등록해도 돼요.</small>` : ""; };
   ["nShop", "nMenu", "nDate", "nTime"].forEach(k => { $$(k).addEventListener("change", twCheck); $$(k).addEventListener("input", twCheck); }); twCheck();
   d.querySelector("[data-no]").onclick = () => d.remove();
+  let noShopOk = false; $$("nShop").addEventListener("change", () => { noShopOk = false; });
   d.querySelector("[data-yes]").onclick = async () => {
     const s = shopById($$("nShop").value);
     const mi = $$("nMenu").value, other = $$("nShop").value === "__other", oName = $$("nOtherName").value.trim();
     const m = !s && !other ? null : mi === "custom" || other ? { name: { ko: $$("nMenuName").value.trim() }, min: null, price: num($$("nPrice").value) } : s.menu[+mi];
     if (!s && !other) { $$("nErr").textContent = "업체를 골라 주세요."; return; }
     if (other && !oName) { $$("nErr").textContent = "업체 이름을 적어 주세요."; return; }
+    // 등록하지 않은 업체(업체 ID 없음)는 수수료율 · 정산 · 업체 알림이 붙지 않아요 → 저장 전에 경고하고, '업체 없이 저장'을 직접 한 번 더 눌러야 저장해요
+    if (other && !noShopOk) { noShopOk = true; $$("nErr").textContent = "업체가 등록돼 있지 않아요. 업체 목록에서 고른 뒤 저장해 주세요. (없는 업체라면 '업체 없이 저장'을 눌러 주세요 · 수수료율은 직접 넣어야 해요)"; d.querySelector("[data-yes]").textContent = "업체 없이 저장"; return; }
     if ((pre.save || pre.again) && !$$("nDate").value) { $$("nErr").textContent = "방문일을 골라 주세요."; return; }
     if (!$$("nName").value.trim()) { $$("nErr").textContent = "손님 이름을 적어 주세요."; return; }
     if (mi === "" || !m || !m.name.ko) { $$("nErr").textContent = "메뉴를 골라 주세요."; return; }
@@ -1515,7 +1521,7 @@ function drawSettle() {
       ${each.map(b => { const d = ago(b.visit_date), late = d > 7;
         return `<div class="each-row${late ? " late" : ""}"><div class="each-main"><b>${esc(shopName(b))}</b>${cgTagS(b.shop_id)} <span class="hint">${esc(b.code || "")}</span>
             <small>${esc(b.visit_date || "")} 방문 · <span class="${late ? "err-text" : ""}">${d ? d + "일 지남" : "오늘"}${late ? " (7일 넘음)" : ""}</span>${b.menu_name ? " · " + esc(b.menu_name) : ""}</small></div>
-          <div class="each-amt">${b.paid_amount == null ? `<span class="err-text">금액 미입력</span>` : `<small>${vnd(b.paid_amount)} × ${+b.commission_rate ? +b.commission_rate + "%" : `<span class="err-text">수수료율 미정</span>`}</small><b>${b.commission == null ? "-" : vnd(b.commission)}</b>`}</div>
+          <div class="each-amt">${b.paid_amount == null ? `<span class="err-text">금액 미입력</span>` : `<small>${vnd(b.paid_amount)} × ${+b.commission_rate ? +b.commission_rate + "%" : +rateOf(b.shop_id) ? +rateOf(b.shop_id) + "% <span class=\"rate-src\">업체 계약 율</span>" : `<span class="err-text">수수료율 미정</span>`}</small><b>${b.commission == null ? "-" : (+b.commission_rate || !+rateOf(b.shop_id)) ? vnd(b.commission) : vnd(Math.round(b.paid_amount * rateOf(b.shop_id) / 100))}</b>`}</div>
           <div class="each-act">${b.paid_amount == null ? `<button class="btn sm" data-ebk="${b.id}">금액 넣기</button>` : `<button class="btn sm" data-ecopy="${b.id}">📋 잘로 알림 복사</button><button class="btn sm main" data-eok="${b.id}">✅ 입금 확인</button>`}</div></div>`; }).join("")}
       </div>` : `<div class="todo"><div class="empty">입금을 기다리는 방문 완료 예약이 없어요.</div></div>`}
     ${eachDone.length ? `<details class="each-done"><summary>최근 건별 입금 확인 ${eachDone.length}건</summary><div class="tscroll"><table class="t"><tbody>
@@ -1587,7 +1593,10 @@ function drawSettle() {
 }
 // 건별 정산 잘로 알림 (베트남어 + 한국어)
 function eachMsg(b) {
-  const r = +b.commission_rate || 0;
+  // 예약 율이 0 이면 업체 계약 율로 대신하고 수수료도 그 율로 계산해 보여요 (저장된 값은 안 바꿔요) · 둘 다 없으면 '수수료율 미정'
+  const own = +b.commission_rate || 0, fb = own ? 0 : (+rateOf(b.shop_id) || 0), r = own || fb;
+  if (fb && b.paid_amount != null) b = { ...b, commission: Math.round(b.paid_amount * fb / 100) };
+  if (!r) return `[Uncle Day] Hoa hồng lượt khách ${b.code}\nNgày đến: ${b.visit_date}\nSố tiền thanh toán: ${vnd(b.paid_amount)} × (tỷ lệ chưa xác định)\n—\n[엉클데이] ${b.code} 수수료율 미정 (결제 ${vnd(b.paid_amount)}) · 율을 확인한 뒤 안내드릴게요.`;
   return `[Uncle Day] Hoa hồng lượt khách ${b.code}\nNgày đến: ${b.visit_date}${b.menu_name ? " · " + b.menu_name : ""}\nSố tiền thanh toán: ${vnd(b.paid_amount)} × ${r}% = ${vnd(b.commission)}\nVui lòng chuyển khoản trong vòng 7 ngày. Cảm ơn anh/chị!\n—\n[엉클데이] ${b.code} 수수료 ${vnd(b.commission)} (결제 ${vnd(b.paid_amount)} × ${r}%) · 7일 안에 입금 부탁드려요.`;
 }
 async function viewStatement(id) {

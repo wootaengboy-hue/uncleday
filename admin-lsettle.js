@@ -67,7 +67,9 @@
       <small class="hint ls-calc"></small><small class="ls-err" role="alert"></small></div>`;
   }
   function payRow(b) {
-    const rt = +b.commission_rate || 0, com = +b.commission || 0;
+    // 예약 율이 0 이면 업체 계약 율로 대신 보여요 (수수료도 그 율로 계산 · 저장된 값은 그대로)
+    const own = +b.commission_rate || 0, fb = own ? 0 : (+(typeof rateOf === "function" ? rateOf(b.shop_id) : 0) || 0), rt = own || fb;
+    const com = fb && b.paid_amount != null ? Math.round(b.paid_amount * fb / 100) : (+b.commission || 0);
     return `<div class="each-row ls-row ls-pay" data-b="${b.id}">${head(b)}
       <div class="each-amt"><small>${vnd(b.paid_amount)} × ${rt ? rt + "%" : `<span class="err-text">수수료율 미정</span>`}</small><b>${vnd(com)}</b></div>
       <div class="each-act">${rt ? `<button class="btn sm main" data-lspay="${b.id}">✅ 입금 확인</button>` : `<input class="ls-rt2" inputmode="decimal" placeholder="%" value="${LS.rate || ""}" style="width:64px"><button class="btn sm main" data-lsrate="${b.id}">수수료율 저장</button>`}

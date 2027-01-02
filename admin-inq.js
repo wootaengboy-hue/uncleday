@@ -348,8 +348,10 @@ function inqEdit(q, focus) {
   body.oninput = auto; if (isNew) auto();
   d.querySelector("#iqCode").oninput = e => { if (e.target.value.trim()) d.querySelector("#iqRes").value = "book"; };
   d.querySelector("[data-no]").onclick = () => d.remove();
+  const nsg = { ok: false };
   const doSave = async book => {
     const v = id => d.querySelector(id).value.trim();
+    { const k0 = (d.querySelector('[name="iqKind"]:checked') || {}).value || "guest"; if (k0 === "guest" && inqNoShopGuard(d, getShop(), v("#iqRes") === "book" || !!v("#iqCode"), nsg)) return; }
     const row = { channel: (d.querySelector('[name="iqCh"]:checked') || {}).value || "kakao", asked_at: v("#iqAt") ? new Date(v("#iqAt")).toISOString() : new Date().toISOString(),
       name: v("#iqName") || null, contact: ctRead("iq") || null, country: v("#iqCty") || null, shop_id: (s0 => s0 && s0 !== "-" ? s0 : null)(getShop()), kind: (d.querySelector('[name="iqKind"]:checked') || {}).value || "guest", body: v("#iqBody") || null,
       topics: [...d.querySelectorAll(".inq-tps input:checked")].map(x => x.value), result: v("#iqRes"), booking_code: v("#iqCode") || null, memo: v("#iqMemo") || null, updated_at: new Date().toISOString() };
@@ -440,8 +442,10 @@ async function inqSetChat(th, first, bk, focus) {
     t.value = (t.value.trim() ? t.value.replace(/\s+$/, "") + "\n" : "") + `[${now.getMonth() + 1}/${now.getDate()}] `; t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.scrollTop = t.scrollHeight; };
   d.querySelector("[data-no]").onclick = () => d.remove();
   const op = d.querySelector("[data-open]"); if (op) op.onclick = () => { d.remove(); goChat(th.id); };
+  const nsg = { ok: false };
   const doSave = async book => {
     const kind = (d.querySelector('[name="isKind"]:checked') || {}).value || "guest";
+    if (noteOk && kind === "guest" && inqNoShopGuard(d, getShop(), (d.querySelector("#isRes") || {}).value === "book" || !!((d.querySelector("#isCode") || {}).value || "").trim(), nsg)) return;
     const row = { shop_id: getShop() || null, country: d.querySelector("#isCty").value || null, kind: kind === "guest" ? null : kind };
     const wish = noteOk ? wishRead(d) : null; if (noteOk && !wish) return toast("인원은 1~30 사이로 적어 주세요");
     let skipped = false, noNotify = false, noTime = false, noItems = false;
@@ -493,6 +497,15 @@ function inqBookBtn(bk) {
 // 메뉴판에서 이름으로 찾기 (예약 확정 창 newBooking 과 같은 규칙)
 const inqMenuIdx = (s, t) => { const w = String(t || "").trim().toLowerCase(); return !w ? -1 : s.menu.findIndex(m => [m.name.ko, m.name.en, m.name.vi].some(n => n && (String(n).toLowerCase() === w || w.includes(String(n).toLowerCase()) || String(n).toLowerCase().includes(w)))); };
 // 필수값 검사 + 예약 행 만들기 (아무것도 저장하지 않아요)
+// 업체 없이 예약으로 이어지는 기록을 막는 안전 장치: 손님 문의가 '예약'인데 업체가 비어 있으면 저장 전에 경고하고 저장하지 않아요 (율 · 정산이 업체에 묶여 있어서) ·
+// 관리자가 버튼(라벨이 '업체 없이 저장'으로 바뀜)을 직접 한 번 더 눌러야 저장해요 · 입점 · 협의 같은 손님 아닌 문의는 대상이 아니에요
+function inqNoShopGuard(d, shop, need, st) {
+  if (!need || (shop && shop !== "-") || st.ok) return false;
+  st.ok = true;
+  toast("업체가 비어 있어요. 업체를 고른 뒤 저장해 주세요 · 업체 없이 두려면 '업체 없이 저장'을 눌러 주세요", 7000);
+  d.querySelectorAll("[data-yes]").forEach(b => { b.textContent = "업체 없이 저장"; b.style.background = "#B04700"; b.style.color = "#fff"; });
+  return true;
+}
 async function inqBookPlan(c) {
   const err = [], miss = [];
   const w = c.wish;
