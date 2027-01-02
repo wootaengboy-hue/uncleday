@@ -36,3 +36,7 @@ uncleday_intro.mp4
 
 # Supabase CLI 연결 정보 (내부)
 supabase/.temp/
+
+# 환전소 조사 자료 · 실제 자료 넣기용 SQL (연락처 포함 · 저장소에 올리지 않음)
+supabase/local/
+vietnam-exchange-master.*
