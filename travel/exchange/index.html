@@ -27,10 +27,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Poppins:wght@600;800&display=swap">
 <link rel="stylesheet" href="/style.css?v=20261231c">
 <link rel="stylesheet" href="/travel.css?v=20261228b">
-<link rel="stylesheet" href="/travel-exchange.css?v=20270103a">
+<link rel="stylesheet" href="/travel-exchange.css?v=20270103c">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"엉클데이","item":"https://www.uncleday.com/"},{"@type":"ListItem","position":2,"name":"여행자 정보","item":"https://www.uncleday.com/travel/"},{"@type":"ListItem","position":3,"name":"환전소","item":"https://www.uncleday.com/travel/exchange/"}]}</script>
 </head>
-<body>
+<body class="ex-page">
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="/" id="siteName"></a>
@@ -40,24 +40,39 @@
   </div>
 </header>
 
-<main class="wrap ta-wrap ex-wrap">
-  <a class="ta-back" href="/travel/">‹ <span id="exBack">여행자 정보</span></a>
-  <h1 id="exTitle">환전소</h1>
-  <p class="ta-sub" id="exSub"></p>
-  <p class="ta-warn" id="exWarn" role="note"></p>
-  <p class="ex-law" id="exLaw"></p>
-  <section class="ta-box ex-filter" aria-label="filter">
-    <div class="ex-row"><span class="ex-lab" id="exLabCity"></span><div class="ex-chips" id="exCities" role="group"></div></div>
-    <div class="ex-row" id="exAreaRow" hidden><span class="ex-lab" id="exLabArea"></span><div class="ex-chips" id="exAreas" role="group"></div></div>
-    <div class="ex-row" id="exKindRow" hidden><span class="ex-lab" id="exLabKind"></span><div class="ex-chips" id="exKinds" role="group"></div></div>
-    <div class="ex-tools"><div class="ex-seg" role="group" id="exSeg"><button type="button" data-v="list" class="on" id="exBList"></button><button type="button" data-v="map" id="exBMap"></button></div><button type="button" class="ex-chip ex-nearbtn" id="exNear" aria-pressed="false"></button></div>
-    <p class="ta-note" id="exNote" role="status"></p>
+<main class="wrap ex-wrap">
+  <section class="xh" aria-labelledby="exTitle">
+    <div class="xh-top">
+      <a class="xh-back" href="/travel/">&lsaquo; <span id="exBack"></span></a>
+      <button type="button" class="xh-info" id="exInfoBtn" aria-haspopup="dialog"></button>
+    </div>
+    <div class="xh-row">
+      <h1 id="exTitle"></h1>
+      <select class="xh-sel" id="exCity"></select>
+    </div>
+    <p class="xh-basis" id="exBasis"></p>
+    <div class="xc" id="exCalc" hidden></div>
   </section>
-  <p class="ex-count" id="exCount" role="status" aria-live="polite"></p>
-  <div id="exMap" class="ta-map ex-map" hidden></div>
-  <div id="exList" class="ex-list"><p class="ta-empty">…</p></div>
-  <section class="ta-box ex-chk" id="exChk"></section>
-  <p class="ta-fine ex-src" id="exSrc"></p>
+  <section class="xf" id="exFilter">
+    <div class="xf-chips" id="exKinds" role="group" hidden></div>
+    <div class="xf-chips xf-area" id="exAreas" role="group" hidden></div>
+    <div class="xf-bar">
+      <p class="xf-count" id="exCount" role="status" aria-live="polite"></p>
+      <button type="button" class="xf-near" id="exNear" aria-pressed="false"></button>
+    </div>
+    <p class="xf-note" id="exNote" role="status"></p>
+  </section>
+  <div class="xv" id="exSeg" role="group"><button type="button" data-v="list" class="on" id="exBList"></button><button type="button" data-v="map" id="exBMap"></button></div>
+  <div class="xg">
+    <div class="xg-list" id="exList"><p class="ex-empty">&hellip;</p></div>
+    <aside class="xg-map" id="exMapCol">
+      <div class="xm" id="exMap"></div>
+      <div class="xg-sel" id="exSelCard"></div>
+    </aside>
+  </div>
+  <section class="xk" id="exChk"></section>
+  <p class="xs" id="exSrc"></p>
+  <p class="xs" id="exLaw"></p>
 </main>
 
 <footer>
@@ -72,11 +87,11 @@
 <script src="/config.js?v=20261111b"></script>
 <script>const SHOPS = [];</script>
 <script src="/live.js?v=20261220c"></script>
-<script src="/i18n.js?v=20270103a"></script>
+<script src="/i18n.js?v=20270103b"></script>
 <script src="/notranslate.js?v=20261111b"></script>
 <script src="/common.js?v=20261231a"></script>
 <script src="/i18n-live.js?v=20261220c"></script>
-<script src="/travel-exchange.js?v=20270103a"></script>
+<script src="/travel-exchange.js?v=20270103b"></script>
 <script src="/account.js?v=20261231a"></script>
 <script src="/chat.js?v=20261231c"></script>
 </body>
