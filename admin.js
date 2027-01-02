@@ -439,6 +439,7 @@ window.onShopsChanged = () => { if (TAB !== "shops") showTab(TAB); };
 let dashMonth = null;
 // 추정(업체 확인 전) 금액: amount_basis === 'est' (미입점 간편 정산 · universe170) · 입금 확인(정산 완료)이 되면 자동으로 일반 금액
 const isEst = b => b.amount_basis === "est";
+let VS_ASKED = false;
 function monthStats(m, shopId) {
   const inM = BOOKINGS.filter(b => (b.visit_date || "").startsWith(m) && (!shopId || b.shop_id === shopId));
   const done = inM.filter(b => b.status === "visited" || b.status === "settled");
@@ -465,7 +466,11 @@ function drawDash() {
   const todays = BOOKINGS.filter(b => b.visit_date === today && !["cancelled", "rejected"].includes(b.status));
   const st = monthStats(dashMonth);
   const owed = BOOKINGS.filter(b => b.status === "visited" && !isEst(b)).reduce((t, b) => t + (+b.commission || 0), 0);
-  const owedEst = BOOKINGS.filter(b => b.status === "visited" && isEst(b)).reduce((t, b) => t + (+b.commission || 0), 0);
+  // 가상 수수료(미입점 · 분석용)는 정산 요약과 같은 기준 한 곳(admin-lsettle.js virtData)에서 가져와요 — 실제 · 정산 숫자와 무관해요
+  const vsOn = !(typeof IS_FIELD === "function" && IS_FIELD()) && typeof window.lsVirtStat === "function";
+  if (vsOn && !VS_ASKED) { VS_ASKED = true; window.lsVirtEnsure().then(() => { if (TAB === "dash") drawDash(); }).catch(() => {}); }
+  const vsAll = vsOn ? window.lsVirtStat("") : null, vsM = vsOn ? window.lsVirtStat(dashMonth) : null;
+  const vsTxt = v => `${vnd(v.lo)}${v.hi > v.lo ? " ~ " + vnd(v.hi) : ""}`;
   const billed = SETTLES.filter(s => s.status === "billed").reduce((t, s) => t + (+s.total_commission || 0), 0);
   const months = [...new Set([vnMonth(), ...BOOKINGS.map(b => (b.visit_date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
   const todos = TODO.map(([k, ic, label, f]) => [k, ic, label, BOOKINGS.filter(f).length]);
@@ -486,7 +491,7 @@ function drawDash() {
       <div class="kpi click ${BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length ? "alert" : ""}" data-go="requested"><small>새 예약 (업체 확인 전)</small><b>${BOOKINGS.filter(b => b.status === "requested" && !isDirectBk(b)).length}</b><em>눌러서 보기</em></div>
       <div class="kpi"><small>오늘 사이트 방문</small><b>${STATS[vnMonth()] ? statSum(vnMonth(), "hit", undefined, today).toLocaleString() : "…"}회</b><em>방문자 ${STATS[vnMonth()] ? statSum(vnMonth(), "visit", undefined, today).toLocaleString() : "…"}명 · 업체 조회 ${STATS[vnMonth()] ? statSum(vnMonth(), "view", undefined, today).toLocaleString() : "…"}회</em></div>
       <div class="kpi click" data-go="today"><small>오늘 방문 예정</small><b>${todays.length}</b><em>${todays.reduce((t, b) => t + b.people, 0)}명</em></div>
-      <div class="kpi money"><small>받을 수수료 (정산서 전)</small><b>${vnd(owed)}</b><em>${krw(owed)}${owedEst ? ` · 추정(미입점) ${vnd(owedEst)} 별도` : ""}</em></div>
+      <div class="kpi money"><small>받을 수수료 (정산서 전)</small><b>${vnd(owed)}</b><em>${krw(owed)}${vsAll && vsAll.n ? ` · 가상 수수료(미입점 · 분석용) ${vsTxt(vsAll)} 별도` : ""}</em></div>
       <div class="kpi money"><small>청구했는데 입금 전</small><b>${vnd(billed)}</b><em>${krw(billed)}</em></div>
       ${(() => { const T = typeof portalTodos === "function" ? portalTodos().flatMap(g => g[1]).filter(x => +x[2] > 0) : [], n = T.reduce((a, x) => a + +x[2], 0);
         return `<div class="kpi click todo-kpi ${n ? "alert" : ""}" data-tab-go-home="1"><small>✅ 오늘 할 일</small><b>${n}건</b><em>${T.length ? `${T.length}가지 일 · ` : "모두 처리했어요 🎉 · "}포털에서 보기 →</em></div>`; })()}
@@ -498,7 +503,7 @@ function drawDash() {
       <div class="kpi"><small>방문 완료</small><b>${st.done}</b><em>${st.active ? Math.round(st.done / st.active * 100) : 0}% 방문</em></div>
       <div class="kpi"><small>손님 결제액 합계</small><b>${vnd(st.paid)}</b><em>${krw(st.paid)}${st.estPaid ? ` · 이 중 추정 ${vnd(st.estPaid)}` : ""}</em></div>
       <div class="kpi money"><small>수수료 (확정)</small><b>${vnd(st.comm - st.estComm)}</b><em>${krw(st.comm - st.estComm)}${st.unsettled ? ` · 미정산 ${vnd(st.unsettled)}` : ""}</em></div>
-      ${st.estN ? `<div class="kpi money" style="opacity:.85"><small>수수료 추정 (미입점 · 업체 확인 전)</small><b>${vnd(st.estComm)}</b><em>${st.estN}건 · ${krw(st.estComm)}</em></div>` : ""}
+      ${vsM && vsM.n ? `<div class="kpi money" style="opacity:.85"><small>가상 수수료 (미입점 · 분석용)</small><b>${vnd(vsM.lo)}</b><em>${vsM.n}건${vsM.hi > vsM.lo ? ` · 가정 포함 ~ ${vnd(vsM.hi)}` : ""}${vsM.none ? ` · 금액 없음 ${vsM.none}건` : ""} · 정산 · 입금과 무관</em></div>` : vsOn && !vsM && st.estN ? `<div class="kpi money" style="opacity:.6"><small>가상 수수료 (미입점 · 분석용)</small><b>…</b><em>불러오는 중</em></div>` : ""}
     </div>
     <h2 class="sec">사이트 반응 <small>${monthKo(dashMonth)} · 자동 집계 (로봇 제외, 개인정보 없이 숫자만)</small></h2>
     <div class="kpis">
@@ -906,7 +911,7 @@ async function openBooking(id) {
     const after = st === "visited" || st === "settled" || (st === "confirmed" && visitEnd(b) && Date.now() > visitEnd(b));
     const rvTools = () => `<pre class="msg-prev">${esc(followMsg(b))}</pre><div class="btn-row"><button class="btn main" data-nx="follow">${kakaoOnly() ? "💌 복사하고 카톡 열기" : "💌 채팅에 보내고 복사"}</button><button class="btn" data-nx="followCopy">📋 문구만 복사</button></div>`;
     const vdone = st === "confirmed" && cva(b) && visitEnd(b) && Date.now() > visitEnd(b);   // 손님이 방문을 확인했고 방문 시간이 지난 확정 예약
-    const lightBk = !!b.shop_id && typeof lightOf === "function" && lightOf(b.shop_id, b.visit_date) === true;
+    const lightBk = !!b.shop_id && typeof lightOf === "function" && lightOf(b.shop_id, b.visit_date, b.visit_time || "") === true;
     if (vdone) {
       h = `<h3>👉 지금 할 일 · 방문 완료 처리</h3><p>🙋 손님이 방문을 확인했어요. 업체에 다녀간 것을 확인했다면 방문 완료로 바꿔 주세요.</p>
         <div class="btn-row"><button class="btn main" data-nx="done">✅ 방문 완료로 바꾸기</button></div>
@@ -1296,42 +1301,71 @@ let setMonth = null;
 // 정산서 옆 '같은 그룹' 표시 (그룹 계약 업체 · 정산은 업체 단위 그대로) · 그룹 정보를 처음 한 번만 불러와요
 function cgTagS(id) { return (typeof cgTag === "function" ? cgTag(id) : "") + ctTagS(id); }
 // 계약을 마친 업체 표시 (정산 화면) — 전자서명 완료(🧪 테스트 제외 · 그룹 계약은 적용 업체까지) 또는 '서명 받음으로 표시'한 업체 · 관리자만 읽어요
-let CT_OK = null, CT_DATE = {};
+let CT_OK = null, CT_DATE = {}, CT_AT = {};   // CT_AT: 업체별 가장 이른 서명 시각(ms)
 async function ctLoad() {
   try {
     const [c, cs] = await Promise.all([
       fetchAll(() => sb.from("contracts").select("id,shop_id,signed_at,is_test").not("signed_at", "is", null).eq("is_test", false).order("id")),
       fetchAll(() => sb.from("contract_shops").select("contract_id,shop_id").order("contract_id").order("shop_id"))]);
-    const set = new Set(), ok = new Map(), dates = {};
+    const set = new Set(), ok = new Map(), dates = {}, ats = {};
     const vnDay = t => { const d = new Date(new Date(t).getTime() + 7 * 36e5); return isNaN(d) ? null : d.toISOString().slice(0, 10); };
-    const put = (sid, t) => { const d = vnDay(t); if (sid && d && (!dates[sid] || d < dates[sid])) dates[sid] = d; };
+    const put = (sid, t) => { const d = vnDay(t); if (sid && d && (!dates[sid] || d < dates[sid])) dates[sid] = d; const ms = new Date(t).getTime(); if (sid && isFinite(ms) && (ats[sid] == null || ms < ats[sid])) ats[sid] = ms; };
     if (!c.error) (c.data || []).forEach(r => { ok.set(r.id, r.signed_at); if (r.shop_id) { set.add(r.shop_id); put(r.shop_id, r.signed_at); } });
     if (!cs.error) (cs.data || []).forEach(r => { if (ok.has(r.contract_id)) { set.add(r.shop_id); put(r.shop_id, ok.get(r.contract_id)); } });
-    CT_DATE = dates; CT_OK = set;
+    CT_DATE = dates; CT_AT = ats; CT_OK = set;
   } catch (e) { CT_OK = new Set(); }
 }
-// 미입점(간편 정산) 판단: 업체 ID 없음 · 계약 서명 없음 · (업체 편집의 '정산 방식'으로 고정 가능). 계약 정보를 아직 못 읽었으면 null (universe160 · settle_is_light 와 같은 규칙)
-// 계약일(돈 받기 시작한 기준일): 계약 정보 '계약일'(date) → 가장 이른 서명 계약일 → '서명 받음 표시' 날짜 → 없음 (YYYY-MM-DD)
-function startDateOf(id) {
-  if (!id) return null;
-  const c = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract, ok = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
-  if (c && ok(c.date)) return c.date;
-  if (CT_DATE[id]) return CT_DATE[id];
-  return c && ok(String(c.signedAt || "").slice(0, 10)) ? String(c.signedAt).slice(0, 10) : null;
+// ===== 가상 / 실제 분류: 한 기준 — 방문 일시(베트남 시간) < 업체의 '수수료 적용 시작 일시' 이면 가상 수수료 · 같거나 뒤면 실제 (서버 fee_start_at · booking_virtual 과 같은 규칙 · universe209) =====
+//  시작 일시 = ① 계약 정보 '수수료 적용 시작 일시'(feeStart) → ② 서명 시각(없으면 '서명 받음' 표시 날짜 00:00)과 계약일 칸 00:00 중 더 늦은 쪽 → ③ 없으면 시작 일시 없음(=가상)
+//  안전 장치: 서명 기록이 없고 수수료율이 비어 있거나 0 이면 ②는 만들지 않아요 (계약일 칸이 있어도 가상) · 방문 시각을 읽을 수 없으면 가상 · 정산 방식 '간편 고정'은 항상 가상, '일반 고정'은 항상 실제
+const VN_MS = 7 * 36e5;
+function vnMs(date, time) {   // 'YYYY-MM-DD' (+ 'HH:MM') → epoch ms (베트남 시간) · 읽을 수 없으면 null · time 이 undefined 면 00:00
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || ""); if (!m) return null;
+  let h = 0, mi = 0;
+  if (time !== undefined) { const t = /^\s*(\d{1,2}):(\d{2})/.exec(time || ""); if (!t) return null; h = +t[1]; mi = +t[2]; if (h > 23 || mi > 59) return null; }
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], h, mi) - VN_MS;
 }
-// 계약 전 방문(미입점 시기)인가 — 방문일이 계약일보다 앞서면 true · 계약일이 없으면 false
-function preStart(b) { const s = b && b.shop_id ? startDateOf(b.shop_id) : null; return !!s && !!b.visit_date && b.visit_date < s; }
-window.startDateOf = startDateOf; window.preStart = preStart;
-function lightOf(id, date) {
+const vnDateOf = ms => new Date(ms + VN_MS).toISOString().slice(0, 10);
+const vnStampOf = ms => { const d = new Date(ms + VN_MS).toISOString(); return d.slice(0, 10) + " " + d.slice(11, 16); };
+function parseFee(v) {   // 직접 입력한 일시 (2026-12-31T09:00 · 시간대가 없으면 베트남 시간 · 날짜만이면 00:00)
+  const t = String(v || "").trim(); if (!t) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return vnMs(t);
+  const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(:\d{2})?$/.exec(t); if (m) return vnMs(m[1], m[2]);
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}(:?\d{2})?)$/.test(t)) { const ms = Date.parse(t.replace(" ", "T")); return isFinite(ms) ? ms : null; }
+  return null;
+}
+function feeStartInfo(id) {   // { ms, src } 또는 null (시작 일시 없음)
+  if (!id) return null;
+  const c = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract || {};
+  const fs = parseFee(c.feeStart); if (fs != null) return { ms: fs, src: "직접 입력" };
+  let sg = CT_AT[id] != null ? CT_AT[id] : null, sgSrc = "서명 시각";
+  if (sg == null && /^\d{4}-\d{2}-\d{2}/.test(String(c.signedAt || ""))) { sg = vnMs(String(c.signedAt).slice(0, 10)); sgSrc = "서명 받음 표시 날짜"; }
+  const rate = typeof rateOf === "function" ? +rateOf(id) || 0 : 0;
+  if (sg == null && !(rate > 0)) return null;   // 안전 장치
+  const dm = /^\d{4}-\d{2}-\d{2}$/.test(c.date || "") ? vnMs(c.date) : null;
+  const cand = [sg, dm].filter(x => x != null); if (!cand.length) return null;
+  const ms = Math.max(...cand); return { ms, src: ms === sg ? sgSrc : "계약일 00:00" };
+}
+// 날짜만 보는 표시용 (YYYY-MM-DD) — 수수료 적용 시작 일시의 날짜
+function startDateOf(id) { const i = feeStartInfo(id); return i ? vnDateOf(i.ms) : null; }
+// 방문이 시작 일시 전인가 (시작 일시가 없으면 false · 방문 시각을 읽을 수 없으면 true)
+function preStart(b) {
+  const i = b && b.shop_id ? feeStartInfo(b.shop_id) : null; if (!i || !b.visit_date) return false;
+  const v = vnMs(b.visit_date, b.visit_time || ""); return v == null ? true : v < i.ms;
+}
+window.startDateOf = startDateOf; window.preStart = preStart; window.feeStartInfo = feeStartInfo; window.vnStampOf = vnStampOf;
+// 가상(미입점 시기)인가 — true 가상 · false 실제 · null 계약 정보를 아직 못 읽음 (time 을 안 주면 날짜만 비교: 시작일의 날짜보다 앞이면 가상)
+function lightOf(id, date, time) {
   if (!id) return true;
   const c = typeof PRIV !== "undefined" && PRIV[id] && PRIV[id].contract;
   const mode = c && c.settleMode;
   if (mode === "light") return true;
   if (mode === "full") return false;
   if (CT_OK === null) return null;
-  if (!(CT_OK.has(id) || (c && c.signedAt))) return true;
-  const s = date ? startDateOf(id) : null;
-  return !!s && date < s;   // 계약한 업체라도 계약일 전 방문은 미입점 시기
+  const i = feeStartInfo(id); if (!i) return true;
+  if (!date) return false;
+  if (time === undefined) return date < vnDateOf(i.ms);
+  const v = vnMs(date, time || ""); return v == null ? true : v < i.ms;
 }
 window.lightOf = lightOf;
 // 계약 상태 (정산서 업체 이름 옆): ok 계약됨(입점일 + 수수료율) · pre 계약 전 · check ⚠ 확인 필요('계약됨' 서명은 있는데 수수료율 미정 또는 입점일 없음) · null 아직 못 읽음
@@ -1429,23 +1463,49 @@ const canRestore = s => {
     && !SETTLES.some(x => x.id !== s.id && x.booking_id === s.booking_id && x.status !== "void");
 };
 const undoLbl = s => zeroInfo(s) ? "0원 처리 되돌리기" : "입금 취소";
+let SETT_VOID = false;   // 정산서 표: 취소된 줄 함께 보기
+// 정산서 표에 안 넣는 줄 = 계약 전(가상) · 옛 0원 처리 줄 (건별 · 입금 완료) — 기록은 그대로 두고 '미입점 · 가상' 탭의 '옛 0원 처리 기록'에서 봐요
+const rowVirt = s => {
+  if (s.status !== "paid" || s.kind !== "each") return false;
+  if (zeroInfo(s) || preNoFee(s)) return true;
+  const bks = BOOKINGS.filter(b => b.settlement_id === s.id || (s.booking_id && b.id === s.booking_id));
+  return bks.length > 0 && bks.every(b => !!b.shop_id && lightOf(b.shop_id, b.visit_date, b.visit_time || "") === true);
+};
+window.settleOldRows = () => SETTLES.filter(rowVirt);
+async function rpcSettle(fn, args, msg) { const r = await sb.rpc(fn, args); if (r.error) { dbErr(r.error); return; } await Promise.all([loadSettles(), loadBookings()]); drawSettle(); toast(msg); }
+function settleUndo(id) {   // 건별 입금 확인 취소 · 옛 0원 처리 되돌리기 (같은 동작)
+  const st = SETTLES.find(y => y.id === id), zr = st && zeroInfo(st);
+  confirmBox(zr ? "예전 0원 처리를 되돌릴까요?" : "건별 입금 확인을 취소할까요?", () => rpcSettle("settle_one_undo", { p_id: id }, "입금 전으로 되돌렸어요. 예약은 다시 '방문 완료'예요."),
+    zr ? "실제 입금이 아니라 예전에 0원으로 처리해 둔 기록이에요. 되돌리면 예약이 '방문 완료'로 돌아가고, 이 줄은 '취소됨'으로 남아요. 계약 전 방문이면 가상 수수료로만 잡혀요." : "기록은 '취소됨'으로 남아요.", zr ? "0원 처리 되돌리기" : "되돌리기");
+}
+window.settleUndo = settleUndo;
+// 취소된 줄에 마우스를 올렸을 때 보이는 설명 (줄에는 안 적어요)
+const voidTip = s => {
+  if (s.status !== "void") return "";
+  if (/0원 처리 정정/.test(s.memo || "")) return "예전 0원 줄을 실제 금액으로 확정하면서 취소된 기록이에요 · 확정한 금액은 예약에 저장돼 있어요";
+  if (s.kind !== "each") return "취소된 정산서예요 · 기록은 남아 있어요";
+  const b = BOOKINGS.find(y => y.id === s.booking_id); if (!b) return "예약이 화면에 불러와지지 않았어요";
+  if (SETTLES.some(x => x.id !== s.id && x.booking_id === s.booking_id && x.status !== "void") || (b.settlement_id && b.settlement_id !== s.id)) return "같은 예약이 다른 정산 줄로 이미 반영돼 있어요";
+  if (b.status === "cancelled") return "예약 자체가 취소돼서 정산할 것이 없어요";
+  return canRestore(s) ? "[되살리기]를 누르면 입금 완료로 되돌려요" : "예약의 결제액 · 수수료가 줄과 달라져서 되살릴 수 없어요";
+};
 let CG_SETTLE_ASKED = false;
 function drawSettle() {
   if (!CG_SETTLE_ASKED && !(typeof IS_FIELD === "function" && IS_FIELD())) { CG_SETTLE_ASKED = true; UD_LAZY.ensure("cgroup").then(() => cgLoad()).then(() => ctLoad()).then(() => { if (TAB === "settle") drawSettle(); }).catch(() => {}); }
   const months = [...new Set([vnMonth(), addMonth(vnMonth(), -1), ...BOOKINGS.map(b => (b.visit_date || "").slice(0, 7)).filter(Boolean)])].sort().reverse();
   setMonth = setMonth || addMonth(vnMonth(), -1);
-  const pend = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "").startsWith(setMonth) && !preStart(b));   // 계약 전 방문은 미입점 정산 · 가상 수수료 쪽
+  const pend = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "").startsWith(setMonth) && lightOf(b.shop_id, b.visit_date, b.visit_time || "") !== true);   // 계약 전 방문은 미입점 정산 · 가상 수수료 쪽
   const groups = {};
   pend.forEach(b => (groups[b.shop_id || "-"] = groups[b.shop_id || "-"] || []).push(b));
-  const older = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "") < setMonth + "-01" && !preStart(b));
+  const older = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && (b.visit_date || "") < setMonth + "-01" && lightOf(b.shop_id, b.visit_date, b.visit_time || "") !== true);
   const openInM = BOOKINGS.filter(b => isOpenSt(b.status) && (b.visit_date || "").startsWith(setMonth) && (b.visit_date || "") < vnToday());
   // 업체별 받을 돈
   const owe = {};
   BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id).forEach(b => { const k = b.shop_id || "-"; owe[k] = owe[k] || { unb: 0, bil: 0 }; owe[k].unb += +b.commission || 0; });
   SETTLES.filter(s => s.status === "billed").forEach(s => { const k = s.shop_id || "-"; owe[k] = owe[k] || { unb: 0, bil: 0 }; owe[k].bil += +s.total_commission || 0; });
   // 💰 건별 정산: 방문 완료 1건마다 입금 확인 (계약서 제5조 — 처음에는 건별)
-  const each = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && lightOf(b.shop_id, b.visit_date) !== true).sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || ""));
-  const eachDone = SETTLES.filter(s => s.kind === "each" && s.status === "paid").slice(0, 8);
+  const each = BOOKINGS.filter(b => b.status === "visited" && !b.settlement_id && lightOf(b.shop_id, b.visit_date, b.visit_time || "") !== true).sort((x, y) => (x.visit_date || "").localeCompare(y.visit_date || ""));
+  const eachDone = SETTLES.filter(s => s.kind === "each" && s.status === "paid" && !rowVirt(s)).slice(0, 8);
   // '입점일 ○○ · 이 달 예약 중 입점 시기 N건 / 미입점 시기 M건'
   const stSplit = id => { const sd = id !== "-" ? startDateOf(id) : null; if (!sd) return ""; const m = BOOKINGS.filter(b => b.shop_id === id && b.status === "visited" && (b.visit_date || "").startsWith(setMonth)); const n1 = m.filter(b => b.visit_date >= sd).length; return `<br><span class="hint">입점일 ${esc(sd)} · 이 달 입점 시기 ${n1}건 / 미입점 시기 ${m.length - n1}건</span>`; };
   const ago = d => d ? Math.max(0, Math.round((new Date(vnToday()) - new Date(d)) / 864e5)) : 0;
@@ -1460,7 +1520,7 @@ function drawSettle() {
       </div>` : `<div class="todo"><div class="empty">입금을 기다리는 방문 완료 예약이 없어요.</div></div>`}
     ${eachDone.length ? `<details class="each-done"><summary>최근 건별 입금 확인 ${eachDone.length}건</summary><div class="tscroll"><table class="t"><tbody>
       ${eachDone.map(s => { const bk = BOOKINGS.find(b => b.settlement_id === s.id);
-        return `<tr><td>${dt(s.paid_at)}</td><td><b>${esc(s.shop_name || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${esc(bk ? bk.code : s.memo || "")}</span></td><td class="num"><b>${vnd(s.total_commission)}</b></td><td>${zeroSt(s)}</td><td class="num"><button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button></td></tr>`; }).join("")}
+        return `<tr><td>${dt(s.paid_at)}</td><td><b>${esc(s.shop_name || "")}</b>${cgTagS(s.shop_id)}<br><span class="hint">${esc(bk ? bk.code : s.memo || "")}</span></td><td class="num"><b>${vnd(s.total_commission)}</b></td><td><span class="st settled">입금 완료</span></td><td class="num"><button class="btn sm" data-eundo="${s.id}">입금 취소</button></td></tr>`; }).join("")}
       </tbody></table></div></details>` : ""}
     <p class="hint" style="margin:8px 0 22px">순서: 방문 완료(금액 입력) → <b>📋 잘로 알림 복사</b>해서 가게에 보내기 → 수수료가 들어오면 <b>✅ 입금 확인</b>. 예약이 많아져 월말 정산으로 바꾼 가게는 아래 '정산할 내역'에서 한 달 치를 묶어요.</p>
 
@@ -1482,13 +1542,17 @@ function drawSettle() {
       </tbody></table></div>` : `<div class="todo"><div class="empty">받을 수수료가 없어요.</div></div>`}
     </details>
 
-    <h2 class="sec">정산서 <small>만든 순서</small></h2>
-    ${SETTLES.length ? `<div class="tscroll"><table class="t st-tbl"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
-      ${SETTLES.map(s => `<tr style="${s.status === "void" && !corrOf(s) ? "opacity:.45" : ""}"><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${cgTagS(s.shop_id)}${preVisitTag(s)}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
-        <td class="num">${s.booking_count}</td><td class="num"><span${corrOf(s) ? ' style="opacity:.45"' : ""}>${vnd(s.total_paid)}</span>${zx(s)}${corrPaid(s)}</td><td class="num"><b${corrOf(s) ? ' style="opacity:.45"' : ""}>${vnd(s.total_commission)}</b>${zv(s)}${zf(s)}${corrFee(s)}</td>
-        <td>${s.status === "paid" ? `${zeroSt(s)}${preVisitSt(s)}<br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>${voidWhy(s)}` : `<span class="st requested">입금 대기</span>`}</td>
-        <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">${undoLbl(s)}</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (canRestore(s) ? `<button class="btn sm" data-erest="${s.id}">${Number(s.total_paid) || Number(s.total_commission) ? "↩ 입금 완료로 되살리기" : "↩ 0원 줄 되살리기"}</button>` : "")}</td></tr>`).join("")}
-      </tbody></table></div>` : `<div class="todo"><div class="empty">아직 만든 정산서가 없어요.</div></div>`}
+    <h2 class="sec">정산서 <small>계약 후 실제 수수료만 · 만든 순서</small></h2>
+    ${(() => {
+      const real = SETTLES.filter(x => !rowVirt(x)), nVoid = real.filter(x => x.status === "void").length, shown = SETT_VOID ? real : real.filter(x => x.status !== "void");
+      const tog = nVoid ? `<label class="st-void-tog"><input type="checkbox" id="stVoid" ${SETT_VOID ? "checked" : ""}> 취소 포함 보기 <small class="hint">(${nVoid}건)</small></label>` : "";
+      return tog + (shown.length ? `<div class="tscroll"><table class="t st-tbl"><thead><tr><th>정산 월</th><th>업체</th><th class="num">건수</th><th class="num">결제액</th><th class="num">수수료</th><th>상태</th><th></th></tr></thead><tbody>
+      ${shown.map(s => `<tr${s.status === "void" ? ` style="opacity:.55" title="${esc(voidTip(s))}"` : ""}><td>${monthKo(s.month)}${s.kind === "each" ? `<br><span class="hint">건별</span>` : ""}</td><td><b>${esc(s.shop_name || s.shop_id || "")}</b>${typeof cgTag === "function" ? cgTag(s.shop_id) : ""}<br><span class="hint">${dt(s.billed_at)} 청구</span>${bkInfo(s)}</td>
+        <td class="num">${s.booking_count}</td><td class="num">${vnd(s.total_paid)}</td><td class="num"><b>${vnd(s.total_commission)}</b></td>
+        <td>${s.status === "paid" ? `<span class="st settled">입금 완료</span><br><span class="hint">${dt(s.paid_at)}</span>` : s.status === "void" ? `<span class="st cancelled">취소됨</span>` : `<span class="st requested">입금 대기</span>`}</td>
+        <td class="num">${s.status !== "void" ? `<button class="btn sm" data-view="${s.id}">정산서</button> ${s.status === "billed" ? `<button class="btn sm main" data-paid="${s.id}">입금 확인</button> <button class="btn sm danger" data-void="${s.id}">취소</button>` : s.kind === "each" ? `<button class="btn sm" data-eundo="${s.id}">입금 취소</button>` : `<button class="btn sm" data-unpaid="${s.id}">입금 취소</button>`}` : (canRestore(s) ? `<button class="btn sm" data-erest="${s.id}">↩ 되살리기</button>` : "")}</td></tr>`).join("")}
+      </tbody></table></div>` : `<div class="todo"><div class="empty">${SETTLES.length ? "계약 후 실제 정산서가 아직 없어요." : "아직 만든 정산서가 없어요."}</div></div>`);
+    })()}
     <p class="hint" style="margin:14px 0 40px">순서: 방문 완료(금액 입력) → 월말에 <b>정산서 만들기</b> → 업체에 정산서 보내기 → 수수료가 들어오면 <b>입금 확인</b>. 정산서에 들어간 예약은 금액을 바꿀 수 없어요.</p>`;
   $("setMonth").onchange = e => { setMonth = e.target.value; drawSettle(); };
   if ($("goOlder")) $("goOlder").onclick = () => { setMonth = older.map(b => b.visit_date.slice(0, 7)).sort()[0]; drawSettle(); };
@@ -1500,7 +1564,7 @@ function drawSettle() {
     await Promise.all([loadSettles(), loadBookings()]); drawSettle(); viewStatement(r.data);
   }, "들어간 예약은 금액을 바꿀 수 없게 잠겨요. 잘못 만들면 '취소'로 풀 수 있어요.", "만들기", false));
   $("tab-settle").querySelectorAll("[data-view]").forEach(x => x.onclick = () => viewStatement(x.dataset.view));
-  const rpcThen = async (fn, args, msg) => { const r = await sb.rpc(fn, args); if (r.error) { dbErr(r.error); return; } await Promise.all([loadSettles(), loadBookings()]); drawSettle(); toast(msg); };
+  const rpcThen = rpcSettle;
   $("tab-settle").querySelectorAll("[data-paid]").forEach(x => x.onclick = () => confirmBox("수수료 입금을 확인했나요?", () => rpcThen("settlement_paid", { p_id: x.dataset.paid, p_paid: true }, "입금 완료로 바꿨어요 ✅"), "들어간 예약이 모두 '정산 완료'로 바뀌어요.", "입금 확인", false));
   $("tab-settle").querySelectorAll("[data-unpaid]").forEach(x => x.onclick = () => confirmBox("입금 확인을 취소할까요?", () => rpcThen("settlement_paid", { p_id: x.dataset.unpaid, p_paid: false }, "입금 전으로 되돌렸어요"), "", "되돌리기"));
   // 건별 정산 버튼
@@ -1508,9 +1572,8 @@ function drawSettle() {
   $("tab-settle").querySelectorAll("[data-ecopy]").forEach(x => x.onclick = () => { const b = BOOKINGS.find(y => y.id === x.dataset.ecopy); if (b) copy(eachMsg(b)); });
   $("tab-settle").querySelectorAll("[data-eok]").forEach(x => x.onclick = () => { const b = BOOKINGS.find(y => y.id === x.dataset.eok); if (!b) return;
     confirmBox(`${shopName(b)} · ${b.code} 수수료 ${vnd(b.commission)} 입금을 확인했나요?`, () => rpcThen("settle_one", { p_booking: b.id }, "입금 완료로 바꿨어요 ✅"), "예약이 '정산 완료'로 바뀌고 금액이 잠겨요. 잘못 눌렀으면 '입금 취소'로 되돌릴 수 있어요.", "입금 확인", false); });
-  $("tab-settle").querySelectorAll("[data-eundo]").forEach(x => x.onclick = () => { const st = SETTLES.find(y => y.id === x.dataset.eundo), zr = st && zeroInfo(st);
-    confirmBox(zr ? "예전 0원 처리를 되돌릴까요?" : "건별 입금 확인을 취소할까요?", () => rpcThen("settle_one_undo", { p_id: x.dataset.eundo }, "입금 전으로 되돌렸어요. 예약은 다시 '방문 완료'예요."),
-      zr ? "실제 입금이 아니라 예전에 0원으로 처리해 둔 기록이에요. 되돌리면 예약이 '방문 완료'로 돌아가 '건별 정산'에 다시 나타나고, 이 줄은 '취소됨'으로 남아요. 금액을 아는 건은 '확인 필요' 탭에서 ‘이 금액으로 저장’을 쓰는 게 더 편해요." : "기록은 '취소됨'으로 남아요.", zr ? "0원 처리 되돌리기" : "되돌리기"); });
+  $("tab-settle").querySelectorAll("[data-eundo]").forEach(x => x.onclick = () => settleUndo(x.dataset.eundo));
+  if ($("stVoid")) $("stVoid").onchange = e => { SETT_VOID = e.target.checked; drawSettle(); };
   $("tab-settle").querySelectorAll("[data-erest]").forEach(x => x.onclick = () => confirmBox("취소된 정산 줄을 되살릴까요?", async () => {
     const r = await sb.rpc("settle_one_restore", { p_id: x.dataset.erest });
     if (r.error) { dbErr(r.error, "0원 줄 되살리기"); return; }

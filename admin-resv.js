@@ -946,7 +946,15 @@ async function drawResv(el) {
   const pick = (k, name) => `<label class="bk-pick"><input type="checkbox" data-rsel="${esc(k)}" aria-label="${esc(name || "손님")} 고르기" ${RESV_SEL.has(k) ? "checked" : ""}></label>`;
   const goText = () => inTest ? `↩ 고른 <b>${RESV_SEL.size}</b>건 테스트 해제` : `🧪 고른 <b>${RESV_SEL.size}</b>건 테스트로 옮기기`;
   const small = (...a) => `<br><small class="hint">${a.filter(Boolean).join(" · ")}</small>`;
-  const money = b => b.paid_amount != null ? `<br><small>결제 ${vnd(b.paid_amount)} · <b style="color:var(--main)">수수료 ${vnd(b.commission)}</b></small>${b.amount_basis === "est" ? ' <span class="est-tag" title="업체 확인 전 추정 금액">추정</span>' : ""}` : b.list_price ? `<br><small class="hint">예상 ${vnd(b.list_price)}</small>` : "";
+  // 가상(미입점 시기) / 실제(입점 시기) 작은 표시 — 방문 완료 · 정산 완료 예약만 (같은 분류를 정산 요약 · 대시보드가 써요)
+  const vrTag = b => {
+    if (!(b.status === "visited" || b.status === "settled") || !b.shop_id || typeof window.lightOf !== "function") return "";
+    const v = window.lightOf(b.shop_id, b.visit_date, b.visit_time || ""); if (v === null) return "";
+    const fi = typeof window.feeStartInfo === "function" ? window.feeStartInfo(b.shop_id) : null;
+    const tip = fi ? `수수료 적용 시작 ${window.vnStampOf(fi.ms)} (${fi.src}) ${v ? "전" : "뒤"} 방문 · 서명한 당일이면 서명 시각 기준이에요` : "수수료 적용 시작 일시가 없어요 · 가상 수수료로만 잡혀요";
+    return v ? ` <span class="est-tag vtag" title="${tip} · 가상 수수료로만 잡혀요">가상</span>` : ` <span class="est-tag rtag" title="${tip} · 실제 정산 흐름이에요">실제</span>`;
+  };
+  const money = b => b.paid_amount != null ? `<br><small>결제 ${vnd(b.paid_amount)} · <b style="color:var(--main)">수수료 ${vnd(b.commission)}</b></small>${b.amount_basis === "est" ? ' <span class="est-tag" title="업체 확인 전 추정 금액">추정</span>' : ""}${vrTag(b)}` : b.list_price ? `<br><small class="hint">예상 ${vnd(b.list_price)}</small>` : "";
   // 연락처 칸이 길어 표 밖으로 밀리지 않게: 비어 있는 조각(None · null)은 빼고 / 뒤에서 줄바꿈
   const ctShow = t => String(t || "").split("/").map(x => x.trim()).filter(x => x && !/^(none|null|undefined)$/i.test(x)).join(" / ");
   const mdd = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
