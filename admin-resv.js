@@ -605,6 +605,8 @@ function logState(l) {
   // 채팅이 있는 문의는 사람이 쓴 마지막 글로 정해요 (자동 안내 제외) · SQL 전이거나 글이 없으면 전처럼 '문의중'
   const t = l.thread_id && TURN_OK ? TURN[l.thread_id] : null, F = FLAG[l.thread_id || l.inquiry_id] || {};
   if (t && t.last_from && t.status === "closed" && l.status !== "booked") return { k: "end", note: "문의 종료" };
+  // 직원이 [문의 종료]를 누른 채팅 문의 (문의 종료 이력): '예약함'으로 반영한 문의는 채팅방이 닫혀도 위 줄이 종료로 안 보므로 이력으로 정해요 · 채팅 정보(chat_turns)가 없을 때도 같아요 · 손님이 그 뒤에 새 글을 쓰면 다시 대기 손님
+  if (l.thread_id && F.end && Date.parse(F.end) >= Date.parse(l.at) && !(t && t.last_from === "guest" && Date.parse(t.last_at) > Date.parse(F.end)) && (l.status === "booked" || !t)) return { k: "end", note: "문의 종료" };
   // '업체에 확인 중'으로 표시한 뒤 손님이 새로 글을 쓰면 다시 답변 필요
   if (F.shop && !(t && t.last_from === "guest" && Date.parse(t.last_at) > Date.parse(F.shop))) return { k: "shop", note: "업체에 확인 중" };
   if (t && t.last_from) return { k: t.last_from === "guest" ? "reply" : "await" };
@@ -1092,11 +1094,14 @@ async function drawResv(el) {
   };
   el.querySelectorAll("[data-mark]").forEach(x => x.onclick = () => mark(x, x.dataset.mark));
   // 🏪 업체에 확인 중 · ✓ 확인됨 · ⏰ 다시 확인일 · 문의 종료 (universe175 resv_flag)
+  const FL_OK = { shop_on: "업체에 확인 중으로 표시했어요", shop_off: "업체 확인됨으로 표시했어요", recheck: "다시 확인일을 저장했어요", end: "문의를 종료했어요 · 기본 목록에서는 숨겨져요 (위 '취소' 칩 안 '예약 안 함'에서 볼 수 있어요)", reopen: "문의를 다시 열었어요" };
+  const flWhy = m => /resv_flag|schema cache|PGRST202|function .* does not exist/i.test(m) ? "표시 남기기 (supabase/universe175.sql · universe176.sql 실행 필요)" : /JWT|permission|401|403|row-level/i.test(m) ? "표시 남기기 (로그인이 끝났을 수 있어요 · 새로고침 뒤 다시 눌러 주세요)" : "표시 남기기";
   const flDo = async (x, kind, date) => {
-    x.disabled = true;
-    const r = await sb.rpc("resv_flag", { p_customer: x.dataset.cu || null, p_thread: x.dataset.th || null, p_inquiry: x.dataset.iq || null, p_booking: x.dataset.bk || null, p_kind: kind, p_date: date || null });
-    if (r.error) { x.disabled = false; dbErr(r.error, /resv_flag/.test(r.error.message || "") ? "표시 남기기 (supabase/universe175.sql · universe176.sql 실행 필요)" : "표시 남기기"); return false; }
-    TURN_AT = 0; after(); return true;
+    const lbl = x.textContent; x.disabled = true; x.textContent = "처리 중…";   // 누르는 즉시 눌린 걸 보여 줘요
+    const back = () => { x.disabled = false; x.textContent = lbl; };
+    let r; try { r = await sb.rpc("resv_flag", { p_customer: x.dataset.cu || null, p_thread: x.dataset.th || null, p_inquiry: x.dataset.iq || null, p_booking: x.dataset.bk || null, p_kind: kind, p_date: date || null }); } catch (e) { r = { error: e || { message: "연결 실패" } }; }
+    if (!r || r.error) { back(); const m = String((r && r.error && r.error.message) || ""); dbErr(r && r.error ? r.error : { message: "응답이 없어요" }, flWhy(m)); return false; }
+    toast(kind === "recheck" && !date ? "다시 확인일을 지웠어요" : FL_OK[kind] || "처리했어요", kind === "end" ? 6000 : 2600); TURN_AT = 0; after(); return true;
   };
   const rcAsk = x => {
     const d = document.createElement("div"); d.className = "overlay center";
